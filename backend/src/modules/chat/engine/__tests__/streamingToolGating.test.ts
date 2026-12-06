@@ -243,6 +243,8 @@ describe("runLLMStream Chilean law gating", () => {
     "chile_read_legislation",
     "chile_search_tc_decisions",
     "chile_read_tc_decision",
+    "chile_search_court_decisions",
+    "chile_read_court_decision",
   ];
 
   it("neither offers nor runs the tools unless the surface turns them on", async () => {

@@ -2,9 +2,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
+  chileEnvironmentalSource,
   chileNormDocumentId,
   chileNormSource,
   chileTcSource,
+  chileTtaSource,
+  clearDecisionPdfCache,
   fetchChileSource,
   isChileSourceDocumentId,
   parseChileSourceId,
@@ -33,12 +36,20 @@ describe("Chilean source ids", () => {
     expect(parseChileSourceId("clnorma:172986")).toEqual({ kind: "norm", idNorma: 172986, article: null });
     expect(parseChileSourceId("clnorma:172986:art:2_bis")).toEqual({ kind: "norm", idNorma: 172986, article: "2 bis" });
     expect(parseChileSourceId("cltc:14217")).toEqual({ kind: "tc", rol: "14217" });
+    expect(parseChileSourceId("cltta:GR-08-00084-2013")).toEqual({ kind: "tta", rit: "GR-08-00084-2013" });
+    expect(parseChileSourceId("clamb:100310")).toEqual({ kind: "environmental", id: "100310" });
   });
 
   it("owns both prefixes but refuses malformed ids", () => {
     expect(isChileSourceDocumentId("clnorma:x")).toBe(true);
     expect(isChileSourceDocumentId("case:1")).toBe(false);
-    for (const id of ["clnorma:0", "clnorma:12:art:", "clnorma:12:art:1/../2", "clnorma:12:art:_1", "cltc:abc", "cltc:01", "clnorma:12 "]) {
+    expect(isChileSourceDocumentId("cltta:x")).toBe(true);
+    expect(isChileSourceDocumentId("clamb:x")).toBe(true);
+    for (const id of [
+      "clnorma:0", "clnorma:12:art:", "clnorma:12:art:1/../2", "clnorma:12:art:_1", "cltc:abc", "cltc:01", "clnorma:12 ",
+      // One decision, one id: only the canonical spelling is accepted.
+      "cltta:gr-08-00084-2013", "cltta:GR 08 00084 2013", "cltta:GR-08-00084-2013/x", "clamb:0100310", "clamb:R-484-2024", "clamb:",
+    ]) {
       expect(parseChileSourceId(id)).toBeNull();
     }
   });
@@ -116,5 +127,71 @@ describe("Chilean sources as documents", () => {
     );
     const source = await fetchChileSource({ kind: "norm", idNorma: 172986, article: null }, { fetcher });
     expect(source?.document.title).toBe("CODIGO CIVIL");
+  });
+});
+
+describe("court decisions as documents", () => {
+  it("builds tax, customs and environmental decisions as cases linked to their PDFs", () => {
+    const tta = chileTtaSource({
+      rit: "GR-08-00084-2013",
+      court: "Tribunal de la Araucanía",
+      date: "2014-11-25",
+      agency: "Servicio de Impuestos Internos",
+      procedure: "Procedimiento General de Reclamaciones",
+      subject: null,
+      labels: null,
+      summary: null,
+      text: "SENTENCIA DEFINITIVA.",
+      url: "https://ojv.tta.cl/api/sentencias/download/ekHABfe0yR4%3D",
+    });
+    expect(tta).toEqual({
+      text: "SENTENCIA DEFINITIVA.",
+      document: {
+        document_id: "cltta:GR-08-00084-2013",
+        title: "Tribunal Tributario y Aduanero, RIT GR-08-00084-2013",
+        type: "case",
+        metadata: [
+          { label: "Court", value: "Tribunal de la Araucanía" },
+          { label: "Date", value: "2014-11-25", format: "date" },
+          { label: "Agency", value: "Servicio de Impuestos Internos" },
+          { label: "Proceeding", value: "Procedimiento General de Reclamaciones" },
+          { label: "Source", value: "Tribunales Tributarios y Aduaneros" },
+        ],
+        actions: [{ type: "link", url: "https://ojv.tta.cl/api/sentencias/download/ekHABfe0yR4%3D" }],
+        subdocuments: [{ document_id: "cltta:GR-08-00084-2013:text", title: "Tribunal Tributario y Aduanero, RIT GR-08-00084-2013", type: "html" }],
+      },
+    });
+    const environmental = chileEnvironmentalSource({
+      id: "100310",
+      court: "2TA",
+      courtName: "Segundo Tribunal Ambiental",
+      rol: "R-484-2024",
+      date: "2026-09-28",
+      project: "Proyecto de ejemplo",
+      descriptors: null,
+      text: "VISTOS:",
+      url: "https://www.buscadorambiental.cl/buscador-api/file/view/jurisprudencia/S2TA%20Rol%20N%C2%B0%20R-484-2024?id=100310",
+    });
+    expect(environmental.document).toMatchObject({
+      document_id: "clamb:100310",
+      title: "Segundo Tribunal Ambiental, Rol N° R-484-2024",
+      type: "case",
+      subdocuments: [{ document_id: "clamb:100310:text" }],
+    });
+  });
+
+  it("reads an environmental decision again by its id, for the panel", async () => {
+    clearDecisionPdfCache();
+    const fetcher: ChileLegalFetch = vi.fn(async (url: string) => {
+      if (url.includes("/jurisprudencias/get?id=100310")) return new Response(fixture("ambiental-get.json"));
+      if (url.includes("/file/view/jurisprudencia/")) return new Response("%PDF-1.4\n");
+      throw new Error(`unexpected request ${url}`);
+    });
+    const source = await fetchChileSource(
+      { kind: "environmental", id: "100310" },
+      { fetcher, pdfReader: async (load) => { await load(); return "VISTOS: el reclamo."; } },
+    );
+    expect(source?.text).toBe("VISTOS: el reclamo.");
+    expect(source?.document.document_id).toBe("clamb:100310");
   });
 });

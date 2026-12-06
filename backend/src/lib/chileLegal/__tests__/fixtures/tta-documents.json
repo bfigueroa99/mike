@@ -1,0 +1,35 @@
+{
+ "data": [
+  {
+   "ID_DOCUMENTO": "T-000001",
+   "ID_EXPEDIENTE": "0000000041d9d13b0141dba83cb50b5f",
+   "DESCRIPCION_DOCUMENTO": "Comprobante de notificación",
+   "FECHA_INGRESO": "26/11/2014",
+   "NOMBRE_DOCUMENTO": "comprobante.pdf",
+   "REPOSITORIOID": "AAAAnotice0=",
+   "RNUM": 1,
+   "RESULT_COUNT": 3
+  },
+  {
+   "ID_DOCUMENTO": "T-000002",
+   "ID_EXPEDIENTE": "0000000041d9d13b0141dba83cb50b5f",
+   "DESCRIPCION_DOCUMENTO": "Sentencia Definitiva",
+   "FECHA_INGRESO": "25/11/2014",
+   "NOMBRE_DOCUMENTO": "resolución-11.pdf",
+   "REPOSITORIOID": "ekHABfe0yR4=",
+   "RNUM": 2,
+   "RESULT_COUNT": 3
+  },
+  {
+   "ID_DOCUMENTO": "T-000003",
+   "ID_EXPEDIENTE": "0000000041d9d13b0141dba83cb50b5f",
+   "DESCRIPCION_DOCUMENTO": "Apela.",
+   "FECHA_INGRESO": "05/12/2014",
+   "NOMBRE_DOCUMENTO": "apela.pdf",
+   "REPOSITORIOID": "AAAAappeal0=",
+   "RNUM": 3,
+   "RESULT_COUNT": 3
+  }
+ ],
+ "totalRow": 3
+}

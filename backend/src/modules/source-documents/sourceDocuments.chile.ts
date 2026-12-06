@@ -1,6 +1,7 @@
-// Chilean legislation (`clnorma:*`, from Ley Chile) and Tribunal Constitucional
-// decisions (`cltc:*`) as a source provider. Both sources are public and need
-// no credentials, so the panel reads a cited source again whatever the
+// Chilean legislation (`clnorma:*`, from Ley Chile) and decisions of the
+// Tribunal Constitucional (`cltc:*`), the Tribunales Tributarios y Aduaneros
+// (`cltta:*`) and the Tribunales Ambientales (`clamb:*`) as a source provider.
+// The sources are public and need no credentials, so the panel reads a cited source again whatever the
 // workspace's connector switch says: the citation was made while it was on.
 
 import {
@@ -37,7 +38,7 @@ async function fetchDocument(args: SourceProviderFetchArgs): Promise<SourceDocum
 
 export const chileLegalSourceProvider: SourceProvider = {
   id: "chile_legal",
-  // Both prefixes are this provider's whole namespace: a malformed id fails
+  // These prefixes are this provider's whole namespace: a malformed id fails
   // closed as not found instead of falling through to the upload paths.
   ownsDocumentId: isChileSourceDocumentId,
   quoteVerification: "exact",

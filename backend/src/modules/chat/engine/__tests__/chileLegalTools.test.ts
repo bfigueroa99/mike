@@ -19,7 +19,7 @@ vi.mock("../../../../lib/observability/sentry", async (original) => ({
   reportError,
 }));
 
-import type { ChileLegalFetch } from "../../../../lib/chileLegal";
+import { clearDecisionPdfCache, type ChileLegalFetch } from "../../../../lib/chileLegal";
 import {
   CHILE_LEGAL_RESULT_TEXT_CHARS,
   CHILE_LEGAL_TOOLS,
@@ -46,7 +46,10 @@ const NONCE = "n0nce";
 beforeEach(() => {
   vi.clearAllMocks();
   overrides.searchTcDecisions = null;
+  clearDecisionPdfCache();
 });
+
+const pdf = () => new Response("%PDF-1.4\n", { headers: { "content-type": "application/pdf" } });
 
 describe("Chilean law tool schemas", () => {
   it("names every tool it advertises", () => {
@@ -173,6 +176,84 @@ describe("runChileLegalToolCall", () => {
     expect(read.source?.document).toMatchObject({ document_id: "cltc:14217", type: "case" });
     expect(read.content).toContain("Date: 2024-07-31.");
     expect(read.content).toContain("Chamber: Segunda Sala.");
+  });
+
+  it("searches and reads a Tribunal Tributario y Aduanero decision by its RIT", async () => {
+    const fetcher = fetcherFor([
+      [/\/jurisprudenciales\?/, () => json(fixture("tta-search.json"))],
+      [/\/documentos\?/, () => json(fixture("tta-documents.json"))],
+      [/\/download\//, pdf],
+    ]);
+    const search = await runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.searchCourtDecisions,
+      { court: "tributario_aduanero", query: "gastos rechazados" },
+      { fetcher, nonce: NONCE },
+    );
+    expect(search.event).toMatchObject({ status: "ok", tool_title: "Search tax, customs or environmental court decisions" });
+    expect(search.content).toContain(`<untrusted-content nonce="${NONCE}">`);
+    expect(search.content).toContain('"rit": "GR-08-00084-2013"');
+    expect(search.content).toContain('"agency": "Servicio de Impuestos Internos"');
+
+    const read = await runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.readCourtDecision,
+      { court: "tributario_aduanero", id: "GR-08-00084-2013" },
+      { fetcher, pdfReader: async (load) => { await load(); return "SENTENCIA DEFINITIVA. Se acoge el reclamo."; } },
+    );
+    expect(read.source?.document).toMatchObject({ document_id: "cltta:GR-08-00084-2013", type: "case" });
+    expect(read.content).toContain("Tribunal Tributario y Aduanero, RIT GR-08-00084-2013.");
+    expect(read.content).toContain("Court: Tribunal de la Araucanía.");
+    expect(read.content).toContain("appeals in the case file are not read");
+    expect(read.content).toContain("Decision PDF: https://ojv.tta.cl/api/sentencias/download/ekHABfe0yR4%3D");
+    expect(read.content).toContain("SENTENCIA DEFINITIVA. Se acoge el reclamo.");
+  });
+
+  it("searches and reads an environmental decision, offering the rest of a long one", async () => {
+    const fetcher = fetcherFor([
+      [/\/jurisprudencias\/list$/, () => json(fixture("ambiental-search.json"))],
+      [/\/jurisprudencias\/get\?id=100310$/, () => json(fixture("ambiental-get.json"))],
+      [/\/file\/view\//, pdf],
+    ]);
+    const search = await runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.searchCourtDecisions,
+      { court: "ambiental", query: "ruido" },
+      { fetcher },
+    );
+    expect(search.content).toContain('"id": "100310"');
+    expect(search.content).toContain('"court": "Segundo Tribunal Ambiental"');
+    expect(search.content).not.toContain("3.488-2026");
+
+    const long = `VISTOS: ${"considerando ".repeat(10_000)}SE RESUELVE.`;
+    const read = await runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.readCourtDecision,
+      { court: "ambiental", id: 100310 },
+      { fetcher, pdfReader: async (load) => { await load(); return long; } },
+    );
+    expect(read.source?.document).toMatchObject({ document_id: "clamb:100310", title: "Segundo Tribunal Ambiental, Rol N° R-484-2024" });
+    // The whole decision is the source; the result carries its start and the
+    // dispatcher points the model at read_document for the rest.
+    expect(read.source?.text).toBe(long);
+    expect(read.truncated).toBe(true);
+    expect(read.content.length).toBeLessThan(CHILE_LEGAL_RESULT_TEXT_CHARS + 1_000);
+  });
+
+  it("asks for a court it knows and a decision to read", async () => {
+    const fetcher = fetcherFor([]);
+    const noCourt = await runChileLegalToolCall(CHILE_LEGAL_TOOL_NAMES.searchCourtDecisions, { court: "suprema", query: "x" }, { fetcher });
+    expect(noCourt.event.error).toBe('Give the court: "tributario_aduanero" or "ambiental".');
+    const noId = await runChileLegalToolCall(CHILE_LEGAL_TOOL_NAMES.readCourtDecision, { court: "tributario_aduanero" }, { fetcher });
+    expect(noId.event.error).toBe("Give the case's RIT, such as GR-08-00084-2013.");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("says when a tax court lists no decision for a RIT", async () => {
+    const fetcher = fetcherFor([[/jurisprudenciales/, () => json('{"data":null,"totalRow":0}')]]);
+    const result = await runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.readCourtDecision,
+      { court: "tributario_aduanero", id: "GR-01-00001-2020" },
+      { fetcher },
+    );
+    expect(result.event.error).toBe("The Tribunales Tributarios y Aduaneros publish no decision for RIT GR-01-00001-2020.");
+    expect(reportError).not.toHaveBeenCalled();
   });
 
   it("says when the TC has no such decision", async () => {

@@ -1,6 +1,7 @@
 // Chilean legal sources: legislation from the Biblioteca del Congreso Nacional
 // (search through its open data, text through Ley Chile) and decisions of the
-// Tribunal Constitucional. Public sources only: none needs a key, and sources
+// Tribunal Constitucional, the Tribunales Tributarios y Aduaneros and the
+// Tribunales Ambientales. Public sources only: none needs a key, and sources
 // whose terms forbid automated access (the Poder Judicial's search, which bans
 // crawler addresses, and the Contraloría, whose robots.txt disallows every
 // path) are deliberately absent. See docs/chile-legal-research.md.
@@ -40,13 +41,39 @@ export {
   type TcSearchResult,
 } from "./tc";
 export {
+  TTA_API_BASE,
+  fetchTtaDecision,
+  searchTtaDecisions,
+  ttaRit,
+  type TtaDecision,
+  type TtaDecisionHit,
+  type TtaSearchResult,
+} from "./tta";
+export {
+  ENVIRONMENTAL_COURTS,
+  environmentalDecisionId,
+  fetchEnvironmentalDecision,
+  searchEnvironmentalDecisions,
+  type EnvironmentalCourt,
+  type EnvironmentalDecision,
+  type EnvironmentalDecisionHit,
+  type EnvironmentalSearchResult,
+} from "./ambiental";
+export { clearDecisionPdfCache, type DecisionPdfOptions, type DecisionPdfReader } from "./decisionPdf";
+export {
+  CHILE_ENVIRONMENTAL_ID_PREFIX,
   CHILE_NORM_ID_PREFIX,
   CHILE_TC_ID_PREFIX,
+  CHILE_TTA_ID_PREFIX,
   chileArticleIdKey,
+  chileEnvironmentalDocumentId,
+  chileEnvironmentalSource,
   chileNormDocumentId,
   chileNormSource,
   chileTcDocumentId,
   chileTcSource,
+  chileTtaDocumentId,
+  chileTtaSource,
   fetchChileSource,
   fetchChileanNorm,
   isChileSourceDocumentId,

@@ -125,12 +125,14 @@ export function ChileLegalConnectorModal({
         <p>
           The assistant can search and read Chilean legislation from the
           Biblioteca del Congreso Nacional (Ley Chile) and decisions of the
-          Tribunal Constitucional, and cite them like attached documents.
+          Tribunal Constitucional, the Tribunales Tributarios y Aduaneros and
+          the Tribunales Ambientales, and cite them like attached documents.
         </p>
         <p>
           Decisions of the Corte Suprema and the Cortes de Apelaciones are not
-          included: the Poder Judicial does not allow automated access. Add a
-          connector you trust for them.
+          included, nor their rulings on appeals from those courts: the Poder
+          Judicial does not allow automated access. Add a connector you trust
+          for them.
         </p>
         <p>
           Ley Chile may refuse connections from outside Chile. When it does,

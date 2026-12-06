@@ -1,5 +1,7 @@
 // Chilean legal research: legislation from the Biblioteca del Congreso
-// Nacional (BCN search, Ley Chile text) and Tribunal Constitucional decisions.
+// Nacional (BCN search, Ley Chile text) and decisions of the Tribunal
+// Constitucional, the Tribunales Tributarios y Aduaneros and the Tribunales
+// Ambientales.
 // Offered when the workspace has the Chilean law connector switched on
 // (Settings > Connectors). The sources are public and keyless; lib/chileLegal
 // explains which official sources are deliberately absent.
@@ -15,14 +17,21 @@ import { AppError } from "../../../../lib/appError";
 import {
   CHILE_NORM_TYPES,
   ChileLegalSourceError,
+  chileEnvironmentalSource,
   chileNormSource,
   chileTcSource,
+  chileTtaSource,
   fetchChileanNorm,
+  fetchEnvironmentalDecision,
   fetchTcDecision,
+  fetchTtaDecision,
   searchChileanNorms,
+  searchEnvironmentalDecisions,
   searchTcDecisions,
+  searchTtaDecisions,
   type ChileLegalFetch,
   type ChileNormType,
+  type DecisionPdfReader,
 } from "../../../../lib/chileLegal";
 import { reportError } from "../../../../lib/observability/sentry";
 import type { ExternalSource } from "../../../../lib/sourceDocuments";
@@ -33,6 +42,8 @@ export const CHILE_LEGAL_TOOL_NAMES = {
   readLegislation: "chile_read_legislation",
   searchTcDecisions: "chile_search_tc_decisions",
   readTcDecision: "chile_read_tc_decision",
+  searchCourtDecisions: "chile_search_court_decisions",
+  readCourtDecision: "chile_read_court_decision",
 } as const;
 
 const TOOL_NAMES = new Set<string>(Object.values(CHILE_LEGAL_TOOL_NAMES));
@@ -47,7 +58,17 @@ const TOOL_TITLES: Record<string, string> = {
   [CHILE_LEGAL_TOOL_NAMES.readLegislation]: "Read legislation",
   [CHILE_LEGAL_TOOL_NAMES.searchTcDecisions]: "Search Tribunal Constitucional decisions",
   [CHILE_LEGAL_TOOL_NAMES.readTcDecision]: "Read Tribunal Constitucional decision",
+  [CHILE_LEGAL_TOOL_NAMES.searchCourtDecisions]: "Search tax, customs or environmental court decisions",
+  [CHILE_LEGAL_TOOL_NAMES.readCourtDecision]: "Read tax, customs or environmental court decision",
 };
+
+/** The courts chile_search_court_decisions and chile_read_court_decision reach. */
+export const CHILE_COURTS = {
+  tributario_aduanero: "Tribunales Tributarios y Aduaneros",
+  ambiental: "Tribunales Ambientales",
+} as const;
+type ChileCourt = keyof typeof CHILE_COURTS;
+const courts = Object.keys(CHILE_COURTS) as ChileCourt[];
 
 export const CHILE_LEGAL_CONNECTOR_ID = "chile-legal-native";
 export const CHILE_LEGAL_CONNECTOR_NAME = "Chilean law";
@@ -57,18 +78,20 @@ export const CHILE_LEGAL_RESULT_TEXT_CHARS = 60_000;
 const MAX_SEARCH_RESULTS = 10;
 
 export const CHILE_LEGAL_SYSTEM_PROMPT = `CHILEAN LAW RESEARCH:
-Use these tools when a question turns on Chilean legislation or constitutional case law.
+Use these tools when a question turns on Chilean legislation or on Chilean case law: constitutional, tax and customs, or environmental.
 - chile_search_legislation finds Chilean norms (leyes, decretos ley, DFL, decretos, códigos) in the Biblioteca del Congreso Nacional's records by words from the title, by number, or both. The codes and the Constitution are found by their usual name ("Código Civil", "Código del Trabajo", "Constitución").
 - chile_read_legislation reads the consolidated text in force from Ley Chile by id_norma. Pass the article you need ("1545", "2 bis") rather than reading a whole code.
 - chile_search_tc_decisions searches the Tribunal Constitucional's decisions by words; chile_read_tc_decision reads one decision by its rol.
+- chile_search_court_decisions searches the decisions of the Tribunales Tributarios y Aduaneros (court "tributario_aduanero": disputes with the Servicio de Impuestos Internos and the Servicio Nacional de Aduanas) or of the three Tribunales Ambientales (court "ambiental"). chile_read_court_decision reads one: a tax or customs decision by the case's RIT, an environmental one by the id the search gives. The tax and customs search matches its words as one phrase, so give a short one ("GASTOS RECHAZADOS", "ARTÍCULO 21").
 
 Citation rules:
-- A norm, article or decision read with chile_read_legislation or chile_read_tc_decision becomes a source with a doc_id. Cite it like an attached document, each citation with one quote copied exactly from the text you read.
+- A norm, article or decision read with chile_read_legislation, chile_read_tc_decision or chile_read_court_decision becomes a source with a doc_id. Cite it like an attached document, each citation with one quote copied exactly from the text you read.
 - Do not cite or quote an article or decision you have not read in this answer. Never invent a norm number, an article or a rol.
 - Search results are leads, not sources: read the norm or decision before relying on it.
 
 Coverage:
-- Decisions of the Corte Suprema and the Cortes de Apelaciones are not available through these tools. Say so when they matter, and do not present a Tribunal Constitucional decision as Supreme Court case law.
+- Decisions of the Corte Suprema and the Cortes de Apelaciones are not available through these tools, including their rulings on appeals from the tax, customs and environmental courts. Say so when they matter, and do not present a decision of another court as Supreme Court case law.
+- A tax, customs or environmental decision may have been appealed, and these tools cannot tell what became of it. Say so when you rely on one.
 - If a source reports that it is limiting requests, stop calling it for this answer. If Ley Chile cannot be read, say so and give the norm's link instead of quoting from memory.`;
 
 const normTypes = Object.keys(CHILE_NORM_TYPES) as ChileNormType[];
@@ -163,6 +186,58 @@ export const CHILE_LEGAL_TOOLS = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: CHILE_LEGAL_TOOL_NAMES.searchCourtDecisions,
+      description:
+        "Search the decisions of Chile's Tribunales Tributarios y Aduaneros (tax and customs) or Tribunales Ambientales (environmental). Returns each decision's identifier with the court's own summary or descriptors; read one with chile_read_court_decision.",
+      parameters: {
+        type: "object",
+        properties: {
+          court: {
+            type: "string",
+            enum: courts,
+            description: '"tributario_aduanero" for the Tribunales Tributarios y Aduaneros, "ambiental" for the three Tribunales Ambientales.',
+          },
+          query: {
+            type: "string",
+            description:
+              'Words to search for, in Spanish. The tax and customs search matches them as one phrase: "GASTOS RECHAZADOS", "ARTÍCULO 21", or a RIT. The environmental search takes ordinary words: "ruido", "Ley N° 20.417".',
+          },
+          page: {
+            type: "integer",
+            description: "Results page, from 1.",
+          },
+        },
+        required: ["court", "query"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: CHILE_LEGAL_TOOL_NAMES.readCourtDecision,
+      description:
+        "Read a decision of a Tribunal Tributario y Aduanero or a Tribunal Ambiental. The decision becomes a citable source.",
+      parameters: {
+        type: "object",
+        properties: {
+          court: {
+            type: "string",
+            enum: courts,
+            description: 'The court, as in chile_search_court_decisions.',
+          },
+          id: {
+            type: "string",
+            description:
+              'For "tributario_aduanero", the case\'s RIT, such as "GR-08-00084-2013". For "ambiental", the decision\'s id from chile_search_court_decisions, such as "100310" (its rol repeats from one court to the next).',
+          },
+        },
+        required: ["court", "id"],
+      },
+    },
+  },
 ];
 
 export type ChileLegalToolResult = {
@@ -174,7 +249,12 @@ export type ChileLegalToolResult = {
   truncated?: boolean;
 };
 
-type ToolOptions = { nonce?: string; signal?: AbortSignal; fetcher?: ChileLegalFetch };
+type ToolOptions = {
+  nonce?: string;
+  signal?: AbortSignal;
+  fetcher?: ChileLegalFetch;
+  pdfReader?: DecisionPdfReader;
+};
 
 function event(name: string, status: "ok" | "error", error?: string): McpToolEvent {
   return {
@@ -319,11 +399,127 @@ async function readDecision(args: Record<string, unknown>, options: ToolOptions)
   };
 }
 
+function courtArg(args: Record<string, unknown>): ChileCourt | undefined {
+  const value = stringArg(args, "court");
+  return value && (courts as string[]).includes(value) ? (value as ChileCourt) : undefined;
+}
+
+const CHOOSE_COURT = 'Give the court: "tributario_aduanero" or "ambiental".';
+
+async function searchCourtDecisions(args: Record<string, unknown>, options: ToolOptions): Promise<ChileLegalToolResult> {
+  const name = CHILE_LEGAL_TOOL_NAMES.searchCourtDecisions;
+  const court = courtArg(args);
+  if (!court) return failure(name, CHOOSE_COURT);
+  const query = stringArg(args, "query") ?? "";
+  const page = integerArg(args, "page");
+  let listing: Record<string, unknown>;
+  if (court === "tributario_aduanero") {
+    const result = await searchTtaDecisions({ query, page }, options);
+    listing = {
+      court: CHILE_COURTS[court],
+      total: result.total,
+      page: result.page,
+      last_page: result.lastPage,
+      results: result.hits.map((hit) => ({
+        rit: hit.rit,
+        court: hit.court,
+        date: hit.date,
+        agency: hit.agency,
+        proceeding: hit.procedure,
+        subject: hit.subject,
+        descriptors: hit.labels,
+        summary: hit.summary,
+      })),
+    };
+  } else {
+    const result = await searchEnvironmentalDecisions({ query, page }, options);
+    listing = {
+      court: CHILE_COURTS[court],
+      total: result.total,
+      page: result.page,
+      last_page: result.lastPage,
+      results: result.hits.map((hit) => ({
+        id: hit.id,
+        court: hit.courtName,
+        rol: hit.rol,
+        date: hit.date,
+        project: hit.project,
+        descriptors: hit.descriptors,
+      })),
+    };
+  }
+  if (!(listing.results as unknown[]).length) {
+    return {
+      content: JSON.stringify({
+        ok: true,
+        results: [],
+        note: court === "tributario_aduanero"
+          ? "No decision matched. This search matches its words as one phrase: try a shorter one, or other words."
+          : "No decision matched. Try other words.",
+      }),
+      event: event(name, "ok"),
+    };
+  }
+  return {
+    content: `${CHILE_COURTS[court]} decisions:\n${fence(JSON.stringify({ ...listing, note: UNTRUSTED_NOTE }, null, 2), options.nonce)}`,
+    event: event(name, "ok"),
+  };
+}
+
+async function readCourtDecision(args: Record<string, unknown>, options: ToolOptions): Promise<ChileLegalToolResult> {
+  const name = CHILE_LEGAL_TOOL_NAMES.readCourtDecision;
+  const court = courtArg(args);
+  if (!court) return failure(name, CHOOSE_COURT);
+  const id = stringArg(args, "id");
+  if (!id) {
+    return failure(name, court === "tributario_aduanero"
+      ? "Give the case's RIT, such as GR-08-00084-2013."
+      : "Give the decision's id from chile_search_court_decisions.");
+  }
+  let source: ExternalSource;
+  let details: Array<string | null>;
+  if (court === "tributario_aduanero") {
+    const decision = await fetchTtaDecision(id, options);
+    if (!decision) return failure(name, `The Tribunales Tributarios y Aduaneros publish no decision for RIT ${id}.`);
+    source = chileTtaSource(decision);
+    details = [
+      decision.court ? `Court: ${decision.court}.` : null,
+      decision.date ? `Date: ${decision.date}.` : null,
+      decision.agency ? `Agency: ${decision.agency}.` : null,
+      decision.procedure ? `Proceeding: ${decision.procedure}.` : null,
+      "This is the tribunal's own judgment; appeals in the case file are not read.",
+    ];
+  } else {
+    const decision = await fetchEnvironmentalDecision(id, options);
+    if (!decision) return failure(name, `The Tribunales Ambientales' search has no judgment with id ${id}.`);
+    source = chileEnvironmentalSource(decision);
+    details = [
+      decision.date ? `Date: ${decision.date}.` : null,
+      decision.project ? `Project: ${decision.project}.` : null,
+    ];
+  }
+  const { text, truncated } = capped(source.text);
+  const header = [
+    `${source.document.title}.`,
+    ...details,
+    `Decision PDF: ${source.document.actions?.[0]?.url ?? ""}`,
+    UNTRUSTED_NOTE,
+  ].filter(Boolean).join("\n");
+  return {
+    content: `${header}\n${fence(text, options.nonce)}`,
+    event: event(name, "ok"),
+    source,
+    truncated,
+  };
+}
+
 const RUNNERS: Record<string, (args: Record<string, unknown>, options: ToolOptions) => Promise<ChileLegalToolResult>> = {
   [CHILE_LEGAL_TOOL_NAMES.searchLegislation]: searchLegislation,
   [CHILE_LEGAL_TOOL_NAMES.readLegislation]: readLegislation,
   [CHILE_LEGAL_TOOL_NAMES.searchTcDecisions]: searchDecisions,
   [CHILE_LEGAL_TOOL_NAMES.readTcDecision]: readDecision,
+  [CHILE_LEGAL_TOOL_NAMES.searchCourtDecisions]: searchCourtDecisions,
+  [CHILE_LEGAL_TOOL_NAMES.readCourtDecision]: readCourtDecision,
 };
 
 /**

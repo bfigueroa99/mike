@@ -399,7 +399,7 @@ Constitucional decisions) is a *source provider* in
   `sourceDocuments.legalDataHunter.ts` owns `mcp:*` ids, recognises complete
   `get_document` results and reads a document again through the viewer's
   connector with `executeMcpToolOnServer`; `sourceDocuments.chile.ts` owns
-  `clnorma:*` and `cltc:*` and reads them again from the public Chilean
+  `clnorma:*`, `cltc:*`, `cltta:*` and `clamb:*` and reads them again from the public Chilean
   sources through `lib/chileLegal`. The engine's native Chilean tools build
   their sources with the same `lib/chileLegal/documents.ts`, so the text a
   quote was checked against is the text the panel shows.

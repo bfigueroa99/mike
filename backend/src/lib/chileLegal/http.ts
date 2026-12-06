@@ -17,7 +17,9 @@ export type ChileLegalFetch = (
 export type ChileLegalSourceName =
   | "BCN"
   | "Ley Chile"
-  | "Tribunal Constitucional";
+  | "Tribunal Constitucional"
+  | "Tribunales Tributarios y Aduaneros"
+  | "Tribunales Ambientales";
 
 /** The kinds of failure a tool reports, so callers can branch without parsing text. */
 export type ChileLegalFailure =
@@ -47,6 +49,8 @@ export class ChileLegalSourceError extends Error {
 export const DEFAULT_TIMEOUT_MS = 20_000;
 /** A page of Tribunal Constitucional results carries five full decisions. */
 export const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
+/** A decision's PDF; the longest environmental decisions run to a few MiB. */
+export const MAX_PDF_BYTES = 16 * 1024 * 1024;
 
 const defaultFetch: ChileLegalFetch = (url, init) =>
   guardedFetch(url, init, { label: "Chilean legal source URL" });
@@ -80,13 +84,13 @@ async function readCapped(
   source: ChileLegalSourceName,
   response: Response,
   maxBytes: number,
-): Promise<string> {
+): Promise<Uint8Array> {
   const declared = Number(response.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > maxBytes) {
     await response.body?.cancel().catch(() => undefined);
     throw new ChileLegalSourceError(source, "bad_response", `${source} sent a response too large to read.`);
   }
-  if (!response.body) return response.text();
+  if (!response.body) return new Uint8Array(await response.arrayBuffer());
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
@@ -100,30 +104,37 @@ async function readCapped(
     }
     chunks.push(value);
   }
-  return new TextDecoder("utf-8").decode(Buffer.concat(chunks));
+  return Buffer.concat(chunks);
 }
 
-export async function fetchSourceText(
+export type FetchSourceOptions = {
+  fetcher?: ChileLegalFetch;
+  accept?: string;
+  timeoutMs?: number;
+  maxBytes?: number;
+  signal?: AbortSignal;
+  /** Sent as a JSON POST body; without it the request is a GET. */
+  jsonBody?: unknown;
+};
+
+async function fetchSourceBody(
   source: ChileLegalSourceName,
   url: string,
-  options: {
-    fetcher?: ChileLegalFetch;
-    accept?: string;
-    timeoutMs?: number;
-    maxBytes?: number;
-    signal?: AbortSignal;
-  } = {},
-): Promise<string> {
+  options: FetchSourceOptions,
+): Promise<Uint8Array> {
   const fetcher = options.fetcher ?? defaultFetch;
   const timeout = AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
   const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
+  const headers: Record<string, string> = { Accept: options.accept ?? "application/json" };
+  const init: RequestInit = { method: "GET", headers, signal };
+  if (options.jsonBody !== undefined) {
+    init.method = "POST";
+    headers["Content-Type"] = "application/json";
+    init.body = JSON.stringify(options.jsonBody);
+  }
   let response: Response;
   try {
-    response = await fetcher(url, {
-      method: "GET",
-      headers: { Accept: options.accept ?? "application/json" },
-      signal,
-    });
+    response = await fetcher(url, init);
   } catch (error) {
     if (options.signal?.aborted) throw error;
     if (timeout.aborted) {
@@ -144,10 +155,28 @@ export async function fetchSourceText(
   }
 }
 
+export async function fetchSourceText(
+  source: ChileLegalSourceName,
+  url: string,
+  options: FetchSourceOptions = {},
+): Promise<string> {
+  return new TextDecoder("utf-8").decode(await fetchSourceBody(source, url, options));
+}
+
+/** A binary response, such as a decision's PDF, as its own ArrayBuffer. */
+export async function fetchSourceBytes(
+  source: ChileLegalSourceName,
+  url: string,
+  options: FetchSourceOptions = {},
+): Promise<ArrayBuffer> {
+  const body = await fetchSourceBody(source, url, options);
+  return Uint8Array.from(body).buffer;
+}
+
 export async function fetchSourceJson(
   source: ChileLegalSourceName,
   url: string,
-  options: Parameters<typeof fetchSourceText>[2] = {},
+  options: FetchSourceOptions = {},
 ): Promise<unknown> {
   const text = await fetchSourceText(source, url, options);
   try {

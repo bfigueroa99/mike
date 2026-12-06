@@ -4,9 +4,11 @@
 // source again.
 //
 // Ids: `clnorma:<idNorma>` for a whole norm, `clnorma:<idNorma>:art:<key>`
-// for one of its articles, and `cltc:<rol>` for a Tribunal Constitucional
-// decision. An article key is the folded article name with spaces written as
-// underscores ("1545", "2_bis").
+// for one of its articles, `cltc:<rol>` for a Tribunal Constitucional
+// decision, `cltta:<RIT>` for a Tribunal Tributario y Aduanero decision and
+// `clamb:<id>` for a Tribunal Ambiental decision (the search's id: a rol
+// repeats from one environmental court to the next). An article key is the
+// folded article name with spaces written as underscores ("1545", "2_bis").
 
 import type { ExternalSource, SourceDocumentMetadata } from "../sourceDocuments";
 import { leychileUrl, getChileanNormSummary, type ChileNormSummary } from "./bcn";
@@ -20,13 +22,22 @@ import {
   type ChileNormText,
 } from "./leychile";
 import { TC_SEARCH_PAGE, fetchTcDecision, tcRolNumber, type TcDecision } from "./tc";
+import { fetchTtaDecision, ttaRit, type TtaDecision } from "./tta";
+import { environmentalDecisionId, fetchEnvironmentalDecision, type EnvironmentalDecision } from "./ambiental";
+import type { DecisionPdfOptions } from "./decisionPdf";
 
 export const CHILE_NORM_ID_PREFIX = "clnorma:";
 export const CHILE_TC_ID_PREFIX = "cltc:";
+export const CHILE_TTA_ID_PREFIX = "cltta:";
+export const CHILE_ENVIRONMENTAL_ID_PREFIX = "clamb:";
+
+const ID_PREFIXES = [CHILE_NORM_ID_PREFIX, CHILE_TC_ID_PREFIX, CHILE_TTA_ID_PREFIX, CHILE_ENVIRONMENTAL_ID_PREFIX];
 
 export type ChileSourceId =
   | { kind: "norm"; idNorma: number; article: string | null }
-  | { kind: "tc"; rol: string };
+  | { kind: "tc"; rol: string }
+  | { kind: "tta"; rit: string }
+  | { kind: "environmental"; id: string };
 
 const ARTICLE_KEY = /^[a-z0-9]+(?: [a-z0-9]+){0,3}$/;
 
@@ -47,8 +58,16 @@ export function chileTcDocumentId(rol: string): string {
   return `${CHILE_TC_ID_PREFIX}${rol}`;
 }
 
+export function chileTtaDocumentId(rit: string): string {
+  return `${CHILE_TTA_ID_PREFIX}${rit}`;
+}
+
+export function chileEnvironmentalDocumentId(id: string): string {
+  return `${CHILE_ENVIRONMENTAL_ID_PREFIX}${id}`;
+}
+
 export function isChileSourceDocumentId(documentId: string): boolean {
-  return documentId.startsWith(CHILE_NORM_ID_PREFIX) || documentId.startsWith(CHILE_TC_ID_PREFIX);
+  return ID_PREFIXES.some((prefix) => documentId.startsWith(prefix));
 }
 
 /** The source an id names, or null when it is not a well-formed Chilean source id. */
@@ -60,7 +79,17 @@ export function parseChileSourceId(documentId: string): ChileSourceId | null {
     return { kind: "norm", idNorma: Number(norm[1]), article };
   }
   const tc = documentId.match(/^cltc:([1-9]\d{0,5})$/);
-  return tc ? { kind: "tc", rol: tc[1] } : null;
+  if (tc) return { kind: "tc", rol: tc[1] };
+  if (documentId.startsWith(CHILE_TTA_ID_PREFIX)) {
+    const value = documentId.slice(CHILE_TTA_ID_PREFIX.length);
+    // Only the canonical spelling: one decision, one id.
+    return ttaRit(value) === value ? { kind: "tta", rit: value } : null;
+  }
+  if (documentId.startsWith(CHILE_ENVIRONMENTAL_ID_PREFIX)) {
+    const value = documentId.slice(CHILE_ENVIRONMENTAL_ID_PREFIX.length);
+    return environmentalDecisionId(value) === value ? { kind: "environmental", id: value } : null;
+  }
+  return null;
 }
 
 function normName(norm: ChileNormText, summary: ChileNormSummary | null): string {
@@ -134,6 +163,50 @@ export function chileTcSource(decision: TcDecision): ExternalSource {
   };
 }
 
+/** A Tribunal Tributario y Aduanero decision as a citable source. */
+export function chileTtaSource(decision: TtaDecision): ExternalSource {
+  const documentId = chileTtaDocumentId(decision.rit);
+  const title = `Tribunal Tributario y Aduanero, RIT ${decision.rit}`;
+  const metadata: SourceDocumentMetadata[] = [];
+  if (decision.court) metadata.push({ label: "Court", value: decision.court });
+  if (decision.date) metadata.push({ label: "Date", value: decision.date, format: "date" });
+  if (decision.agency) metadata.push({ label: "Agency", value: decision.agency });
+  if (decision.procedure) metadata.push({ label: "Proceeding", value: decision.procedure });
+  metadata.push({ label: "Source", value: "Tribunales Tributarios y Aduaneros" });
+  return {
+    text: decision.text,
+    document: {
+      document_id: documentId,
+      title,
+      type: "case",
+      metadata,
+      actions: [{ type: "link", url: decision.url }],
+      subdocuments: [{ document_id: `${documentId}:text`, title, type: "html" }],
+    },
+  };
+}
+
+/** A Tribunal Ambiental decision as a citable source. */
+export function chileEnvironmentalSource(decision: EnvironmentalDecision): ExternalSource {
+  const documentId = chileEnvironmentalDocumentId(decision.id);
+  const title = `${decision.courtName}, Rol N° ${decision.rol}`;
+  const metadata: SourceDocumentMetadata[] = [];
+  if (decision.date) metadata.push({ label: "Date", value: decision.date, format: "date" });
+  if (decision.project) metadata.push({ label: "Project", value: decision.project });
+  metadata.push({ label: "Source", value: "Tribunales Ambientales" });
+  return {
+    text: decision.text,
+    document: {
+      document_id: documentId,
+      title,
+      type: "case",
+      metadata,
+      actions: [{ type: "link", url: decision.url }],
+      subdocuments: [{ document_id: `${documentId}:text`, title, type: "html" }],
+    },
+  };
+}
+
 /** BCN's record of the norm, when it answers; the text alone is still a source. */
 async function normSummaryOrNull(
   idNorma: number,
@@ -162,12 +235,20 @@ export async function fetchChileanNorm(
 /**
  * Reads the source an id names again, as the panel needs it. Null when the
  * source no longer has it (an article that was renumbered, a rol the TC does
- * not serve). Source failures are thrown as ChileLegalSourceError.
+ * not serve, a case whose decision the court no longer lists). Source failures are thrown as ChileLegalSourceError.
  */
 export async function fetchChileSource(
   id: ChileSourceId,
-  options: { fetcher?: ChileLegalFetch; signal?: AbortSignal } = {},
+  options: DecisionPdfOptions = {},
 ): Promise<ExternalSource | null> {
+  if (id.kind === "tta") {
+    const decision = await fetchTtaDecision(id.rit, options);
+    return decision ? chileTtaSource(decision) : null;
+  }
+  if (id.kind === "environmental") {
+    const decision = await fetchEnvironmentalDecision(id.id, options);
+    return decision ? chileEnvironmentalSource(decision) : null;
+  }
   if (id.kind === "tc") {
     const rol = tcRolNumber(id.rol);
     const decision = rol ? await fetchTcDecision(rol, options) : null;

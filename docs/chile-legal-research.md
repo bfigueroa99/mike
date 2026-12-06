@@ -1,8 +1,9 @@
 # Chilean law
 
 Mike can search and read Chilean legislation and decisions of the Tribunal
-Constitucional, and cite them in assistant answers like attached documents. It
-also adapts its answers when the user's jurisdiction is Chile.
+Constitucional, the Tribunales Tributarios y Aduaneros and the Tribunales
+Ambientales, and cite them in assistant answers like attached documents. It
+also adapts its answers when the work is Chilean.
 
 ## Chilean legal context
 
@@ -69,7 +70,7 @@ on or off for that workspace and **Manage** explains what it reads and offers
 workspace (see [Connectors](connectors.md#workspace-availability)); the switch
 is stored in `user_chile_legal_connections`.
 
-While the workspace has it on, assistant and project chats get four tools:
+While the workspace has it on, assistant and project chats get six tools:
 
 | Tool | Source | What it does |
 | --- | --- | --- |
@@ -77,16 +78,21 @@ While the workspace has it on, assistant and project chats get four tools:
 | `chile_read_legislation` | Ley Chile (BCN) | Reads a norm's consolidated text in force, or one article of it |
 | `chile_search_tc_decisions` | Tribunal Constitucional | Finds decisions by words, with their rol, kind of proceeding and matching paragraphs |
 | `chile_read_tc_decision` | Tribunal Constitucional | Reads a decision by its rol |
+| `chile_search_court_decisions` | Tribunales Tributarios y Aduaneros, Tribunales Ambientales | Finds decisions of the court chosen (`tributario_aduanero` or `ambiental`) by words, with the court's own descriptors and summary |
+| `chile_read_court_decision` | Tribunales Tributarios y Aduaneros, Tribunales Ambientales | Reads a decision: a tax or customs one by its RIT, an environmental one by the search's id |
 
 Tabular review and the Word add-in do not offer them. Subagents of a chat that
 has them get them too.
 
 A norm, article or decision the assistant reads becomes a source of that answer
-(`clnorma:<idNorma>`, `clnorma:<idNorma>:art:<article>`, `cltc:<rol>`). It is
+(`clnorma:<idNorma>`, `clnorma:<idNorma>:art:<article>`, `cltc:<rol>`,
+`cltta:<RIT>`, `clamb:<id>`). It is
 cited with quotes that must occur verbatim in the text read
 (`quote_verification: "exact"`), and the source panel reads the same text again
 from the official source (`sourceDocuments.chile.ts`). Nothing from the sources
-is stored with the chat.
+is stored with the chat. A result carries the first 60,000 characters of the
+text; the whole text is the source, and the assistant is told to read the rest
+with `read_document` before relying on it.
 
 Calls appear in the chat as connector calls ("Chilean law: Read legislation").
 Text returned by the sources is fenced as untrusted content, like web pages and
@@ -106,24 +112,54 @@ Only official sources whose terms allow automated access are used:
   Chile should expect searches to work and reads to fail.
 - **Tribunal Constitucional** (`buscador-backend.tcchile.cl`): the anonymous
   public search the TC's own search page uses. Reserved decisions are skipped.
+- **Tribunales Tributarios y Aduaneros** (`ojv.tta.cl/api/sentencias`): the
+  anonymous API behind the TTA's own case-law search. A search lists cases with
+  their RIT and the court's descriptors and summary, a case's documents list its
+  judgment, and the judgment is a PDF. Only the tribunal's own judgment is
+  read; appeals in the case file are not. Its search matches a phrase as
+  written against upper-case text, so the query is upper-cased (accents kept).
+  `ojv.tta.cl` publishes no `robots.txt`, and `www.tta.cl`'s allows every
+  agent.
+- **Tribunales Ambientales** (`www.buscadorambiental.cl/buscador-api`): the
+  three environmental courts' joint case-law search. It also lists the Corte
+  Suprema's and the Cortes de Apelaciones' rulings on their cases; the search
+  is restricted to the three courts, and only a record whose PDF is the court's
+  own judgment ("S2TA Rol N° R-484-2024") is listed or read. The site
+  publishes no `robots.txt`.
+
+Decision PDFs are parsed in the isolated extraction process, like uploaded PDFs
+(`lib/extraction/isolated.ts`), into the same text `read_document` gives the
+model; a scanned PDF is reported as unreadable rather than read as blank. The
+last sixteen texts (up to 600,000 characters each) are kept for 30 minutes, so
+reading the rest of a decision or opening it in the panel does not download and
+parse it again.
 
 Not included:
 
 - **Poder Judicial** (Corte Suprema and Cortes de Apelaciones): its search bans
   automated clients. A deployment that needs this case law can add an MCP
-  connector from a provider with a licence to it.
+  connector from a provider with a licence to it. Their rulings listed by the
+  environmental courts' search are left out too.
 - **Contraloría General de la República** (dictámenes): its `robots.txt`
   disallows every path.
+- **Tribunal de Defensa de la Libre Competencia**: its decisions are PDFs under
+  a path its `robots.txt` disallows.
+- **Other special courts** (Tribunal Calificador de Elecciones, Tribunal de
+  Contratación Pública, Tribunal de Propiedad Industrial, and the environmental
+  courts' own case-management systems): they need a session or login, refuse
+  automated clients, or fail to serve their documents.
 
 All requests go through `guardedFetch` (the SSRF guard), with a 20-second
-timeout (30 for Ley Chile) and an 8 MiB response cap. A source that answers
+timeout (30 for Ley Chile and for decision PDFs) and an 8 MiB response cap
+(16 MiB for a decision PDF). A source that answers
 429 tells the assistant to stop calling it for that answer.
 
 ## Code
 
 - `backend/src/lib/chileLegal/`: the source clients (`bcn.ts`, `leychile.ts`,
-  `tc.ts`), shared HTTP handling (`http.ts`) and the citable documents
-  (`documents.ts`). The facade is `index.ts`.
+  `tc.ts`, `tta.ts`, `ambiental.ts`), decision PDFs (`decisionPdf.ts`), shared
+  HTTP handling (`http.ts`) and the citable documents (`documents.ts`). The
+  facade is `index.ts`.
 - `backend/src/lib/chileLegalConnections.ts`: the per-workspace switch.
 - `backend/src/modules/chat/engine/tools/chileLegalTools.ts`: tool schemas,
   system prompt and executor; dispatched from `toolDispatcher.ts`, offered by
@@ -149,6 +185,11 @@ migration runs the connector reads as not added.
   connections. It keeps every part's text in document order whatever the
   nesting, so an unexpected structure degrades to a whole-norm read rather than
   failing, but article lookup should be checked against live XML from Chile.
-- The TC's search backend is not a documented API; if it changes shape the
-  tools report the source as unavailable.
+- The TC's, the TTA's and the environmental courts' search backends are not
+  documented APIs; if one changes shape the tools report the source as
+  unavailable.
+- The TTA search finds a phrase, not separate words: "GASTOS RECHAZADOS" finds
+  cases that "RENTA IVA" does not.
+- A tax, customs or environmental decision may have been appealed. The tools
+  do not say what became of it, and the assistant is told to say so.
 - Interface text is in English, like the rest of Mike.
