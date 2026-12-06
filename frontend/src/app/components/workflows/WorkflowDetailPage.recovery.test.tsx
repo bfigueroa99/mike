@@ -29,11 +29,12 @@ vi.mock("@/app/contexts/AuthContext", () => ({
     useAuth: () => ({ user: { id: "user-1", email: "user@example.com" } }),
 }));
 
-vi.mock("@/app/contexts/UserProfileContext", () => ({
-    useUserProfile: () => ({
+vi.mock("@/app/contexts/UserProfileContext", () => {
+    const useUserProfile = () => ({
         profile: { displayName: "User", practiceAreas: [] },
-    }),
-}));
+    });
+    return { useUserProfile, useOptionalUserProfile: useUserProfile };
+});
 
 // The real editor is Tiptap behind a dynamic import; this stub is the same
 // contract (a controlled value with an onChange).

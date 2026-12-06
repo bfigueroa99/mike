@@ -8,7 +8,8 @@ import { notifyError } from "@/app/lib/userFacingError";
 import { useDocumentWorkspace } from "@/app/contexts/WorkspaceContext";
 import { FORMAT_OPTIONS } from "../tabular/columnFormat";
 import { TAG_COLORS } from "../tabular/pillUtils";
-import { getPresetConfig, PROMPT_PRESETS } from "../tabular/columnPresets";
+import { columnPresetsFor, getPresetConfig } from "../tabular/columnPresets";
+import { useOptionalUserProfile } from "@/app/contexts/UserProfileContext";
 import { Modal } from "../modals/Modal";
 import { ModalSelect } from "../modals/ModalSelect";
 import { ModalTextarea } from "../modals/ModalTextarea";
@@ -34,6 +35,7 @@ export function WFEditColumnModal({ column, onClose, onSave, onDelete }: Props) 
     const formId = "workflow-edit-column-modal-form";
     // Drafted by the tabular model of the workspace the column belongs to.
     const workspace = useDocumentWorkspace();
+    const presets = columnPresetsFor(useOptionalUserProfile()?.profile?.jurisdiction);
     const [draft, setDraft] = useState<ColumnDraft>({
         name: column.name,
         prompt: column.prompt,
@@ -191,7 +193,7 @@ export function WFEditColumnModal({ column, onClose, onSave, onDelete }: Props) 
                                         >
                                             No Preset
                                         </button>
-                                        {PROMPT_PRESETS.map((preset) => (
+                                        {presets.map((preset) => (
                                             <button
                                                 key={preset.name}
                                                 type="button"

@@ -354,6 +354,31 @@ describe("the playbook.review job", () => {
     });
   });
 
+  it("reads a playbook marked for Chile under Chilean law", async () => {
+    const { db, tables } = database([book()]);
+    const chilean = runRow();
+    (chilean.content_json as Row).jurisdictions = ["Chile"];
+    tables.playbook_runs.push(chilean);
+
+    await handlePlaybookReview(db, job("playbook.review", reviewPayload));
+
+    const systemPrompt = completeText.mock.lastCall?.[0].systemPrompt as string;
+    expect(systemPrompt).toContain("Apply only the supplied playbook");
+    expect(systemPrompt).toContain("This playbook is marked for Chile");
+    expect(systemPrompt).toContain("CHILEAN COURTS AND JURISDICTION");
+  });
+
+  it("keeps the plain review prompt for a playbook not marked for Chile", async () => {
+    const { db, tables } = database([book()]);
+    tables.playbook_runs.push(runRow());
+
+    await handlePlaybookReview(db, job("playbook.review", reviewPayload));
+
+    expect(completeText.mock.lastCall?.[0].systemPrompt).not.toContain(
+      "CHILEAN LEGAL CONTEXT",
+    );
+  });
+
   it("records the completed review in the audit log with its outcome counts", async () => {
     const { db, tables } = database([book()]);
     tables.playbook_runs.push(runRow({ document_id: "doc-1" }));

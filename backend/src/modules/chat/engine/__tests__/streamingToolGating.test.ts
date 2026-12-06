@@ -237,6 +237,54 @@ describe("runLLMStream document-mutation gating", () => {
   });
 });
 
+describe("runLLMStream Chilean law gating", () => {
+  const CHILE_TOOLS = [
+    "chile_search_legislation",
+    "chile_read_legislation",
+    "chile_search_tc_decisions",
+    "chile_read_tc_decision",
+    "chile_search_court_decisions",
+    "chile_read_court_decision",
+  ];
+
+  it("neither offers nor runs the tools unless the surface turns them on", async () => {
+    let toolResults: { tool_use_id: string; content: string }[] | undefined;
+    streamChatWithTools.mockImplementation(async (params: { runTools?: RunToolsFn }) => {
+      toolResults = await params.runTools?.([
+        { id: "call-a", name: "chile_read_legislation", input: { id_norma: 172986 } },
+        { id: "call-b", name: "read_document", input: { doc_id: "doc-0" } },
+      ]);
+      return { fullText: "" };
+    });
+
+    await runLLMStream(baseParams());
+
+    const params = streamChatWithTools.mock.calls[0]![0];
+    for (const name of CHILE_TOOLS) expect(advertisedToolNames()).not.toContain(name);
+    expect(params.systemPrompt).not.toContain("CHILEAN LAW RESEARCH");
+    expect(runToolCalls.mock.calls[0]![0].map((call) => call.function.name)).toEqual(["read_document"]);
+    expect(toolResults?.[0]).toEqual({
+      tool_use_id: "call-a",
+      content: JSON.stringify({ error: "Tool 'chile_read_legislation' is not available." }),
+    });
+  });
+
+  it("offers and dispatches them when the workspace has the connector on", async () => {
+    streamChatWithTools.mockImplementation(async (params: { runTools?: RunToolsFn }) => {
+      await params.runTools?.([
+        { id: "call-a", name: "chile_search_tc_decisions", input: { query: "propiedad" } },
+      ]);
+      return { fullText: "" };
+    });
+
+    await runLLMStream({ ...baseParams(), includeChileLegalTools: true });
+
+    for (const name of CHILE_TOOLS) expect(advertisedToolNames()).toContain(name);
+    expect(streamChatWithTools.mock.calls[0]![0].systemPrompt).toContain("CHILEAN LAW RESEARCH");
+    expect(runToolCalls.mock.calls[0]![0].map((call) => call.function.name)).toEqual(["chile_search_tc_decisions"]);
+  });
+});
+
 it.each([
   { match_count: 2, next_offset: null },
   { error_code: "internal_error", error: "Document search could not be completed. Try again." },

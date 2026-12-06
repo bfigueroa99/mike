@@ -90,6 +90,9 @@ import {
     courtListenerConnectorStatus,
     setCourtListenerEnabled,
     setCourtListenerToken,
+    chileLegalConnectorStatus,
+    removeChileLegalConnector,
+    setChileLegalEnabled,
 } from "./user.service";
 import {
     deletePrivateMemories,
@@ -1453,6 +1456,57 @@ userRouter.delete(
         if (!owner) return;
         res.json(
             await setCourtListenerToken(createServerSupabase(), owner, null),
+        );
+    }),
+);
+
+// ---------------------------------------------------------------------------
+// Chilean law: a switch per workspace, no token. PATCH adds the connector
+// (or flips its switch); DELETE removes it, back to Discover.
+// ---------------------------------------------------------------------------
+
+// GET /user/integrations/chile-legal
+userRouter.get(
+    "/integrations/chile-legal",
+    requireAuth,
+    asyncRoute(async (req, res) => {
+        const owner = await connectorOwner(req, res);
+        if (!owner) return;
+        res.json(
+            await chileLegalConnectorStatus(createServerSupabase(), owner),
+        );
+    }),
+);
+
+// PATCH /user/integrations/chile-legal — { enabled }
+userRouter.patch(
+    "/integrations/chile-legal",
+    requireAuth,
+    asyncRoute(async (req, res) => {
+        const parsed = readBooleanBodyField(req.body, "enabled");
+        if (!parsed.ok)
+            return void res.status(400).json({ detail: parsed.detail });
+        const owner = await connectorOwner(req, res);
+        if (!owner) return;
+        res.json(
+            await setChileLegalEnabled(
+                createServerSupabase(),
+                owner,
+                parsed.value,
+            ),
+        );
+    }),
+);
+
+// DELETE /user/integrations/chile-legal
+userRouter.delete(
+    "/integrations/chile-legal",
+    requireAuth,
+    asyncRoute(async (req, res) => {
+        const owner = await connectorOwner(req, res);
+        if (!owner) return;
+        res.json(
+            await removeChileLegalConnector(createServerSupabase(), owner),
         );
     }),
 );

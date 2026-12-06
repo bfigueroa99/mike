@@ -1,0 +1,211 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import {
+  ChileLegalSourceError,
+  fetchChileanNormText,
+  fetchTcDecision,
+  findArticle,
+  normPlainText,
+  parseLeyChileXml,
+  searchChileanNorms,
+  searchTcDecisions,
+  tcRolNumber,
+  wellKnownNormsFor,
+  type ChileLegalFetch,
+} from "..";
+import { bcnTextQuery, buildNormSearchQuery, normNumber } from "../bcn";
+import { fetchSourceText } from "../http";
+import { articleKey } from "../leychile";
+
+const fixture = (name: string) =>
+  readFileSync(join(__dirname, "fixtures", name), "utf8");
+
+function fakeFetch(routes: Array<[RegExp, () => Response]>) {
+  const calls: string[] = [];
+  const fetcher: ChileLegalFetch = vi.fn(async (url: string) => {
+    calls.push(url);
+    const route = routes.find(([pattern]) => pattern.test(url));
+    if (!route) throw new Error(`unexpected request ${url}`);
+    return route[1]();
+  });
+  return { fetcher, calls };
+}
+
+const json = (body: string, status = 200) =>
+  new Response(body, { status, headers: { "content-type": "application/json" } });
+
+describe("BCN legislation search", () => {
+  it("quotes each search word and folds accents into an alternative", () => {
+    expect(bcnTextQuery("Protección de los consumidores")).toBe(
+      '("protección" OR "proteccion") AND "consumidores"',
+    );
+  });
+
+  it("drops everything that could leave the quoted term", () => {
+    const text = bcnTextQuery(`x' } ; DROP "graph" <http://evil> consumidor`);
+    expect(text).toBe('"drop" AND "graph" AND "http" AND "evil" AND "consumidor"');
+    const sparql = buildNormSearchQuery({ query: `a'b"c}{ consumidor`, number: `1'9}4` });
+    expect(sparql).toContain(`bif:contains '"consumidor"'`);
+    expect(sparql).toContain('FILTER(STR(?num) = "194")');
+    expect(sparql).not.toMatch(/[}{]\s*;/);
+  });
+
+  it("normalizes a norm number and refuses an empty search", () => {
+    expect(normNumber("N° 19.496")).toBe("19496");
+    expect(normNumber("sin número")).toBeNull();
+    expect(buildNormSearchQuery({ query: "de la" })).toBeNull();
+  });
+
+  it("narrows by type with a fixed URI prefix", () => {
+    expect(buildNormSearchQuery({ number: 19496, type: "ley" })).toContain(
+      'STRSTARTS(STR(?s), "http://datos.bcn.cl/recurso/cl/ley/")',
+    );
+  });
+
+  it("deduplicates norms, drops unusable rows and ranks an exact title first", async () => {
+    const { fetcher, calls } = fakeFetch([[/datos\.bcn\.cl\/sparql/, () => json(fixture("bcn-search.json"))]]);
+    const norms = await searchChileanNorms({ query: "codigo penal", type: "codigo" }, { fetcher });
+    expect(calls[0]).toMatch(/^https:\/\/datos\.bcn\.cl\/sparql\?query=/);
+    expect(norms.map((norm) => norm.idNorma)).toEqual([1984, 220055]);
+    expect(norms[0]).toMatchObject({
+      title: "CODIGO PENAL",
+      label: null,
+      type: "Código",
+      publishDate: "1874-11-12",
+      url: "https://www.bcn.cl/leychile/navegar?idNorma=1984",
+    });
+    expect(norms[1]).toMatchObject({ label: "Ley 19927", type: "Ley", number: "19927" });
+  });
+
+  it("puts a named code first, labelled with its common name", async () => {
+    const { fetcher, calls } = fakeFetch([[/datos\.bcn\.cl\/sparql/, () => json(fixture("bcn-search.json"))]]);
+    const norms = await searchChileanNorms({ query: "Código Penal" }, { fetcher });
+    expect(norms[0]).toMatchObject({ idNorma: 1984, label: "Código Penal" });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("recognizes the common names of the codes", () => {
+    expect(wellKnownNormsFor("código civil").map((norm) => norm.idNorma)).toEqual([172986]);
+    expect(wellKnownNormsFor("artículo 160 del Código del Trabajo").map((norm) => norm.idNorma)).toEqual([207436]);
+    expect(wellKnownNormsFor("CPC").map((norm) => norm.idNorma)).toEqual([22740]);
+    expect(wellKnownNormsFor("contrato de arriendo")).toEqual([]);
+  });
+});
+
+describe("Ley Chile norm text", () => {
+  const norm = parseLeyChileXml(fixture("leychile-norma.xml"), 172986);
+
+  it("reads the title, common names, version and parts in document order", () => {
+    expect(norm.title).toBe("FIJA TEXTO REFUNDIDO, COORDINADO Y SISTEMATIZADO DEL CODIGO CIVIL");
+    expect(norm.commonNames).toEqual(["CODIGO CIVIL"]);
+    expect(norm.versionDate).toBe("2024-03-01");
+    expect(norm.repealed).toBe(false);
+    expect(norm.parts.map((part) => [part.kind, part.name])).toEqual([
+      [null, null],
+      ["Título", null],
+      ["Artículo", "1"],
+      ["Artículo", "2"],
+      ["Artículo", "1545"],
+      ["Artículo", null],
+    ]);
+    expect(norm.parts[3].repealed).toBe(true);
+    expect(normPlainText(norm)).toContain("Texto de prueba & entidad.");
+  });
+
+  it("finds an article by its name or by its own heading", () => {
+    expect(findArticle(norm, "1545")[0].text).toMatch(/^Art\. 1545\. Todo contrato/);
+    expect(findArticle(norm, "artículo 1.545°")[0].name).toBe("1545");
+    expect(findArticle(norm, "2 bis")[0].text).toMatch(/^Artículo 2 bis/);
+    expect(findArticle(norm, "154")).toEqual([]);
+    expect(articleKey("Art. 1°")).toBe("1");
+  });
+
+  it("refuses a document that is not a norm", () => {
+    expect(() => parseLeyChileXml("<html><body>Error</body></html>", 1)).toThrow(ChileLegalSourceError);
+  });
+
+  it("reports a refusal without passing on the source's own page", async () => {
+    const { fetcher } = fakeFetch([[/leychile\.cl/, () => new Response("<html>CloudFront secret page</html>", { status: 401 })]]);
+    const error = await fetchChileanNormText(172986, { fetcher }).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(ChileLegalSourceError);
+    expect(error).toMatchObject({ source: "Ley Chile", failure: "unavailable" });
+    expect((error as Error).message).not.toContain("CloudFront");
+  });
+
+  it("reports rate limiting and a missing norm id distinctly", async () => {
+    const { fetcher } = fakeFetch([[/leychile\.cl/, () => new Response("", { status: 429 })]]);
+    await expect(fetchChileanNormText(1, { fetcher })).rejects.toMatchObject({ failure: "rate_limited" });
+    await expect(fetchChileanNormText(0, { fetcher })).rejects.toMatchObject({ failure: "not_found" });
+  });
+
+  it("refuses a response larger than the cap", async () => {
+    const { fetcher } = fakeFetch([[/leychile\.cl/, () => new Response("x".repeat(64), { status: 200 })]]);
+    await expect(
+      fetchSourceText("Ley Chile", "https://www.leychile.cl/x", { fetcher, maxBytes: 16 }),
+    ).rejects.toMatchObject({ failure: "bad_response" });
+  });
+});
+
+describe("Tribunal Constitucional decisions", () => {
+  it("parses a rol from its usual spellings", () => {
+    expect(tcRolNumber("Rol N° 14.217-2023")).toBe("14217");
+    expect(tcRolNumber("14217")).toBe("14217");
+    expect(tcRolNumber(" 943 ")).toBe("943");
+    expect(tcRolNumber("sin rol")).toBeNull();
+  });
+
+  it("keeps the rol, proceeding and matching paragraphs, and skips reserved decisions", async () => {
+    const { fetcher, calls } = fakeFetch([[/extended\/sentencias/, () => json(fixture("tc-search.json"))]]);
+    const result = await searchTcDecisions({ query: "libertad de expresión" }, { fetcher });
+    const url = new URL(calls[0]);
+    expect(url.searchParams.get("page")).toBe("1");
+    expect(JSON.parse(url.searchParams.get("filter") ?? "{}")).toMatchObject({ search: "libertad de expresión", folio: "" });
+    expect(result.total).toBe(4607);
+    expect(result.hits.map((hit) => hit.rol)).toEqual(["14217", "14860"]);
+    expect(result.hits[0].proceeding).toBe("Inaplicabilidad de Precepto Legal (Art. 93 N° 6 - STC)");
+    expect(result.hits[0].snippets.length).toBeGreaterThan(0);
+    expect(result.hits[0].snippets[0]).not.toContain("\n");
+    expect(result.hits[0]).not.toHaveProperty("content");
+  });
+
+  it("reads a decision by rol with its date and chamber", async () => {
+    const { fetcher, calls } = fakeFetch([
+      [/sentenciaByID/, () => json(fixture("tc-decision.json"))],
+      [/ficha\/14217$/, () => json(fixture("tc-record.json"))],
+    ]);
+    const decision = await fetchTcDecision("14.217-2023", { fetcher });
+    expect(JSON.parse(new URL(calls.find((call) => call.includes("sentenciaByID")) ?? "").searchParams.get("filter") ?? "{}")).toEqual({ id: 14217, search: "sentencia" });
+    expect(decision).toMatchObject({
+      rol: "14217",
+      date: "2024-07-31",
+      chamber: "Segunda Sala",
+      pageCount: 36,
+      fileName: "14217_STC_INA.pdf",
+    });
+    expect(decision?.text).toContain("TRIBUNAL CONSTITUCIONAL");
+  });
+
+  it("still returns the decision when its record cannot be read", async () => {
+    const { fetcher } = fakeFetch([
+      [/sentenciaByID/, () => json(fixture("tc-decision.json"))],
+      [/ficha\//, () => new Response("", { status: 500 })],
+    ]);
+    const decision = await fetchTcDecision(14217, { fetcher });
+    expect(decision).toMatchObject({ rol: "14217", date: null, chamber: null });
+  });
+
+  it("returns null for a rol the TC does not have", async () => {
+    const { fetcher } = fakeFetch([
+      [/sentenciaByID/, () => json('{"data":{"count":0,"results":[]}}')],
+      [/ficha\//, () => json('{"data":null}')],
+    ]);
+    await expect(fetchTcDecision(1, { fetcher })).resolves.toBeNull();
+  });
+
+  it("refuses a search without words before calling the TC", async () => {
+    const { fetcher, calls } = fakeFetch([]);
+    await expect(searchTcDecisions({ query: " " }, { fetcher })).rejects.toMatchObject({ failure: "not_found" });
+    expect(calls).toEqual([]);
+  });
+});

@@ -34,9 +34,10 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/app/contexts/AuthContext", () => ({
     useAuth: () => ({ user: { id: "me", email: "me@firm.test" } }),
 }));
-vi.mock("@/app/contexts/UserProfileContext", () => ({
-    useUserProfile: () => ({ profile: { practiceAreas: [] } }),
-}));
+vi.mock("@/app/contexts/UserProfileContext", () => {
+    const useUserProfile = () => ({ profile: { practiceAreas: [] } });
+    return { useUserProfile, useOptionalUserProfile: useUserProfile };
+});
 vi.mock("@/app/hooks/useQueryParamTab", () => ({
     useQueryParamTab: () => ["prompt", vi.fn()],
 }));

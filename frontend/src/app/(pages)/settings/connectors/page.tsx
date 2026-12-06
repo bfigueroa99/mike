@@ -22,6 +22,12 @@ import {
   useCourtListenerConnector,
 } from "@/app/components/settings/CourtListenerConnector";
 import {
+  CHILE_LEGAL_NAME,
+  ChileLegalConnectorModal,
+  ChileLegalIcon,
+  useChileLegalConnector,
+} from "@/app/components/settings/ChileLegalConnector";
+import {
   McpConnectorForm,
   type McpConnectorFormDraft,
 } from "@/app/components/settings/McpConnectorForm";
@@ -486,6 +492,8 @@ function WorkspaceConnectors({
   const googleConnectors = [googleDrive, gmail, googleCalendar];
   const courtListener = useCourtListenerConnector(workspace);
   const [courtListenerOpen, setCourtListenerOpen] = useState(false);
+  const chileLegal = useChileLegalConnector(workspace);
+  const [chileLegalOpen, setChileLegalOpen] = useState(false);
   const drivePicker = useGoogleDrivePicker(workspace);
   const [selectedGoogleProvider, setSelectedGoogleProvider] =
     useState<GoogleConnectorProvider | null>(null);
@@ -702,7 +710,7 @@ function WorkspaceConnectors({
     });
   };
 
-  /** A change to a Google or CourtListener connector. */
+  /** A change to a Google, CourtListener or Chilean law connector. */
   const runNativeUpdate = async (busy: string, change: () => Promise<void>) => {
     await runConnectorAction({ type: "native-update" }, async () => {
       setBusyKey(busy);
@@ -1318,8 +1326,12 @@ function WorkspaceConnectors({
   // Discover only to move to Installed or vanish (a service the operator
   // switched off) a moment later.
   const initialLoading =
-    !connectorsLoaded || googleLoading || courtListener.loading;
+    !connectorsLoaded ||
+    googleLoading ||
+    courtListener.loading ||
+    chileLegal.loading;
   const discoverCourtListener = !courtListener.installed;
+  const discoverChileLegal = !chileLegal.installed;
   const googleAdding = googleConnectors.some(
     (connector) => connector.phase !== "idle",
   );
@@ -1400,6 +1412,20 @@ function WorkspaceConnectors({
               }
             />
           )}
+          {!initialLoading && chileLegal.installed && (
+            <ConnectorRow
+              name={CHILE_LEGAL_NAME}
+              icon={<ChileLegalIcon />}
+              enabled={chileLegal.enabled}
+              busy={chileLegal.busy || busyKey === "connector:chile-legal"}
+              onOpen={() => setChileLegalOpen(true)}
+              onEnabledChange={(enabled) =>
+                void runNativeUpdate("connector:chile-legal", () =>
+                  chileLegal.setEnabled(enabled),
+                )
+              }
+            />
+          )}
           {!initialLoading &&
             !loading &&
             connectors.map((connector) => {
@@ -1427,7 +1453,8 @@ function WorkspaceConnectors({
             !loading &&
             connectors.length === 0 &&
             installedGoogle.length === 0 &&
-            !courtListener.installed && (
+            !courtListener.installed &&
+            !chileLegal.installed && (
               <div className="@min-[32rem]:col-span-2">
                 <SettingsDescription>No connectors yet.</SettingsDescription>
               </div>
@@ -1443,6 +1470,7 @@ function WorkspaceConnectors({
         {!initialLoading &&
           discoverGoogle.length === 0 &&
           !discoverCourtListener &&
+          !discoverChileLegal &&
           discoverPresets.length === 0 && (
             <SettingsDescription>
               Every available connector is installed.
@@ -1499,6 +1527,30 @@ function WorkspaceConnectors({
               onCancel={() => setCourtListenerOpen(false)}
             />
           )}
+          {!initialLoading && discoverChileLegal && (
+            <DiscoverCard
+              name={CHILE_LEGAL_NAME}
+              icon={<ChileLegalIcon />}
+              adding={busyKey === "connector:chile-legal"}
+              authorizing={false}
+              loading={false}
+              disabled={busyKey !== null || googleAdding}
+              onAdd={() => {
+                if (chileLegal.loadFailed) {
+                  setAddErrorGuideUrl(null);
+                  setAddError(
+                    `Could not load ${CHILE_LEGAL_NAME}. Reload this page and try again.`,
+                  );
+                  return;
+                }
+                // Public sources, nothing to enter: adding turns it on.
+                void runNativeUpdate("connector:chile-legal", () =>
+                  chileLegal.setEnabled(true),
+                );
+              }}
+              onCancel={() => undefined}
+            />
+          )}
           {!initialLoading && discoverPresets.map((preset) => {
             const isAdding =
               busyKey === "create" &&
@@ -1532,6 +1584,18 @@ function WorkspaceConnectors({
         onClose={() => setCourtListenerOpen(false)}
         connector={courtListener}
         organizationName={organizationName}
+      />
+
+      <ChileLegalConnectorModal
+        open={chileLegalOpen}
+        onClose={() => setChileLegalOpen(false)}
+        connector={chileLegal}
+        onRemove={() =>
+          void runNativeUpdate("connector:chile-legal", async () => {
+            await chileLegal.remove();
+            setChileLegalOpen(false);
+          })
+        }
       />
 
       <NewCustomMcpModal

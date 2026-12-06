@@ -46,9 +46,10 @@ vi.mock("@/app/lib/mikeApi", () => ({
 vi.mock("@/app/contexts/AuthContext", () => ({
     useAuth: () => ({ user: { id: "me", email: "me@firm.test" } }),
 }));
-vi.mock("@/app/contexts/UserProfileContext", () => ({
-    useUserProfile: () => ({ profile: { apiKeys: {} }, apiKeysDegraded: false }),
-}));
+vi.mock("@/app/contexts/UserProfileContext", () => {
+    const useUserProfile = () => ({ profile: { apiKeys: {} }, apiKeysDegraded: false });
+    return { useUserProfile, useOptionalUserProfile: useUserProfile };
+});
 vi.mock("@/app/contexts/SidebarContext", () => ({
     useSidebar: () => ({ setSidebarOpen: vi.fn() }),
 }));

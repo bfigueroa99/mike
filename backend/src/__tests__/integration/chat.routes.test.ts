@@ -409,6 +409,7 @@ vi.mock("../../modules/chat/engine/index", async (importOriginal) => {
 vi.mock("../../modules/user/user.settings", () => ({
     getUserModelSettings: vi.fn(async () => ({
         legal_research_us: false,
+        legal_research_cl: false,
         web_search: DEFAULT_WEB_SEARCH_SETTINGS,
         title_model: "test-model",
         tabular_model: "test-model",
@@ -603,6 +604,7 @@ describe("POST /chat — streaming endpoint", () => {
     ] as const) {
       vi.mocked(userSettings.getUserModelSettings).mockResolvedValueOnce({
         legal_research_us: false,
+        legal_research_cl: false,
         web_search: DEFAULT_WEB_SEARCH_SETTINGS,
         title_model: null,
         memory_curator_model: null,
@@ -622,6 +624,38 @@ describe("POST /chat — streaming endpoint", () => {
       // in the system prompt must not disagree.
       expect(vi.mocked(chatLib.enrichWithPriorEvents).mock.calls.at(-1)![7], model).toBe(expected);
       expect(vi.mocked(chatLib.buildMessages).mock.calls.at(-1)![8], model).toBe(expected);
+    }
+  });
+
+  it("offers the Chilean law tools only when the workspace has the connector on", async () => {
+    const userSettings = await import("../../modules/user/user.settings.js");
+    runLLMStream.mockResolvedValue({
+      fullText: "hi",
+      events: [{ type: "content", text: "hi" }],
+      citations: [],
+    });
+    for (const enabled of [true, false]) {
+      vi.mocked(userSettings.getUserModelSettings).mockResolvedValueOnce({
+        legal_research_us: false,
+        legal_research_cl: enabled,
+        web_search: DEFAULT_WEB_SEARCH_SETTINGS,
+        title_model: null,
+        memory_curator_model: null,
+        subagent_model: null,
+        subagent_reasoning: null,
+        last_selected_reasoning_level: null,
+        tabular_model: null,
+        last_selected_chat_model: null,
+        api_keys: { gemini: "test-key" },
+      });
+      const res = await request(app)
+        .post("/chat")
+        .set("Authorization", "Bearer test")
+        .send(VALID_BODY);
+      expect(res.status).toBe(200);
+      expect(runLLMStream).toHaveBeenLastCalledWith(
+        expect.objectContaining({ includeChileLegalTools: enabled }),
+      );
     }
   });
 
@@ -741,6 +775,7 @@ describe("POST /chat — streaming endpoint", () => {
         const userSettings = await import("../../modules/user/user.settings.js");
         vi.mocked(userSettings.getUserModelSettings).mockResolvedValueOnce({
             legal_research_us: false,
+            legal_research_cl: false,
             web_search: DEFAULT_WEB_SEARCH_SETTINGS,
             title_model: null,
             memory_curator_model: null,
@@ -1308,6 +1343,7 @@ describe("POST /chat — streaming endpoint", () => {
         const userSettings = await import("../../modules/user/user.settings.js");
         vi.mocked(userSettings.getUserModelSettings).mockResolvedValueOnce({
             legal_research_us: false,
+            legal_research_cl: false,
             web_search: DEFAULT_WEB_SEARCH_SETTINGS,
             title_model: null,
             memory_curator_model: null,
@@ -2096,7 +2132,7 @@ describe("POST /chat — streaming endpoint", () => {
     );
     });
 
-    it("keeps CourtListener disabled for Word chats even when legal research is enabled", async () => {
+    it("keeps CourtListener and Chilean law disabled for Word chats even when they are on", async () => {
         const chatLib = await import("../../modules/chat/engine/index.js");
         const userSettings = await import("../../modules/user/user.settings.js");
         vi.mocked(userSettings.getUserModelSettings).mockResolvedValueOnce({
@@ -2108,6 +2144,7 @@ describe("POST /chat — streaming endpoint", () => {
             tabular_model: "test-model",
             last_selected_chat_model: null,
             legal_research_us: true,
+            legal_research_cl: true,
             web_search: DEFAULT_WEB_SEARCH_SETTINGS,
             api_keys: {
                 gemini: "test-key",
@@ -2133,8 +2170,11 @@ describe("POST /chat — streaming endpoint", () => {
         );
         const streamArgs = runLLMStream.mock.calls[0]?.[0] as {
             apiKeys?: { courtlistener?: string };
+            includeChileLegalTools?: boolean;
         };
         expect(streamArgs.apiKeys?.courtlistener).toBeUndefined();
+        // The Chilean law connector stays off in Word too.
+        expect(streamArgs.includeChileLegalTools).toBeFalsy();
     });
 });
 
@@ -2491,6 +2531,7 @@ async function seedResolvableModel() {
     const userSettings = await import("../../modules/user/user.settings.js");
     vi.mocked(userSettings.getUserModelSettings).mockResolvedValueOnce({
         legal_research_us: false,
+        legal_research_cl: false,
         web_search: DEFAULT_WEB_SEARCH_SETTINGS,
         title_model: null,
         memory_curator_model: null,

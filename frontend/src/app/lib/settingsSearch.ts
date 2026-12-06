@@ -266,8 +266,8 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
         tabId: "connectors",
         tab: "Connectors",
         title: "Discover connectors",
-        description: "Connect Google Drive, Gmail, Calendar, CourtListener, or a custom MCP server.",
-        keywords: ["google drive", "gmail", "google calendar", "calendar", "drive", "courtlistener", "court listener", "case law", "add connector", "custom connector", "mcp", "oauth", "connect google", "link account", "integration"],
+        description: "Connect Google Drive, Gmail, Calendar, CourtListener, Chilean law, or a custom MCP server.",
+        keywords: ["google drive", "gmail", "google calendar", "calendar", "drive", "courtlistener", "court listener", "case law", "chile", "chilean law", "ley chile", "bcn", "tribunal constitucional", "jurisprudencia", "legislación", "add connector", "custom connector", "mcp", "oauth", "connect google", "link account", "integration"],
         href: "/settings/connectors#discover-connectors-heading",
     },
 

@@ -1,6 +1,7 @@
 import { AppError } from "../../../lib/appError";
 import { reportError } from "../../../lib/observability/sentry";
 import { responseLanguageName } from "../../../lib/responseLanguages";
+import { buildJurisdictionGuidancePrompt } from "./jurisdictionGuidance";
 import { folderPathResolver } from "../../../lib/folderTree";
 import { deadlineMessage, type StreamStopReason } from "../../../lib/streamRuns";
 import crypto from "crypto";
@@ -144,6 +145,7 @@ export function buildUserPersonalisationPrompt(
   if (!profile) return "";
   return [
     buildUserProfileFactsPrompt(profile, nonce),
+    buildJurisdictionGuidancePrompt(profile.jurisdiction),
     buildResponseStylePrompt(profile.responseStyle),
     buildCustomInstructionsPrompt(profile.customInstructions, nonce),
   ]
@@ -1764,6 +1766,7 @@ export async function buildWorkflowStore(
         title: workflow.title,
         skill_md: workflow.prompt_md,
         listed: false,
+        jurisdictions: workflow.jurisdictions ?? [],
       });
     }
   } catch (catalogError) {
@@ -1788,10 +1791,16 @@ export async function buildWorkflowStore(
     id: string;
     title: string;
     prompt_md: string;
+    jurisdictions?: string[] | null;
   }>(db, { userId, userEmail, type: "assistant", workspace });
   for (const wf of workflows) {
     if (wf.prompt_md) {
-      store.set(wf.id, { title: wf.title, skill_md: wf.prompt_md, listed: true });
+      store.set(wf.id, {
+        title: wf.title,
+        skill_md: wf.prompt_md,
+        listed: true,
+        jurisdictions: wf.jurisdictions ?? [],
+      });
     }
   }
   const databaseWorkflowIds = [...store.entries()]

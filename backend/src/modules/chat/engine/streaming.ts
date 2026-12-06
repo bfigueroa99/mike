@@ -28,6 +28,11 @@ import type { StreamRunWriteOptions } from "../../../lib/streamRuns";
 import { buildUserMcpTools } from "../../../lib/mcpConnectors";
 import { buildGoogleDriveTools } from "../../../lib/integrations/googleDrive";
 import { COURTLISTENER_TOOLS } from "./tools/courtlistenerTools";
+import {
+  CHILE_LEGAL_SYSTEM_PROMPT,
+  CHILE_LEGAL_TOOLS,
+  isChileLegalTool,
+} from "./tools/chileLegalTools";
 import { createProviderWebSearchTracker } from "./tools/providerWebSearch";
 import {
   MIKE_WEB_SEARCH_SYSTEM_PROMPT,
@@ -334,6 +339,11 @@ export async function runLLMStream(params: {
   onActivity?: () => void;
   extraTools?: unknown[];
   includeResearchTools?: boolean;
+  /**
+   * The workspace has the Chilean law connector on (Settings > Connectors).
+   * Off unless the surface asks: its tools are neither offered nor run.
+   */
+  includeChileLegalTools?: boolean;
   /** How this turn may search the web; null or omitted means it may not. */
   webSearch?: WebSearchPlan | null;
   /** Expose ask_inputs only to clients that can render and answer it. */
@@ -436,6 +446,7 @@ export async function runLLMStream(params: {
     write: unsafeWrite,
     extraTools,
     includeResearchTools = true,
+    includeChileLegalTools = false,
     webSearch = null,
     includeAskInputs = true,
     connectorApprovals = false,
@@ -465,6 +476,7 @@ export async function runLLMStream(params: {
       : unsafeWrite(sanitizeAssistantSseChunk(chunk));
   const isSubagent = subagentRun !== undefined;
   const researchTools = includeResearchTools ? COURTLISTENER_TOOLS : [];
+  const chileLegalTools = includeChileLegalTools ? CHILE_LEGAL_TOOLS : [];
   // The person's own connections for the workspace this conversation is in.
   const connectorTools =
     subagentRun?.connectorTools ??
@@ -494,6 +506,7 @@ export async function runLLMStream(params: {
     citesTableCells ? CITE_TABLE_CELLS_TOOL : CITE_DOCUMENTS_TOOL,
     ...conversationTools,
     ...researchTools,
+    ...chileLegalTools,
     ...WORKFLOW_TOOLS,
     ...PLAYBOOK_TOOLS,
     ...webTools,
@@ -554,6 +567,7 @@ export async function runLLMStream(params: {
             : MIKE_WEB_SEARCH_SYSTEM_PROMPT,
         ]
       : []),
+    ...(includeChileLegalTools ? [CHILE_LEGAL_SYSTEM_PROMPT] : []),
     ...(subagentRuns ? [delegateSystemPrompt(subagentDefaults)] : []),
   ].join("\n\n");
   const chatMessages: LlmMessage[] = rawMsgs
@@ -766,6 +780,7 @@ export async function runLLMStream(params: {
         nonce,
         webSearch,
         includeResearchTools,
+        includeChileLegalTools,
         citationSources,
         onActivity: params.onActivity,
         write: () => {},
@@ -1055,6 +1070,7 @@ export async function runLLMStream(params: {
         const permittedCalls = calls.filter(
           (c) =>
             (allowDocumentMutation || !isDocumentMutatingTool(c.name)) &&
+            (includeChileLegalTools || !isChileLegalTool(c.name)) &&
             (!isSubagent || !SUBAGENT_EXCLUDED_TOOL_NAMES.has(c.name)),
         );
         const webCalls = permittedCalls.filter((c) => webToolNames.has(c.name));

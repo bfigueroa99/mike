@@ -43,6 +43,7 @@ const PUBLIC_TABLES = [
   "tabular_review_chats",
   "tabular_reviews",
   "user_api_keys",
+  "user_chile_legal_connections",
   "user_google_drive_tokens",
   "user_google_workspace_tokens",
   "google_workspace_oauth_states",

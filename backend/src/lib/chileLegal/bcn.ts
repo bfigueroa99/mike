@@ -1,0 +1,267 @@
+// Chilean legislation search through the open data of the Biblioteca del
+// Congreso Nacional (https://datos.bcn.cl), a public SPARQL endpoint meant for
+// programmatic use. It holds every norm Ley Chile publishes, with its title,
+// number, dates and Ley Chile id (idNorma), but not its text: that comes from
+// Ley Chile itself (leychile.ts).
+//
+// Nothing the model sends is pasted into a query. Search words are reduced to
+// letters and digits and quoted, a number to its digits, and a norm type is
+// chosen from a fixed table, so a query cannot leave the place it was put in.
+
+import {
+  ChileLegalSourceError,
+  asRecord,
+  asText,
+  fetchSourceJson,
+  foldText,
+  type ChileLegalFetch,
+} from "./http";
+
+export const BCN_SPARQL_ENDPOINT = "https://datos.bcn.cl/sparql";
+
+/** The Ley Chile page a person opens to read a norm. */
+export function leychileUrl(idNorma: number): string {
+  return `https://www.bcn.cl/leychile/navegar?idNorma=${idNorma}`;
+}
+
+/**
+ * The kinds of norm the search can be narrowed to, each the path segment BCN
+ * uses in the norm's URI (http://datos.bcn.cl/recurso/cl/<segment>/…).
+ */
+export const CHILE_NORM_TYPES = {
+  ley: { segment: "ley", label: "Ley" },
+  decreto_ley: { segment: "dl", label: "Decreto Ley" },
+  dfl: { segment: "dfl", label: "Decreto con Fuerza de Ley" },
+  decreto: { segment: "dto", label: "Decreto" },
+  codigo: { segment: "cod", label: "Código" },
+  resolucion: { segment: "res", label: "Resolución" },
+  circular: { segment: "cir", label: "Circular" },
+} as const;
+
+export type ChileNormType = keyof typeof CHILE_NORM_TYPES;
+
+/**
+ * The codes and the Constitution, by their Ley Chile id: the current
+ * consolidated text a lawyer means by "el Código Civil", which a title search
+ * ranks below the many laws that amend it. Each id was checked against BCN's
+ * data, where the title of the norm is the one in the comment.
+ */
+export const WELL_KNOWN_CHILEAN_NORMS: ReadonlyArray<{
+  idNorma: number;
+  name: string;
+  aliases: readonly string[];
+}> = [
+  // FIJA EL TEXTO REFUNDIDO … DE LA CONSTITUCION POLITICA DE LA REPUBLICA DE CHILE
+  { idNorma: 242302, name: "Constitución Política de la República", aliases: ["constitucion", "constitucion politica", "cpr"] },
+  // FIJA TEXTO REFUNDIDO, COORDINADO Y SISTEMATIZADO DEL CODIGO CIVIL …
+  { idNorma: 172986, name: "Código Civil", aliases: ["codigo civil", "cc"] },
+  // CODIGO DE COMERCIO
+  { idNorma: 1974, name: "Código de Comercio", aliases: ["codigo de comercio"] },
+  // FIJA EL TEXTO REFUNDIDO … DEL CODIGO DEL TRABAJO
+  { idNorma: 207436, name: "Código del Trabajo", aliases: ["codigo del trabajo", "codigo laboral"] },
+  // CODIGO DE PROCEDIMIENTO CIVIL
+  { idNorma: 22740, name: "Código de Procedimiento Civil", aliases: ["codigo de procedimiento civil", "cpc"] },
+  // CODIGO PENAL
+  { idNorma: 1984, name: "Código Penal", aliases: ["codigo penal", "cp"] },
+  // ESTABLECE CODIGO PROCESAL PENAL
+  { idNorma: 176595, name: "Código Procesal Penal", aliases: ["codigo procesal penal", "cpp"] },
+  // CODIGO TRIBUTARIO
+  { idNorma: 6374, name: "Código Tributario", aliases: ["codigo tributario"] },
+  // APRUEBA EL CODIGO ORGANICO DE TRIBUNALES
+  { idNorma: 25563, name: "Código Orgánico de Tribunales", aliases: ["codigo organico de tribunales", "cot"] },
+];
+
+export type ChileNormSummary = {
+  idNorma: number;
+  /** "Ley 19496", "Decreto 430"; null when BCN gives none. */
+  label: string | null;
+  title: string;
+  type: string | null;
+  number: string | null;
+  publishDate: string | null;
+  url: string;
+};
+
+const MAX_TERMS = 8;
+const MAX_LIMIT = 20;
+// Words that carry no meaning in a title; Virtuoso's text index also rejects
+// very short words, so they are dropped rather than sent.
+const STOPWORDS = new Set([
+  "de", "del", "la", "las", "el", "los", "y", "o", "en", "por", "para", "con",
+  "sobre", "que", "un", "una", "al", "a", "ley", "articulo", "art", "n", "no",
+]);
+
+/**
+ * The words of a search, each as `"word"` or `("palabra" OR "palabra")` when
+ * folding accents changes it, joined with AND; null when nothing searchable
+ * is left.
+ */
+export function bcnTextQuery(query: string): string | null {
+  const words = query
+    .normalize("NFC")
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word.length >= 3 && !STOPWORDS.has(foldText(word)));
+  const unique = [...new Set(words)].slice(0, MAX_TERMS);
+  if (unique.length === 0) return null;
+  return unique
+    .map((word) => {
+      const folded = foldText(word);
+      return folded === word ? `"${word}"` : `("${word}" OR "${folded}")`;
+    })
+    .join(" AND ");
+}
+
+/** "19.496", "N° 19496" → "19496"; null when there are no digits. */
+export function normNumber(value: string | number): string | null {
+  const digits = String(value).replace(/[^\d]/g, "");
+  return digits && digits.length <= 9 ? String(Number(digits)) : null;
+}
+
+const PREFIXES = `PREFIX n: <http://datos.bcn.cl/ontologies/bcn-norms#>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>`;
+
+const NORM_URI_PREFIX = "http://datos.bcn.cl/recurso/cl/";
+
+export function buildNormSearchQuery(args: {
+  query?: string;
+  number?: string | number;
+  type?: ChileNormType;
+  limit?: number;
+}): string | null {
+  const text = args.query ? bcnTextQuery(args.query) : null;
+  const number = args.number !== undefined ? normNumber(args.number) : null;
+  if (!text && !number) return null;
+  const limit = Math.min(Math.max(Math.trunc(args.limit ?? 10), 1), MAX_LIMIT);
+  const type = args.type ? CHILE_NORM_TYPES[args.type] : null;
+  const filters = [
+    text ? `?title bif:contains '${text}' OPTION (score ?sc) .` : "BIND(0 AS ?sc)",
+    number ? `?s n:hasNumber ?num . FILTER(STR(?num) = "${number}")` : "",
+    type ? `FILTER(STRSTARTS(STR(?s), "${NORM_URI_PREFIX}${type.segment}/"))` : "",
+  ].filter(Boolean);
+  return `${PREFIXES}
+SELECT ?code (SAMPLE(?s) AS ?uri) (SAMPLE(?title) AS ?t) (SAMPLE(?label) AS ?l) (SAMPLE(?num) AS ?nu) (MAX(?date) AS ?d) (MAX(?sc) AS ?score) WHERE {
+  ?s a n:RootNorm ; n:leychileCode ?code ; dc:title ?title .
+  OPTIONAL { ?s n:publishDate ?date }
+  OPTIONAL { ?s skos:prefLabel ?label }
+  OPTIONAL { ?s n:hasNumber ?num }
+  ${filters.join("\n  ")}
+} GROUP BY ?code ORDER BY DESC(?score) DESC(?d) LIMIT ${limit * 2}`;
+}
+
+function normTypeFromUri(uri: string | null): string | null {
+  if (!uri?.startsWith(NORM_URI_PREFIX)) return null;
+  const segment = uri.slice(NORM_URI_PREFIX.length).split("/")[0];
+  const match = Object.values(CHILE_NORM_TYPES).find((type) => type.segment === segment);
+  return match?.label ?? null;
+}
+
+type Binding = Record<string, { value?: unknown } | undefined>;
+
+function bindingsOf(payload: unknown): Binding[] {
+  const results = asRecord(asRecord(payload)?.results);
+  const bindings = results?.bindings;
+  if (!Array.isArray(bindings)) {
+    throw new ChileLegalSourceError("BCN", "bad_response", "BCN sent search results in an unexpected shape.");
+  }
+  return bindings.filter((binding): binding is Binding => asRecord(binding) !== null);
+}
+
+function value(binding: Binding, key: string): string | null {
+  return asText(binding[key]?.value);
+}
+
+/** A label that only repeats the title says nothing more. */
+function usefulLabel(label: string | null, title: string): string | null {
+  return label && foldText(label) !== foldText(title) ? label : null;
+}
+
+export function normSummariesFromBindings(bindings: Binding[], query?: string): ChileNormSummary[] {
+  const seen = new Set<number>();
+  const folded = query ? foldText(query) : null;
+  const rows: Array<ChileNormSummary & { score: number }> = [];
+  for (const binding of bindings) {
+    const idNorma = Number(value(binding, "code"));
+    const title = value(binding, "t");
+    if (!Number.isSafeInteger(idNorma) || idNorma <= 0 || !title || seen.has(idNorma)) continue;
+    seen.add(idNorma);
+    const date = value(binding, "d");
+    rows.push({
+      idNorma,
+      label: usefulLabel(value(binding, "l"), title),
+      title,
+      type: normTypeFromUri(value(binding, "uri")),
+      number: value(binding, "nu"),
+      publishDate: date && /^\d{4}-\d{2}-\d{2}/.test(date) ? date.slice(0, 10) : null,
+      url: leychileUrl(idNorma),
+      // A title that is exactly the search ("CODIGO PENAL") outranks the
+      // laws that only mention it.
+      score: (folded && foldText(title) === folded ? 1_000 : 0) + Number(value(binding, "score") ?? 0),
+    });
+  }
+  return rows
+    .sort((a, b) => b.score - a.score || (b.publishDate ?? "").localeCompare(a.publishDate ?? ""))
+    .map(({ score: _score, ...row }) => row);
+}
+
+/** The well-known norms a query names outright ("código civil", "CPC"). */
+export function wellKnownNormsFor(query: string | undefined): typeof WELL_KNOWN_CHILEAN_NORMS[number][] {
+  if (!query) return [];
+  const folded = foldText(query).replace(/[^\p{L}\p{N} ]/gu, "").trim();
+  return WELL_KNOWN_CHILEAN_NORMS.filter((norm) =>
+    norm.aliases.some((alias) => folded === alias || folded.startsWith(`${alias} `) || folded.endsWith(` ${alias}`)),
+  );
+}
+
+export async function searchChileanNorms(
+  args: { query?: string; number?: string | number; type?: ChileNormType; limit?: number },
+  options: { fetcher?: ChileLegalFetch; signal?: AbortSignal } = {},
+): Promise<ChileNormSummary[]> {
+  const sparql = buildNormSearchQuery(args);
+  if (!sparql) {
+    throw new ChileLegalSourceError("BCN", "not_found", "Give words from the norm's title or its number to search Chilean legislation.");
+  }
+  const url = `${BCN_SPARQL_ENDPOINT}?${new URLSearchParams({ query: sparql })}`;
+  const payload = await fetchSourceJson("BCN", url, {
+    ...options,
+    accept: "application/sparql-results+json",
+  });
+  const limit = Math.min(Math.max(Math.trunc(args.limit ?? 10), 1), MAX_LIMIT);
+  const found = normSummariesFromBindings(bindingsOf(payload), args.query);
+  // A query that names a code ("código penal", "CPC") gets that code's
+  // current consolidated text first, ahead of the laws that amend it. Only
+  // when no number or type narrows the search to something else.
+  const named = args.number === undefined && args.type === undefined ? wellKnownNormsFor(args.query) : [];
+  const first: ChileNormSummary[] = [];
+  for (const norm of named) {
+    const known =
+      found.find((row) => row.idNorma === norm.idNorma) ??
+      (await getChileanNormSummary(norm.idNorma, options));
+    if (known) first.push({ ...known, label: norm.name });
+  }
+  const firstIds = new Set(first.map((row) => row.idNorma));
+  return [...first, ...found.filter((row) => !firstIds.has(row.idNorma))].slice(0, limit);
+}
+
+/** A norm's title, number and dates by its Ley Chile id, or null if BCN has none. */
+export async function getChileanNormSummary(
+  idNorma: number,
+  options: { fetcher?: ChileLegalFetch; signal?: AbortSignal } = {},
+): Promise<ChileNormSummary | null> {
+  if (!Number.isSafeInteger(idNorma) || idNorma <= 0) return null;
+  const sparql = `${PREFIXES}
+SELECT ?code (SAMPLE(?s) AS ?uri) (SAMPLE(?title) AS ?t) (SAMPLE(?label) AS ?l) (SAMPLE(?num) AS ?nu) (MAX(?date) AS ?d) WHERE {
+  VALUES ?code { ${idNorma} }
+  ?s a n:RootNorm ; n:leychileCode ?code ; dc:title ?title .
+  OPTIONAL { ?s n:publishDate ?date }
+  OPTIONAL { ?s skos:prefLabel ?label }
+  OPTIONAL { ?s n:hasNumber ?num }
+} GROUP BY ?code LIMIT 1`;
+  const url = `${BCN_SPARQL_ENDPOINT}?${new URLSearchParams({ query: sparql })}`;
+  const payload = await fetchSourceJson("BCN", url, {
+    ...options,
+    accept: "application/sparql-results+json",
+  });
+  return normSummariesFromBindings(bindingsOf(payload))[0] ?? null;
+}

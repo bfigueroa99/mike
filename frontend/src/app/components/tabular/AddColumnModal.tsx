@@ -8,7 +8,8 @@ import { notifyError } from "@/app/lib/userFacingError";
 import { useDocumentWorkspace } from "@/app/contexts/WorkspaceContext";
 import { FORMAT_OPTIONS } from "./columnFormat";
 import { TAG_COLORS } from "./pillUtils";
-import { getPresetConfig, PROMPT_PRESETS } from "./columnPresets";
+import { columnPresetsFor, getPresetConfig } from "./columnPresets";
+import { useOptionalUserProfile } from "@/app/contexts/UserProfileContext";
 import { Modal } from "../modals/Modal";
 import { ModalSelect } from "../modals/ModalSelect";
 import { ModalTextarea } from "../modals/ModalTextarea";
@@ -50,6 +51,7 @@ export function AddColumnModal({
     const formId = "add-column-modal-form";
     // Drafted by the tabular model of the workspace the column belongs to.
     const workspace = useDocumentWorkspace();
+    const presets = columnPresetsFor(useOptionalUserProfile()?.profile?.jurisdiction);
     const [columns, setColumns] = useState<ColumnDraft[]>([{ ...EMPTY_DRAFT }]);
     const [collapsedIndices, setCollapsedIndices] = useState<number[]>([]);
     const [generatingIndices, setGeneratingIndices] = useState<number[]>([]);
@@ -342,7 +344,7 @@ export function AddColumnModal({
                                                 >
                                                     No Preset
                                                 </button>
-                                                {PROMPT_PRESETS.map(
+                                                {presets.map(
                                                     (preset) => (
                                                         <button
                                                             key={preset.name}

@@ -373,7 +373,8 @@ PR snapshot (`54d067d3`), so their assertions characterize existing behavior.
 ### Provider-backed source documents
 
 A source that is read from a provider rather than uploaded (CourtListener case
-law, Legal Data Hunter documents) is a *source provider* in
+law, Legal Data Hunter documents, Chilean legislation and Tribunal
+Constitucional decisions) is a *source provider* in
 `modules/source-documents/`:
 
 - `sourceDocuments.types.ts` defines `SourceProvider`: which opaque document
@@ -397,7 +398,11 @@ law, Legal Data Hunter documents) is a *source provider* in
   `sourceDocuments.courtlistener.ts` hydrates `case:*` ids;
   `sourceDocuments.legalDataHunter.ts` owns `mcp:*` ids, recognises complete
   `get_document` results and reads a document again through the viewer's
-  connector with `executeMcpToolOnServer`.
+  connector with `executeMcpToolOnServer`; `sourceDocuments.chile.ts` owns
+  `clnorma:*`, `cltc:*`, `cltta:*` and `clamb:*` and reads them again from the public Chilean
+  sources through `lib/chileLegal`. The engine's native Chilean tools build
+  their sources with the same `lib/chileLegal/documents.ts`, so the text a
+  quote was checked against is the text the panel shows.
 
 The chat engine consumes providers only through the facade. A source a
 provider recognises in a connector result is registered for the request by
