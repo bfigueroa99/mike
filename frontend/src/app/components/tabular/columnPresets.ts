@@ -1,4 +1,5 @@
 import type { ColumnFormat } from "../shared/types";
+import { isChileanJurisdiction } from "@/app/lib/jurisdictions";
 
 export interface ColumnPreset {
     name: string;
@@ -110,15 +111,21 @@ export const CHILE_PROMPT_PRESETS: ColumnPreset[] = [
     },
     {
         name: "Ley aplicable y solución de controversias",
-        matches: /\bley aplicable\b|\bjurisdicci[oó]n\b|\btribunal(es)?\b|\barbitra(je|l)\b|\bcontroversias\b/i,
+        matches: /\bley aplicable\b|\bjurisdicci[oó]n\b|\bcontroversias\b/i,
         format: "text",
         prompt: 'Indica la ley aplicable y cómo se resuelven las controversias: tribunales ordinarios (con la comuna o ciudad) o arbitraje (institución, como el CAM Santiago, y si el árbitro es arbitrador, mixto o de derecho). Por ejemplo: "Ley chilena; arbitraje CAM Santiago, árbitro mixto". Sin otro texto.',
     },
     {
-        name: "Domicilio",
-        matches: /\bdomicilios?\b/i,
+        name: "Domicilio y tribunal competente",
+        matches: /\bdomicilios?\b|\btribunal(es)?\b|\bcompetencia\b/i,
         format: "text",
-        prompt: "Indica el domicilio que fijan las partes para todos los efectos del contrato (comuna y ciudad) y, si lo hay, el sometimiento a la jurisdicción de sus tribunales.",
+        prompt: 'Indica el domicilio que fijan las partes para los efectos del contrato (comuna y ciudad) y los tribunales a cuya competencia se someten, con su comuna. Si las controversias van a arbitraje, escribe "Arbitraje" en vez del tribunal. Por ejemplo: "Santiago; tribunales ordinarios de justicia de la comuna de Santiago". Sin otro texto.',
+    },
+    {
+        name: "Cláusula arbitral",
+        matches: /(?<!\p{L})(?:arbitra(?:je|l|les)|[aá]rbitros?)(?!\p{L})/iu,
+        format: "text",
+        prompt: 'Si el contrato tiene cláusula arbitral, indica: la institución (por ejemplo, el CAM Santiago) o si el arbitraje es ad hoc; cómo se designa al árbitro (por ejemplo, por mandato a la Cámara de Comercio de Santiago); si el árbitro es arbitrador, de derecho o mixto; la sede; los recursos que las partes renuncian; y si es un arbitraje comercial internacional (Ley N° 19.971). Si no hay cláusula arbitral, escribe "Sin cláusula arbitral".',
     },
     {
         name: "Precio y reajustes (CLP/UF)",
@@ -150,7 +157,7 @@ export const CHILE_PROMPT_PRESETS: ColumnPreset[] = [
 export function columnPresetsFor(
     jurisdiction: string | null | undefined,
 ): ColumnPreset[] {
-    return jurisdiction === "Chile"
+    return isChileanJurisdiction(jurisdiction)
         ? [...CHILE_PROMPT_PRESETS, ...PROMPT_PRESETS]
         : PROMPT_PRESETS;
 }

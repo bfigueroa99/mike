@@ -4,24 +4,60 @@ Mike can search and read Chilean legislation and decisions of the Tribunal
 Constitucional, and cite them in assistant answers like attached documents. It
 also adapts its answers when the user's jurisdiction is Chile.
 
-## Chile as the user's jurisdiction
+## Chilean legal context
 
-When **Settings > Personalisation > Jurisdiction** is exactly `Chile`, the
-assistant's system prompt gains a short Chilean legal context
-(`backend/src/modules/chat/engine/jurisdictionGuidance.ts`): civil-law
-reasoning (article 3 of the Código Civil: a judgment binds only its case),
-citation forms ("Ley N° 19.496", court + Rol N° + date), días corridos versus
-días hábiles, amounts in pesos and UF/UTM, RUT formatting, and Spanish dates.
-It reaches assistant, project and Word chats. Any other value adds nothing.
+The assistant gets a Chilean legal context in its system prompt
+(`backend/src/lib/chileJurisdiction.ts`). It has two parts.
 
-Two related settings:
+**Chilean law:**
+
+- civil-law reasoning (article 3 of the Código Civil: a judgment binds only
+  its case);
+- citation forms: "Ley N° 19.496", and court + Rol N° (or RIT/RUC) + date;
+- días corridos versus días hábiles;
+- amounts in pesos and UF/UTM, RUT formatting, and Spanish dates.
+
+**Chilean courts and jurisdiction:**
+
+- ordinary, special and arbitral courts, and which sit inside the Poder
+  Judicial;
+- competencia absoluta and the limits of prórroga de competencia and of a
+  domicilio convencional;
+- the three kinds of árbitro, matters that must or cannot be arbitrated,
+  CAM Santiago clauses and Ley N° 19.971;
+- the main recursos and their deadlines, protección and amparo;
+- exequátur of foreign judgments and awards.
+
+The context applies when the jurisdiction names Chile, however it was written:
+"Chile", "chile", "Santiago, Chile", "Chilean law". The value is only tested;
+it is never copied into the guidance, and stays fenced as a profile fact. It
+applies to three kinds of work:
+
+- **The user's profile.** **Settings > Personalisation > Jurisdiction** names
+  Chile. This reaches assistant, project and Word chats.
+- **A workflow.** A workflow attached in the conversation is marked for Chile
+  (its jurisdictions include Chile), even when the profile names another
+  country. This reaches assistant, project and Word chats
+  (`buildWorkJurisdictionGuidancePrompt`).
+- **A playbook.** A playbook review runs a playbook marked for Chile; its
+  system prompt says to read the contract under Chilean law.
+
+Related settings:
 
 - **Settings > Personalisation > Response language** offers
   *Spanish (Chile)* (`es-CL`), alongside the existing *Spanish*.
-- Tabular review's column presets put Chilean contract presets first (parties
-  and RUT, personería, governing law and disputes, domicile, price and
-  readjustment in CLP/UF, term and renewal, early termination, penalties) when
-  the jurisdiction is Chile. Everyone else sees the usual presets.
+- When the profile names Chile, tabular review's column presets put Chilean
+  contract presets first. Everyone else sees the usual presets. The Chilean
+  presets are:
+  - parties and RUT;
+  - personería;
+  - governing law and disputes;
+  - domicile and competent court;
+  - arbitration clause;
+  - price and readjustment in CLP/UF;
+  - term and renewal;
+  - early termination;
+  - penalties.
 
 ## The connector
 

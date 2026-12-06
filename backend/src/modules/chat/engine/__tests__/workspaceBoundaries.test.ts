@@ -57,6 +57,50 @@ describe("assistant workspace boundaries", () => {
     fake.done();
   });
 
+  it("keeps each workflow's jurisdictions, so a Chilean one can bring in Chilean context", async () => {
+    const fake = scriptedDb([
+      { table: "organizations", data: { kind: "team" } },
+      { table: "mike_workflows", data: [{ id: "version-cl" }] },
+      { table: "mike_workflows", data: [] },
+      { table: "mike_workflows", data: [{ id: "version-cl", workflow_key: "global-cl", title: "Built-in", prompt_md: "Global", jurisdictions: ["Chile"] }] },
+      { rpc: "get_workflows_overview", data: [
+        { id: "mine", org_id: "firm", title: "Mine", prompt_md: "Local", jurisdictions: ["Chile", "Peru"] },
+        { id: "legacy", org_id: "firm", title: "Legacy", prompt_md: "Old", jurisdictions: null },
+      ] },
+      { table: "organizations", data: [{ id: "firm", kind: "team" }] },
+      { rpc: "get_workflows_overview", data: [] },
+      { table: "documents", data: [] },
+    ]);
+    const store = await buildWorkflowStore("u", "u@example.com", fake.db, "firm");
+    expect(store.get(catalogWorkflowId("global-cl"))?.jurisdictions).toEqual(["Chile"]);
+    expect(store.get("mine")?.jurisdictions).toEqual(["Chile", "Peru"]);
+    expect(store.get("legacy")?.jurisdictions).toEqual([]);
+    fake.done();
+  });
+
+  it("reads the catalog's jurisdictions along with its prompt bodies", async () => {
+    const db = {
+      rpc: async () => ({ data: [], error: null }),
+      from: () => {
+        let columns = "", continuation = false;
+        const query = {
+          select(value: string) { columns = value; return query; },
+          eq: () => query, order: () => query, limit: () => query, in: () => query,
+          gt() { continuation = true; return query; },
+          then(resolve: (value: unknown) => void) {
+            const body = columns.includes("prompt_md");
+            resolve({ data: continuation ? [] : [{ id: "jurisdictions-version", workflow_key: "global-cl",
+              ...(body && { title: "Global", prompt_md: "Steps" }),
+              ...(columns.includes("jurisdictions") && { jurisdictions: ["Chile"] }) }], error: null });
+          },
+        };
+        return query;
+      },
+    } as unknown as import("../../../../lib/supabase").Db;
+    const store = await buildWorkflowStore("u", undefined, db);
+    expect(store.get(catalogWorkflowId("global-cl"))?.jurisdictions).toEqual(["Chile"]);
+  });
+
   it("cache regression: transfers global prompt bodies once per active version", async () => {
     let version = "one", bodies = 0;
     const db = {

@@ -916,6 +916,43 @@ describe("POST /projects/:projectId/chat", () => {
         });
     });
 
+    it("reads the work under Chilean law when the attached workflow is marked for Chile", async () => {
+        const engine = await import("../../modules/chat/engine/index.js");
+        vi.mocked(engine.buildWorkflowStore).mockResolvedValueOnce(
+            new Map([
+                [
+                    "workflow-1",
+                    {
+                        title: "Revisión de arrendamiento",
+                        skill_md: "Steps",
+                        jurisdictions: ["Chile"],
+                    },
+                ],
+            ]),
+        );
+        const res = await request(app)
+            .post("/projects/p1/chat")
+            .set("Authorization", "Bearer test")
+            .send({
+                ...VALID_BODY,
+                messages: [
+                    {
+                        role: "user",
+                        content: "Revisa este contrato",
+                        workflow: { id: "workflow-1", title: "Revisión de arrendamiento" },
+                    },
+                ],
+            });
+
+        expect(res.status).toBe(200);
+        // The profile says Singapore; the workflow brings the Chilean context in.
+        const systemPromptExtra = buildMessages.mock.calls.at(-1)?.[2] as string;
+        expect(systemPromptExtra).toContain('"jurisdiction": "Singapore"');
+        expect(systemPromptExtra).toContain(
+            "A workflow used in this conversation is marked for Chile",
+        );
+    });
+
     it.each([
     [{ messages: "not-an-array" }, "messages must be a non-empty array"],
         [

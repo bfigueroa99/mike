@@ -116,6 +116,7 @@ import {
 } from "./playbooks.reporting";
 import { markStage } from "../../lib/observability/sentry";
 import { log } from "../../lib/log";
+import { anyChileanJurisdiction, chileanLegalContext } from "../../lib/chileJurisdiction";
 
 type Db = ReturnType<typeof createServerSupabase>;
 
@@ -1840,6 +1841,16 @@ const READ_SOURCE_TOOL: OpenAIToolSchema = {
 const REVIEW_SYSTEM_PROMPT =
   "You are a cautious contract review system. Apply only the supplied playbook and return auditable JSON.";
 
+/**
+ * The review's system prompt. A playbook marked for a jurisdiction we have
+ * guidance for gets that guidance, so its rules are read under that law.
+ */
+export function reviewSystemPrompt(content: Pick<PlaybookContent, "jurisdictions">): string {
+  return anyChileanJurisdiction(content.jurisdictions)
+    ? `${REVIEW_SYSTEM_PROMPT}\n\n${chileanLegalContext("playbook")}`
+    : REVIEW_SYSTEM_PROMPT;
+}
+
 /** The documents a review can read on request; their text is not included. */
 function supplementaryDocumentList(sources: PlaybookSourceRow[]): string {
   if (!sources.length) return "";
@@ -2281,12 +2292,13 @@ export async function runPlaybookReview(
           model: work.model,
           apiKeys: keys,
           prompt,
+          systemPrompt: reviewSystemPrompt(work.content),
           sources,
           signal,
         })
       : await completeText({
           model: work.model,
-          systemPrompt: REVIEW_SYSTEM_PROMPT,
+          systemPrompt: reviewSystemPrompt(work.content),
           user: prompt,
           maxTokens: 20_000,
           apiKeys: keys,
@@ -2418,13 +2430,14 @@ async function completeReviewWithSources(args: {
   model: string;
   apiKeys: UserApiKeys;
   prompt: string;
+  systemPrompt: string;
   sources: PlaybookSourceRow[];
   signal?: AbortSignal;
 }): Promise<string> {
   const known = new Set(args.sources.map((source) => source.id));
   const result = await streamChatWithTools({
     model: args.model,
-    systemPrompt: REVIEW_SYSTEM_PROMPT,
+    systemPrompt: args.systemPrompt,
     messages: [{ role: "user", content: args.prompt }],
     tools: [READ_SOURCE_TOOL],
     maxIterations: 8,

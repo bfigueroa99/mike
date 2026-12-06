@@ -48,6 +48,7 @@ export {
   userMessageStamper,
   type MessageTimeContext,
   buildUserPersonalisationPrompt,
+  buildWorkJurisdictionGuidancePrompt,
   buildWorkflowStore,
   attachPriorReasoning,
   createAssistantHistoryLoader,

@@ -19,6 +19,7 @@ import {
     buildProjectDocContext,
     buildMessages,
     buildUserPersonalisationPrompt,
+    buildWorkJurisdictionGuidancePrompt,
     buildWorkflowStore,
     attachPriorReasoning,
     enrichWithPriorEvents,
@@ -551,12 +552,21 @@ export async function prepareProjectChatStream(
             title_model: titleModel,
             personalisation,
         } = modelSettings;
+        const workflowStore = await buildWorkflowStore(userId, userEmail, db, projectAccess.project.org_id ?? null);
         const personalisationPrompt = buildUserPersonalisationPrompt(
             personalisation,
             nonce,
         );
         if (personalisationPrompt) {
             systemPromptExtra += `\n\n${personalisationPrompt}`;
+        }
+        const workJurisdictionPrompt = buildWorkJurisdictionGuidancePrompt({
+            profileJurisdiction: personalisation?.jurisdiction,
+            messages,
+            workflowStore,
+        });
+        if (workJurisdictionPrompt) {
+            systemPromptExtra += `\n\n${workJurisdictionPrompt}`;
         }
         const userSentAt = await loadUserMessageSentTimes(
             db,
@@ -576,8 +586,6 @@ export async function prepareProjectChatStream(
             { timeZone, now: new Date(), userSentAt },
             recordForUser,
         );
-
-        const workflowStore = await buildWorkflowStore(userId, userEmail, db, projectAccess.project.org_id ?? null);
 
         return {
             ok: true,

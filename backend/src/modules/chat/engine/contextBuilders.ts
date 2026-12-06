@@ -1766,6 +1766,7 @@ export async function buildWorkflowStore(
         title: workflow.title,
         skill_md: workflow.prompt_md,
         listed: false,
+        jurisdictions: workflow.jurisdictions ?? [],
       });
     }
   } catch (catalogError) {
@@ -1790,10 +1791,16 @@ export async function buildWorkflowStore(
     id: string;
     title: string;
     prompt_md: string;
+    jurisdictions?: string[] | null;
   }>(db, { userId, userEmail, type: "assistant", workspace });
   for (const wf of workflows) {
     if (wf.prompt_md) {
-      store.set(wf.id, { title: wf.title, skill_md: wf.prompt_md, listed: true });
+      store.set(wf.id, {
+        title: wf.title,
+        skill_md: wf.prompt_md,
+        listed: true,
+        jurisdictions: wf.jurisdictions ?? [],
+      });
     }
   }
   const databaseWorkflowIds = [...store.entries()]

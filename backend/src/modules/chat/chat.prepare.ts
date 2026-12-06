@@ -21,7 +21,7 @@ import {
     type WebSearchPlan,
 } from "../../lib/webSearch";
 import { resolveRequestTimeZone } from "../../lib/userTime";
-import { createAssistantHistoryLoader, attachPriorReasoning, buildDocContext, buildMessages, buildUserPersonalisationPrompt, devLog, enrichWithPriorEvents, loadUserMessageSentTimes, buildWorkflowStore, appendAskInputsResponseToAssistantMessage, runApprovedConnectorActions, generateSpotlightNonce, type AskInputsResponseRequest, type ChatMessage, type SubagentDefaults } from "./engine/index";
+import { createAssistantHistoryLoader, attachPriorReasoning, buildDocContext, buildMessages, buildUserPersonalisationPrompt, buildWorkJurisdictionGuidancePrompt, devLog, enrichWithPriorEvents, loadUserMessageSentTimes, buildWorkflowStore, appendAskInputsResponseToAssistantMessage, runApprovedConnectorActions, generateSpotlightNonce, type AskInputsResponseRequest, type ChatMessage, type SubagentDefaults } from "./engine/index";
 import type { ExternalSource } from "../../lib/sourceDocuments";
 import { registerExternalSource } from "./engine/tools/externalSources";
 import type { McpToolEvent } from "@mike/contracts";
@@ -529,10 +529,17 @@ export async function prepareChatStream(
             title_model: titleModel,
             personalisation,
         } = modelSettings;
-        const personalisationPrompt = buildUserPersonalisationPrompt(
-            personalisation,
-            nonce,
-        );
+        const workflowStore = await buildWorkflowStore(userId, userEmail, db, contentOrgId);
+        const personalisationPrompt = [
+            buildUserPersonalisationPrompt(personalisation, nonce),
+            buildWorkJurisdictionGuidancePrompt({
+                profileJurisdiction: personalisation?.jurisdiction,
+                messages,
+                workflowStore,
+            }),
+        ]
+            .filter(Boolean)
+            .join("\n\n");
         const userSentAt = await loadUserMessageSentTimes(
             db,
             "chat_messages",
@@ -551,8 +558,6 @@ export async function prepareChatStream(
             { timeZone, now: new Date(), userSentAt },
             recordForUser,
         );
-
-        const workflowStore = await buildWorkflowStore(userId, userEmail, db, contentOrgId);
 
         return {
             ok: true,

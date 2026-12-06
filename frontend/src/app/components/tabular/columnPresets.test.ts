@@ -22,6 +22,14 @@ describe("columnPresetsFor", () => {
         );
     });
 
+    it("recognises Chile however the user wrote it", () => {
+        for (const jurisdiction of ["chile", "Santiago, Chile", "Chilean law"]) {
+            expect(columnPresetsFor(jurisdiction)[0]).toBe(
+                CHILE_PROMPT_PRESETS[0],
+            );
+        }
+    });
+
     it("keeps the general list for everyone else", () => {
         expect(columnPresetsFor("United States")).toBe(PROMPT_PRESETS);
         expect(columnPresetsFor(null)).toBe(PROMPT_PRESETS);
@@ -41,9 +49,15 @@ describe("getPresetConfig", () => {
         expect(presetFor("Ley aplicable")).toBe(
             "Ley aplicable y solución de controversias",
         );
-        expect(presetFor("Cláusula arbitral")).toBe(
+        expect(presetFor("Jurisdicción")).toBe(
             "Ley aplicable y solución de controversias",
         );
+        expect(presetFor("Cláusula arbitral")).toBe("Cláusula arbitral");
+        expect(presetFor("Árbitro")).toBe("Cláusula arbitral");
+        expect(presetFor("Tribunal competente")).toBe(
+            "Domicilio y tribunal competente",
+        );
+        expect(presetFor("Domicilio")).toBe("Domicilio y tribunal competente");
         expect(presetFor("Renta mensual en UF")).toBe(
             "Precio y reajustes (CLP/UF)",
         );
