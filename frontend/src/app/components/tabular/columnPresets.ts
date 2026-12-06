@@ -89,12 +89,80 @@ export const PROMPT_PRESETS: ColumnPreset[] = [
     },
 ];
 
+/**
+ * Presets for agreements governed by Chilean law, written in Spanish because
+ * the documents and the people reviewing them are. The menus list them for a
+ * user whose jurisdiction is Chile; a column titled in Spanish picks one up by
+ * name for anyone.
+ */
+export const CHILE_PROMPT_PRESETS: ColumnPreset[] = [
+    {
+        name: "Partes y RUT",
+        matches: /\bpartes\b|\brut\b/i,
+        format: "bulleted_list",
+        prompt: 'Lista las partes del contrato. Para cada una indica su nombre completo o razón social, su RUT y la calidad en que comparece, por ejemplo:\n• Inversiones Andes SpA, RUT 76.123.456-7 ("la Arrendadora")\n• Juan Pérez Soto, RUT 12.345.678-9 ("el Arrendatario")\nUna parte por viñeta. Si el contrato no indica el RUT, escribe "RUT no indicado". Sin comentarios adicionales.',
+    },
+    {
+        name: "Personería",
+        matches: /\bpersoner[ií]a\b|\brepresentantes? legal(es)?\b/i,
+        format: "bulleted_list",
+        prompt: "Para cada persona jurídica, indica quién la representa y dónde consta su personería: escritura pública (fecha, notaría y número de repertorio) u otro instrumento. Una parte por viñeta. Si no se indica, escribe \"No indicada\".",
+    },
+    {
+        name: "Ley aplicable y solución de controversias",
+        matches: /\bley aplicable\b|\bjurisdicci[oó]n\b|\btribunal(es)?\b|\barbitra(je|l)\b|\bcontroversias\b/i,
+        format: "text",
+        prompt: 'Indica la ley aplicable y cómo se resuelven las controversias: tribunales ordinarios (con la comuna o ciudad) o arbitraje (institución, como el CAM Santiago, y si el árbitro es arbitrador, mixto o de derecho). Por ejemplo: "Ley chilena; arbitraje CAM Santiago, árbitro mixto". Sin otro texto.',
+    },
+    {
+        name: "Domicilio",
+        matches: /\bdomicilios?\b/i,
+        format: "text",
+        prompt: "Indica el domicilio que fijan las partes para todos los efectos del contrato (comuna y ciudad) y, si lo hay, el sometimiento a la jurisdicción de sus tribunales.",
+    },
+    {
+        name: "Precio y reajustes (CLP/UF)",
+        matches: /\bprecio\b|\bmontos?\b|\breajust(e|es|abilidad)\b|\bUF\b|\brenta\b/i,
+        format: "text",
+        prompt: 'Indica el precio o los montos con su moneda o unidad tal como aparecen (pesos chilenos, UF, UTM, dólares), la forma y la oportunidad de pago, los reajustes y los intereses por mora. Por ejemplo: "UF 35 mensuales, pagaderas dentro de los 5 primeros días de cada mes, en pesos según el valor de la UF del día de pago". No conviertas UF a pesos.',
+    },
+    {
+        name: "Plazo y renovación",
+        matches: /\bvigencia\b|\bplazo\b|\brenovaci[oó]n\b|\bpr[oó]rroga\b/i,
+        format: "text",
+        prompt: 'Indica la vigencia del contrato y si se renueva o prorroga en forma automática, con el aviso que se exige para impedirlo. Por ejemplo: "2 años, renovación automática por períodos de 1 año salvo aviso con 60 días de anticipación". Sin otro texto.',
+    },
+    {
+        name: "Término anticipado",
+        matches: /\bt[eé]rmino anticipado\b|\bterminaci[oó]n\b|\bresoluci[oó]n\b|\bdesahucio\b/i,
+        format: "text",
+        prompt: "Resume las causales de término anticipado, resolución o desahucio: quién puede ponerle término, por qué causas, con qué aviso y qué consecuencias tiene. Sé conciso.",
+    },
+    {
+        name: "Multas y cláusula penal",
+        matches: /\bmultas?\b|\bcl[aá]usula penal\b|\bpenas?\b/i,
+        format: "text",
+        prompt: "Identifica las multas y la cláusula penal: el incumplimiento que las hace exigibles, su monto o forma de cálculo, si son compatibles con la indemnización de perjuicios y cualquier tope.",
+    },
+];
+
+/** The presets a menu offers, given the user's jurisdiction of practice. */
+export function columnPresetsFor(
+    jurisdiction: string | null | undefined,
+): ColumnPreset[] {
+    return jurisdiction === "Chile"
+        ? [...CHILE_PROMPT_PRESETS, ...PROMPT_PRESETS]
+        : PROMPT_PRESETS;
+}
+
 export function getPresetConfig(
     title: string,
 ): Pick<ColumnPreset, "prompt" | "format" | "tags"> | null {
     const trimmed = title.trim();
     if (!trimmed) return null;
-    const preset = PROMPT_PRESETS.find(({ matches }) => matches.test(trimmed));
+    const preset = [...PROMPT_PRESETS, ...CHILE_PROMPT_PRESETS].find(
+        ({ matches }) => matches.test(trimmed),
+    );
     if (!preset) return null;
     return { prompt: preset.prompt, format: preset.format, tags: preset.tags };
 }

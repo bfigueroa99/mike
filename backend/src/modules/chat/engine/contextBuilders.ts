@@ -1,6 +1,7 @@
 import { AppError } from "../../../lib/appError";
 import { reportError } from "../../../lib/observability/sentry";
 import { responseLanguageName } from "../../../lib/responseLanguages";
+import { buildJurisdictionGuidancePrompt } from "./jurisdictionGuidance";
 import { folderPathResolver } from "../../../lib/folderTree";
 import { deadlineMessage, type StreamStopReason } from "../../../lib/streamRuns";
 import crypto from "crypto";
@@ -144,6 +145,7 @@ export function buildUserPersonalisationPrompt(
   if (!profile) return "";
   return [
     buildUserProfileFactsPrompt(profile, nonce),
+    buildJurisdictionGuidancePrompt(profile.jurisdiction),
     buildResponseStylePrompt(profile.responseStyle),
     buildCustomInstructionsPrompt(profile.customInstructions, nonce),
   ]

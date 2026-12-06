@@ -129,6 +129,7 @@ const SETTINGS: {
       "pt-PT": "Portuguese (Portugal)",
       ru: "Russian",
       es: "Spanish",
+      "es-CL": "Spanish (Chile)",
       sv: "Swedish",
       th: "Thai",
       tr: "Turkish",

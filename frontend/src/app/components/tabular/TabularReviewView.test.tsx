@@ -20,13 +20,14 @@ vi.mock("@/app/contexts/SidebarContext", () => ({
 vi.mock("@/app/contexts/AuthContext", () => ({
     useAuth: () => ({ user: { id: "user-1", email: "me@example.com" } }),
 }));
-vi.mock("@/app/contexts/UserProfileContext", () => ({
-    useUserProfile: () => ({
+vi.mock("@/app/contexts/UserProfileContext", () => {
+    const useUserProfile = () => ({
         profile: { apiKeys: {} },
         loading: false,
         apiKeysDegraded: false,
-    }),
-}));
+    });
+    return { useUserProfile, useOptionalUserProfile: useUserProfile };
+});
 vi.mock("./TRTable", () => ({ TRTable: () => <div /> }));
 vi.mock("./TRChatPanel", () => ({ TRChatPanel: () => <div /> }));
 vi.mock("./TRSidePanel", () => ({ TRSidePanel: () => <div /> }));
