@@ -1042,6 +1042,7 @@ export const RESPONSE_STYLE_OPTIONS = {
         "pt-PT",
         "ru",
         "es",
+        "es-CL",
         "sv",
         "th",
         "tr",
@@ -1648,6 +1649,45 @@ export async function deleteCourtListenerConnectorToken(
 ): Promise<CourtListenerConnectorStatus> {
     return apiRequest<CourtListenerConnectorStatus>(
         "settings.connectors", connectorPath("/user/integrations/courtlistener/token", workspace),
+        { method: "DELETE" },
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Chilean law connector: a switch per workspace, with no token. Enabling it
+// adds it to the workspace; removing it sends it back to Discover.
+// ---------------------------------------------------------------------------
+
+export type ChileLegalConnectorStatus =
+    import("@mike/contracts").ChileLegalConnectorStatus;
+
+export async function getChileLegalConnector(
+    workspace?: string,
+): Promise<ChileLegalConnectorStatus> {
+    return apiRequest<ChileLegalConnectorStatus>(
+        "settings.connectors", connectorPath("/user/integrations/chile-legal", workspace),
+    );
+}
+
+export async function setChileLegalConnectorEnabled(
+    enabled: boolean,
+    workspace?: string,
+): Promise<ChileLegalConnectorStatus> {
+    return apiRequest<ChileLegalConnectorStatus>(
+        "settings.connectors", connectorPath("/user/integrations/chile-legal", workspace),
+        {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ enabled }),
+        },
+    );
+}
+
+export async function removeChileLegalConnector(
+    workspace?: string,
+): Promise<ChileLegalConnectorStatus> {
+    return apiRequest<ChileLegalConnectorStatus>(
+        "settings.connectors", connectorPath("/user/integrations/chile-legal", workspace),
         { method: "DELETE" },
     );
 }

@@ -43,6 +43,7 @@ import {
   externalSourceCitationHint,
   registerExternalSource,
 } from "./externalSources";
+import { isChileLegalTool, runChileLegalToolCall } from "./chileLegalTools";
 import {
   APPROVAL_UNAVAILABLE_MESSAGE,
   addApprovalItems,
@@ -581,6 +582,48 @@ export async function runToolCalls(
       args = JSON.parse(tc.function.arguments || "{}");
     } catch {
       /* ignore */
+    }
+
+    // Chilean law tools: native, keyless and read-only, so no planning or
+    // approval. runLLMStream only lets them through when the workspace's
+    // connector is on. Like the Google tools they reuse the connector frames.
+    if (isChileLegalTool(tc.function.name)) {
+      write(
+        `data: ${JSON.stringify({
+          type: "mcp_tool_start",
+          name: tc.function.name,
+        })}\n\n`,
+      );
+      const result = await runChileLegalToolCall(tc.function.name, args, {
+        nonce,
+        signal: options.signal,
+      });
+      if (stopped()) break;
+      const { event } = result;
+      let content = result.content;
+      if (result.source && docIndex) {
+        const source = {
+          ...result.source,
+          document: stampSourceDocument(result.source.document),
+        };
+        const handle = registerExternalSource(source, docIndex, docStore);
+        content += externalSourceCitationHint(handle, result.truncated);
+        (results.externalSourceHandles ??= new Map()).set(tc.id, handle);
+      }
+      toolResults.push({ role: "tool", tool_call_id: tc.id, content });
+      mcpEvents.push(event);
+      write(
+        `data: ${JSON.stringify({
+          type: "mcp_tool_result",
+          name: tc.function.name,
+          connector_name: event.connector_name,
+          tool_name: event.tool_name,
+          tool_title: event.tool_title,
+          status: event.status,
+          error: event.error,
+        })}\n\n`,
+      );
+      continue;
     }
 
     const isConnectorTool =

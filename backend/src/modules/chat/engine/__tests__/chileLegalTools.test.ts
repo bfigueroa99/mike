@@ -1,0 +1,235 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { reportError, overrides } = vi.hoisted(() => ({
+  reportError: vi.fn(),
+  overrides: { searchTcDecisions: null as null | ((...args: unknown[]) => Promise<unknown>) },
+}));
+vi.mock("../../../../lib/chileLegal", async (original) => {
+  const actual = await original<typeof import("../../../../lib/chileLegal")>();
+  return {
+    ...actual,
+    searchTcDecisions: (...args: Parameters<typeof actual.searchTcDecisions>) =>
+      overrides.searchTcDecisions ? overrides.searchTcDecisions(...args) : actual.searchTcDecisions(...args),
+  };
+});
+vi.mock("../../../../lib/observability/sentry", async (original) => ({
+  ...(await original<typeof import("../../../../lib/observability/sentry")>()),
+  reportError,
+}));
+
+import type { ChileLegalFetch } from "../../../../lib/chileLegal";
+import {
+  CHILE_LEGAL_RESULT_TEXT_CHARS,
+  CHILE_LEGAL_TOOLS,
+  CHILE_LEGAL_TOOL_NAMES,
+  isChileLegalTool,
+  runChileLegalToolCall,
+} from "../tools/chileLegalTools";
+
+const fixtures = join(__dirname, "../../../../lib/chileLegal/__tests__/fixtures");
+const fixture = (name: string) => readFileSync(join(fixtures, name), "utf8");
+const json = (body: string, status = 200) => new Response(body, { status });
+const NO_BINDINGS = '{"results":{"bindings":[]}}';
+
+function fetcherFor(routes: Array<[RegExp, () => Response]>): ChileLegalFetch {
+  return vi.fn(async (url: string) => {
+    const route = routes.find(([pattern]) => pattern.test(url));
+    if (!route) throw new Error(`unexpected request ${url}`);
+    return route[1]();
+  });
+}
+
+const NONCE = "n0nce";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  overrides.searchTcDecisions = null;
+});
+
+describe("Chilean law tool schemas", () => {
+  it("names every tool it advertises", () => {
+    const names = CHILE_LEGAL_TOOLS.map((tool) => tool.function.name);
+    expect(names).toEqual(Object.values(CHILE_LEGAL_TOOL_NAMES));
+    for (const name of names) expect(isChileLegalTool(name)).toBe(true);
+    expect(isChileLegalTool("courtlistener_read_case")).toBe(false);
+  });
+});
+
+describe("runChileLegalToolCall", () => {
+  it("searches legislation and fences the listing", async () => {
+    const fetcher = fetcherFor([[/datos\.bcn\.cl/, () => json(fixture("bcn-search.json"))]]);
+    const result = await runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.searchLegislation,
+      { query: "codigo penal", type: "codigo" },
+      { fetcher, nonce: NONCE },
+    );
+    expect(result.event).toMatchObject({
+      type: "mcp_tool_call",
+      connector_name: "Chilean law",
+      tool_name: "search_legislation",
+      tool_title: "Search legislation",
+      status: "ok",
+    });
+    expect(result.content).toContain(`<untrusted-content nonce="${NONCE}">`);
+    expect(result.content).toContain('"id_norma": 1984');
+    expect(result.source).toBeUndefined();
+  });
+
+  it("reads one article as a citable source", async () => {
+    const fetcher = fetcherFor([
+      [/leychile\.cl/, () => json(fixture("leychile-norma.xml"))],
+      [/datos\.bcn\.cl/, () => json(NO_BINDINGS)],
+    ]);
+    const result = await runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.readLegislation,
+      { id_norma: 172986, article: "1545" },
+      { fetcher, nonce: NONCE },
+    );
+    expect(result.event.status).toBe("ok");
+    expect(result.source?.document.document_id).toBe("clnorma:172986:art:1545");
+    expect(result.source?.text).toMatch(/^Art\. 1545\. Todo contrato/);
+    expect(result.content).toContain("CODIGO CIVIL, artículo 1545 (id_norma 172986)");
+    expect(result.content).toContain("Consolidated text in force from 2024-03-01.");
+    expect(result.content).toContain(`<untrusted-content nonce="${NONCE}">\nArt. 1545.`);
+    expect(result.truncated).toBe(false);
+  });
+
+  it("accepts a norm id written as text, and says when the article does not exist", async () => {
+    const fetcher = fetcherFor([
+      [/leychile\.cl/, () => json(fixture("leychile-norma.xml"))],
+      [/datos\.bcn\.cl/, () => json(NO_BINDINGS)],
+    ]);
+    const result = await runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.readLegislation,
+      { id_norma: "172986", article: "999" },
+      { fetcher },
+    );
+    expect(result.event.status).toBe("error");
+    expect(result.source).toBeUndefined();
+    expect(JSON.parse(result.content).error).toContain('no article "999"');
+  });
+
+  it("refuses a read without a norm id before calling any source", async () => {
+    const fetcher = fetcherFor([]);
+    const result = await runChileLegalToolCall(CHILE_LEGAL_TOOL_NAMES.readLegislation, {}, { fetcher });
+    expect(result.event.status).toBe("error");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("passes on a source refusal in the repo's words, without reporting it", async () => {
+    const fetcher = fetcherFor([
+      [/leychile\.cl/, () => new Response("<html>edge page</html>", { status: 403 })],
+      [/datos\.bcn\.cl/, () => json(NO_BINDINGS)],
+    ]);
+    const result = await runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.readLegislation,
+      { id_norma: 172986 },
+      { fetcher },
+    );
+    expect(result.event).toMatchObject({ status: "error" });
+    expect(result.event.error).toContain("may only accept connections from Chile");
+    expect(result.content).not.toContain("edge page");
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it("cuts a long text and says so", async () => {
+    const long = `Art. 1. ${"x".repeat(CHILE_LEGAL_RESULT_TEXT_CHARS + 10)}`;
+    const xml = fixture("leychile-norma.xml").replace(/Art\. 1°\. La ley[^<]*/, long);
+    const fetcher = fetcherFor([
+      [/leychile\.cl/, () => json(xml)],
+      [/datos\.bcn\.cl/, () => json(NO_BINDINGS)],
+    ]);
+    const result = await runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.readLegislation,
+      { id_norma: 172986, article: "1" },
+      { fetcher },
+    );
+    expect(result.truncated).toBe(true);
+    expect(result.source?.text.length).toBeGreaterThan(CHILE_LEGAL_RESULT_TEXT_CHARS);
+    expect(result.content.length).toBeLessThan(CHILE_LEGAL_RESULT_TEXT_CHARS + 1_000);
+  });
+
+  it("searches and reads Tribunal Constitucional decisions", async () => {
+    const fetcher = fetcherFor([
+      [/extended\/sentencias/, () => json(fixture("tc-search.json"))],
+      [/sentenciaByID/, () => json(fixture("tc-decision.json"))],
+      [/ficha\//, () => json(fixture("tc-record.json"))],
+    ]);
+    const search = await runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.searchTcDecisions,
+      { query: "libertad de expresión" },
+      { fetcher, nonce: NONCE },
+    );
+    expect(search.content).toContain('"rol": "14217"');
+    expect(search.content).toContain(`<untrusted-content nonce="${NONCE}">`);
+
+    const read = await runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.readTcDecision,
+      { rol: "14.217-2023" },
+      { fetcher },
+    );
+    expect(read.source?.document).toMatchObject({ document_id: "cltc:14217", type: "case" });
+    expect(read.content).toContain("Date: 2024-07-31.");
+    expect(read.content).toContain("Chamber: Segunda Sala.");
+  });
+
+  it("says when the TC has no such decision", async () => {
+    const fetcher = fetcherFor([
+      [/sentenciaByID/, () => json('{"data":{"count":0,"results":[]}}')],
+      [/ficha\//, () => json('{"data":null}')],
+    ]);
+    const result = await runChileLegalToolCall(CHILE_LEGAL_TOOL_NAMES.readTcDecision, { rol: "1" }, { fetcher });
+    expect(result.event.status).toBe("error");
+    expect(result.event.error).toContain("no public decision with rol 1");
+  });
+
+  it("treats a fetch that throws as an unreachable source", async () => {
+    const fetcher: ChileLegalFetch = vi.fn(async () => {
+      throw new TypeError("socket hang up");
+    });
+    const result = await runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.searchLegislation,
+      { query: "codigo civil" },
+      { fetcher },
+    );
+    expect(result.event.error).toBe("BCN could not be reached.");
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it("reports an unexpected failure and answers without its detail", async () => {
+    overrides.searchTcDecisions = async () => {
+      throw new TypeError("internal detail");
+    };
+    const result = await runChileLegalToolCall(CHILE_LEGAL_TOOL_NAMES.searchTcDecisions, { query: "propiedad" });
+    expect(result.event.status).toBe("error");
+    expect(result.content).not.toContain("internal detail");
+    expect(reportError).toHaveBeenCalledTimes(1);
+    const [reported, context] = reportError.mock.calls[0];
+    expect(reported).toMatchObject({ kind: "chat.chile_legal_tool_failed" });
+    expect((reported as Error).cause).toBeInstanceOf(TypeError);
+    expect(context).toEqual({ tags: { component: "chat-stream", operation: "chat.chile_legal_tool" } });
+  });
+
+  it("refuses a name that is not one of its tools", async () => {
+    const result = await runChileLegalToolCall("toString", {});
+    expect(result.event.status).toBe("error");
+    expect(JSON.parse(result.content).error).toBe("Tool 'toString' is not available.");
+  });
+
+  it("rethrows when the turn was stopped", async () => {
+    const controller = new AbortController();
+    const fetcher: ChileLegalFetch = vi.fn(async () => {
+      controller.abort();
+      throw new DOMException("aborted", "AbortError");
+    });
+    await expect(
+      runChileLegalToolCall(
+        CHILE_LEGAL_TOOL_NAMES.searchTcDecisions,
+        { query: "propiedad" },
+        { fetcher, signal: controller.signal },
+      ),
+    ).rejects.toThrow("aborted");
+  });
+});

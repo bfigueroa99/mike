@@ -85,6 +85,8 @@ export type PreparedChatStream = {
     apiMessages: ReturnType<typeof buildMessages>;
     workflowStore: Awaited<ReturnType<typeof buildWorkflowStore>>;
     legalResearchUs: boolean;
+    /** The workspace has the Chilean law connector on. */
+    legalResearchCl: boolean;
     webSearch: WebSearchPlan | null;
     apiKeys: Awaited<ReturnType<typeof getUserModelSettings>>["api_keys"];
     /** The organization the chat belongs to, whose keys and model lists apply. */
@@ -523,6 +525,7 @@ export async function prepareChatStream(
         const {
             api_keys: apiKeys,
             legal_research_us: legalResearchUs,
+            legal_research_cl: legalResearchCl,
             title_model: titleModel,
             personalisation,
         } = modelSettings;
@@ -570,6 +573,7 @@ export async function prepareChatStream(
                 apiMessages,
                 workflowStore,
                 legalResearchUs,
+                legalResearchCl,
                 webSearch: webSearchPlanFor(
                     modelSettings.web_search,
                     selectedModel,

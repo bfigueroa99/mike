@@ -1,15 +1,30 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
+    chileLegalToolsEnabled,
     getEffectiveApiKeys,
     getEffectiveRouterModels,
     loadCourtListenerConnection,
     loadWorkspacePreferences,
+    teamOrgIdOf,
 } = vi.hoisted(() => ({
+    chileLegalToolsEnabled: vi.fn(),
     getEffectiveApiKeys: vi.fn(),
     getEffectiveRouterModels: vi.fn(),
     loadCourtListenerConnection: vi.fn(),
     loadWorkspacePreferences: vi.fn(),
+    teamOrgIdOf: vi.fn(),
+}));
+
+vi.mock("../../../lib/chileLegalConnections", () => ({
+    chileLegalToolsEnabled: (...args: unknown[]) => chileLegalToolsEnabled(...args),
+}));
+
+vi.mock("../../../lib/personalOrgs", async () => ({
+    ...(await vi.importActual<typeof import("../../../lib/personalOrgs")>(
+        "../../../lib/personalOrgs",
+    )),
+    teamOrgIdOf: (...args: unknown[]) => teamOrgIdOf(...args),
 }));
 
 vi.mock("../../../lib/orgPreferences", async () => ({
@@ -61,6 +76,11 @@ beforeEach(() => {
     vi.clearAllMocks();
     getEffectiveApiKeys.mockResolvedValue(NO_KEYS);
     loadCourtListenerConnection.mockResolvedValue({ enabled: true, token: null });
+    chileLegalToolsEnabled.mockResolvedValue(false);
+    // A personal organization's id stands for Personal.
+    teamOrgIdOf.mockImplementation(async (_db: unknown, orgId: string | null) =>
+        orgId === "personal-org" ? null : orgId,
+    );
     // Personal unless a test says the work is in a team organization.
     loadWorkspacePreferences.mockResolvedValue(null);
     getEffectiveRouterModels.mockResolvedValue({
@@ -361,6 +381,28 @@ describe("getUserModelSettings CourtListener connector", () => {
         expect((await settingsWith("saved-token", false)).legal_research_us).toBe(
             false,
         );
+    });
+});
+
+describe("getUserModelSettings Chilean law connector", () => {
+    it("is off unless the workspace has it on", async () => {
+        expect((await getUserModelSettings("user-1", profileDb({}))).legal_research_cl).toBe(false);
+        chileLegalToolsEnabled.mockResolvedValue(true);
+        expect((await getUserModelSettings("user-1", profileDb({}))).legal_research_cl).toBe(true);
+    });
+
+    it("reads the switch of the team workspace, or Personal's", async () => {
+        const db = profileDb({});
+        await getUserModelSettings("user-1", db, { orgId: "org-1" });
+        expect(chileLegalToolsEnabled).toHaveBeenLastCalledWith({ userId: "user-1", orgId: "org-1" }, db);
+        await getUserModelSettings("user-1", db, { orgId: "personal-org" });
+        expect(chileLegalToolsEnabled).toHaveBeenLastCalledWith({ userId: "user-1", orgId: null }, db);
+    });
+
+    it("stays off when the switch cannot be read", async () => {
+        chileLegalToolsEnabled.mockRejectedValue(new Error("db down"));
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        expect((await getUserModelSettings("user-1", profileDb({}))).legal_research_cl).toBe(false);
     });
 });
 

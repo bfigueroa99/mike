@@ -7935,6 +7935,31 @@ grant select, insert, update, delete
   on public.user_courtlistener_connections
   to service_role;
 
+-- The Chilean law connector: a switch per person and workspace, no token
+-- (20261206_01). A row means the person added it to that workspace.
+create table if not exists public.user_chile_legal_connections (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  org_id uuid,
+  enabled boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint user_chile_legal_connections_workspace_key
+    unique nulls not distinct (user_id, org_id),
+  constraint user_chile_legal_connections_workspace_member_fkey
+    foreign key (org_id, user_id)
+    references public.org_members(org_id, user_id) on delete cascade
+);
+
+create index if not exists idx_user_chile_legal_connections_org
+  on public.user_chile_legal_connections(org_id) where org_id is not null;
+
+alter table public.user_chile_legal_connections enable row level security;
+revoke all on public.user_chile_legal_connections from public, anon, authenticated;
+grant select, insert, update, delete
+  on public.user_chile_legal_connections
+  to service_role;
+
 
 -- Organization departure recovery and expiry.
 
@@ -12637,5 +12662,6 @@ insert into public.schema_migrations (filename) values
   ('20261118_01_connector_write_approval_default.sql'),
   ('20261123_01_org_workspace_preferences.sql'),
   ('20261124_01_word_chat_workspaces.sql'),
-  ('20261201_40_member_removal_auth_probe.sql')
+  ('20261201_40_member_removal_auth_probe.sql'),
+  ('20261206_01_user_chile_legal_connections.sql')
 on conflict (filename) do nothing;

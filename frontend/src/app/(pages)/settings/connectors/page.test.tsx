@@ -81,6 +81,10 @@ beforeEach(() => {
     workspaceState.activeOrganization = null;
     workspaceState.organizations = [];
     courtListener.workspaces = [];
+    chileLegal.workspaces = [];
+    chileLegal.installed = false;
+    chileLegal.loading = false;
+    chileLegal.loadFailed = false;
 });
 
 // CourtListener's state and dialog have their own tests; here a test sets
@@ -107,6 +111,31 @@ vi.mock("@/app/components/settings/CourtListenerConnector", () => ({
             saveToken: vi.fn(),
             deleteToken: vi.fn(),
         };
+    },
+}));
+
+// The Chilean law connector's state has its own tests, like CourtListener's.
+const chileLegal = vi.hoisted(() => ({
+    loading: false,
+    loadFailed: false,
+    installed: false,
+    enabled: true,
+    setEnabled: vi.fn(),
+    remove: vi.fn(),
+    workspaces: [] as (string | undefined)[],
+}));
+vi.mock("@/app/components/settings/ChileLegalConnector", () => ({
+    CHILE_LEGAL_NAME: "Chilean law",
+    ChileLegalIcon: () => null,
+    ChileLegalConnectorModal: ({ open, onRemove }: { open: boolean; onRemove: () => void }) =>
+        open ? (
+            <div role="dialog" aria-label="Chilean law">
+                <button type="button" onClick={onRemove}>Remove</button>
+            </div>
+        ) : null,
+    useChileLegalConnector: (workspace?: string) => {
+        chileLegal.workspaces.push(workspace);
+        return { ...chileLegal, busy: false, status: null };
     },
 }));
 
@@ -1679,6 +1708,76 @@ describe("ConnectorsPage CourtListener", () => {
         expect(courtListener.setEnabled).toHaveBeenCalledWith(false);
         fireEvent.click(installed().getByRole("button", { name: "Manage CourtListener" }));
         expect(screen.getByRole("dialog", { name: "CourtListener token" })).toBeTruthy();
+    });
+});
+
+describe("ConnectorsPage Chilean law", () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        vi.mocked(listMcpConnectors).mockResolvedValue([]);
+    });
+
+    afterEach(() => {
+        cleanup();
+    });
+
+    const discover = () => within(screen.getByRole("region", { name: "Discover" }));
+    const installed = () => within(screen.getByRole("region", { name: "Installed" }));
+
+    it("adds it from Discover with nothing to enter, for the active workspace", async () => {
+        workspaceState.workspaceId = "org-1";
+        workspaceState.activeOrganization = { id: "org-1", name: "Firm" };
+        workspaceState.organizations = [{ id: "org-1", name: "Firm" }];
+        chileLegal.setEnabled.mockResolvedValue(undefined);
+        render(<ConnectorsPage />);
+        await act(flushMicrotasks);
+        expect(installed().queryByRole("switch", { name: "Chilean law connector" })).toBeNull();
+        await act(async () => {
+            fireEvent.click(discover().getByRole("button", { name: "Add Chilean law connector" }));
+            await flushMicrotasks();
+        });
+        expect(chileLegal.setEnabled).toHaveBeenCalledWith(true);
+        expect(chileLegal.workspaces).toContain("org-1");
+        expect(screen.queryByRole("dialog", { name: "Chilean law" })).toBeNull();
+    });
+
+    it("says so instead of adding it when its status could not be read", async () => {
+        chileLegal.loadFailed = true;
+        render(<ConnectorsPage />);
+        await act(flushMicrotasks);
+        await act(async () => {
+            fireEvent.click(discover().getByRole("button", { name: "Add Chilean law connector" }));
+        });
+        expect(chileLegal.setEnabled).not.toHaveBeenCalled();
+    });
+
+    it("lists an installed connector with its switch, details and Remove", async () => {
+        chileLegal.installed = true;
+        chileLegal.remove.mockResolvedValue(undefined);
+        render(<ConnectorsPage />);
+        await act(flushMicrotasks);
+        expect(discover().queryByRole("button", { name: "Add Chilean law connector" })).toBeNull();
+        await act(async () => {
+            fireEvent.click(installed().getByRole("switch", { name: "Chilean law connector" }));
+            await flushMicrotasks();
+        });
+        expect(chileLegal.setEnabled).toHaveBeenCalledWith(false);
+        fireEvent.click(installed().getByRole("button", { name: "Manage Chilean law" }));
+        const dialog = within(screen.getByRole("dialog", { name: "Chilean law" }));
+        await act(async () => {
+            fireEvent.click(dialog.getByRole("button", { name: "Remove" }));
+            await flushMicrotasks();
+        });
+        expect(chileLegal.remove).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole("dialog", { name: "Chilean law" })).toBeNull();
+    });
+
+    it("waits for its status before placing it", async () => {
+        chileLegal.loading = true;
+        render(<ConnectorsPage />);
+        await act(flushMicrotasks);
+        expect(screen.queryByRole("button", { name: "Add Chilean law connector" })).toBeNull();
+        expect(screen.queryByRole("switch", { name: "Chilean law connector" })).toBeNull();
     });
 });
 

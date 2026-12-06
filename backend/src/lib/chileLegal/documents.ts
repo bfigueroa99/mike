@@ -1,0 +1,178 @@
+// Chilean sources as citable documents. The chat tools and the source panel
+// both build a document here, so a quote verified against the text the model
+// read is highlighted in exactly the same text when the panel reads the
+// source again.
+//
+// Ids: `clnorma:<idNorma>` for a whole norm, `clnorma:<idNorma>:art:<key>`
+// for one of its articles, and `cltc:<rol>` for a Tribunal Constitucional
+// decision. An article key is the folded article name with spaces written as
+// underscores ("1545", "2_bis").
+
+import type { ExternalSource, SourceDocumentMetadata } from "../sourceDocuments";
+import { leychileUrl, getChileanNormSummary, type ChileNormSummary } from "./bcn";
+import type { ChileLegalFetch } from "./http";
+import {
+  articleKey,
+  fetchChileanNormText,
+  findArticle,
+  normPlainText,
+  type ChileNormPart,
+  type ChileNormText,
+} from "./leychile";
+import { TC_SEARCH_PAGE, fetchTcDecision, tcRolNumber, type TcDecision } from "./tc";
+
+export const CHILE_NORM_ID_PREFIX = "clnorma:";
+export const CHILE_TC_ID_PREFIX = "cltc:";
+
+export type ChileSourceId =
+  | { kind: "norm"; idNorma: number; article: string | null }
+  | { kind: "tc"; rol: string };
+
+const ARTICLE_KEY = /^[a-z0-9]+(?: [a-z0-9]+){0,3}$/;
+
+/** The article key used in ids, or null when the article name cannot be one. */
+export function chileArticleIdKey(article: string): string | null {
+  const key = articleKey(article);
+  return key.length <= 40 && ARTICLE_KEY.test(key) ? key : null;
+}
+
+export function chileNormDocumentId(idNorma: number, article?: string | null): string {
+  const key = article ? chileArticleIdKey(article) : null;
+  return key
+    ? `${CHILE_NORM_ID_PREFIX}${idNorma}:art:${key.replace(/ /g, "_")}`
+    : `${CHILE_NORM_ID_PREFIX}${idNorma}`;
+}
+
+export function chileTcDocumentId(rol: string): string {
+  return `${CHILE_TC_ID_PREFIX}${rol}`;
+}
+
+export function isChileSourceDocumentId(documentId: string): boolean {
+  return documentId.startsWith(CHILE_NORM_ID_PREFIX) || documentId.startsWith(CHILE_TC_ID_PREFIX);
+}
+
+/** The source an id names, or null when it is not a well-formed Chilean source id. */
+export function parseChileSourceId(documentId: string): ChileSourceId | null {
+  const norm = documentId.match(/^clnorma:([1-9]\d{0,8})(?::art:([a-z0-9_]{1,40}))?$/);
+  if (norm) {
+    const article = norm[2] ? norm[2].replace(/_/g, " ") : null;
+    if (article !== null && !ARTICLE_KEY.test(article)) return null;
+    return { kind: "norm", idNorma: Number(norm[1]), article };
+  }
+  const tc = documentId.match(/^cltc:([1-9]\d{0,5})$/);
+  return tc ? { kind: "tc", rol: tc[1] } : null;
+}
+
+function normName(norm: ChileNormText, summary: ChileNormSummary | null): string {
+  return summary?.label ?? norm.commonNames[0] ?? summary?.title ?? norm.title ?? `Norma ${norm.idNorma}`;
+}
+
+function articleText(parts: ChileNormPart[]): string {
+  return parts.map((part) => part.text).join("\n\n");
+}
+
+/**
+ * A norm, or one of its articles, as a citable source. `article` is the
+ * caller's article reference; null for the whole norm. Null when the norm
+ * has no such article.
+ */
+export function chileNormSource(
+  norm: ChileNormText,
+  summary: ChileNormSummary | null,
+  article: string | null,
+): ExternalSource | null {
+  const parts = article ? findArticle(norm, article) : null;
+  if (parts && parts.length === 0) return null;
+  const key = article ? chileArticleIdKey(article) : null;
+  if (article && !key) return null;
+  const name = normName(norm, summary);
+  const documentId = chileNormDocumentId(norm.idNorma, key);
+  const title = key ? `${name}, artículo ${key}` : name;
+  const text = parts ? articleText(parts) : normPlainText(norm);
+  const metadata: SourceDocumentMetadata[] = [];
+  if (summary?.type) {
+    metadata.push({ label: "Type", value: summary.number ? `${summary.type} N° ${summary.number}` : summary.type });
+  }
+  if (summary?.publishDate) metadata.push({ label: "Published", value: summary.publishDate, format: "date" });
+  if (norm.versionDate) metadata.push({ label: "Text in force from", value: norm.versionDate, format: "date" });
+  if (norm.repealed || (parts && parts.every((part) => part.repealed))) {
+    metadata.push({ label: "Status", value: "Derogado" });
+  }
+  metadata.push({ label: "Source", value: "Ley Chile (BCN)" });
+  return {
+    text,
+    document: {
+      document_id: documentId,
+      title,
+      type: "legislation",
+      metadata,
+      actions: [{ type: "link", url: leychileUrl(norm.idNorma) }],
+      subdocuments: [{ document_id: `${documentId}:text`, title, type: "html" }],
+    },
+  };
+}
+
+/** A Tribunal Constitucional decision as a citable source. */
+export function chileTcSource(decision: TcDecision): ExternalSource {
+  const documentId = chileTcDocumentId(decision.rol);
+  const title = `Tribunal Constitucional, Rol N° ${decision.rol}`;
+  const metadata: SourceDocumentMetadata[] = [];
+  if (decision.date) metadata.push({ label: "Date", value: decision.date, format: "date" });
+  if (decision.proceeding) metadata.push({ label: "Proceeding", value: decision.proceeding });
+  if (decision.chamber) metadata.push({ label: "Chamber", value: decision.chamber });
+  metadata.push({ label: "Source", value: "Tribunal Constitucional" });
+  return {
+    text: decision.text,
+    document: {
+      document_id: documentId,
+      title,
+      type: "case",
+      metadata,
+      actions: [{ type: "link", url: TC_SEARCH_PAGE }],
+      subdocuments: [{ document_id: `${documentId}:text`, title, type: "html" }],
+    },
+  };
+}
+
+/** BCN's record of the norm, when it answers; the text alone is still a source. */
+async function normSummaryOrNull(
+  idNorma: number,
+  options: { fetcher?: ChileLegalFetch; signal?: AbortSignal },
+): Promise<ChileNormSummary | null> {
+  try {
+    return await getChileanNormSummary(idNorma, options);
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
+    return null;
+  }
+}
+
+/** Reads a norm with its BCN record, for a source document. */
+export async function fetchChileanNorm(
+  idNorma: number,
+  options: { fetcher?: ChileLegalFetch; signal?: AbortSignal } = {},
+): Promise<{ norm: ChileNormText; summary: ChileNormSummary | null }> {
+  const [norm, summary] = await Promise.all([
+    fetchChileanNormText(idNorma, options),
+    normSummaryOrNull(idNorma, options),
+  ]);
+  return { norm, summary };
+}
+
+/**
+ * Reads the source an id names again, as the panel needs it. Null when the
+ * source no longer has it (an article that was renumbered, a rol the TC does
+ * not serve). Source failures are thrown as ChileLegalSourceError.
+ */
+export async function fetchChileSource(
+  id: ChileSourceId,
+  options: { fetcher?: ChileLegalFetch; signal?: AbortSignal } = {},
+): Promise<ExternalSource | null> {
+  if (id.kind === "tc") {
+    const rol = tcRolNumber(id.rol);
+    const decision = rol ? await fetchTcDecision(rol, options) : null;
+    return decision ? chileTcSource(decision) : null;
+  }
+  const { norm, summary } = await fetchChileanNorm(id.idNorma, options);
+  return chileNormSource(norm, summary, id.article);
+}

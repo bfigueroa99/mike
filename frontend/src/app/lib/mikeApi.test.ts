@@ -2,7 +2,7 @@ import { listOrgPrivateContent, setOrgPrivateContentPermission, openOrgPrivateCo
 import { setUserProfilePhoto, listDeletedOrganizations, restoreOrganization } from "./mikeApi";
 import { listOrgDepartures, reassignOrgDepartureArchives, deleteOrgDepartureArchives } from "./mikeApi";
 import { getGoogleWorkspaceStatus, startGoogleWorkspaceOAuth, cancelGoogleWorkspaceOAuth, disconnectGoogleWorkspace, updateGoogleWorkspaceSettings, setGoogleWorkspaceToolEnabled, updateGoogleDriveSettings, setGoogleDriveToolEnabled, createGoogleDrivePickerSession } from "./mikeApi";
-import { getCourtListenerConnector, setCourtListenerConnectorEnabled, saveCourtListenerConnectorToken, deleteCourtListenerConnectorToken } from "./mikeApi";
+import { getCourtListenerConnector, setCourtListenerConnectorEnabled, saveCourtListenerConnectorToken, deleteCourtListenerConnectorToken, getChileLegalConnector, setChileLegalConnectorEnabled, removeChileLegalConnector } from "./mikeApi";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AssistantEvent, Chat } from "@/app/components/shared/types";
 import { subscribeTabularReviewChanges } from "./tabularReviewChanges";
@@ -2871,6 +2871,9 @@ describe("thin endpoint wrappers", () => {
         { name: "setCourtListenerConnectorEnabled", call: () => setCourtListenerConnectorEnabled(false, "org-1"), url: "/user/integrations/courtlistener?workspace=org-1", method: "PATCH", body: { enabled: false } },
         { name: "saveCourtListenerConnectorToken", call: () => saveCourtListenerConnectorToken("tok", "personal"), url: "/user/integrations/courtlistener/token?workspace=personal", method: "PUT", body: { token: "tok" } },
         { name: "deleteCourtListenerConnectorToken", call: () => deleteCourtListenerConnectorToken("org-1"), url: "/user/integrations/courtlistener/token?workspace=org-1", method: "DELETE" },
+        { name: "getChileLegalConnector", call: () => getChileLegalConnector(), url: "/user/integrations/chile-legal" },
+        { name: "setChileLegalConnectorEnabled", call: () => setChileLegalConnectorEnabled(true, "org-1"), url: "/user/integrations/chile-legal?workspace=org-1", method: "PATCH", body: { enabled: true } },
+        { name: "removeChileLegalConnector", call: () => removeChileLegalConnector("personal"), url: "/user/integrations/chile-legal?workspace=personal", method: "DELETE" },
         // Projects
         {
             name: "getProject",

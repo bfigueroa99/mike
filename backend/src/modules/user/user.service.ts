@@ -57,6 +57,12 @@ export {
     setCourtListenerToken,
 } from "./user.courtlistener";
 
+export {
+    chileLegalConnectorStatus,
+    removeChileLegalConnector,
+    setChileLegalEnabled,
+} from "./user.chileLegal";
+
 // Per-user settings are user-domain data that other
 // modules (chat, project-chat, word-chat, tabular, models, source-documents)
 // read through this facade rather than reaching into the topic files.

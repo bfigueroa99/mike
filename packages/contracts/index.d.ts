@@ -803,6 +803,13 @@ export interface CourtListenerConnectorStatus {
     /** The deployment answers lookups from its bulk index. */
     bulkData: boolean;
 }
+/** The Chilean law connector in one workspace. */
+export interface ChileLegalConnectorStatus {
+    /** The user added it to this workspace; otherwise it is offered in Discover. */
+    installed: boolean;
+    /** Its on/off switch; false while it is not installed. */
+    enabled: boolean;
+}
 /** A built-in connector tool and whether the user has switched it on. */
 export interface NativeConnectorTool {
     name: string;
