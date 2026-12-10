@@ -67,15 +67,16 @@ vi.mock("@/app/contexts/SidebarContext", () => ({
 vi.mock("@/app/contexts/AuthContext", () => ({
     useAuth: () => ({ user: { id: "user-1", email: "me@example.com" } }),
 }));
-vi.mock("@/app/contexts/UserProfileContext", () => ({
+vi.mock("@/app/contexts/UserProfileContext", () => {
     // Degraded key state fails open, which is what lets the test press Run
     // without standing up the whole model-availability fixture.
-    useUserProfile: () => ({
+    const useUserProfile = () => ({
         profile: {},
         loading: false,
         apiKeysDegraded: true,
-    }),
-}));
+    });
+    return { useUserProfile, useOptionalUserProfile: useUserProfile };
+});
 vi.mock("./TRWorkflowModal", () => ({
     TRWorkflowModal: ({ onApply }: { onApply: (workflow: unknown) => void }) =>
         <button onClick={() => onApply({ metadata: {title: "New workflow"}, columns_config: [{index: 0, name: "New column", prompt: "new?"}] })}>Apply test workflow</button>,

@@ -1,0 +1,197 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import {
+  chileEnvironmentalSource,
+  chileNormDocumentId,
+  chileNormSource,
+  chileTcSource,
+  chileTtaSource,
+  clearDecisionPdfCache,
+  fetchChileSource,
+  isChileSourceDocumentId,
+  parseChileSourceId,
+  parseLeyChileXml,
+  type ChileLegalFetch,
+} from "..";
+
+const fixture = (name: string) => readFileSync(join(__dirname, "fixtures", name), "utf8");
+
+const norm = parseLeyChileXml(fixture("leychile-norma.xml"), 172986);
+const summary = {
+  idNorma: 172986,
+  label: "Código Civil",
+  title: "FIJA TEXTO REFUNDIDO, COORDINADO Y SISTEMATIZADO DEL CODIGO CIVIL",
+  type: "Decreto con Fuerza de Ley",
+  number: "1",
+  publishDate: "2000-05-30",
+  url: "https://www.bcn.cl/leychile/navegar?idNorma=172986",
+};
+
+describe("Chilean source ids", () => {
+  it("writes and reads norm, article and decision ids", () => {
+    expect(chileNormDocumentId(172986)).toBe("clnorma:172986");
+    expect(chileNormDocumentId(172986, "Art. 1.545°")).toBe("clnorma:172986:art:1545");
+    expect(chileNormDocumentId(172986, "artículo 2 bis")).toBe("clnorma:172986:art:2_bis");
+    expect(parseChileSourceId("clnorma:172986")).toEqual({ kind: "norm", idNorma: 172986, article: null });
+    expect(parseChileSourceId("clnorma:172986:art:2_bis")).toEqual({ kind: "norm", idNorma: 172986, article: "2 bis" });
+    expect(parseChileSourceId("cltc:14217")).toEqual({ kind: "tc", rol: "14217" });
+    expect(parseChileSourceId("cltta:GR-08-00084-2013")).toEqual({ kind: "tta", rit: "GR-08-00084-2013" });
+    expect(parseChileSourceId("clamb:100310")).toEqual({ kind: "environmental", id: "100310" });
+  });
+
+  it("owns both prefixes but refuses malformed ids", () => {
+    expect(isChileSourceDocumentId("clnorma:x")).toBe(true);
+    expect(isChileSourceDocumentId("case:1")).toBe(false);
+    expect(isChileSourceDocumentId("cltta:x")).toBe(true);
+    expect(isChileSourceDocumentId("clamb:x")).toBe(true);
+    for (const id of [
+      "clnorma:0", "clnorma:12:art:", "clnorma:12:art:1/../2", "clnorma:12:art:_1", "cltc:abc", "cltc:01", "clnorma:12 ",
+      // One decision, one id: only the canonical spelling is accepted.
+      "cltta:gr-08-00084-2013", "cltta:GR 08 00084 2013", "cltta:GR-08-00084-2013/x", "clamb:0100310", "clamb:R-484-2024", "clamb:",
+    ]) {
+      expect(parseChileSourceId(id)).toBeNull();
+    }
+  });
+});
+
+describe("Chilean sources as documents", () => {
+  it("builds an article source from its own text, with the norm's record", () => {
+    const source = chileNormSource(norm, summary, "1545");
+    expect(source?.text).toMatch(/^Art\. 1545\. Todo contrato legalmente celebrado/);
+    expect(source?.document).toMatchObject({
+      document_id: "clnorma:172986:art:1545",
+      title: "Código Civil, artículo 1545",
+      type: "legislation",
+      actions: [{ type: "link", url: "https://www.bcn.cl/leychile/navegar?idNorma=172986" }],
+      subdocuments: [{ document_id: "clnorma:172986:art:1545:text", type: "html" }],
+    });
+    expect(source?.document.metadata).toEqual(
+      expect.arrayContaining([
+        { label: "Type", value: "Decreto con Fuerza de Ley N° 1" },
+        { label: "Published", value: "2000-05-30", format: "date" },
+        { label: "Text in force from", value: "2024-03-01", format: "date" },
+      ]),
+    );
+    expect(source?.document.subdocuments?.[0]).not.toHaveProperty("text");
+  });
+
+  it("marks a repealed article and names a norm without a BCN record by its common name", () => {
+    const source = chileNormSource(norm, null, "2");
+    expect(source?.document.title).toBe("CODIGO CIVIL, artículo 2");
+    expect(source?.document.metadata).toContainEqual({ label: "Status", value: "Derogado" });
+  });
+
+  it("builds the whole norm, and nothing for a missing article", () => {
+    const whole = chileNormSource(norm, summary, null);
+    expect(whole?.document.document_id).toBe("clnorma:172986");
+    expect(whole?.text).toContain("Art. 1545.");
+    expect(whole?.text).toContain("Texto de prueba & entidad.");
+    expect(chileNormSource(norm, summary, "999")).toBeNull();
+  });
+
+  it("builds a Tribunal Constitucional decision", () => {
+    const source = chileTcSource({
+      rol: "14217",
+      text: "TRIBUNAL CONSTITUCIONAL…",
+      pageCount: 36,
+      fileName: "14217_STC_INA.pdf",
+      date: "2024-07-31",
+      proceeding: "Inaplicabilidad",
+      chamber: "Segunda Sala",
+    });
+    expect(source.document).toMatchObject({
+      document_id: "cltc:14217",
+      title: "Tribunal Constitucional, Rol N° 14217",
+      type: "case",
+    });
+    expect(source.document.metadata).toContainEqual({ label: "Date", value: "2024-07-31", format: "date" });
+  });
+
+  it("reads the same text again from an id", async () => {
+    const fetcher: ChileLegalFetch = vi.fn(async (url: string) =>
+      /leychile\.cl/.test(url)
+        ? new Response(fixture("leychile-norma.xml"), { status: 200 })
+        : new Response('{"results":{"bindings":[]}}', { status: 200 }),
+    );
+    const id = parseChileSourceId("clnorma:172986:art:1545");
+    const source = id ? await fetchChileSource(id, { fetcher }) : null;
+    expect(source?.text).toBe(chileNormSource(norm, null, "1545")?.text);
+  });
+
+  it("still reads a norm when BCN's record cannot be read", async () => {
+    const fetcher: ChileLegalFetch = vi.fn(async (url: string) =>
+      /leychile\.cl/.test(url)
+        ? new Response(fixture("leychile-norma.xml"), { status: 200 })
+        : new Response("", { status: 503 }),
+    );
+    const source = await fetchChileSource({ kind: "norm", idNorma: 172986, article: null }, { fetcher });
+    expect(source?.document.title).toBe("CODIGO CIVIL");
+  });
+});
+
+describe("court decisions as documents", () => {
+  it("builds tax, customs and environmental decisions as cases linked to their PDFs", () => {
+    const tta = chileTtaSource({
+      rit: "GR-08-00084-2013",
+      court: "Tribunal de la Araucanía",
+      date: "2014-11-25",
+      agency: "Servicio de Impuestos Internos",
+      procedure: "Procedimiento General de Reclamaciones",
+      subject: null,
+      labels: null,
+      summary: null,
+      text: "SENTENCIA DEFINITIVA.",
+      url: "https://ojv.tta.cl/api/sentencias/download/ekHABfe0yR4%3D",
+    });
+    expect(tta).toEqual({
+      text: "SENTENCIA DEFINITIVA.",
+      document: {
+        document_id: "cltta:GR-08-00084-2013",
+        title: "Tribunal Tributario y Aduanero, RIT GR-08-00084-2013",
+        type: "case",
+        metadata: [
+          { label: "Court", value: "Tribunal de la Araucanía" },
+          { label: "Date", value: "2014-11-25", format: "date" },
+          { label: "Agency", value: "Servicio de Impuestos Internos" },
+          { label: "Proceeding", value: "Procedimiento General de Reclamaciones" },
+          { label: "Source", value: "Tribunales Tributarios y Aduaneros" },
+        ],
+        actions: [{ type: "link", url: "https://ojv.tta.cl/api/sentencias/download/ekHABfe0yR4%3D" }],
+        subdocuments: [{ document_id: "cltta:GR-08-00084-2013:text", title: "Tribunal Tributario y Aduanero, RIT GR-08-00084-2013", type: "html" }],
+      },
+    });
+    const environmental = chileEnvironmentalSource({
+      id: "100310",
+      court: "2TA",
+      courtName: "Segundo Tribunal Ambiental",
+      rol: "R-484-2024",
+      date: "2026-09-28",
+      project: "Proyecto de ejemplo",
+      descriptors: null,
+      text: "VISTOS:",
+      url: "https://www.buscadorambiental.cl/buscador-api/file/view/jurisprudencia/S2TA%20Rol%20N%C2%B0%20R-484-2024?id=100310",
+    });
+    expect(environmental.document).toMatchObject({
+      document_id: "clamb:100310",
+      title: "Segundo Tribunal Ambiental, Rol N° R-484-2024",
+      type: "case",
+      subdocuments: [{ document_id: "clamb:100310:text" }],
+    });
+  });
+
+  it("reads an environmental decision again by its id, for the panel", async () => {
+    clearDecisionPdfCache();
+    const fetcher: ChileLegalFetch = vi.fn(async (url: string) => {
+      if (url.includes("/jurisprudencias/get?id=100310")) return new Response(fixture("ambiental-get.json"));
+      if (url.includes("/file/view/jurisprudencia/")) return new Response("%PDF-1.4\n");
+      throw new Error(`unexpected request ${url}`);
+    });
+    const source = await fetchChileSource(
+      { kind: "environmental", id: "100310" },
+      { fetcher, pdfReader: async (load) => { await load(); return "VISTOS: el reclamo."; } },
+    );
+    expect(source?.text).toBe("VISTOS: el reclamo.");
+    expect(source?.document.document_id).toBe("clamb:100310");
+  });
+});

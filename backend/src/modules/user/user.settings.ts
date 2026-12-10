@@ -21,6 +21,8 @@ import { AppError } from "../../lib/appError";
 import { reportError } from "../../lib/observability/sentry";
 import { getEffectiveRouterModels } from "../../lib/routerModels";
 import { loadWorkspacePreferences } from "../../lib/orgPreferences";
+import { chileLegalToolsEnabled } from "../../lib/chileLegalConnections";
+import { teamOrgIdOf } from "../../lib/personalOrgs";
 import {
     normalizeOptionalModelPreference,
     normalizeReasoningLevel,
@@ -46,6 +48,11 @@ export type UserModelSettings = {
      * deployment's bulk index.
      */
     legal_research_us: boolean;
+    /**
+     * Whether the assistant gets the Chilean law tools: the person added the
+     * connector to this workspace and its switch is on.
+     */
+    legal_research_cl: boolean;
     web_search: WebSearchSettings;
     api_keys: UserApiKeys;
     personalisation?: {
@@ -98,6 +105,7 @@ export async function getUserModelSettings(
         responseStyle,
         webSearch,
         courtListener,
+        chileLegal,
         workspacePreferences,
     ] = await Promise.all([
         client
@@ -131,6 +139,13 @@ export async function getUserModelSettings(
             reportSettingsReadFailure("CourtListener connection load failed", error);
             return { enabled: false, token: null };
         }),
+        // Per workspace too, and an enhancement: a failed read leaves it off.
+        teamOrgIdOf(client, options.orgId ?? null)
+            .then((orgId) => chileLegalToolsEnabled({ userId, orgId }, client))
+            .catch((error: unknown) => {
+                reportSettingsReadFailure("Chilean law connection load failed", error);
+                return false;
+            }),
         // Not optional like the enhancements above: falling back to the
         // person's own models and web search would send an organization's
         // work somewhere its owners did not choose, so a failure throws.
@@ -268,6 +283,7 @@ export async function getUserModelSettings(
         legal_research_us:
             courtListener.enabled &&
             (!!api_keys.courtlistener || courtlistenerBulkDataEnabled()),
+        legal_research_cl: chileLegal,
         web_search: governing.web_search,
         personalisation: {
             displayName:

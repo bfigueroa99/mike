@@ -40,6 +40,8 @@ export type WorkflowStore = Map<
     title: string;
     skill_md: string;
     listed?: boolean;
+    /** The jurisdictions the workflow is marked for, such as ["Chile"]. */
+    jurisdictions?: string[];
     assets?: {
       asset_id: string;
       filename: string;

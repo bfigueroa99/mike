@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written test fixture following the structure of Ley Chile's norm XML
+     (opt=7): a Norma with Identificador, Metadatos and nested
+     EstructurasFuncionales whose parts carry tipoParte and a Texto. The text
+     is abridged from the Código Civil. -->
+<Norma xmlns="http://www.leychile.cl/esquemas" normaId="172986" fechaVersion="2024-03-01" derogado="no derogado">
+  <Identificador fechaPromulgacion="2000-05-16" fechaPublicacion="2000-05-30">
+    <TiposNumeros><TipoNumero><Tipo>Decreto con Fuerza de Ley</Tipo><Numero>1</Numero></TipoNumero></TiposNumeros>
+  </Identificador>
+  <Metadatos>
+    <TituloNorma>FIJA TEXTO REFUNDIDO, COORDINADO Y SISTEMATIZADO DEL CODIGO CIVIL</TituloNorma>
+    <NombresUsoComun><NombreUsoComun>CODIGO CIVIL</NombreUsoComun></NombresUsoComun>
+  </Metadatos>
+  <Encabezado><Texto>DFL 1 FIJA TEXTO REFUNDIDO DEL CODIGO CIVIL</Texto></Encabezado>
+  <EstructurasFuncionales>
+    <EstructuraFuncional tipoParte="Título" derogado="no derogado">
+      <Texto>TITULO PRELIMINAR</Texto>
+      <EstructurasFuncionales>
+        <EstructuraFuncional tipoParte="Artículo" derogado="no derogado">
+          <Texto>Art. 1°. La ley es una declaración de la voluntad soberana que, manifestada en la forma prescrita por la Constitución, manda, prohíbe o permite.</Texto>
+          <Metadatos><NombreParte presente="si">1</NombreParte></Metadatos>
+        </EstructuraFuncional>
+        <EstructuraFuncional tipoParte="Artículo" derogado="derogado">
+          <Texto>Art. 2. DEROGADO.</Texto>
+          <Metadatos><NombreParte presente="si">2</NombreParte></Metadatos>
+        </EstructuraFuncional>
+      </EstructurasFuncionales>
+    </EstructuraFuncional>
+    <EstructuraFuncional tipoParte="Artículo" derogado="no derogado">
+      <Texto>Art. 1545. Todo contrato legalmente celebrado es una ley para los contratantes, y no puede ser invalidado sino por su consentimiento mutuo o por causas legales.</Texto>
+      <Metadatos><NombreParte presente="si">1545</NombreParte></Metadatos>
+    </EstructuraFuncional>
+    <EstructuraFuncional tipoParte="Artículo" derogado="no derogado">
+      <Texto>Artículo 2 bis.- Texto de prueba &amp; entidad.</Texto>
+    </EstructuraFuncional>
+  </EstructurasFuncionales>
+</Norma>

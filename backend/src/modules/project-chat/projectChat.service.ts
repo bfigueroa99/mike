@@ -19,6 +19,7 @@ import {
     buildProjectDocContext,
     buildMessages,
     buildUserPersonalisationPrompt,
+    buildWorkJurisdictionGuidancePrompt,
     buildWorkflowStore,
     attachPriorReasoning,
     enrichWithPriorEvents,
@@ -134,6 +135,8 @@ export type PreparedProjectChatStream = {
     apiMessages: ReturnType<typeof buildMessages>;
     workflowStore: Awaited<ReturnType<typeof buildWorkflowStore>>;
     legalResearchUs: boolean;
+    /** The workspace has the Chilean law connector on. */
+    legalResearchCl: boolean;
     webSearch: WebSearchPlan | null;
     apiKeys: Awaited<ReturnType<typeof getUserModelSettings>>["api_keys"];
     /** The organization the chat belongs to, whose keys and model lists apply. */
@@ -545,15 +548,25 @@ export async function prepareProjectChatStream(
         const {
             api_keys: apiKeys,
             legal_research_us: legalResearchUs,
+            legal_research_cl: legalResearchCl,
             title_model: titleModel,
             personalisation,
         } = modelSettings;
+        const workflowStore = await buildWorkflowStore(userId, userEmail, db, projectAccess.project.org_id ?? null);
         const personalisationPrompt = buildUserPersonalisationPrompt(
             personalisation,
             nonce,
         );
         if (personalisationPrompt) {
             systemPromptExtra += `\n\n${personalisationPrompt}`;
+        }
+        const workJurisdictionPrompt = buildWorkJurisdictionGuidancePrompt({
+            profileJurisdiction: personalisation?.jurisdiction,
+            messages,
+            workflowStore,
+        });
+        if (workJurisdictionPrompt) {
+            systemPromptExtra += `\n\n${workJurisdictionPrompt}`;
         }
         const userSentAt = await loadUserMessageSentTimes(
             db,
@@ -574,8 +587,6 @@ export async function prepareProjectChatStream(
             recordForUser,
         );
 
-        const workflowStore = await buildWorkflowStore(userId, userEmail, db, projectAccess.project.org_id ?? null);
-
         return {
             ok: true,
             prepared: {
@@ -592,6 +603,7 @@ export async function prepareProjectChatStream(
                 apiMessages,
                 workflowStore,
                 legalResearchUs,
+                legalResearchCl,
                 webSearch: webSearchPlanFor(
                     modelSettings.web_search,
                     selectedModel,

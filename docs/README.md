@@ -22,6 +22,8 @@
   connectors: setup, permissions, approvals, limits, and acceptance tests
 - [CourtListener integration](courtlistener.md) — live US case-law tools and
   optional bulk data
+- [Chilean law](chile-legal-research.md) — Chilean legislation and Tribunal
+  Constitucional tools, Chile as a jurisdiction, and the sources left out
 - [Web search](web-search.md) — provider search and search services, page
   reading, keys, and safety
 - [Subagents](subagents.md) — delegated tasks, what they may do, approvals,
@@ -54,6 +56,7 @@
 - [Backend unit-test coverage](testing-coverage.md)
 - [Frontend unit-test coverage](frontend-testing.md)
 - [Mutation testing and the SSE load harness](test-depth.md)
+- [The improvement loop: protocol, backlog and log](loop/LOOP.md)
 
 ## Open-source acknowledgments
 

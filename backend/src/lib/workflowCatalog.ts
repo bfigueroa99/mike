@@ -152,6 +152,7 @@ type AssistantCatalogPrompt = {
   workflow_key: string;
   title: string;
   prompt_md: string | null;
+  jurisdictions?: string[] | null;
 };
 const promptsByDb = new WeakMap<Db, Map<string, AssistantCatalogPrompt>>();
 const pendingPromptsByDb = new WeakMap<Db, Map<string, Promise<AssistantCatalogPrompt | undefined>>>();
@@ -171,7 +172,7 @@ export async function activeAssistantPrompts(db: Db): Promise<AssistantCatalogPr
     const loading = selectInBatches<AssistantCatalogPrompt>(
       "assistant workflow prompts",
       missing.map(row => row.id),
-      batch => db.from("mike_workflows").select("id,workflow_key,title,prompt_md").in("id", batch),
+      batch => db.from("mike_workflows").select("id,workflow_key,title,prompt_md,jurisdictions").in("id", batch),
     );
     for (const { id } of missing) {
       pending.set(id, loading.then(rows => rows.find(row => row.id === id))

@@ -1,0 +1,25 @@
+# Lecciones del loop
+
+Una lección es una regla que salió de una falla vista. Formato (lo comprueba `node tools/loop.mjs check`):
+
+```
+- L-n · visto k · disparador → regla · evidencia
+```
+
+Vista por segunda vez, sube su contador y se promueve a una prueba o a una guarda de `tools/loop.mjs`: un aviso en
+prosa no cambia la conducta de la sesión siguiente (`docs/loop/LOOP.md` §7).
+
+## Lecciones
+
+- L-1 · visto 1 · un paso con Docker sale rojo porque Docker Hub responde 429 o porque dentro del contenedor npm no confía en el certificado del proxy (SELF_SIGNED_CERT_IN_CHAIN) → es del entorno, no del código: bajar la imagen oficial de mirror.gcr.io y etiquetarla con su nombre de Docker Hub, y construir con una copia del Dockerfile fuera del repo que solo agrega el certificado; la entrada dice qué corrió así · 2026-12-10, sincronización con upstream
+
+## Cambios del protocolo
+
+Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace META, con la falla que corrige.
+
+- 2026-12-10 · El loop nace: protocolo, skill, `tools/loop.mjs` con sus pruebas, la puerta que replica
+  `.github/workflows/ci.yml` (Actions no corre en el fork) y las copias de la guardia, la frontera y `esperar.mjs`
+  de GraphBranch (`tools/VENDORIZADAS.md`). Armado con la guía `skills/crear-loop` de skillsf99.
+- 2026-12-10 · El paso `imagenes` pasa los `build_args` de `.github/workflows/docker-images.yml` (`ARGS_IMAGENES`), y
+  `check` falla si el workflow pide uno que la puerta no pasa. Sin ellos el build del word-addin fallaba siempre: el
+  error salió al verificar la sincronización con upstream.

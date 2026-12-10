@@ -155,6 +155,7 @@ projectChatRouter.post("/", requireAuth, asyncRoute(async (req, res) => {
         apiMessages,
         workflowStore,
         legalResearchUs,
+        legalResearchCl,
         webSearch,
         apiKeys,
         orgId,
@@ -238,6 +239,7 @@ projectChatRouter.post("/", requireAuth, asyncRoute(async (req, res) => {
                       model: titleModelForChat(selectedModel, titleModel),
                       message: titleMessage,
                       apiKeys,
+                      usage: { userId, orgId: orgId ?? null },
                   })
                       .then(async (title) => {
                           if (stream.signal.aborted) return;
@@ -261,6 +263,7 @@ projectChatRouter.post("/", requireAuth, asyncRoute(async (req, res) => {
                 : Promise.resolve();
 
             const { fullText, events, citations } = await runLLMStream({
+                usageSurface: "project_chat",
                 onActivity: run?.touch,
                 apiMessages,
                 docStore,
@@ -276,6 +279,7 @@ projectChatRouter.post("/", requireAuth, asyncRoute(async (req, res) => {
                 allowDocumentMutation,
                 workflowStore,
                 includeResearchTools: legalResearchUs,
+                includeChileLegalTools: legalResearchCl,
                 webSearch,
                 subagentRuns,
                 subagentDefaults,

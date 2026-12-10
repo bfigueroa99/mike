@@ -1,0 +1,211 @@
+// Decisions of the Tribunal Constitucional de Chile, from the public backend
+// of its official search page (https://buscador.tcchile.cl). That backend's
+// robots.txt allows every agent, and both calls used here are the anonymous
+// GET requests the search page itself makes: no key, no session.
+//
+// A search returns each matching decision with its full text, so results are
+// cut down to the rol, the kind of proceeding and the matching paragraphs
+// before the model sees them; the text is read again by rol when needed.
+
+import {
+  ChileLegalSourceError,
+  asRecord,
+  asText,
+  fetchSourceJson,
+  type ChileLegalFetch,
+} from "./http";
+
+export const TC_API_BASE = "https://buscador-backend.tcchile.cl/api";
+const TC_SEARCH_URL = `${TC_API_BASE}/extended/sentencias`;
+const TC_DECISION_URL = `${TC_API_BASE}/extended/sentenciaByID`;
+const TC_RECORD_URL = `${TC_API_BASE}/buscadorexterno/ficha`;
+
+/** The public search page, where a person can open the decision. */
+export const TC_SEARCH_PAGE = "https://buscador.tcchile.cl/";
+
+const MAX_QUERY_CHARS = 200;
+const MAX_SNIPPETS = 3;
+const MAX_SNIPPET_CHARS = 700;
+
+export type TcDecisionHit = {
+  /** The case number without its year, as the TC files it: "14217". */
+  rol: string;
+  /** "Inaplicabilidad de Precepto Legal (Art. 93 N° 6 - STC)". */
+  proceeding: string | null;
+  snippets: string[];
+  textChars: number;
+};
+
+export type TcSearchResult = {
+  total: number;
+  page: number;
+  lastPage: number;
+  /** The search the TC ran instead, when it corrected the spelling. */
+  correctedQuery: string | null;
+  hits: TcDecisionHit[];
+};
+
+export type TcDecision = {
+  rol: string;
+  text: string;
+  pageCount: number | null;
+  fileName: string | null;
+  /** From the decision's record: "2024-07-31". */
+  date: string | null;
+  proceeding: string | null;
+  chamber: string | null;
+};
+
+/** "Rol 14.217-2023", "14217" → "14217"; null when it is not a rol. */
+export function tcRolNumber(value: string | number): string | null {
+  const text = String(value).trim();
+  const match = text.replace(/\./g, "").match(/(\d{1,6})(?:\s*-\s*\d{2,4})?\s*$/);
+  return match ? String(Number(match[1])) : null;
+}
+
+function cleanQuery(query: string): string {
+  return query.replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, MAX_QUERY_CHARS);
+}
+
+function searchFilter(query: string): string {
+  return JSON.stringify({
+    folio: "",
+    fecha_sentencia: null,
+    search: query,
+    tipo_resolucion: null,
+    resultado: null,
+    competencia: null,
+    articulo_constitucion: null,
+    ministro: null,
+    cuerpo_legal: null,
+    palabra_clave: null,
+  });
+}
+
+function snippetsOf(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => asText(asRecord(item)?.full))
+    .filter((text): text is string => text !== null)
+    .slice(0, MAX_SNIPPETS)
+    .map((text) => {
+      const flat = text.replace(/\s*\n\s*/g, " ");
+      return flat.length > MAX_SNIPPET_CHARS ? `${flat.slice(0, MAX_SNIPPET_CHARS)}…` : flat;
+    });
+}
+
+function positiveInt(value: unknown, fallback: number): number {
+  const number = Number(value);
+  return Number.isSafeInteger(number) && number >= 0 ? number : fallback;
+}
+
+export function parseTcSearch(payload: unknown, page: number): TcSearchResult {
+  const root = asRecord(payload);
+  const data = asRecord(root?.data);
+  const results = data?.results;
+  if (!data || !Array.isArray(results)) {
+    throw new ChileLegalSourceError("Tribunal Constitucional", "bad_response", "The Tribunal Constitucional sent search results in an unexpected shape.");
+  }
+  const meta = asRecord(root?.meta);
+  const hits: TcDecisionHit[] = [];
+  for (const item of results) {
+    const record = asRecord(item);
+    const rol = record ? tcRolNumber(asText(record.rol) ?? "") : null;
+    // A reserved decision is not public; the backend marks it and it is skipped.
+    if (!record || !rol || asText(record.es_reservada) === "1") continue;
+    hits.push({
+      rol,
+      proceeding: asText(record.competencia),
+      snippets: snippetsOf(record.highlightParagraphs),
+      textChars: typeof record.content === "string" ? record.content.length : 0,
+    });
+  }
+  return {
+    total: positiveInt(meta?.total ?? data.count, hits.length),
+    page,
+    lastPage: positiveInt(meta?.last_page, page),
+    correctedQuery: asText(data.corrected_query),
+    hits,
+  };
+}
+
+export async function searchTcDecisions(
+  args: { query: string; page?: number },
+  options: { fetcher?: ChileLegalFetch; signal?: AbortSignal } = {},
+): Promise<TcSearchResult> {
+  const query = cleanQuery(args.query);
+  if (query.length < 2) {
+    throw new ChileLegalSourceError("Tribunal Constitucional", "not_found", "Give at least one word to search the Tribunal Constitucional's decisions.");
+  }
+  const page = Math.min(Math.max(Math.trunc(args.page ?? 1), 1), 50);
+  const url = `${TC_SEARCH_URL}?${new URLSearchParams({ page: String(page), filter: searchFilter(query) })}`;
+  return parseTcSearch(await fetchSourceJson("Tribunal Constitucional", url, options), page);
+}
+
+function dateOnly(value: string | null): string | null {
+  const match = value?.match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : null;
+}
+
+/** The decision's record: its date and chamber. Best effort; null on any failure. */
+async function fetchTcRecord(
+  rol: string,
+  options: { fetcher?: ChileLegalFetch; signal?: AbortSignal },
+): Promise<{ date: string | null; proceeding: string | null; chamber: string | null } | null> {
+  try {
+    const payload = await fetchSourceJson("Tribunal Constitucional", `${TC_RECORD_URL}/${encodeURIComponent(rol)}`, options);
+    const data = asRecord(asRecord(payload)?.data);
+    if (!data) return null;
+    let chamber: string | null = null;
+    const details = Array.isArray(data.detalle) ? data.detalle : [];
+    for (const detail of details) {
+      const entry = asRecord(detail);
+      const parameter = asRecord(entry?.parametro);
+      if (asText(parameter?.nombre) === "Sala") chamber = asText(entry?.valor);
+    }
+    return { date: dateOnly(asText(data.fecha_sentencia)), proceeding: asText(data.nombre), chamber };
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
+    return null;
+  }
+}
+
+/**
+ * A decision's full text by its rol. The backend only answers this call when
+ * it is given a search term, so a word every decision contains is sent when
+ * the caller has none.
+ */
+export async function fetchTcDecision(
+  rolValue: string | number,
+  options: { fetcher?: ChileLegalFetch; signal?: AbortSignal } = {},
+): Promise<TcDecision | null> {
+  const rol = tcRolNumber(rolValue);
+  if (!rol) {
+    throw new ChileLegalSourceError("Tribunal Constitucional", "not_found", "Give the decision's rol, such as 14217 or 14.217-2023.");
+  }
+  const filter = JSON.stringify({ id: Number(rol), search: "sentencia" });
+  const url = `${TC_DECISION_URL}?${new URLSearchParams({ filter })}`;
+  const [payload, record] = await Promise.all([
+    fetchSourceJson("Tribunal Constitucional", url, options),
+    fetchTcRecord(rol, options),
+  ]);
+  const results = asRecord(asRecord(payload)?.data)?.results;
+  if (!Array.isArray(results)) {
+    throw new ChileLegalSourceError("Tribunal Constitucional", "bad_response", "The Tribunal Constitucional sent a decision in an unexpected shape.");
+  }
+  const match = results
+    .map(asRecord)
+    .find((item) => item && tcRolNumber(asText(item.rol) ?? asText(item.title) ?? "") === rol);
+  const text = typeof match?.content === "string" ? match.content.trim() : "";
+  if (!match || !text) return null;
+  const pages = Number(match.page_count);
+  return {
+    rol,
+    text,
+    pageCount: Number.isSafeInteger(pages) && pages > 0 ? pages : null,
+    fileName: asText(match.original_file_name),
+    date: record?.date ?? null,
+    proceeding: asText(match.competencia) ?? record?.proceeding ?? null,
+    chamber: record?.chamber ?? null,
+  };
+}

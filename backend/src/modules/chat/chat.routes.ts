@@ -606,6 +606,7 @@ chatRouter.post("/", requireAuth, asyncRoute(async (req, res) => {
         apiMessages,
         workflowStore,
         legalResearchUs,
+        legalResearchCl,
         webSearch,
         apiKeys,
         orgId,
@@ -745,6 +746,7 @@ chatRouter.post("/", requireAuth, asyncRoute(async (req, res) => {
                       model: titleModelForChat(selectedModel, titleModel),
                       message: titleMessage,
                       apiKeys,
+                      usage: { userId, orgId: orgId ?? null },
                   })
                       .then(async (title) => {
                           if (stream.signal.aborted) return;
@@ -779,6 +781,7 @@ chatRouter.post("/", requireAuth, asyncRoute(async (req, res) => {
                 allowDocumentMutation,
                 workflowStore,
                 includeResearchTools: legalResearchUs,
+                includeChileLegalTools: legalResearchCl,
                 webSearch,
                 subagentRuns,
                 subagentDefaults,

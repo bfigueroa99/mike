@@ -68,6 +68,7 @@ import {
   streamChatWithTools,
   type NormalizedToolCall,
   type OpenAIToolSchema,
+  type UsageContext,
   type UserApiKeys,
 } from "../../lib/llm";
 import {
@@ -116,6 +117,7 @@ import {
 } from "./playbooks.reporting";
 import { markStage } from "../../lib/observability/sentry";
 import { log } from "../../lib/log";
+import { anyChileanJurisdiction, chileanLegalContext } from "../../lib/chileJurisdiction";
 
 type Db = ReturnType<typeof createServerSupabase>;
 
@@ -1483,6 +1485,11 @@ export async function compilePlaybookImport(
     stage = enterImportStage("compiling");
     await updateImportAttempt(db, attemptId, { stage });
     const runCompletion = dependencies.completeText ?? completeText;
+    const importUsage = {
+      userId,
+      orgId: work.orgId ?? null,
+      surface: "playbook_import" as const,
+    };
     const raw = await withCompilationTimeout(
       runCompletion({
         model,
@@ -1491,6 +1498,7 @@ export async function compilePlaybookImport(
         user: compilationPrompt(structure, name),
         maxTokens: 16_000,
         apiKeys,
+        usage: importUsage,
       }),
       compilationTimeoutMs,
     );
@@ -1511,6 +1519,7 @@ export async function compilePlaybookImport(
             user: compilationRetryPrompt(structure, name, validationError),
             maxTokens: 16_000,
             apiKeys,
+            usage: importUsage,
           }),
           compilationTimeoutMs,
         );
@@ -1839,6 +1848,16 @@ const READ_SOURCE_TOOL: OpenAIToolSchema = {
 
 const REVIEW_SYSTEM_PROMPT =
   "You are a cautious contract review system. Apply only the supplied playbook and return auditable JSON.";
+
+/**
+ * The review's system prompt. A playbook marked for a jurisdiction we have
+ * guidance for gets that guidance, so its rules are read under that law.
+ */
+export function reviewSystemPrompt(content: Pick<PlaybookContent, "jurisdictions">): string {
+  return anyChileanJurisdiction(content.jurisdictions)
+    ? `${REVIEW_SYSTEM_PROMPT}\n\n${chileanLegalContext("playbook")}`
+    : REVIEW_SYSTEM_PROMPT;
+}
 
 /** The documents a review can read on request; their text is not included. */
 function supplementaryDocumentList(sources: PlaybookSourceRow[]): string {
@@ -2256,14 +2275,22 @@ export async function runPlaybookReview(
     // playbook can be lost while a job waits, as compilePlaybookImport
     // checks its target.
     await getPlaybook(work.userId, work.playbookId, db, work.userEmail);
+    // The playbook's workspace: whose keys a queued run uses, and where its
+    // model usage is recorded.
+    const keyScope = await playbookKeyScope(db, work.playbookId);
     const keys =
       apiKeys ??
       (await assertPlaybookModelAvailable(
         work.userId,
         work.model,
         db,
-        await playbookKeyScope(db, work.playbookId),
+        keyScope,
       ));
+    const usage = {
+      userId: work.userId,
+      orgId: keyScope,
+      surface: "playbook_review" as const,
+    };
     const sources = await listPlaybookSourceRows(db, work.playbookId);
     const scope = work.reviewScope;
     const prompt = reviewPrompt(
@@ -2281,16 +2308,19 @@ export async function runPlaybookReview(
           model: work.model,
           apiKeys: keys,
           prompt,
+          systemPrompt: reviewSystemPrompt(work.content),
           sources,
           signal,
+          usage,
         })
       : await completeText({
           model: work.model,
-          systemPrompt: REVIEW_SYSTEM_PROMPT,
+          systemPrompt: reviewSystemPrompt(work.content),
           user: prompt,
           maxTokens: 20_000,
           apiKeys: keys,
           abortSignal: signal,
+          usage,
         });
     const parsed = reviewSchema.parse(parseModelJson(raw));
     const normalized = normalizeFindings(
@@ -2418,13 +2448,16 @@ async function completeReviewWithSources(args: {
   model: string;
   apiKeys: UserApiKeys;
   prompt: string;
+  systemPrompt: string;
   sources: PlaybookSourceRow[];
   signal?: AbortSignal;
+  usage: UsageContext;
 }): Promise<string> {
   const known = new Set(args.sources.map((source) => source.id));
   const result = await streamChatWithTools({
     model: args.model,
-    systemPrompt: REVIEW_SYSTEM_PROMPT,
+    usage: args.usage,
+    systemPrompt: args.systemPrompt,
     messages: [{ role: "user", content: args.prompt }],
     tools: [READ_SOURCE_TOOL],
     maxIterations: 8,

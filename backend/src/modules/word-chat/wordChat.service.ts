@@ -26,6 +26,7 @@ import {
   buildDocContext,
   buildMessages,
   buildUserPersonalisationPrompt,
+  buildWorkJurisdictionGuidancePrompt,
   buildWordChatSystemPrompt,
   buildWorkflowStore,
   attachPriorReasoning,
@@ -988,6 +989,7 @@ export async function prepareWordChatStream(
     const { api_keys: configuredApiKeys, personalisation } = modelSettings;
     const apiKeys = { ...configuredApiKeys };
     delete apiKeys.courtlistener;
+    const workflowStore = await buildWorkflowStore(userId, userEmail, db, orgId);
     const personalisationPrompt = buildUserPersonalisationPrompt(
       personalisation,
       nonce,
@@ -995,6 +997,11 @@ export async function prepareWordChatStream(
     const wordSystemPrompt = [
       buildWordChatSystemPrompt(args.clientToolsEnabled),
       personalisationPrompt,
+      buildWorkJurisdictionGuidancePrompt({
+        profileJurisdiction: personalisation?.jurisdiction,
+        messages,
+        workflowStore,
+      }),
     ]
       .filter(Boolean)
       .join("\n\n");
@@ -1017,7 +1024,6 @@ export async function prepareWordChatStream(
       { timeZone, now: new Date(), userSentAt },
       recordForUser,
     );
-    const workflowStore = await buildWorkflowStore(userId, userEmail, db, orgId);
 
     return {
       ok: true,

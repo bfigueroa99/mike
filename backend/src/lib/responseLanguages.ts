@@ -36,6 +36,7 @@ export const RESPONSE_LANGUAGES = {
     "pt-PT": "European Portuguese",
     ru: "Russian",
     es: "Spanish",
+    "es-CL": "Chilean Spanish",
     sv: "Swedish",
     th: "Thai",
     tr: "Turkish",
