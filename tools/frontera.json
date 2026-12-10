@@ -1,0 +1,42 @@
+{
+  "_que": "Lo propio de mike para tools/frontera.py (copia vendorizada de GraphBranch: el código no se edita aquí; procedencia en tools/VENDORIZADAS.md). La corre el paso frontera de la puerta (node tools/loop.mjs puerta) sobre merge-base(origin/dev, HEAD)..HEAD más lo sin commitear.",
+  "base": "origin/dev",
+  "_pruebas": "Los *.test.* y *.spec.* y las carpetas e2e ya van por defecto; las pruebas de SQL del backend son archivos .sql en su carpeta.",
+  "pruebas_extra": ["backend/src/__tests__/sql/**"],
+  "_protegidos": "La puerta (tools/loop.mjs, y lo que corre: los scripts de cada package.json, la config de vitest, eslint y tsc, el workflow de CI que la puerta imita), esperar.mjs y el propio arnés (frontera, guardia, permisos). Tocar uno pasa solo con una línea `Frontera: <motivo>` en un commit.",
+  "protegidos": [
+    "tools/loop.mjs",
+    "tools/esperar.mjs",
+    "tools/frontera.py",
+    "tools/frontera.json",
+    ".claude/hooks/guardia.py",
+    ".claude/hooks/guardia.json",
+    ".claude/settings.json",
+    ".codex/rules/loop.rules",
+    ".github/workflows/ci.yml",
+    "backend/package.json",
+    "frontend/package.json",
+    "backend/vitest.config.mts",
+    "frontend/vitest.config.mts",
+    "frontend/eslint.config.mjs",
+    "backend/tsconfig.json",
+    "backend/tsconfig.test.json",
+    "frontend/tsconfig.json",
+    "frontend/tsconfig.build.json",
+    "packages/contracts/tsconfig.json"
+  ],
+  "_umbrales": "Los pisos de cobertura de vitest (trinquete: solo suben). Los baja una persona, nunca una declaración.",
+  "umbrales": [
+    {"archivo": "backend/vitest.config.mts", "patron": "statements:\\s*(\\d+)", "nombre": "cobertura backend: statements", "flojo": "baja"},
+    {"archivo": "backend/vitest.config.mts", "patron": "branches:\\s*(\\d+)", "nombre": "cobertura backend: branches", "flojo": "baja"},
+    {"archivo": "backend/vitest.config.mts", "patron": "functions:\\s*(\\d+)", "nombre": "cobertura backend: functions", "flojo": "baja"},
+    {"archivo": "backend/vitest.config.mts", "patron": "lines:\\s*(\\d+)", "nombre": "cobertura backend: lines", "flojo": "baja"},
+    {"archivo": "frontend/vitest.config.mts", "patron": "statements:\\s*(\\d+)", "nombre": "cobertura frontend: statements", "flojo": "baja"},
+    {"archivo": "frontend/vitest.config.mts", "patron": "branches:\\s*(\\d+)", "nombre": "cobertura frontend: branches", "flojo": "baja"},
+    {"archivo": "frontend/vitest.config.mts", "patron": "functions:\\s*(\\d+)", "nombre": "cobertura frontend: functions", "flojo": "baja"},
+    {"archivo": "frontend/vitest.config.mts", "patron": "lines:\\s*(\\d+)", "nombre": "cobertura frontend: lines", "flojo": "baja"}
+  ],
+  "excluir": [
+    "**/package-lock.json"
+  ]
+}

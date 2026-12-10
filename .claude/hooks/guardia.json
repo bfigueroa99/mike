@@ -1,0 +1,4 @@
+{
+  "_que": "Lo propio de mike para .claude/hooks/guardia.py (copia vendorizada de GraphBranch: el código no se edita aquí; procedencia en tools/VENDORIZADAS.md). master y main van siempre. dev también: a dev se llega solo por el PR de loop/N, y los push de tools/loop.mjs (reclamar, soltar) corren por dentro de node, donde el hook no mira.",
+  "ramas_protegidas": ["dev"]
+}
