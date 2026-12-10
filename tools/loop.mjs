@@ -542,6 +542,13 @@ const PYTHON = () => (spawnSync('python3', ['--version']).status === 0 ? null : 
 const TOCA_DB = ['backend/migrations/**', 'backend/schema.sql', 'backend/scripts/test-google-workspace-db.sh'];
 const TOCA_WORD = ['word-addin/**', 'packages/**'];
 const TOCA_IMAGENES = ['**/Dockerfile', '**/.dockerignore', '**/tsconfig*.json', 'packages/**', 'docker/**'];
+/** Los `build_args` de cada imagen en .github/workflows/docker-images.yml: sin ellos el build del word-addin no corre
+    (word-addin/webpack.config.js pide la URL de la web). `check` comprueba que siguen siendo los del workflow. */
+export const ARGS_IMAGENES = {
+  'word-addin': ['REACT_APP_WEB_APP_URL=https://app.example.com', 'WORD_ADDIN_PUBLIC_URL=https://word.example.com'],
+};
+const IMAGENES = ['backend', 'frontend', 'word-addin'];
+const CONSTRUIR_IMAGENES = IMAGENES.map((d) => ['docker build -q', `-f ${d}/Dockerfile`, ...(ARGS_IMAGENES[d] || []).map((a) => `--build-arg ${a}`), '.'].join(' ')).join(' && ');
 /** Los pasos del producto no miran el registro del loop: un diff que solo toca docs/loop/ no los cambia. Solo
     docs/loop/: otros docs sí los leen pruebas del producto (releaseVersion.test.ts lee docs/deployment.md). */
 const SOLO_LOOP = ['docs/loop/**'];
@@ -572,7 +579,7 @@ export const PASOS = [
   { id: 'deps-word-addin', deps: 'word-addin', toca: TOCA_WORD },
   { id: 'word-addin-typecheck', dir: 'word-addin', cmd: ['npm', 'run', 'typecheck'], toca: TOCA_WORD, fuera: SOLO_LOOP },
   { id: 'word-addin-server', dir: 'word-addin', cmd: ['npm', 'run', 'test:server'], toca: TOCA_WORD, fuera: SOLO_LOOP },
-  { id: 'imagenes', cmd: ['bash', '-c', 'for d in backend frontend word-addin; do docker build -q -f "$d/Dockerfile" . || exit 1; done'], toca: TOCA_IMAGENES, requiere: DOCKER },
+  { id: 'imagenes', cmd: ['bash', '-c', CONSTRUIR_IMAGENES], toca: TOCA_IMAGENES, requiere: DOCKER },
   { id: 'conteo', interno: 'conteo', lineaBase: 'es la línea base' },
 ];
 
@@ -1039,6 +1046,36 @@ function citasRotas(archivos) {
   return p;
 }
 
+/** Los `build_args` de la matriz de docker-images.yml, por imagen: `- image: X` y debajo un bloque `build_args: |`. */
+export function argsDeImagenes(workflow) {
+  const out = {};
+  let imagen = null;
+  let bloque = null;
+  for (const linea of workflow.split('\n')) {
+    const sangria = linea.match(/^ */)[0].length;
+    if (bloque !== null) {
+      if (linea.trim() && sangria > bloque) {
+        if (/^[A-Z0-9_]+=\S/.test(linea.trim())) (out[imagen] ||= []).push(linea.trim());
+        continue;
+      }
+      bloque = null;
+    }
+    const m = linea.match(/^\s*- image:\s*(\S+)/);
+    if (m) imagen = m[1];
+    else if (imagen && /^\s*build_args:\s*\|/.test(linea)) bloque = sangria;
+    else if (/^\s*steps:/.test(linea)) imagen = null;
+  }
+  return out;
+}
+
+export function faltanBuildArgs(workflow, args) {
+  const p = [];
+  for (const [imagen, lista] of Object.entries(argsDeImagenes(workflow))) {
+    for (const a of lista) if (!(args[imagen] || []).includes(a)) p.push(`${imagen}: ${a}`);
+  }
+  return p;
+}
+
 // ---------------------------------------------------------------- check
 
 export function dirSkillsf99(env = process.env) {
@@ -1125,6 +1162,10 @@ function cmdCheck() {
   }
   for (const x of revisarPrompt(promptDeRutina(docs[RUTINA]))) p.push(`${RUTINA}: ${x}`);
   p.push(...citasRotas(readdirSync(join(RAIZ, 'docs', 'loop')).filter((a) => a.endsWith('.md')).map((a) => `docs/loop/${a}`)));
+  const imagenes = '.github/workflows/docker-images.yml';
+  if (existsSync(join(RAIZ, imagenes))) {
+    for (const f of faltanBuildArgs(leerLocal(imagenes), ARGS_IMAGENES)) p.push(`el paso imagenes no pasa el build arg ${f} que pide ${imagenes} (ARGS_IMAGENES en tools/loop.mjs)`);
+  }
   // Una skill para los dos agentes: .agents/skills/iteracion lleva a la misma carpeta.
   const agentes = join(RAIZ, '.agents', 'skills', 'iteracion');
   if (!existsSync(agentes) || realpathSync(agentes) !== realpathSync(join(RAIZ, '.claude', 'skills', 'iteracion'))) {

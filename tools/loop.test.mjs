@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo,
-  migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, promptDeRutina, revisarPrompt, revisarTextos, sesion, RECLAMO_H, SALIDA,
+  argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, promptDeRutina, revisarPrompt, revisarTextos, sesion, RECLAMO_H, SALIDA,
 } from './loop.mjs';
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'loop.mjs');
@@ -163,6 +163,38 @@ describe('migraciones citadas', () => {
     const texto = 'ver `backend/migrations/a.sql` y backend/migrations/b.sql, otra vez backend/migrations/b.sql; backend/migrations/<fecha>.sql no es una ruta';
     assert.deepEqual(migracionesQueFaltan(texto, new Set(['a.sql'])), ['b.sql']);
     assert.deepEqual(migracionesQueFaltan(texto, new Set(['a.sql', 'b.sql'])), []);
+  });
+});
+
+describe('las imágenes de la puerta siguen a docker-images.yml', () => {
+  const WORKFLOW = `jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - image: frontend
+            dockerfile: frontend/Dockerfile
+          - image: word-addin
+            dockerfile: word-addin/Dockerfile
+            # comentario
+            build_args: |
+              REACT_APP_WEB_APP_URL=https://app.example.com
+              WORD_ADDIN_PUBLIC_URL=https://word.example.com
+    steps:
+      - uses: docker/build-push-action@v7
+        with:
+          build-args: |
+            GIT_SHA=\${{ github.sha }}
+            \${{ matrix.build_args }}
+`;
+  test('da los build_args de cada imagen que la puerta no pasa', () => {
+    assert.deepEqual(argsDeImagenes(WORKFLOW), { 'word-addin': ['REACT_APP_WEB_APP_URL=https://app.example.com', 'WORD_ADDIN_PUBLIC_URL=https://word.example.com'] });
+    assert.deepEqual(faltanBuildArgs(WORKFLOW, {}), ['word-addin: REACT_APP_WEB_APP_URL=https://app.example.com', 'word-addin: WORD_ADDIN_PUBLIC_URL=https://word.example.com']);
+    assert.deepEqual(faltanBuildArgs(WORKFLOW, { 'word-addin': ['REACT_APP_WEB_APP_URL=https://app.example.com'] }), ['word-addin: WORD_ADDIN_PUBLIC_URL=https://word.example.com']);
+  });
+
+  test('los de la puerta cubren los que pide el workflow', () => {
+    assert.deepEqual(faltanBuildArgs(WORKFLOW, ARGS_IMAGENES), []);
   });
 });
 
