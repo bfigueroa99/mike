@@ -43,7 +43,7 @@ insert into public.user_api_keys(user_id, provider, encrypted_key, iv, auth_tag,
   ('00000000-0000-0000-0000-0000000000a1', 'courtlistener', 'k', 'i', 't', true),
   ('00000000-0000-0000-0000-0000000000a2', 'courtlistener', 'k', 'i', 't', false);
 SQL
-for migration in 20260921_02_google_drive_integration.sql 20260922_01_google_workspace.sql 20261001_01_connector_write_access.sql 20261002_01_google_drive_writes.sql 20261002_02_google_drive_account_email.sql 20261002_03_connector_read_only.sql 20261002_05_mcp_oauth_grants.sql 20261022_01_workspace_connectors.sql 20261118_01_connector_write_approval_default.sql; do
+for migration in 20260921_02_google_drive_integration.sql 20260922_01_google_workspace.sql 20261001_01_connector_write_access.sql 20261002_01_google_drive_writes.sql 20261002_02_google_drive_account_email.sql 20261002_03_connector_read_only.sql 20261002_05_mcp_oauth_grants.sql 20261022_01_workspace_connectors.sql 20261118_01_connector_write_approval_default.sql 20261206_01_user_chile_legal_connections.sql; do
   # Each migration must be safe to replay.
   sql < "$workspace_root/backend/migrations/$migration"
   if [ "$migration" = "20261002_05_mcp_oauth_grants.sql" ]; then
