@@ -288,7 +288,9 @@ diff for unrelated changes, and report which verification commands were run.
 
 Name branches after the change they contain, using a descriptive prefix such as
 `docs/`, `fix/`, `feat/`, `refactor/`, `test/`, or `chore/` (for example,
-`docs/shorten-readme-telemetry`). Never use `claude/` as a prefix.
+`docs/shorten-readme-telemetry`). Never use `claude/` as a prefix. The one
+exception is the improvement loop's `loop/N` branches (below): the name is the
+loop's lock.
 
 ## Pull Requests
 
@@ -316,3 +318,38 @@ or local test artifacts.
 - Prefer focused simplification and root-cause fixes over suppressing symptoms or building new reporting frameworks.
 
 See `docs/observability.md` for reporting ownership and transport policy.
+
+## Improvement loop
+
+Between working sessions an autonomous loop improves this repository: each
+scheduled run is a fresh session that takes one task from
+`docs/loop/BACKLOG.md`, builds it on a `loop/N` branch, passes the local gate
+(`node tools/loop.mjs puerta`) and merges it into `dev` with a merge commit.
+Its protocol is `docs/loop/LOOP.md`; one iteration follows
+`.claude/skills/iteracion/SKILL.md` (`/iteracion` in Claude Code,
+`$iteracion` in Codex). The gate replicates `.github/workflows/ci.yml` locally
+because GitHub Actions does not run on this fork. The loop's own records under
+`docs/loop/` are in Spanish; everything it writes for the product follows this
+file. A session that is not part of the loop does not claim `loop/N` branches
+or write to `docs/loop/BITACORA.md`.
+
+<!-- skillsf99:enlace -->
+## Skills y herramientas: skillsf99 y supermcp
+
+Las skills de este repo salen de [skillsf99](https://github.com/bfigueroa99/skillsf99) y sus herramientas de
+[supermcp](https://github.com/bfigueroa99/supermcp), los dos de la cuenta. Los comandos están en `ENLACE.md` de
+skillsf99. Esto es para el agente que trabaja en el repo: las reglas de este archivo sobre ramas, puerta y
+vendorizado siguen mandando, y lo que el proyecto construye (sus propios conectores, servidores MCP o skills para
+quien lo usa) sigue sus reglas.
+
+- **Buscar y elegir** una skill, también para un paso del loop: `elegir-skills` de skillsf99, y el modelo y el
+  esfuerzo de cada paso con `elegir-modelo`. skillsf99 va primero; buscar afuera (`find-skills`, skills.sh) es solo
+  para lo que su catálogo no tiene, y lo que sirva se anota para que entre a skillsf99.
+- **Guardar** una skill nueva o mejorada: la que sirve a otros proyectos va a skillsf99 (PR a su `dev`, o un issue
+  allí si esta sesión no puede) y vuelve aquí con `elegir.py copiar`; la que es solo de este repo vive en su carpeta
+  de skills y skillsf99 la guarda en `propias/`. Nunca una instalación global ni `npx skills update`.
+- **Herramientas**: un servidor MCP, una API o un programa de terminal se conecta como conector de supermcp, con
+  versión fija y su aprobación, no suelto en este repo (`.mcp.json`) ni con la clave en el repo.
+- **Sin los repos a mano**: en Claude Code en la nube, adjunta `bfigueroa99/skillsf99` (y `bfigueroa99/supermcp`
+  si hace falta) con `add_repo`, de solo lectura. Si no se puede, sigue con lo que hay y dilo.
+<!-- /skillsf99:enlace -->

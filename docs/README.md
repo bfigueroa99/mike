@@ -56,6 +56,7 @@
 - [Backend unit-test coverage](testing-coverage.md)
 - [Frontend unit-test coverage](frontend-testing.md)
 - [Mutation testing and the SSE load harness](test-depth.md)
+- [The improvement loop: protocol, backlog and log](loop/LOOP.md)
 
 ## Open-source acknowledgments
 
