@@ -68,6 +68,7 @@ import {
   streamChatWithTools,
   type NormalizedToolCall,
   type OpenAIToolSchema,
+  type UsageContext,
   type UserApiKeys,
 } from "../../lib/llm";
 import {
@@ -1484,6 +1485,11 @@ export async function compilePlaybookImport(
     stage = enterImportStage("compiling");
     await updateImportAttempt(db, attemptId, { stage });
     const runCompletion = dependencies.completeText ?? completeText;
+    const importUsage = {
+      userId,
+      orgId: work.orgId ?? null,
+      surface: "playbook_import" as const,
+    };
     const raw = await withCompilationTimeout(
       runCompletion({
         model,
@@ -1492,6 +1498,7 @@ export async function compilePlaybookImport(
         user: compilationPrompt(structure, name),
         maxTokens: 16_000,
         apiKeys,
+        usage: importUsage,
       }),
       compilationTimeoutMs,
     );
@@ -1512,6 +1519,7 @@ export async function compilePlaybookImport(
             user: compilationRetryPrompt(structure, name, validationError),
             maxTokens: 16_000,
             apiKeys,
+            usage: importUsage,
           }),
           compilationTimeoutMs,
         );
@@ -2267,14 +2275,22 @@ export async function runPlaybookReview(
     // playbook can be lost while a job waits, as compilePlaybookImport
     // checks its target.
     await getPlaybook(work.userId, work.playbookId, db, work.userEmail);
+    // The playbook's workspace: whose keys a queued run uses, and where its
+    // model usage is recorded.
+    const keyScope = await playbookKeyScope(db, work.playbookId);
     const keys =
       apiKeys ??
       (await assertPlaybookModelAvailable(
         work.userId,
         work.model,
         db,
-        await playbookKeyScope(db, work.playbookId),
+        keyScope,
       ));
+    const usage = {
+      userId: work.userId,
+      orgId: keyScope,
+      surface: "playbook_review" as const,
+    };
     const sources = await listPlaybookSourceRows(db, work.playbookId);
     const scope = work.reviewScope;
     const prompt = reviewPrompt(
@@ -2295,6 +2311,7 @@ export async function runPlaybookReview(
           systemPrompt: reviewSystemPrompt(work.content),
           sources,
           signal,
+          usage,
         })
       : await completeText({
           model: work.model,
@@ -2303,6 +2320,7 @@ export async function runPlaybookReview(
           maxTokens: 20_000,
           apiKeys: keys,
           abortSignal: signal,
+          usage,
         });
     const parsed = reviewSchema.parse(parseModelJson(raw));
     const normalized = normalizeFindings(
@@ -2433,10 +2451,12 @@ async function completeReviewWithSources(args: {
   systemPrompt: string;
   sources: PlaybookSourceRow[];
   signal?: AbortSignal;
+  usage: UsageContext;
 }): Promise<string> {
   const known = new Set(args.sources.map((source) => source.id));
   const result = await streamChatWithTools({
     model: args.model,
+    usage: args.usage,
     systemPrompt: args.systemPrompt,
     messages: [{ role: "user", content: args.prompt }],
     tools: [READ_SOURCE_TOOL],
