@@ -769,7 +769,10 @@ function cmdVecinas(args) {
   const n = Number(args[0]);
   if (!Number.isInteger(n) || n <= 0) throw new LoopError('uso: vecinas N', SALIDA.USO);
   traerIntegracion();
-  gitR(['fetch', '-q', '--prune', 'origin', '+refs/heads/*:refs/remotes/origin/*']);
+  const refresco = gitR(['fetch', '-q', '--prune', 'origin', '+refs/heads/*:refs/remotes/origin/*']);
+  if (refresco.status !== 0) {
+    throw new LoopError('vecinas: no se pudo actualizar el listado remoto; no se comprobó si hay cruces', SALIDA.ENTORNO);
+  }
   const mb = git(['merge-base', `origin/${INTEGRACION}`, 'HEAD']).trim();
   const mios = new Set(archivosDelDiff(mb).filter((a) => !REGISTRO.includes(a)));
   if (!mios.size) {

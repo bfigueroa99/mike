@@ -523,6 +523,30 @@ describe('puerta, cierre y fusionada', () => {
     assert.equal(r.codigo, SALIDA.ROJO, r.salida);
     assert.match(r.salida, /PISA feat\/otra: src\/app\.txt/);
   });
+  test('vecinas no declara limpio si no pudo refrescar las ramas vecinas', () => {
+    const { d, a } = repo();
+    assert.equal(loop(a, ['reclamar', '1', 'A1']).codigo, SALIDA.OK);
+    writeFileSync(join(a, 'src', 'app.txt'), 'mío\n');
+    const bin = join(d, 'bin');
+    mkdirSync(bin);
+    const shim = join(bin, 'git');
+    writeFileSync(shim, `#!/bin/sh
+for arg in "$@"; do
+  if [ "$arg" = '+refs/heads/*:refs/remotes/origin/*' ]; then
+    echo "simulación: no se pudo refrescar las ramas" >&2
+    exit 128
+  fi
+done
+PATH="$ORIGINAL_PATH" exec git "$@"
+`);
+    chmodSync(shim, 0o755);
+    const env = { PATH: `${bin}:${process.env.PATH}`, ORIGINAL_PATH: process.env.PATH };
+    const r = loop(a, ['vecinas', '1'], { env });
+    assert.equal(r.codigo, SALIDA.ENTORNO, r.salida);
+    assert.match(r.salida, /vecinas: no se pudo actualizar el listado remoto/);
+    assert.doesNotMatch(r.salida, /ninguna rama reciente/);
+  });
+
 });
 
 describe('issues con un gh de mentira', () => {
