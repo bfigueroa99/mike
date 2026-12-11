@@ -158,8 +158,9 @@ timeout (30 for Ley Chile and for decision PDFs) and an 8 MiB response cap
 
 - `backend/src/lib/chileLegal/`: the source clients (`bcn.ts`, `leychile.ts`,
   `tc.ts`, `tta.ts`, `ambiental.ts`), decision PDFs (`decisionPdf.ts`), shared
-  HTTP handling (`http.ts`) and the citable documents (`documents.ts`). The
-  facade is `index.ts`.
+  HTTP handling (`http.ts`), the citable documents (`documents.ts`) and the
+  fields each client reads from a source's answer (`shape.ts`). The facade is
+  `index.ts`.
 - `backend/src/lib/chileLegalConnections.ts`: the per-workspace switch.
 - `backend/src/modules/chat/engine/tools/chileLegalTools.ts`: tool schemas,
   system prompt and executor; dispatched from `toolDispatcher.ts`, offered by
@@ -170,6 +171,29 @@ timeout (30 for Ley Chile and for decision PDFs) and an 8 MiB response cap
   `GET`/`PATCH`/`DELETE /user/integrations/chile-legal`.
 - `frontend/src/app/components/settings/ChileLegalConnector.tsx`: the hook and
   the details dialog.
+
+## Canary
+
+`scripts/chile-legal-canary.mjs` runs one known search in BCN, the Tribunal
+Constitucional, the Tribunales Tributarios y Aduaneros and the Tribunales
+Ambientales, and one read in Ley Chile, through the backend's own clients.
+It checks each raw answer against the fields the clients read
+(`missingChileSourceFields` in `shape.ts`), because the clients skip a record
+that lacks them: a renamed field would otherwise look like a search that found
+less. Build the backend first:
+
+```sh
+npm ci --prefix backend && npm run build --prefix backend
+node scripts/chile-legal-canary.mjs
+```
+
+It prints one line per source with only its outcome, never queries or texts:
+`ok` (with the result count), `bloqueada` (the source refused this network,
+HTTP 401, 403 or 429), `cambió de forma` (with the missing fields),
+`sin resultados` or `no responde`. It exits 1 when a source changed shape or
+found nothing. A blocked or silent source does not fail the run: Ley Chile
+refuses connections from outside Chile, so from most networks it reads
+`bloqueada`.
 
 ## Database
 
@@ -186,8 +210,8 @@ migration runs the connector reads as not added.
   nesting, so an unexpected structure degrades to a whole-norm read rather than
   failing, but article lookup should be checked against live XML from Chile.
 - The TC's, the TTA's and the environmental courts' search backends are not
-  documented APIs; if one changes shape the tools report the source as
-  unavailable.
+  documented APIs. A change of shape can make the tools return fewer results
+  rather than an error; run the canary (above) to tell the two apart.
 - The TTA search finds a phrase, not separate words: "GASTOS RECHAZADOS" finds
   cases that "RENTA IVA" does not.
 - A tax, customs or environmental decision may have been appealed. The tools
