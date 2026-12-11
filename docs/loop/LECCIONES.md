@@ -12,6 +12,7 @@ prosa no cambia la conducta de la sesión siguiente (`docs/loop/LOOP.md` §7).
 ## Lecciones
 
 - L-1 · visto 1 · un paso con Docker sale rojo porque Docker Hub responde 429 o porque dentro del contenedor npm no confía en el certificado del proxy (SELF_SIGNED_CERT_IN_CHAIN) → es del entorno, no del código: bajar la imagen oficial de mirror.gcr.io y etiquetarla con su nombre de Docker Hub, y construir con una copia del Dockerfile fuera del repo que solo agrega el certificado; la entrada dice qué corrió así · 2026-12-10, sincronización con upstream
+- L-2 · visto 1 · se detiene una puerta a medio correr (para corregir algo que encontró la revisión) → la corrida siguiente sale roja en backend-tests porque un vitest con cobertura de la anterior todavía tiene tomado `backend/coverage`; antes de relanzar, esperar a que no quede ningún `vitest` vivo (`pgrep -af vitest`), o no detener la puerta y dejarla terminar · 2026-12-11, loop 1
 
 ## Cambios del protocolo
 

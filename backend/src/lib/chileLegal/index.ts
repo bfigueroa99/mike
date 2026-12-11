@@ -59,6 +59,14 @@ export {
   type EnvironmentalDecisionHit,
   type EnvironmentalSearchResult,
 } from "./ambiental";
+export {
+  CHILE_SOURCE_SHAPES,
+  chileCanaryFails,
+  chileCanaryOutcome,
+  missingChileSourceFields,
+  type ChileCanaryOutcome,
+  type ChileShapeKind,
+} from "./shape";
 export { clearDecisionPdfCache, type DecisionPdfOptions, type DecisionPdfReader } from "./decisionPdf";
 export {
   CHILE_ENVIRONMENTAL_ID_PREFIX,
