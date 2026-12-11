@@ -7,7 +7,8 @@
 //
 // A field is a dotted path. "list[].field" is present when at least one
 // element of the list carries the key (its value may be null: sources leave
-// fields empty); an empty list is not asked for its elements' fields.
+// fields empty); an empty list is not asked for its elements' fields. Lists
+// nest: "rows[].parts[].text" looks in the parts of every row.
 // "head.vars:name" is a name inside a list of names, which is how a SPARQL
 // answer declares its columns even when no row binds them.
 
@@ -25,7 +26,12 @@ export const CHILE_SOURCE_SHAPES = {
     "head.vars:d",
     "head.vars:score",
     "results.bindings[].code",
+    "results.bindings[].uri",
     "results.bindings[].t",
+    "results.bindings[].l",
+    "results.bindings[].nu",
+    "results.bindings[].d",
+    "results.bindings[].score",
   ],
   "leychile-norm": ["Norma", "Norma@fechaVersion", "Metadatos.TituloNorma", "@tipoParte", "Texto"],
   "tc-search": [
@@ -33,10 +39,9 @@ export const CHILE_SOURCE_SHAPES = {
     "data.results[].rol",
     "data.results[].competencia",
     "data.results[].highlightParagraphs",
+    "data.results[].highlightParagraphs[].full",
     "data.results[].content",
     "data.results[].es_reservada",
-    "meta.total",
-    "meta.last_page",
   ],
   "tc-decision": [
     "data.results",
@@ -46,7 +51,15 @@ export const CHILE_SOURCE_SHAPES = {
     "data.results[].original_file_name",
     "data.results[].competencia",
   ],
-  "tc-record": ["data", "data.fecha_sentencia", "data.nombre", "data.detalle"],
+  "tc-record": [
+    "data",
+    "data.fecha_sentencia",
+    "data.nombre",
+    "data.detalle",
+    "data.detalle[].valor",
+    "data.detalle[].parametro",
+    "data.detalle[].parametro.nombre",
+  ],
   "tta-search": [
     "data",
     "totalRow",
@@ -107,6 +120,29 @@ function lookup(root: unknown, path: string): Lookup {
   return { found: true, value: current };
 }
 
+type JsonObject = Record<string, unknown>;
+
+function isObject(value: unknown): value is JsonObject {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+/** The objects a path of keys and "[]" steps reaches; a step that does not fit reaches nothing. */
+function holdersOf(root: unknown, steps: string[]): JsonObject[] {
+  let current: unknown[] = [root];
+  for (const step of steps) {
+    const next: unknown[] = [];
+    for (const value of current) {
+      if (step === "[]") {
+        if (Array.isArray(value)) next.push(...value);
+      } else if (isObject(value) && step in value) {
+        next.push(value[step]);
+      }
+    }
+    current = next;
+  }
+  return current.filter(isObject);
+}
+
 function missingJsonFields(kind: Exclude<ChileShapeKind, "leychile-norm">, payload: unknown): string[] {
   const fields: readonly string[] = CHILE_SOURCE_SHAPES[kind];
   const lists = new Set(fields.filter((field) => field.includes("[]")).map((field) => field.split("[]")[0]));
@@ -120,12 +156,11 @@ function missingJsonFields(kind: Exclude<ChileShapeKind, "leychile-norm">, paylo
       continue;
     }
     if (field.includes("[]")) {
-      const [path, rest] = field.split("[]");
-      const key = rest.replace(/^\./, "");
-      const { value } = lookup(payload, path);
-      if (!Array.isArray(value)) continue; // the list's own entry reports it
-      const rows = value.filter((row) => row && typeof row === "object" && !Array.isArray(row));
-      if (rows.length > 0 && !rows.some((row) => key in row)) missing.push(field);
+      // A list that is not one is reported by the list's own entry.
+      const steps = field.replace(/\[\]/g, ".[]").split(".");
+      const key = steps[steps.length - 1];
+      const holders = holdersOf(payload, steps.slice(0, -1));
+      if (holders.length > 0 && !holders.some((holder) => key in holder)) missing.push(field);
       continue;
     }
     const { found, value } = lookup(payload, field);

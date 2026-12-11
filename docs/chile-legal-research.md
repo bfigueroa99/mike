@@ -193,7 +193,7 @@ HTTP 401, 403 or 429), `cambió de forma` (with the missing fields),
 `sin resultados` or `no responde`. It exits 1 when a source changed shape or
 found nothing. A blocked or silent source does not fail the run: Ley Chile
 refuses connections from outside Chile, so from most networks it reads
-`bloqueada`.
+`bloqueada`. The last line says how many sources were actually checked.
 
 ## Database
 

@@ -93,6 +93,7 @@ function parsed(check, body) {
 }
 
 let failed = false;
+let checked = 0;
 for (const check of CHECKS) {
   const { fetcher, seen } = recordingFetch();
   let error = null;
@@ -108,7 +109,9 @@ for (const check of CHECKS) {
   const detail = outcome === "ok" ? ` (${results})` : missing.length > 0 ? ` (falta ${missing.join(", ")})` : "";
   console.log(`${check.source}: ${outcome}${detail}`);
   if (chile.chileCanaryFails(outcome)) failed = true;
+  if (outcome !== "bloqueada" && outcome !== "no responde") checked += 1;
 }
 
-console.log(`chile-legal-canary: ${failed ? "FAILED" : "ok"}`);
+// A run where every source was blocked or silent checked nothing: say so.
+console.log(`chile-legal-canary: ${failed ? "FAILED" : "ok"} (${checked} of ${CHECKS.length} sources checked)`);
 process.exit(failed ? 1 : 0);

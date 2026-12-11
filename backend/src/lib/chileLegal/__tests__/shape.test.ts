@@ -78,7 +78,13 @@ describe("missingChileSourceFields", () => {
       expect.arrayContaining(["results.bindings", "head.vars:code", "head.vars:t", "head.vars:l", "head.vars:nu", "head.vars:d", "head.vars:score"]),
     );
     expect(CHILE_SOURCE_SHAPES["tc-search"]).toEqual(
-      expect.arrayContaining(["data.results", "data.results[].rol", "data.results[].competencia", "data.results[].highlightParagraphs", "data.results[].content", "data.results[].es_reservada", "meta.total", "meta.last_page"]),
+      expect.arrayContaining(["data.results", "data.results[].rol", "data.results[].competencia", "data.results[].highlightParagraphs", "data.results[].highlightParagraphs[].full", "data.results[].content", "data.results[].es_reservada"]),
+    );
+    expect(CHILE_SOURCE_SHAPES["bcn-search"]).toEqual(
+      expect.arrayContaining(["results.bindings[].code", "results.bindings[].uri", "results.bindings[].t", "results.bindings[].l", "results.bindings[].nu", "results.bindings[].d", "results.bindings[].score"]),
+    );
+    expect(CHILE_SOURCE_SHAPES["tc-record"]).toEqual(
+      expect.arrayContaining(["data.detalle[].valor", "data.detalle[].parametro.nombre"]),
     );
     expect(CHILE_SOURCE_SHAPES["tta-search"]).toEqual(
       expect.arrayContaining(["data", "totalRow", "data[].RIT", "data[].ID_EXPEDIENTE", "data[].TRIBUNAL", "data[].FECHA_SENTENCIA", "data[].NOMBRE_SERVICIO", "data[].NOMBRE_PROCESO", "data[].MATERIA_PRINCIPAL", "data[].ETIQUETAS", "data[].EXTRACTO"]),
@@ -95,13 +101,25 @@ describe("missingChileSourceFields", () => {
     expect(missingChileSourceFields("tta-search", payload)).toEqual([]);
   });
 
+  it("accepts the TTA's null for a search that matched nothing", () => {
+    expect(missingChileSourceFields("tta-search", { data: null, totalRow: 0 })).toEqual([]);
+  });
+
   it("does not ask an empty list for its rows' fields", () => {
     expect(missingChileSourceFields("tta-search", { data: [], totalRow: 0 })).toEqual([]);
     expect(missingChileSourceFields("environmental-search", { totalItems: 0, jurisprudencias: [] })).toEqual([]);
   });
 
+  it("does not ask for the TC's paging meta, which the client can do without", () => {
+    const payload = json("tc-search.json") as Json;
+    delete payload.meta;
+    expect(missingChileSourceFields("tc-search", payload)).toEqual([]);
+  });
+
   it("reports a list that is not a list", () => {
-    expect(missingChileSourceFields("tc-search", { data: { results: {} }, meta: { total: 1, last_page: 1 } })).toContain("data.results");
+    expect(missingChileSourceFields("tc-search", { data: { results: {} } })).toContain("data.results");
+    expect(missingChileSourceFields("tc-search", { data: { results: null } })).toContain("data.results");
+    expect(missingChileSourceFields("environmental-search", { totalItems: 0, jurisprudencias: null })).toContain("jurisprudencias");
     expect(missingChileSourceFields("bcn-search", "<html>")).toContain("results.bindings");
   });
 
