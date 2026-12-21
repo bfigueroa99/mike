@@ -24,3 +24,14 @@ Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace M
 - 2026-12-10 · El paso `imagenes` pasa los `build_args` de `.github/workflows/docker-images.yml` (`ARGS_IMAGENES`), y
   `check` falla si el workflow pide uno que la puerta no pasa. Sin ellos el build del word-addin fallaba siempre: el
   error salió al verificar la sincronización con upstream.
+- 2026-12-21 · Sesión fuera del loop (pedido del dueño: mejorar los loops con la guía de skillsf99). Tres cambios
+  con sus pruebas en `tools/loop.test.mjs`:
+  - **SONDEO** (`decidirTurno`, `sondeo`): con el backlog sin tarea abierta, el turno sondea la puerta de `dev`, las
+    fuentes y lo frenado antes de reposar, con espera de `SONDEO_DIAS` que se dobla por cada sondeo seco. Falla que
+    corrige: ocho reposos seguidos en la rotación (14 al 18 de diciembre) sin que nada mirara si una fuente o una
+    frenada había cambiado; `@stryker-mutator/vitest-runner` publicó la 10.2.0 el 2026-12-18 y nadie lo vio.
+  - **«Dueño:» y el reposo** (`frenadasSinAviso`, `cierre`): lo frenado se avisa una vez en una entrada y el reposo no
+    lo repite. Falla: los ocho reposos repetían «3 frenadas esperan al dueño».
+  - **El turno primero**: la skill pide `turno` antes que `entorno --instalar` y `check` lo exige (`primeraOrden`),
+    para que un reposo no pague `npm ci`; e `issues` lee `has_issues`: en el fork respondía «ninguno abierto» porque
+    GitHub da la lista con solo los PR, no el 410 que suponía la prueba.
