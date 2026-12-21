@@ -108,12 +108,16 @@ que `AGENTS.md` pide. **GitHub Actions no corre en este fork**: no hay «CI verd
   dejó; cuesta lo que tarda el canario (una búsqueda por fuente, tope `CANARIO_TOPE_S`). Como la línea base corre
   todos los pasos, corre al menos ahí, también cuando el diff solo toca `docs/loop/`. Actions no corre en el fork y
   el loop no crea tareas programadas: su cadencia es la del loop. **No frena la puerta**: mira fuentes de afuera, no
-  el cambio. Imprime `- Canario: BCN: ok (10); Ley Chile: bloqueada; …` (y lo deja en `.git/loop/canario.json`), y
+  el cambio. Imprime `- Canario: BCN: ok (10); Ley Chile: bloqueada; …` (y lo deja en `.git/loop/canario.json`, o
+  `canario-linea-base.json`), y
   esa línea va a la entrada: `cierre` la exige desde la entrada 2. Con cada resultado: `ok` sigue; `bloqueada` y
   `no responde` solo se anotan (Ley Chile responde 401 fuera de Chile); `cambió de forma` o `sin resultados` hacen
   que el turno siguiente tome `CANARIO` (§2) antes que el backlog, porque la directiva pone la estabilidad antes
-  que el alcance. Si el canario no dejó una línea por fuente, no corrió: el paso sale `no-evaluado`; si pasó su
-  tope, la entrada dice `no corrió: …`.
+  que el alcance. Si el canario no terminó (sin su resumen y una línea por fuente; se cae a medias también con 1), el
+  paso sale `no-evaluado`; si pasó su tope, se guarda lo que alcanzó a decir, o `no corrió: …`. Una entrada que dice
+  `no corrió` no tapa una fuente rota de antes. Una reparación que no rinde cae en la escalera como cualquiera: dos
+  `Rinde: nada` llevan a META y luego al reposo, y lo que solo el dueño destraba (la fuente cerró su API) va como
+  tarea `Frenada:` del backlog.
 - **El sello**: la puerta verde sobre un árbol commiteado guarda ese árbol (`.git/loop/sello.json`). Después solo
   cambia el registro (`docs/loop/`), y `cierre` lo comprueba: se fusiona exactamente lo verificado.
 - **La frontera** (`tools/frontera.py`, copia común; lo de mike en `tools/frontera.json`) juzga el diff: borrar

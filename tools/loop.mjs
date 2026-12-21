@@ -267,16 +267,26 @@ export function leerCanario(valor) {
   return { noCorrio: false, fuentes };
 }
 
-/** La línea «Canario» de la entrada, de lo que imprimió el canario: una fuente por línea, sin su resumen final. */
-export function lineaCanario(salida) {
-  const lineas = salida.replace(/\x1b\[[0-9;]*m/g, '').split('\n').map((l) => l.trim())
-    .filter((l) => l && !l.startsWith('chile-legal-canary:') && SEGMENTO_CANARIO.test(l));
+/** La línea «Canario» de la entrada, de lo que imprimió el canario: una fuente por línea, sin su resumen final.
+    Con `completa`, solo si el canario terminó: su resumen («chile-legal-canary: ok (k of N sources checked)») está y
+    hay N fuentes; uno que se cayó a medias también sale 1, y no puede pasar por una corrida entera. */
+export function lineaCanario(salida, { completa = false } = {}) {
+  const todas = salida.replace(/\x1b\[[0-9;]*m/g, '').split('\n').map((l) => l.trim());
+  const lineas = todas.filter((l) => l && !l.startsWith('chile-legal-canary:') && SEGMENTO_CANARIO.test(l));
+  if (completa) {
+    const resumen = todas.map((l) => l.match(/^chile-legal-canary: (?:ok|FAILED) \(\d+ of (\d+) sources checked\)$/)).find(Boolean);
+    if (!resumen || Number(resumen[1]) !== lineas.length) return null;
+  }
   return lineas.length ? lineas.join('; ') : null;
 }
 
 /** Las fuentes rotas según la última entrada que corrió el canario. */
 export function fuentesRotas(entradas) {
-  const ultima = [...entradas].reverse().find((e) => (e.campos.Canario || '').trim());
+  // Una entrada donde el canario no corrió no dice nada de las fuentes: no tapa una rota de antes.
+  const ultima = [...entradas].reverse().find((e) => {
+    const c = leerCanario(e.campos.Canario);
+    return c && !c.noCorrio;
+  });
   const c = ultima && leerCanario(ultima.campos.Canario);
   if (!c) return [];
   return c.fuentes.filter((f) => CANARIO_ROTO.includes(f.resultado)).map((f) => f.fuente);
@@ -747,16 +757,24 @@ function pasoCanario(paso, ctx, log) {
   const cmd = paso.cmd || ['node', 'scripts/chile-legal-canary.mjs'];
   const tope = paso.timeoutS || CANARIO_TOPE_S;
   const r = correr(cmd, '.', log, tope);
-  const linea = lineaCanario(existsSync(log) ? readFileSync(log, 'utf8') : '');
+  const salida = existsSync(log) ? readFileSync(log, 'utf8') : '';
   let canario;
-  if (r.tiempo) canario = `no corrió: pasó su tope de ${tope} s`;
-  else if ((r.status === 0 || r.status === 1) && linea) canario = linea;
-  else return { estado: 'no-evaluado', motivo: `el canario salió ${r.status} sin una línea por fuente; salida en ${log}`, log };
+  if (r.tiempo) {
+    // Una fuente colgó la corrida: lo que alcanzó a decir de las otras se guarda (una rota sigue contando).
+    canario = lineaCanario(salida) || `no corrió: pasó su tope de ${tope} s`;
+  } else {
+    const linea = lineaCanario(salida, { completa: true });
+    if (!((r.status === 0 || r.status === 1) && linea)) {
+      return { estado: 'no-evaluado', motivo: `el canario salió ${r.status} sin terminar (sin una línea por fuente y su resumen); salida en ${log}`, log };
+    }
+    canario = linea;
+  }
   ctx.canario = canario;
-  writeFileSync(join(ctx.dirEstado, 'canario.json'), `${JSON.stringify({ fecha: new Date(ahora() * 1000).toISOString(), head: git(['rev-parse', 'HEAD']).trim(), canario }, null, 2)}\n`);
   const c = leerCanario(canario);
-  const rotas = c ? c.fuentes.filter((f) => CANARIO_ROTO.includes(f.resultado)).map((f) => f.fuente) : [];
-  return { estado: 'ok', motivo: `- Canario: ${canario}${rotas.length ? ` (el turno siguiente repara: ${rotas.join(', ')})` : ''}`, log };
+  ctx.canarioRotas = c ? c.fuentes.filter((f) => CANARIO_ROTO.includes(f.resultado)).map((f) => f.fuente) : [];
+  const archivo = ctx.lineaBase ? 'canario-linea-base.json' : 'canario.json';
+  writeFileSync(join(ctx.dirEstado, archivo), `${JSON.stringify({ fecha: new Date(ahora() * 1000).toISOString(), head: git(['rev-parse', 'HEAD']).trim(), canario }, null, 2)}\n`);
+  return { estado: 'ok', motivo: `- Canario: ${canario}`, log };
 }
 
 function pasoConteo(ctx) {
@@ -810,6 +828,7 @@ function cmdPuerta(args) {
     console.log(`  ${r.estado.padEnd(11)} ${paso.id} (${s} s)${r.motivo ? `: ${r.motivo}` : ''}`);
     if (r.estado === 'ROJO') console.log(`${cola(r.log)}\n      (salida entera: ${r.log})`);
   }
+  if (ctx.canarioRotas && ctx.canarioRotas.length) console.log(`canario: el turno siguiente repara ${ctx.canarioRotas.join(', ')} (CANARIO)`);
   const rojos = resultados.filter((r) => r.estado === 'ROJO').map((r) => r.id);
   const sinEvaluar = resultados.filter((r) => r.estado === 'no-evaluado').map((r) => r.id);
   const cambio = foto() !== antes;
