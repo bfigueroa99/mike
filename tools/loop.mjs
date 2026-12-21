@@ -297,7 +297,11 @@ export function frenadasSinAviso(items, entradas) {
   return items.filter((i) => !i.hecha && i.frenada && !avisadas.has(i.id)).map((i) => i.id);
 }
 
-const sumarDias = (fecha, d) => new Date(Date.parse(`${fecha}T00:00:00Z`) + d * 86400000).toISOString().slice(0, 10);
+/** null si la fecha no existe (un mes 13 a mano en una cabecera): el turno no se cae por eso, el sondeo vence. */
+const sumarDias = (fecha, d) => {
+  const t = Date.parse(`${fecha}T00:00:00Z`);
+  return Number.isNaN(t) ? null : new Date(t + d * 86400000).toISOString().slice(0, 10);
+};
 /** Un sondeo seco (sin tarea nueva ni frenada destrabada) no cuenta para «dos sin valor»: su gasto lo frena su espera. */
 const sondeoSeco = (e) => e.id === 'SONDEO' && primeraPalabra(e.campos.Rinde) === 'nada';
 
@@ -311,7 +315,7 @@ export function sondeo(entradas, fecha = hoy()) {
   let secos = 0;
   for (let k = entradas.length - 1; k >= 0 && sondeoSeco(entradas[k]); k -= 1) secos += 1;
   const espera = Math.min(SONDEO_DIAS * 2 ** Math.max(0, secos - 1), SONDEO_MAX_DIAS);
-  const proximo = sumarDias(entradas[i].fecha, espera);
+  const proximo = sumarDias(entradas[i].fecha, espera) || fecha;
   const vencido = proximo <= fecha;
   return { vencido, motivo: `el último sondeo (la ${entradas[i].n}, ${entradas[i].fecha}) tiene ${espera} días o más`, proximo, secos, espera };
 }
@@ -430,8 +434,9 @@ export function decidirTurno({ items, entradas, reclamos: lista, numero, issue =
   const valor = entradas.filter((e) => !sondeoSeco(e));
   const ultimas = valor.slice(-2);
   const sinValor = ultimas.length === 2 && ultimas.every((e) => primeraPalabra(e.campos.Rinde) === 'nada');
-  const iMeta = entradas.map((e) => e.id).lastIndexOf('META');
-  const desdeMeta = entradas.length - (iMeta + 1);
+  // La META periódica revisa iteraciones de trabajo: diez sondeos secos no lo son.
+  const iMeta = valor.map((e) => e.id).lastIndexOf('META');
+  const desdeMeta = valor.length - (iMeta + 1);
   // El sondeo rellena un backlog vacío: con tareas abiertas (aunque las tenga otra sesión) no se sondea.
   const abiertas = items.filter((i) => !i.hecha && !i.frenada);
   const son = sondeo(entradas, fecha);

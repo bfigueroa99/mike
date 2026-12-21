@@ -37,7 +37,7 @@ español, como los demás loops del dueño y las copias comunes que trae (`tools
 | 1 | hay un reclamo vivo de esta misma sesión (volvió tras un reinicio) | retomarlo |
 | 2 | hay una rama `loop/m` varada (vencida, con commits, sin entrada ni veredicto) | `R<m>`: veredicto `RECUPERADO` o `MUERTO` |
 | 3 | el dueño abrió un issue tomable (`node tools/loop.mjs issues`) | `I<k>`, con `turno --issue K` |
-| 4 | las dos últimas entradas dicen `Rinde: nada`, o van 10 desde la última META | `META` (§9) |
+| 4 | las dos últimas entradas dicen `Rinde: nada`, o van 10 desde la última META (sin contar sondeos secos) | `META` (§9) |
 | 5 | hay una tarea abierta, sin frenar y sin reclamar | la primera del backlog |
 | 6 | no queda ninguna tarea abierta y el sondeo está vencido | `SONDEO` (skill §6) |
 | 7 | nada de lo anterior | **reposo** |
@@ -55,8 +55,8 @@ español, como los demás loops del dueño y las copias comunes que trae (`tools
   hubo trabajo después del último, o a los `SONDEO_DIAS` del último, el doble por cada sondeo seco seguido, hasta
   `SONDEO_MAX_DIAS` (`tools/loop.mjs`). Con tareas abiertas no se sondea.
 - **Dos sin valor seguidas** obligan a cambiar de eje: META; si META ya pasó, el sondeo si está vencido y no queda
-  tarea abierta, y si no, reposo y el dueño. Un sondeo seco no cuenta: su gasto lo frena su espera. Lo decide la
-  herramienta, no cada sesión: una sesión no recuerda a la anterior.
+  tarea abierta, y si no, reposo y el dueño. Un sondeo seco no cuenta, ni aquí ni para las 10 de la META periódica: su
+  gasto lo frena su espera. Lo decide la herramienta, no cada sesión: una sesión no recuerda a la anterior.
 - **El «Siguiente» es opcional**: obligatorio, el loop se alimenta de sí mismo (guía §3).
 
 ## 3. Reclamos

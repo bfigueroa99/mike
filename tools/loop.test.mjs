@@ -331,6 +331,21 @@ describe('la escalera del turno', () => {
     assert.equal(decidirTurno({ items, entradas: trabada, reclamos: [], numero: 3, fecha: HOY }).tipo, 'reposo', 'con tareas abiertas, el dueño');
   });
 
+  test('los sondeos secos tampoco cuentan para la META periódica', () => {
+    const secos = Array.from({ length: 10 }, (_, i) => ent(i + 1, 'SONDEO', 'nada', '2026-12-20'));
+    const t = decidirTurno({ items: vacio, entradas: [ent(0, 'META', 'loop', '2026-11-01'), ...secos], reclamos: [], numero: 11, fecha: HOY });
+    assert.equal(t.tipo, 'reposo', 'diez sondeos secos no son diez iteraciones que revisar');
+    const una = (n) => ent(n, 'A1', 'producto', '2026-12-01');
+    const mezcla = [...Array.from({ length: 10 }, (_, i) => una(i + 1)), ent(11, 'SONDEO', 'nada', '2026-12-20')];
+    assert.equal(decidirTurno({ items, entradas: mezcla, reclamos: [], numero: 12, fecha: HOY }).id, 'META', 'las de trabajo sí');
+  });
+
+  test('una fecha imposible en la cabecera del último sondeo no tumba el turno: el sondeo vence', () => {
+    const rara = [ent(1, 'SONDEO', 'nada', '2026-13-01')];
+    assert.equal(sondeo(rara, HOY).vencido, true);
+    assert.equal(decidirTurno({ items: vacio, entradas: rara, reclamos: [], numero: 2, fecha: HOY }).id, 'SONDEO');
+  });
+
   test('frenadasSinAviso: lo frenado que ninguna entrada nombró en «Dueño:»', () => {
     const { items: todas } = parseBacklog(BACKLOG);
     assert.deepEqual(frenadasSinAviso(todas, []), ['A3']);
