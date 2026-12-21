@@ -60,6 +60,9 @@ Imprime `turno: N ID «título» (motivo)` o `turno: reposo (motivo)`. Antes imp
 - **Reposo.** No hay nada que valga: la iteración termina ahí, sin rama, sin PR y sin entrada, con una línea que diga
   qué la despertaría.
 - **META.** Va a §6 de esta skill, no al backlog.
+- **CANARIO.** El último canario vio una fuente chilena rota (`docs/loop/LOOP.md` §4): la iteración la repara (el
+  cliente y su comprobación de forma en `backend/src/lib/chileLegal/`, con un fixture nuevo de la respuesta real), con
+  `skills/derecho-chileno`.
 
 ## 2. Reclamo
 
@@ -157,7 +160,8 @@ node tools/loop.mjs formato
 ```
 
 1. La entrada va al final de `docs/loop/BITACORA.md`, con la plantilla que imprime `formato`. Cada cifra sale de una
-   salida que viste (la línea de la puerta con su tiempo, la prueba que cayó con la mutación).
+   salida que viste (la línea de la puerta con su tiempo, la prueba que cayó con la mutación). `- Canario:` copia la
+   línea del paso `canario` de la puerta (la del cambio o, si no aplicó, la de la línea base).
 2. En `docs/loop/BACKLOG.md`, la tarea pasa a `- [x]` y su línea termina en `— #P`. Una tarea nueva que salió del
    trabajo entra con su «Terminada cuando» (y `Frenada:` si espera algo de afuera).
 3. Una lección vista por segunda vez sube su contador en `docs/loop/LECCIONES.md` y se propone como guarda.

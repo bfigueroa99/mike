@@ -24,3 +24,7 @@ Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace M
 - 2026-12-10 · El paso `imagenes` pasa los `build_args` de `.github/workflows/docker-images.yml` (`ARGS_IMAGENES`), y
   `check` falla si el workflow pide uno que la puerta no pasa. Sin ellos el build del word-addin fallaba siempre: el
   error salió al verificar la sincronización con upstream.
+- 2026-12-21 · CANARIO-PERIODICO: la puerta corre el canario de las fuentes chilenas (paso `canario`, tras
+  `backend-build`, sin frenarla), la entrada lleva `- Canario:` (lo exige `cierre` desde la 2) y una fuente que
+  `cambió de forma` o vino `sin resultados` hace que `turno` tome `CANARIO` antes que el backlog. Antes, el canario
+  solo corría si alguien se acordaba: Actions no corre en el fork (pedido del dueño, a partir del loop 1).
