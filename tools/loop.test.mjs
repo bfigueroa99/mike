@@ -12,8 +12,9 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo,
-  argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, promptDeRutina, revisarPrompt, revisarTextos, sesion, RECLAMO_H, SALIDA,
+  aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, frenadasSinAviso,
+  argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, primeraOrden, promptDeRutina,
+  revisarPrompt, revisarTextos, sesion, sondeo, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
 } from './loop.mjs';
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'loop.mjs');
@@ -87,9 +88,9 @@ function repo() {
 const T0 = Math.floor(Date.now() / 1000);
 const masHoras = (h) => T0 + h * 3600;
 
-function entrada(n, id, { rinde = 'producto', revision = 'subagente', pr = 7 } = {}) {
+function entrada(n, id, { rinde = 'producto', revision = 'subagente', pr = 7, fecha = '2026-12-10', dueno = null } = {}) {
   return [
-    `## Loop ${n} · ${id} · 2026-12-10 · fusionado (#${pr})`,
+    `## Loop ${n} · ${id} · ${fecha} · fusionado (#${pr})`,
     '- Qué: algo.',
     '- Por qué: porque sí.',
     '- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE',
@@ -97,6 +98,7 @@ function entrada(n, id, { rinde = 'producto', revision = 'subagente', pr = 7 } =
     `- Revisión: ${revision}`,
     '- Skills: ninguna',
     `- PR: #${pr}`,
+    ...(dueno ? [`- Dueño: ${dueno}`] : []),
     '',
   ].join('\n');
 }
@@ -198,6 +200,14 @@ describe('las imágenes de la puerta siguen a docker-images.yml', () => {
   });
 });
 
+describe('la skill pide el turno antes que el entorno', () => {
+  test('primeraOrden da la primera `node tools/loop.mjs <orden>` del texto', () => {
+    assert.equal(primeraOrden('Arranque:\n```sh\nnode tools/loop.mjs turno\nnode tools/loop.mjs entorno --instalar\n```\n'), 'turno');
+    assert.equal(primeraOrden('```sh\nnode tools/loop.mjs entorno --instalar\nnode tools/loop.mjs turno\n```\n'), 'entorno');
+    assert.equal(primeraOrden('sin órdenes'), null);
+  });
+});
+
 describe('el prompt de la tarea programada', () => {
   const bueno = 'Haz UNA iteración del loop de mike.\nLee .claude/skills/iteracion/SKILL.md de origin/dev y síguela.\n';
 
@@ -259,6 +269,73 @@ describe('la escalera del turno', () => {
     const diez = Array.from({ length: 10 }, (_, i) => una(i + 1));
     assert.equal(decidirTurno({ items, entradas: diez, reclamos: [], numero: 11 }).id, 'META');
     assert.equal(decidirTurno({ items, entradas: diez.slice(1), reclamos: [], numero: 11 }).id, 'A1');
+  });
+
+  // Sin nada tomable: A1 hecha y A3 frenada. Los días de los sondeos salen de la fecha de cada entrada.
+  const vacio = parseBacklog(`## Directiva\nx\n## Tareas\n- [x] **A1** hecha — #1\n  - Terminada cuando: x\n- [ ] **A3** frenada\n  - Terminada cuando: x\n  - Frenada: espera al dueño\n`).items;
+  const ent = (n, id, rinde, fecha, dueno = null) => parseBitacora(entrada(n, id, { rinde, fecha, dueno })).entradas[0];
+  const HOY = '2026-12-21';
+
+  test('con el backlog vacío y ningún sondeo, SONDEO; si otra sesión ya sondea, reposo', () => {
+    const t = decidirTurno({ items: vacio, entradas: [], reclamos: [], numero: 1, fecha: HOY });
+    assert.deepEqual([t.tipo, t.id, t.n], ['tarea', 'SONDEO', 1]);
+    const r = decidirTurno({ items: vacio, entradas: [], reclamos: [c(1, 'SONDEO', 'viva-ajena')], numero: 2, fecha: HOY });
+    assert.equal(r.tipo, 'reposo');
+    assert.match(r.motivo, /otra sesión está sondeando/);
+  });
+
+  test('con tareas abiertas no se sondea, aunque el sondeo esté vencido o las tareas las tenga otra sesión', () => {
+    assert.equal(decidirTurno({ items, entradas: [], reclamos: [], numero: 1, fecha: HOY }).id, 'A1');
+    const t = decidirTurno({ items, entradas: [], reclamos: [c(1, 'A1', 'viva-ajena'), c(2, 'A2', 'viva-ajena')], numero: 3, fecha: HOY });
+    assert.equal(t.tipo, 'reposo');
+    assert.doesNotMatch(t.motivo, /sondeo/);
+  });
+
+  test('un sondeo seco vuelve a los SONDEO_DIAS, el doble por cada seco seguido, hasta SONDEO_MAX_DIAS', () => {
+    assert.equal(SONDEO_DIAS, 7);
+    const uno = [ent(1, 'SONDEO', 'nada', '2026-12-01')];
+    assert.deepEqual([sondeo(uno, '2026-12-07').vencido, sondeo(uno, '2026-12-07').proximo], [false, '2026-12-08']);
+    assert.equal(sondeo(uno, '2026-12-08').vencido, true);
+    const dos = [ent(1, 'SONDEO', 'nada', '2026-11-01'), ent(2, 'SONDEO', 'nada', '2026-12-01')];
+    assert.deepEqual([sondeo(dos, '2026-12-14').vencido, sondeo(dos, '2026-12-15').vencido], [false, true]);
+    const seis = Array.from({ length: 6 }, (_, i) => ent(i + 1, 'SONDEO', 'nada', '2026-06-01'));
+    assert.equal(sondeo(seis, '2026-06-01').proximo, `2026-06-${String(1 + SONDEO_MAX_DIAS).padStart(2, '0')}`, 'tope');
+  });
+
+  test('un sondeo que rindió vuelve a los SONDEO_DIAS; con trabajo después del último, ya', () => {
+    assert.equal(sondeo([ent(1, 'SONDEO', 'evidencia', '2026-12-01')], '2026-12-07').vencido, false);
+    const despues = [ent(1, 'SONDEO', 'evidencia', '2026-12-01'), ent(2, 'A1', 'producto', '2026-12-02')];
+    assert.equal(sondeo(despues, '2026-12-02').vencido, true);
+    assert.equal(decidirTurno({ items: vacio, entradas: despues, reclamos: [], numero: 3, fecha: '2026-12-02' }).id, 'SONDEO');
+  });
+
+  test('el reposo entre sondeos dice cuándo es el próximo y no repite lo que ya se avisó al dueño', () => {
+    const t = decidirTurno({ items: vacio, entradas: [ent(1, 'SONDEO', 'nada', '2026-12-20')], reclamos: [], numero: 2, fecha: HOY });
+    assert.equal(t.tipo, 'reposo');
+    assert.match(t.motivo, /próximo sondeo el 2026-12-27/);
+    assert.match(t.motivo, /sin avisar al dueño: A3/);
+    const avisada = [ent(1, 'SONDEO', 'nada', '2026-12-20', 'A3 — espera al dueño')];
+    const t2 = decidirTurno({ items: vacio, entradas: avisada, reclamos: [], numero: 2, fecha: HOY });
+    assert.match(t2.motivo, /1 frenada\(s\) ya avisada/);
+    assert.doesNotMatch(t2.motivo, /A3/);
+  });
+
+  test('los sondeos secos no llaman a META; con META pasada y el backlog vacío, el sondeo vencido va antes que el reposo', () => {
+    const secos = [ent(1, 'SONDEO', 'nada', '2026-11-01'), ent(2, 'SONDEO', 'nada', '2026-11-10')];
+    assert.equal(decidirTurno({ items: vacio, entradas: secos, reclamos: [], numero: 3, fecha: HOY }).id, 'SONDEO');
+    const trabada = [ent(1, 'A1', 'nada', '2026-12-01'), ent(2, 'META', 'nada', '2026-12-02')];
+    assert.equal(decidirTurno({ items: vacio, entradas: trabada, reclamos: [], numero: 3, fecha: HOY }).id, 'SONDEO');
+    const t = decidirTurno({ items: vacio, entradas: [...trabada, ent(3, 'SONDEO', 'nada', '2026-12-20')], reclamos: [], numero: 4, fecha: HOY });
+    assert.equal(t.tipo, 'reposo');
+    assert.match(t.motivo, /hace falta el dueño.*próximo sondeo el 2026-12-27/);
+    assert.equal(decidirTurno({ items, entradas: trabada, reclamos: [], numero: 3, fecha: HOY }).tipo, 'reposo', 'con tareas abiertas, el dueño');
+  });
+
+  test('frenadasSinAviso: lo frenado que ninguna entrada nombró en «Dueño:»', () => {
+    const { items: todas } = parseBacklog(BACKLOG);
+    assert.deepEqual(frenadasSinAviso(todas, []), ['A3']);
+    assert.deepEqual(frenadasSinAviso(todas, [ent(1, 'A1', 'producto', HOY, 'A3 — trae el dato desde Chile')]), []);
+    assert.deepEqual(frenadasSinAviso(todas, [ent(1, 'A1', 'producto', HOY, 'A30 y Chile')]), ['A3'], 'A30 no es A3');
   });
 
   test('el estado de un reclamo: vivo propio o ajeno, soltado, muerto, varado, juzgado y cerrado', () => {
@@ -463,7 +540,7 @@ describe('puerta, cierre y fusionada', () => {
     assert.equal(loop(a, ['puerta'], { env: pasos(ok) }).codigo, SALIDA.OK);
     const backlog = readFileSync(join(a, 'docs', 'loop', 'BACKLOG.md'), 'utf8').replace('- [ ] **A1** primera', '- [x] **A1** primera — #7');
     writeFileSync(join(a, 'docs', 'loop', 'BACKLOG.md'), backlog);
-    writeFileSync(join(a, 'docs', 'loop', 'BITACORA.md'), `# Bitácora\n\n${entrada(1, 'A1')}`);
+    writeFileSync(join(a, 'docs', 'loop', 'BITACORA.md'), `# Bitácora\n\n${entrada(1, 'A1', { dueno: 'A3 — espera al dueño' })}`);
     assert.equal(loop(a, ['cierre', '1', '--solo-formato']).codigo, SALIDA.OK);
     sh(a, 'git', ['commit', '-qam', 'registro']);
     sh(a, 'git', ['push', '-q', 'origin', 'loop/1']);
@@ -491,6 +568,20 @@ describe('puerta, cierre y fusionada', () => {
     assert.equal(loop(a, ['fusionada', '1']).codigo, SALIDA.OK, 'la rama local sigue y está en dev');
   });
 
+  test('cierre: lo frenado que ninguna entrada avisó va una vez en «Dueño:»; ya avisado, no se repite', () => {
+    const { a } = repo();
+    assert.equal(loop(a, ['reclamar', '1', 'SONDEO']).codigo, SALIDA.OK, 'SONDEO se reclama como META');
+    const bit = join(a, 'docs', 'loop', 'BITACORA.md');
+    writeFileSync(bit, `# Bitácora\n\n${entrada(1, 'SONDEO', { rinde: 'nada' })}`);
+    const r = loop(a, ['cierre', '1', '--solo-formato']);
+    assert.equal(r.codigo, SALIDA.ROJO);
+    assert.match(r.salida, /«- Dueño:».*A3/);
+    writeFileSync(bit, `# Bitácora\n\n${entrada(1, 'SONDEO', { rinde: 'nada', dueno: 'A3 — espera al dueño' })}`);
+    assert.equal(loop(a, ['cierre', '1', '--solo-formato']).codigo, SALIDA.OK);
+    writeFileSync(bit, `# Bitácora\n\n${entrada(1, 'META', { dueno: 'A3' })}\n${entrada(2, 'SONDEO', { rinde: 'nada' })}`);
+    assert.equal(loop(a, ['cierre', '2', '--solo-formato']).codigo, SALIDA.OK, 'avisada en una entrada anterior');
+  });
+
   test('cierre: el registro no cita una migración que no existe (migrationLedger.test.ts recorre docs/)', () => {
     const { a } = repo();
     mkdirSync(join(a, 'backend', 'migrations'), { recursive: true });
@@ -501,7 +592,7 @@ describe('puerta, cierre y fusionada', () => {
     assert.equal(loop(a, ['reclamar', '1', 'A1']).codigo, SALIDA.OK);
     const backlog = readFileSync(join(a, 'docs', 'loop', 'BACKLOG.md'), 'utf8').replace('- [ ] **A1** primera', '- [x] **A1** primera — #7');
     writeFileSync(join(a, 'docs', 'loop', 'BACKLOG.md'), backlog);
-    const cita = (archivo) => entrada(1, 'A1').replace('- Qué: algo.', `- Qué: aplica \`backend/migrations/${archivo}\`.`);
+    const cita = (archivo) => entrada(1, 'A1', { dueno: 'A3 — espera al dueño' }).replace('- Qué: algo.', `- Qué: aplica \`backend/migrations/${archivo}\`.`);
     writeFileSync(join(a, 'docs', 'loop', 'BITACORA.md'), `# Bitácora\n\n${cita('20261206_01_hay.sql')}`);
     assert.equal(loop(a, ['cierre', '1', '--solo-formato']).codigo, SALIDA.OK);
     writeFileSync(join(a, 'docs', 'loop', 'BITACORA.md'), `# Bitácora\n\n${cita('20261206_02_no_hay.sql')}`);
@@ -547,6 +638,18 @@ process.exit(codigo);
     const r = loop(a, ['issues'], { env: { LOOP_GH: gh(d, { 'state=open': [1, '', 'gh: Issues are disabled for this repo (HTTP 410)'] }) } });
     assert.equal(r.codigo, SALIDA.OK);
     assert.match(r.salida, /desactivados/);
+  });
+
+  test('desactivados en un fork: GitHub da la lista con solo los PR (no un 410) y el repo dice has_issues: false', () => {
+    const { a, d } = repo();
+    const pr = JSON.stringify([{ number: 6, title: 'un PR', author_association: 'OWNER', labels: [], pull_request: {} }]);
+    const respuestas = (hay) => ({ 'state=open': [0, pr], 'state=all': [0, pr], 'repos/duenio/mike': [0, JSON.stringify({ has_issues: hay })] });
+    let r = loop(a, ['issues'], { env: { LOOP_GH: gh(d, respuestas(false)) } });
+    assert.equal(r.codigo, SALIDA.OK);
+    assert.match(r.salida, /desactivados/);
+    assert.doesNotMatch(r.salida, /ninguno abierto/);
+    r = loop(a, ['issues'], { env: { LOOP_GH: gh(d, respuestas(true)) } });
+    assert.match(r.salida, /ninguno abierto/, 'activos: el control con los PR lo confirma');
   });
 
   test('separa los del dueño de los de otras cuentas, y a esos no los abre', () => {

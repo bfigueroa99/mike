@@ -53,14 +53,19 @@ export const TOPE_LECTURA = 28000;
 export const TOPE_PROMPT = 2500;
 /** Ramas ajenas que `vecinas` mira: las que se movieron en estos días. */
 export const VECINAS_DIAS = 14;
+/** Con el backlog sin nada tomable, el sondeo (docs/loop/LOOP.md §2) vuelve a los SONDEO_DIAS del último, el doble por
+    cada sondeo seco seguido, hasta SONDEO_MAX_DIAS: mike reposó ocho turnos seguidos sin que nada mirara si una fuente
+    o una frenada habían cambiado (rotación de turnos-loops, 14 al 18 de diciembre de 2026). */
+export const SONDEO_DIAS = 7;
+export const SONDEO_MAX_DIAS = 28;
 
 export const CAMPOS = ['Qué', 'Por qué', 'Verificación', 'Rinde', 'Revisión', 'Skills', 'PR'];
-export const OPCIONALES = ['Siguiente', 'Lección', 'Modelos', 'Issues'];
+export const OPCIONALES = ['Siguiente', 'Lección', 'Modelos', 'Issues', 'Dueño'];
 /** Hacia fuera (producto, ruta crítica, evidencia nueva) o hacia dentro (bordes, el propio loop, nada). */
 export const RINDE = ['producto', 'ruta', 'evidencia', 'borde', 'loop', 'nada'];
 /** `propia` es el modo degradado sin subagentes: la salud cuenta cuántas seguidas van así. */
 export const REVISION = ['subagente', 'propia', 'no aplica'];
-export const RESERVADOS = /^(I\d+|R\d+|ROJO|META)$/;
+export const RESERVADOS = /^(I\d+|R\d+|ROJO|META|SONDEO)$/;
 
 const ITEM = /^- \[( |x)\] \*\*([A-Z][A-Z0-9-]*)\*\* (.+)$/;
 const CABECERA = /^## Loop (\d+) · (\S+) · (\d{4}-\d{2}-\d{2}) · (fusionado \(#(\d+)\)|sin fusionar)$/;
@@ -278,10 +283,37 @@ export function plantilla() {
     '- Skills: las de la tabla de la skill que se usaron, o «ninguna».',
     '- PR: #P',
     '- Siguiente: (opcional) lo que quedó.',
+    '- Dueño: (opcional) ID — qué hace falta del dueño; `cierre` lo pide si una tarea frenada no la nombró ninguna entrada.',
     '',
-    'Cabecera: «fusionado (#P)» o «sin fusionar». ID: el del backlog, I<k> (issue), R<m> (rescate), ROJO o META.',
+    'Cabecera: «fusionado (#P)» o «sin fusionar». ID: el del backlog, I<k> (issue), R<m> (rescate), ROJO, META o SONDEO.',
     `Opcionales: ${OPCIONALES.join(', ')}. Los demás campos son obligatorios.`,
   ].join('\n');
+}
+
+/** Las tareas frenadas que ninguna entrada nombró en «Dueño:». Lo que espera al dueño se avisa una vez, en una entrada
+    que `cierre` revisa, y el reposo no lo repite: los ocho reposos de la rotación repetían las mismas tres frenadas. */
+export function frenadasSinAviso(items, entradas) {
+  const avisadas = new Set(entradas.flatMap((e) => (e.campos['Dueño'] || '').match(/\b[A-Z][A-Z0-9-]*\b/g) || []));
+  return items.filter((i) => !i.hecha && i.frenada && !avisadas.has(i.id)).map((i) => i.id);
+}
+
+const sumarDias = (fecha, d) => new Date(Date.parse(`${fecha}T00:00:00Z`) + d * 86400000).toISOString().slice(0, 10);
+/** Un sondeo seco (sin tarea nueva ni frenada destrabada) no cuenta para «dos sin valor»: su gasto lo frena su espera. */
+const sondeoSeco = (e) => e.id === 'SONDEO' && primeraPalabra(e.campos.Rinde) === 'nada';
+
+/** Si toca sondear (docs/loop/LOOP.md §2). Sin sondeo previo, o con otra entrada después del último (hubo trabajo
+    desde entonces), ya. Si no, a los SONDEO_DIAS de la fecha del último, el doble por cada sondeo seco seguido, hasta
+    SONDEO_MAX_DIAS. Pura: la fecha de hoy entra como argumento. */
+export function sondeo(entradas, fecha = hoy()) {
+  const i = entradas.map((e) => e.id).lastIndexOf('SONDEO');
+  if (i < 0) return { vencido: true, motivo: 'nunca hubo un sondeo', proximo: fecha };
+  if (i < entradas.length - 1) return { vencido: true, motivo: `hubo trabajo después del último sondeo (la ${entradas[i].n})`, proximo: fecha };
+  let secos = 0;
+  for (let k = entradas.length - 1; k >= 0 && sondeoSeco(entradas[k]); k -= 1) secos += 1;
+  const espera = Math.min(SONDEO_DIAS * 2 ** Math.max(0, secos - 1), SONDEO_MAX_DIAS);
+  const proximo = sumarDias(entradas[i].fecha, espera);
+  const vencido = proximo <= fecha;
+  return { vencido, motivo: `el último sondeo (la ${entradas[i].n}, ${entradas[i].fecha}) tiene ${espera} días o más`, proximo, secos, espera };
 }
 
 // ---------------------------------------------------------------- reclamos
@@ -379,7 +411,7 @@ export function numeroSiguiente(entradas, lista, veredictos) {
 }
 
 /** La escalera (docs/loop/LOOP.md §2). Pura: recibe el estado y devuelve qué toca. */
-export function decidirTurno({ items, entradas, reclamos: lista, numero, issue = null }) {
+export function decidirTurno({ items, entradas, reclamos: lista, numero, issue = null, fecha = hoy() }) {
   const propia = lista.find((c) => c.estado === 'viva-propia');
   if (propia) {
     const t = items.find((i) => i.id === propia.id);
@@ -395,28 +427,40 @@ export function decidirTurno({ items, entradas, reclamos: lista, numero, issue =
     if (tomadas.has(id)) return { tipo: 'ocupada', id, motivo: `el issue #${issue} ya está reclamado` };
     return { tipo: 'tarea', n: numero, id, titulo: `issue #${issue}`, motivo: 'pedido del dueño' };
   }
-  const ultimas = entradas.slice(-2);
+  const valor = entradas.filter((e) => !sondeoSeco(e));
+  const ultimas = valor.slice(-2);
   const sinValor = ultimas.length === 2 && ultimas.every((e) => primeraPalabra(e.campos.Rinde) === 'nada');
   const iMeta = entradas.map((e) => e.id).lastIndexOf('META');
   const desdeMeta = entradas.length - (iMeta + 1);
+  // El sondeo rellena un backlog vacío: con tareas abiertas (aunque las tenga otra sesión) no se sondea.
+  const abiertas = items.filter((i) => !i.hecha && !i.frenada);
+  const son = sondeo(entradas, fecha);
+  const sondear = !abiertas.length && son.vencido && !tomadas.has('SONDEO');
+  const turnoSondeo = (motivo) => ({ tipo: 'tarea', n: numero, id: 'SONDEO', titulo: 'sondear las fuentes y lo frenado', motivo });
+  const proximo = abiertas.length ? '' : tomadas.has('SONDEO') ? '; otra sesión está sondeando' : `; próximo sondeo el ${son.proximo}`;
   if (sinValor) {
-    if (entradas[entradas.length - 1].id === 'META' || tomadas.has('META')) {
-      return { tipo: 'reposo', motivo: 'las dos últimas iteraciones no rindieron y META ya pasó: hace falta el dueño (una tarea nueva o un issue)' };
+    if (valor[valor.length - 1].id === 'META' || tomadas.has('META')) {
+      if (sondear) return turnoSondeo(`las dos últimas no rindieron y META ya pasó, pero no queda tarea abierta y ${son.motivo}`);
+      return { tipo: 'reposo', motivo: `las dos últimas iteraciones no rindieron y META ya pasó: hace falta el dueño (una tarea nueva o un issue)${proximo}` };
     }
     return { tipo: 'tarea', n: numero, id: 'META', titulo: 'automejora por señal', motivo: 'dos iteraciones seguidas sin valor' };
   }
   if (desdeMeta >= META_CADA && !tomadas.has('META')) {
     return { tipo: 'tarea', n: numero, id: 'META', titulo: 'automejora periódica', motivo: `${desdeMeta} entradas desde la última META` };
   }
-  const item = items.find((i) => !i.hecha && !i.frenada && !tomadas.has(i.id));
+  const item = abiertas.find((i) => !tomadas.has(i.id));
   if (item) return { tipo: 'tarea', n: numero, id: item.id, titulo: item.titulo, motivo: 'la primera tarea abierta del backlog' };
+  if (sondear) return turnoSondeo(`no queda tarea abierta en ${BACKLOG} y ${son.motivo}`);
   const frenadas = items.filter((i) => !i.hecha && i.frenada).length;
-  const ocupadas = items.filter((i) => !i.hecha && !i.frenada && tomadas.has(i.id)).length;
+  const sinAviso = frenadasSinAviso(items, entradas);
+  const avisos = !frenadas ? '' : sinAviso.length
+    ? `; ${frenadas} frenada(s), sin avisar al dueño: ${sinAviso.join(', ')} (la próxima entrada las nombra en «Dueño:»)`
+    : `; ${frenadas} frenada(s) ya avisada(s) al dueño`;
+  const ocupadas = abiertas.filter((i) => tomadas.has(i.id)).length;
   return {
     tipo: 'reposo',
-    motivo: `no queda ninguna tarea abierta, sin reclamar ni frenar, en ${BACKLOG}` +
-      `${frenadas ? ` (${frenadas} frenada(s))` : ''}${ocupadas ? ` (${ocupadas} reclamada(s) por otra sesión)` : ''}; ` +
-      'la despertaría una tarea nueva o un issue del dueño',
+    motivo: `no queda tarea tomable en ${BACKLOG}${ocupadas ? `; ${ocupadas} reclamada(s) por otra sesión` : ''}${avisos}${proximo}; ` +
+      'la despierta una tarea nueva, una «Frenada:» quitada o un issue del dueño',
   };
 }
 
@@ -478,11 +522,11 @@ function cmdReclamar(args) {
     return SALIDA.PROPIA;
   }
   const valido =
-    ['ROJO', 'META'].includes(id) || /^I\d+$/.test(id) ||
+    ['ROJO', 'META', 'SONDEO'].includes(id) || /^I\d+$/.test(id) ||
     (/^R\d+$/.test(id) && e.reclamos.some((c) => c.n === Number(id.slice(1)) && c.estado === 'varada')) ||
     e.items.some((i) => i.id === id && !i.hecha && !i.frenada);
   if (!valido) {
-    throw new LoopError(`reclamar: ${id} no es una tarea abierta y sin frenar de ${BACKLOG} en origin/${INTEGRACION}, ni I<k>, R<m> de una varada, ROJO o META`, SALIDA.USO);
+    throw new LoopError(`reclamar: ${id} no es una tarea abierta y sin frenar de ${BACKLOG} en origin/${INTEGRACION}, ni I<k>, R<m> de una varada, ROJO, META o SONDEO`, SALIDA.USO);
   }
   if (resolver(`refs/remotes/origin/${rama}`)) {
     console.log(`reclamar: ${rama} ya existe en origin; pide el turno de nuevo`);
@@ -814,7 +858,11 @@ function cmdCierre(args) {
     if (entrada.resultado === 'fusionado' && item && !(item.hecha && item.titulo.endsWith(`— #${entrada.pr}`))) {
       falta.push(`${entrada.id} tiene que estar «- [x]» en el backlog y terminar en «— #${entrada.pr}»`);
     }
-    if (!item && !RESERVADOS.test(entrada.id)) falta.push(`${entrada.id} no está en el backlog ni es I<k>, R<m>, ROJO o META`);
+    if (!item && !RESERVADOS.test(entrada.id)) falta.push(`${entrada.id} no está en el backlog ni es I<k>, R<m>, ROJO, META o SONDEO`);
+  }
+  if (entrada && (!fusionado || soloFormato)) {
+    const sinAviso = frenadasSinAviso(parseBacklog(backlog).items, parseBitacora(texto).entradas);
+    if (sinAviso.length) falta.push(`entrada ${n}: «- Dueño:» tiene que nombrar lo frenado que ninguna entrada avisó: ${sinAviso.join(', ')} (una vez: después el reposo no lo repite)`);
   }
   if (!fusionado || soloFormato) falta.push(...citasRotas(REGISTRO));
   if (soloFormato) return informarCierre(falta, `cierre: la entrada ${n} tiene el formato que pide el cierre`);
@@ -913,7 +961,12 @@ function cmdSalud() {
   }
   console.log(`salud: revisión propia (sin subagente) seguidas: ${propias}${propias >= 3 ? ' → la próxima sesión con Agent revisa los merges acumulados, o un issue loop:necesita-humano' : ''}`);
   const frenadas = e.items.filter((i) => !i.hecha && i.frenada);
+  const sinAviso = frenadasSinAviso(e.items, e.entradas);
   console.log(`salud: esperan al dueño: ${frenadas.length ? frenadas.map((i) => `${i.id} (${i.frenada})`).join('; ') : 'nada en el backlog'}`);
+  if (sinAviso.length) console.log(`salud: frenadas que ninguna entrada avisó en «Dueño:»: ${sinAviso.join(', ')} (la próxima entrada las nombra)`);
+  const son = sondeo(e.entradas);
+  const ultS = [...e.entradas].reverse().find((x) => x.id === 'SONDEO');
+  console.log(`salud: sondeo: ${ultS ? `el último, la ${ultS.n} (${ultS.fecha}, ${son.secos || 0} seco(s) seguidos)` : 'ninguno todavía'}; ${son.vencido ? 'vencido: toca cuando no quede tarea abierta' : `el próximo, el ${son.proximo}`}`);
   return SALIDA.OK;
 }
 
@@ -938,6 +991,19 @@ function cmdIssues() {
   if (!repo) {
     console.log('issues: no comprobado (no sé el dueño/repo de origin)');
     return SALIDA.ENTORNO;
+  }
+  // En un fork los issues vienen apagados y GitHub no responde 410: da la lista con solo los PR, y sin esto salía
+  // «ninguno abierto» (bfigueroa99/mike, 2026-12-21). Lo dice el repo, con la misma llamada que usa `entorno`.
+  const info = ghApi(`repos/${repo}`);
+  let hayIssues = null;
+  try {
+    if (info.status === 0) hayIssues = JSON.parse(info.stdout).has_issues;
+  } catch {
+    hayIssues = null;
+  }
+  if (hayIssues === false) {
+    console.log(`issues: desactivados en ${repo}; el loop sigue el backlog, y lo que espera al dueño va en sus «Frenada:» y en el «Dueño:» de una entrada (el dueño los activa en Settings > General > Features)`);
+    return SALIDA.OK;
   }
   const orden = `gh api repos/${repo}/issues?state=open&per_page=100`;
   const r = ghApi(`repos/${repo}/issues?state=open&per_page=100`);
@@ -1104,6 +1170,13 @@ export function revisarPrompt(prompt) {
   return p;
 }
 
+/** La primera `node tools/loop.mjs <orden>` de un texto. En la skill tiene que ser `turno`: un reposo se decide antes de
+    pagar el entorno (npm ci de dos paquetes, el clon completo) y la puerta (guía §3; references/cadencia.md). */
+export function primeraOrden(texto) {
+  const m = texto.match(/node tools\/loop\.mjs ([a-z-]+)/);
+  return m ? m[1] : null;
+}
+
 export function promptDeRutina(texto) {
   const m = texto.match(/^## Prompt[^\n]*\n[\s\S]*?```text\n([\s\S]*?)```/m);
   return m ? m[1] : '';
@@ -1120,7 +1193,7 @@ export function revisarTextos({ backlog, bitacora, veredictos, lecciones, docs }
   for (const i of items) {
     if (vistos.has(i.id)) p.push(`${BACKLOG}: ${i.id} está repetida`);
     vistos.add(i.id);
-    if (RESERVADOS.test(i.id)) p.push(`${BACKLOG}: ${i.id} es un id reservado (I<k>, R<m>, ROJO, META)`);
+    if (RESERVADOS.test(i.id)) p.push(`${BACKLOG}: ${i.id} es un id reservado (I<k>, R<m>, ROJO, META, SONDEO)`);
     if (!i.hecha && !i.criterio) p.push(`${BACKLOG}: ${i.id} no dice cuándo está terminada («  - Terminada cuando: …»)`);
   }
   const { entradas, raras } = parseBitacora(bitacora);
@@ -1161,6 +1234,8 @@ function cmdCheck() {
     if (b > TOPE_LECTURA) p.push(`${r} pesa ${b} bytes: pasa de una lectura (${TOPE_LECTURA}); pártelo`);
   }
   for (const x of revisarPrompt(promptDeRutina(docs[RUTINA]))) p.push(`${RUTINA}: ${x}`);
+  const primera = primeraOrden(docs[SKILL]);
+  if (primera !== 'turno') p.push(`${SKILL}: su primera orden es \`node tools/loop.mjs ${primera}\`; tiene que ser \`turno\`, para que un reposo termine antes del entorno y de la puerta`);
   p.push(...citasRotas(readdirSync(join(RAIZ, 'docs', 'loop')).filter((a) => a.endsWith('.md')).map((a) => `docs/loop/${a}`)));
   const imagenes = '.github/workflows/docker-images.yml';
   if (existsSync(join(RAIZ, imagenes))) {
