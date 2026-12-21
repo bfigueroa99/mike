@@ -12,9 +12,9 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, frenadasSinAviso,
-  argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, primeraOrden, promptDeRutina,
-  revisarPrompt, revisarTextos, sesion, sondeo, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
+  aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, frenadasSinAviso, fuentesRotas,
+  lineaCanario, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, primeraOrden,
+  promptDeRutina, revisarPrompt, revisarTextos, sesion, sondeo, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
 } from './loop.mjs';
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'loop.mjs');
@@ -88,7 +88,9 @@ function repo() {
 const T0 = Math.floor(Date.now() / 1000);
 const masHoras = (h) => T0 + h * 3600;
 
-function entrada(n, id, { rinde = 'producto', revision = 'subagente', pr = 7, fecha = '2026-12-10', dueno = null } = {}) {
+const CANARIO_OK = 'BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (5)';
+
+function entrada(n, id, { rinde = 'producto', revision = 'subagente', pr = 7, fecha = '2026-12-10', dueno = null, canario = CANARIO_OK } = {}) {
   return [
     `## Loop ${n} · ${id} · ${fecha} · fusionado (#${pr})`,
     '- Qué: algo.',
@@ -99,6 +101,7 @@ function entrada(n, id, { rinde = 'producto', revision = 'subagente', pr = 7, fe
     '- Skills: ninguna',
     `- PR: #${pr}`,
     ...(dueno ? [`- Dueño: ${dueno}`] : []),
+    ...(canario === null ? [] : [`- Canario: ${canario}`]),
     '',
   ].join('\n');
 }
@@ -135,6 +138,29 @@ describe('formatos', () => {
       const [e] = parseBitacora(texto).entradas;
       assert.match(comprobarEntrada(e).join('\n'), re, texto);
     }
+  });
+
+  test('desde la entrada 2, el cierre pide el canario por fuente y rechaza un resultado que el canario no da', () => {
+    const una = (n, canario) => parseBitacora(entrada(n, 'A1', { canario })).entradas[0];
+    assert.match(comprobarEntrada(una(2, null)).join('\n'), /le falta «- Canario:»/);
+    assert.deepEqual(comprobarEntrada(una(1, null)), [], 'la entrada 1 es de antes del campo');
+    assert.deepEqual(comprobarEntrada(una(2, 'no corrió: el backend no compiló')), []);
+    assert.match(comprobarEntrada(una(2, 'BCN: regular')).join('\n'), /«Canario»/);
+    assert.match(comprobarEntrada(una(2, 'todo bien')).join('\n'), /«Canario»/);
+  });
+
+  test('la línea del canario sale de lo que imprime el script, sin su resumen final', () => {
+    const salida = [
+      'BCN: ok (10)', 'Ley Chile: bloqueada', 'Tribunal Constitucional: cambió de forma (falta hits[].rol)',
+      'Tribunales Ambientales: sin resultados', 'chile-legal-canary: FAILED (3 of 4 sources checked)', '',
+    ].join('\n');
+    assert.equal(lineaCanario(salida), 'BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: cambió de forma (falta hits[].rol); Tribunales Ambientales: sin resultados');
+    assert.equal(lineaCanario('chile-legal-canary: build the backend first\n'), null);
+    assert.equal(lineaCanario(salida, { completa: true }), lineaCanario(salida), 'cuatro fuentes y su resumen de 4: entera');
+    assert.equal(lineaCanario(salida.replace('3 of 4', '3 of 5'), { completa: true }), null, 'el resumen dice 5 y hay 4: le falta una');
+    const entera = 'BCN: ok (10)\nLey Chile: bloqueada\nchile-legal-canary: ok (1 of 2 sources checked)\n';
+    assert.equal(lineaCanario(entera, { completa: true }), 'BCN: ok (10); Ley Chile: bloqueada');
+    assert.equal(lineaCanario('BCN: cambió de forma (falta x)\nTypeError: boom\n    at x\n', { completa: true }), null, 'se cayó a medias');
   });
 
   test('una cabecera con otro formato queda a la vista', () => {
@@ -353,6 +379,27 @@ describe('la escalera del turno', () => {
     assert.deepEqual(frenadasSinAviso(todas, [ent(1, 'A1', 'producto', HOY, 'A30 y Chile')]), ['A3'], 'A30 no es A3');
   });
 
+  test('una fuente que cambió de forma o vino sin resultados pone primero la reparación (CANARIO); bloqueada o sin respuesta solo se anota', () => {
+    const con = (n, canario, id = 'A1') => parseBitacora(entrada(n, id, { canario })).entradas[0];
+    const roto = con(2, 'BCN: ok (10); Tribunal Constitucional: cambió de forma (falta hits[].rol); Tribunales Ambientales: sin resultados');
+    assert.deepEqual(fuentesRotas([con(1, null), roto]), ['Tribunal Constitucional', 'Tribunales Ambientales']);
+    let t = decidirTurno({ items, entradas: [con(1, null), roto], reclamos: [], numero: 3 });
+    assert.deepEqual([t.tipo, t.id], ['tarea', 'CANARIO']);
+    assert.match(t.titulo, /Tribunal Constitucional, Tribunales Ambientales/);
+    assert.equal(decidirTurno({ items, entradas: [con(2, 'BCN: bloqueada; Ley Chile: no responde')], reclamos: [], numero: 3 }).id, 'A1');
+    assert.equal(decidirTurno({ items, entradas: [con(2, 'no corrió: sin red')], reclamos: [], numero: 3 }).id, 'A1');
+    // Una corrida donde el canario no corrió no tapa la fuente rota de antes.
+    assert.equal(decidirTurno({ items, entradas: [roto, con(3, 'no corrió: pasó su tope de 300 s')], reclamos: [], numero: 4 }).id, 'CANARIO');
+    // Lo dice la última entrada que corrió el canario: si la reparación lo dejó en ok, vuelve el backlog.
+    assert.equal(decidirTurno({ items, entradas: [roto, con(3, 'BCN: ok (10)', 'CANARIO')], reclamos: [], numero: 4 }).id, 'A1');
+    // Va antes que la META periódica, y no se toma dos veces.
+    const diez = Array.from({ length: 9 }, (_, i) => con(i + 2, CANARIO_OK));
+    assert.equal(decidirTurno({ items, entradas: [...diez, con(11, 'BCN: sin resultados')], reclamos: [], numero: 12 }).id, 'CANARIO');
+    assert.equal(decidirTurno({ items, entradas: [roto], reclamos: [c(3, 'CANARIO', 'viva-ajena')], numero: 4 }).id, 'A1');
+    // Un pedido del dueño sigue yendo antes.
+    assert.equal(decidirTurno({ items, entradas: [roto], reclamos: [], numero: 3, issue: 5 }).id, 'I5');
+  });
+
   test('el estado de un reclamo: vivo propio o ajeno, soltado, muerto, varado, juzgado y cerrado', () => {
     const base = { n: 2, id: 'A1', sesion: 'yo', tip: 'abcdef1234', trabajo: 0, suelta: false };
     const ctx = { registradas: new Set(), veredictos: [], yo: 'yo' };
@@ -475,6 +522,12 @@ describe('reclamos contra un remoto', () => {
     assert.match(r.salida, /worktree/);
   });
 
+  test('los ids reservados que da el turno se reclaman: CANARIO también', () => {
+    const { a } = repo();
+    const r = loop(a, ['reclamar', '1', 'CANARIO']);
+    assert.equal(r.codigo, SALIDA.OK, r.salida);
+  });
+
   test('un remoto que no existe sale «sin remoto», no «ocupada»', () => {
     const { a } = repo();
     sh(a, 'git', ['remote', 'set-url', '--push', 'origin', join(a, 'no-existe.git')]);
@@ -504,6 +557,37 @@ describe('puerta, cierre y fusionada', () => {
     r = loop(a, ['puerta'], { env: pasos(ok, { id: 'sin-entorno', cmd: ['node', '-e', 'process.exit(2)'], entorno: [2] }) });
     assert.equal(r.codigo, SALIDA.ENTORNO);
     assert.match(r.salida, /INCOMPLETA \(no evaluados: sin-entorno\)/);
+  });
+
+  test('el canario: la puerta lo corre después del build del backend y no la frena; deja la línea para la entrada', () => {
+    const ids = PASOS.map((p) => p.id);
+    assert.ok(ids.indexOf('canario') > ids.indexOf('backend-build'), 'corre con backend/dist ya compilado');
+    const { a } = repo();
+    const imprime = (lineas, codigo) => `${lineas.map((l) => `console.log(${JSON.stringify(l)});`).join('')}process.exit(${codigo})`;
+    const canario = (lineas, codigo) => ({ id: 'canario', interno: 'canario', cmd: ['node', '-e', imprime(lineas, codigo)] });
+    let r = loop(a, ['puerta'], { env: pasos(canario(['BCN: cambió de forma (falta x)', 'Ley Chile: bloqueada', 'chile-legal-canary: FAILED (1 of 2 sources checked)'], 1)) });
+    assert.equal(r.codigo, SALIDA.OK, r.salida);
+    assert.match(r.salida, /- Canario: BCN: cambió de forma \(falta x\); Ley Chile: bloqueada/);
+    assert.match(r.salida, /\n {2}ok +canario \(\d+ s\): - Canario: BCN: cambió de forma \(falta x\); Ley Chile: bloqueada\n/, 'la línea se copia tal cual');
+    assert.match(r.salida, /canario: el turno siguiente repara BCN/);
+    const guardado = JSON.parse(readFileSync(join(a, '.git', 'loop', 'canario.json'), 'utf8'));
+    assert.equal(guardado.canario, 'BCN: cambió de forma (falta x); Ley Chile: bloqueada');
+    // Sin una línea por fuente no corrió: la puerta queda incompleta, no verde.
+    r = loop(a, ['puerta'], { env: pasos(canario(['chile-legal-canary: build the backend first'], 2)) });
+    assert.equal(r.codigo, SALIDA.ENTORNO, r.salida);
+    assert.match(r.salida, /no-evaluado\s+canario/);
+    // Uno que se cae después de imprimir una fuente, con 1 (una excepción) o con otro código, tampoco corrió.
+    for (const codigo of [1, 3]) {
+      r = loop(a, ['puerta'], { env: pasos(canario(['BCN: ok (10)'], codigo)) });
+      assert.equal(r.codigo, SALIDA.ENTORNO, r.salida);
+    }
+    // Con su resumen entero pero un código que el canario no da (127: no hay node; otro: se cayó al salir), tampoco.
+    r = loop(a, ['puerta'], { env: pasos(canario(['BCN: ok (10)', 'chile-legal-canary: ok (1 of 1 sources checked)'], 3)) });
+    assert.equal(r.codigo, SALIDA.ENTORNO, r.salida);
+    // La línea base deja su propio archivo: corre en paralelo con la del cambio.
+    assert.equal(loop(a, ['puerta', '--linea-base'], { env: pasos(canario(['BCN: ok (10)', 'chile-legal-canary: ok (1 of 1 sources checked)'], 0)) }).codigo, SALIDA.OK);
+    assert.equal(JSON.parse(readFileSync(join(a, '.git', 'loop', 'canario-linea-base.json'), 'utf8')).canario, 'BCN: ok (10)');
+    assert.equal(JSON.parse(readFileSync(join(a, '.git', 'loop', 'canario.json'), 'utf8')).canario, 'BCN: cambió de forma (falta x); Ley Chile: bloqueada');
   });
 
   test('un paso que cambia el árbol mientras corre deja la puerta roja', () => {

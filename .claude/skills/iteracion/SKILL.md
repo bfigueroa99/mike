@@ -72,6 +72,9 @@ Imprime `turno: N ID «título» (motivo)` o `turno: reposo (motivo)`. Antes imp
 - **Reposo.** No hay nada que valga: la iteración termina ahí, sin rama, sin PR y sin entrada, con la línea del
   turno, que dice cuándo es el próximo sondeo y qué la despertaría. Lo frenado ya avisado no se repite.
 - **META y SONDEO.** Van a §6 de esta skill, no al backlog.
+- **CANARIO.** El último canario vio una fuente chilena rota (`docs/loop/LOOP.md` §4): la iteración la repara (el
+  cliente y su comprobación de forma en `backend/src/lib/chileLegal/`, con un fixture nuevo de la respuesta real), con
+  `skills/derecho-chileno`.
 
 ## 2. Reclamo
 
@@ -168,8 +171,9 @@ registra y se publica como una tarea; el diff solo toca `docs/loop/`, así que l
 mira, cada cosa con su orden y su salida en «Verificación»:
 
 1. **La puerta de `dev`**: la línea base de §3. Roja, la iteración pasa a ser `ROJO`, como siempre.
-2. **Las fuentes de la directiva**: con la línea base terminada, el backend ya está construido en
-   `../mike-linea-base`, y `node ../mike-linea-base/scripts/chile-legal-canary.mjs` da la línea de cada fuente.
+2. **Las fuentes de la directiva**: el paso `canario` de esa misma línea base (el diff del sondeo no lo corre) da la
+   línea de cada fuente, que va en `- Canario:`. Una fuente que `cambió de forma` o vino `sin resultados` no se
+   siembra como tarea: con esa línea en la entrada, el turno siguiente toma `CANARIO` solo (§1).
 3. **Lo frenado que espera algo de afuera** que la sesión puede comprobar (una versión publicada, un host que el proxy
    negaba): se prueba otra vez con lo que dice su «Frenada:». Si eso ya no se cumple, la línea `Frenada:` se quita
    y la tarea queda tomable para el turno siguiente. Lo que espera una decisión o una acción del dueño no se toca.
@@ -177,12 +181,13 @@ mira, cada cosa con su orden y su salida en «Verificación»:
 Con lo que salga:
 
 - Lo que el sondeo muestra roto y la directiva cubre («un arreglo del producto que la puerta o una fuente muestren
-  rota»: una fuente que cambió de forma o dejó de responder) entra como tarea al principio de «## Tareas», con su
-  «Terminada cuando» y la salida que lo mostró. Una sola tarea por hallazgo; si ya hay una, no se duplica.
+  rota»), si no tiene ya su camino (una `dev` roja es `ROJO`; una fuente rota, `CANARIO`), entra como tarea al
+  principio de «## Tareas», con su «Terminada cuando» y la salida que lo mostró. Una sola tarea por hallazgo; si ya
+  hay una, no se duplica. `bloqueada` y `no responde` solo se anotan (`docs/loop/LOOP.md` §4).
 - Lo demás (una idea, un hueco de los documentos) no se hace por iniciativa propia: va como propuesta al
   «Siguiente» de la entrada, y el dueño decide.
-- `Rinde: evidencia` si entró una tarea o se quitó una «Frenada:»; si todo siguió igual, `Rinde: nada`. Un sondeo
-  seco no llama a META: el turno espera el doble para el siguiente.
+- `Rinde: evidencia` si entró una tarea, se quitó una «Frenada:» o el canario vio una fuente rota; si todo siguió
+  igual, `Rinde: nada`. Un sondeo seco no llama a META: el turno espera el doble para el siguiente.
 
 ## 7. Registrar
 
@@ -191,7 +196,8 @@ node tools/loop.mjs formato
 ```
 
 1. La entrada va al final de `docs/loop/BITACORA.md`, con la plantilla que imprime `formato`. Cada cifra sale de una
-   salida que viste (la línea de la puerta con su tiempo, la prueba que cayó con la mutación).
+   salida que viste (la línea de la puerta con su tiempo, la prueba que cayó con la mutación). `- Canario:` copia la
+   línea del paso `canario` de la puerta (la del cambio o, si no aplicó, la de la línea base).
 2. En `docs/loop/BACKLOG.md`, la tarea pasa a `- [x]` y su línea termina en `— #P`. Una tarea nueva que salió del
    trabajo entra con su «Terminada cuando» (y `Frenada:` si espera algo de afuera).
 3. Una lección vista por segunda vez sube su contador en `docs/loop/LECCIONES.md` y se propone como guarda.
