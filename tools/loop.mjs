@@ -7,7 +7,8 @@
      node tools/loop.mjs reclamar N ID         empuja loop/N con el reclamo de ID (0 tuya · 3 ocupada · 4 retómala ·
                                                5 sin permiso · 6 sin remoto o sin red · 64 uso)
      node tools/loop.mjs soltar N              libera el reclamo de loop/N sin borrar la rama
-     node tools/loop.mjs puerta [--linea-base] todos los pasos, un código (0 verde · 1 roja · 2 incompleta); sella
+     node tools/loop.mjs puerta [--linea-base] todos los pasos, un código (0 verde · 1 roja · 2 incompleta); sella;
+                                               corre el canario de las fuentes chilenas y da la línea «- Canario:»
      node tools/loop.mjs vecinas N             qué archivos tuyos tocan otras ramas recientes o lo fusionado (1 = PISA)
      node tools/loop.mjs cierre N [--solo-formato]   0 si la iteración N está lista (antes del merge) o cerrada
      node tools/loop.mjs fusionada N           0 si la punta de loop/N está en origin/dev
@@ -60,7 +61,18 @@ export const OPCIONALES = ['Siguiente', 'Lección', 'Modelos', 'Issues'];
 export const RINDE = ['producto', 'ruta', 'evidencia', 'borde', 'loop', 'nada'];
 /** `propia` es el modo degradado sin subagentes: la salud cuenta cuántas seguidas van así. */
 export const REVISION = ['subagente', 'propia', 'no aplica'];
-export const RESERVADOS = /^(I\d+|R\d+|ROJO|META)$/;
+export const RESERVADOS = /^(I\d+|R\d+|ROJO|META|CANARIO)$/;
+
+/** Lo que imprime scripts/chile-legal-canary.mjs por fuente. Los dos primeros de ROTO hacen que el turno siguiente
+    repare antes que nada del backlog (la directiva: la estabilidad va antes que el alcance); `bloqueada` y `no responde`
+    solo se anotan (Ley Chile responde 401 fuera de Chile). */
+export const CANARIO_RESULTADOS = ['ok', 'bloqueada', 'cambió de forma', 'sin resultados', 'no responde'];
+export const CANARIO_ROTO = ['cambió de forma', 'sin resultados'];
+/** El campo «Canario» es obligatorio desde esta entrada: la 1 es de antes de que el loop corriera el canario. */
+export const CANARIO_DESDE = 2;
+/** El canario hace una búsqueda por fuente: si pasa de esto, una fuente colgó la corrida. */
+export const CANARIO_TOPE_S = 300;
+const SEGMENTO_CANARIO = new RegExp(`^(.+?): (${CANARIO_RESULTADOS.join('|')})(?: \\(.*\\))?$`);
 
 const ITEM = /^- \[( |x)\] \*\*([A-Z][A-Z0-9-]*)\*\* (.+)$/;
 const CABECERA = /^## Loop (\d+) · (\S+) · (\d{4}-\d{2}-\d{2}) · (fusionado \(#(\d+)\)|sin fusionar)$/;
@@ -240,14 +252,50 @@ export function parseVeredictos(texto) {
 /** El valor de un campo con lista cerrada: la primera palabra («no aplica» cuenta como una). */
 const primeraPalabra = (v) => ((v || '').trim().toLowerCase().match(/^(no aplica|[a-záéíóúñ]+)/) || [''])[0];
 
+/** Las fuentes del campo «Canario» de una entrada, o `noCorrio` si dice «no corrió: motivo». `null` si el valor no
+    tiene ese formato. */
+export function leerCanario(valor) {
+  const v = (valor || '').trim();
+  if (/^no corrió: \S/.test(v)) return { noCorrio: true, fuentes: [] };
+  if (!v) return null;
+  const fuentes = [];
+  for (const seg of v.split(/;\s*/)) {
+    const m = seg.trim().match(SEGMENTO_CANARIO);
+    if (!m) return null;
+    fuentes.push({ fuente: m[1].trim(), resultado: m[2] });
+  }
+  return { noCorrio: false, fuentes };
+}
+
+/** La línea «Canario» de la entrada, de lo que imprimió el canario: una fuente por línea, sin su resumen final. */
+export function lineaCanario(salida) {
+  const lineas = salida.replace(/\x1b\[[0-9;]*m/g, '').split('\n').map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('chile-legal-canary:') && SEGMENTO_CANARIO.test(l));
+  return lineas.length ? lineas.join('; ') : null;
+}
+
+/** Las fuentes rotas según la última entrada que corrió el canario. */
+export function fuentesRotas(entradas) {
+  const ultima = [...entradas].reverse().find((e) => (e.campos.Canario || '').trim());
+  const c = ultima && leerCanario(ultima.campos.Canario);
+  if (!c) return [];
+  return c.fuentes.filter((f) => CANARIO_ROTO.includes(f.resultado)).map((f) => f.fuente);
+}
+
 /** Lo que le falta a una entrada para que `cierre` la acepte. */
 export function comprobarEntrada(e) {
   const problemas = [];
   for (const c of CAMPOS) {
     if (!(e.campos[c] || '').trim()) problemas.push(`le falta «- ${c}:»`);
   }
+  if (e.n >= CANARIO_DESDE && !(e.campos.Canario || '').trim()) {
+    problemas.push('le falta «- Canario:» (la línea que imprime la puerta en el paso canario, o «no corrió: motivo»)');
+  }
+  if ((e.campos.Canario || '').trim() && !leerCanario(e.campos.Canario)) {
+    problemas.push(`«Canario» es «Fuente: resultado» separado por «; » (resultado: ${CANARIO_RESULTADOS.join(', ')}), o «no corrió: motivo»`);
+  }
   for (const c of Object.keys(e.campos)) {
-    if (!CAMPOS.includes(c) && !OPCIONALES.includes(c)) problemas.push(`campo desconocido «${c}» (ver \`node tools/loop.mjs formato\`)`);
+    if (!CAMPOS.includes(c) && !OPCIONALES.includes(c) && c !== 'Canario') problemas.push(`campo desconocido «${c}» (ver \`node tools/loop.mjs formato\`)`);
   }
   if (e.campos.Rinde && !RINDE.includes(primeraPalabra(e.campos.Rinde))) {
     problemas.push(`«Rinde» empieza con uno de: ${RINDE.join(', ')}`);
@@ -277,9 +325,12 @@ export function plantilla() {
     `- Revisión: ${REVISION.join(' | ')} — quién revisó y qué encontró.`,
     '- Skills: las de la tabla de la skill que se usaron, o «ninguna».',
     '- PR: #P',
+    '- Canario: BCN: ok (10); Ley Chile: bloqueada',
     '- Siguiente: (opcional) lo que quedó.',
     '',
-    'Cabecera: «fusionado (#P)» o «sin fusionar». ID: el del backlog, I<k> (issue), R<m> (rescate), ROJO o META.',
+    'Cabecera: «fusionado (#P)» o «sin fusionar». ID: el del backlog, I<k> (issue), R<m> (rescate), ROJO, META o CANARIO.',
+    'Canario: la línea «- Canario: …» que imprime la puerta (la del cambio o, si no lo corrió, la de la línea base), o',
+    '«no corrió: motivo».',
     `Opcionales: ${OPCIONALES.join(', ')}. Los demás campos son obligatorios.`,
   ].join('\n');
 }
@@ -404,6 +455,13 @@ export function decidirTurno({ items, entradas, reclamos: lista, numero, issue =
       return { tipo: 'reposo', motivo: 'las dos últimas iteraciones no rindieron y META ya pasó: hace falta el dueño (una tarea nueva o un issue)' };
     }
     return { tipo: 'tarea', n: numero, id: 'META', titulo: 'automejora por señal', motivo: 'dos iteraciones seguidas sin valor' };
+  }
+  const rotas = fuentesRotas(entradas);
+  if (rotas.length && !tomadas.has('CANARIO')) {
+    return {
+      tipo: 'tarea', n: numero, id: 'CANARIO', titulo: `reparar ${rotas.join(', ')} (el canario de las fuentes chilenas)`,
+      motivo: 'el último canario dio una fuente que cambió de forma o vino sin resultados: la estabilidad va antes que el alcance',
+    };
   }
   if (desdeMeta >= META_CADA && !tomadas.has('META')) {
     return { tipo: 'tarea', n: numero, id: 'META', titulo: 'automejora periódica', motivo: `${desdeMeta} entradas desde la última META` };
@@ -567,6 +625,9 @@ export const PASOS = [
   { id: 'backend-publish-images', dir: 'backend', cmd: ['node', '--test', '../scripts/publish-images.test.mjs'], fuera: SOLO_LOOP },
   { id: 'backend-tests', dir: 'backend', cmd: ['npm', 'run', 'test:coverage'], cuenta: 'backend', fuera: SOLO_LOOP },
   { id: 'backend-build', dir: 'backend', cmd: ['npm', 'run', 'build'], fuera: SOLO_LOOP },
+  // Con backend/dist recién compilado: el canario no frena la puerta (mira fuentes de afuera, no el cambio); su
+  // línea va a la entrada y, si una fuente se rompió, el turno siguiente la repara (docs/loop/LOOP.md §4).
+  { id: 'canario', dir: 'backend', interno: 'canario', fuera: SOLO_LOOP },
   { id: 'backend-typecheck-test', dir: 'backend', cmd: ['npm', 'run', 'typecheck:test'], fuera: SOLO_LOOP },
   { id: 'backend-typecheck-contracts', dir: 'backend', cmd: ['npm', 'run', 'typecheck:contracts'], fuera: SOLO_LOOP },
   { id: 'backend-google-db', dir: 'backend', cmd: ['bash', 'scripts/test-google-workspace-db.sh'], toca: TOCA_DB, requiere: DOCKER, fuera: SOLO_LOOP },
@@ -655,6 +716,7 @@ function correrPaso(paso, ctx) {
   if (falta) return { estado: 'no-evaluado', motivo: falta };
   const log = join(ctx.dirLogs, `${paso.id}.log`);
   if (paso.interno === 'conteo') return pasoConteo(ctx);
+  if (paso.interno === 'canario') return pasoCanario(paso, ctx, log);
   if (paso.deps) {
     const lock = join(RAIZ, paso.deps, 'package-lock.json');
     const marca = join(RAIZ, paso.deps, 'node_modules', '.loop-lock');
@@ -677,6 +739,24 @@ function correrPaso(paso, ctx) {
   if (r.status === 0) return { estado: 'ok', log };
   if (paso.entorno && paso.entorno.includes(r.status)) return { estado: 'no-evaluado', motivo: `salió ${r.status}: le falta algo al entorno`, log };
   return { estado: 'ROJO', motivo: r.tiempo ? `pasó su tope de ${paso.timeoutS || 1800} s` : `salió ${r.status}${r.error ? ` (${r.error})` : ''}`, log };
+}
+
+/** Corre el canario desde la raíz. Sale 0 (todo bien) o 1 (una fuente rota): los dos son un resultado, y la
+    puerta sigue; sin una línea por fuente, el canario no corrió y la puerta queda incompleta. */
+function pasoCanario(paso, ctx, log) {
+  const cmd = paso.cmd || ['node', 'scripts/chile-legal-canary.mjs'];
+  const tope = paso.timeoutS || CANARIO_TOPE_S;
+  const r = correr(cmd, '.', log, tope);
+  const linea = lineaCanario(existsSync(log) ? readFileSync(log, 'utf8') : '');
+  let canario;
+  if (r.tiempo) canario = `no corrió: pasó su tope de ${tope} s`;
+  else if ((r.status === 0 || r.status === 1) && linea) canario = linea;
+  else return { estado: 'no-evaluado', motivo: `el canario salió ${r.status} sin una línea por fuente; salida en ${log}`, log };
+  ctx.canario = canario;
+  writeFileSync(join(ctx.dirEstado, 'canario.json'), `${JSON.stringify({ fecha: new Date(ahora() * 1000).toISOString(), head: git(['rev-parse', 'HEAD']).trim(), canario }, null, 2)}\n`);
+  const c = leerCanario(canario);
+  const rotas = c ? c.fuentes.filter((f) => CANARIO_ROTO.includes(f.resultado)).map((f) => f.fuente) : [];
+  return { estado: 'ok', motivo: `- Canario: ${canario}${rotas.length ? ` (el turno siguiente repara: ${rotas.join(', ')})` : ''}`, log };
 }
 
 function pasoConteo(ctx) {
@@ -814,7 +894,7 @@ function cmdCierre(args) {
     if (entrada.resultado === 'fusionado' && item && !(item.hecha && item.titulo.endsWith(`— #${entrada.pr}`))) {
       falta.push(`${entrada.id} tiene que estar «- [x]» en el backlog y terminar en «— #${entrada.pr}»`);
     }
-    if (!item && !RESERVADOS.test(entrada.id)) falta.push(`${entrada.id} no está en el backlog ni es I<k>, R<m>, ROJO o META`);
+    if (!item && !RESERVADOS.test(entrada.id)) falta.push(`${entrada.id} no está en el backlog ni es I<k>, R<m>, ROJO, META o CANARIO`);
   }
   if (!fusionado || soloFormato) falta.push(...citasRotas(REGISTRO));
   if (soloFormato) return informarCierre(falta, `cierre: la entrada ${n} tiene el formato que pide el cierre`);
@@ -1120,7 +1200,7 @@ export function revisarTextos({ backlog, bitacora, veredictos, lecciones, docs }
   for (const i of items) {
     if (vistos.has(i.id)) p.push(`${BACKLOG}: ${i.id} está repetida`);
     vistos.add(i.id);
-    if (RESERVADOS.test(i.id)) p.push(`${BACKLOG}: ${i.id} es un id reservado (I<k>, R<m>, ROJO, META)`);
+    if (RESERVADOS.test(i.id)) p.push(`${BACKLOG}: ${i.id} es un id reservado (I<k>, R<m>, ROJO, META, CANARIO)`);
     if (!i.hecha && !i.criterio) p.push(`${BACKLOG}: ${i.id} no dice cuándo está terminada («  - Terminada cuando: …»)`);
   }
   const { entradas, raras } = parseBitacora(bitacora);
