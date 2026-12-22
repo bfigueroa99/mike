@@ -119,3 +119,19 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #17
 - Canario: BCN: error del servidor (HTTP 404, también la raíz); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: el backlog queda sin tareas abiertas (LEYCHILE-VIVO y UI-ES siguen frenadas).
+
+
+## Loop 8 · SONDEO · 2026-12-22 · fusionado (#18)
+- Qué: primer sondeo. LEYCHILE-VIVO pierde su «Frenada:» y queda tomable para el turno siguiente. BCN volvió a responder.
+- Por qué: el backlog no tenía tarea abierta y nunca hubo un sondeo (`turno`). Lo frenado que espera algo de afuera se prueba otra vez (skill §6.3).
+- Verificación:
+  - La puerta de `dev`: `node ../mike-linea-base/tools/loop.mjs puerta --linea-base` → puerta: VERDE (línea base de 5eb6943a18; pruebas {"backend":7083,"frontend":5171}) (862 s).
+  - Las fuentes: el paso `canario` de esa línea base dio todas `ok`. BCN, que en las entradas 5 a 7 daba `error del servidor (HTTP 404, también la raíz)`, volvió con 10 resultados.
+  - Lo frenado: la «Frenada:» de LEYCHILE-VIVO decía que Ley Chile responde 401 fuera de Chile. `curl -A "Mozilla/5.0" -H "Accept: application/xml, text/xml" "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=172986"` desde la sesión en la nube → 200, 2913503 bytes, `<Norma … normaId="172986" …>`. El mismo `curl` sin User-Agent da 401, y la raíz `https://www.leychile.cl/` también. El canario, que pide con `guardedFetch`, leyó 3147 partes, como ya decía desde la entrada 5. UI-ES esperaba una decisión del dueño: la tomó en #13 mientras corría este sondeo, y llegó con `git merge --no-ff origin/dev`.
+  - `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 143f98d078) (11 s), después de integrar `dev`; el diff solo toca `docs/loop/`.
+- Rinde: evidencia — se quitó una «Frenada:» que ya no se cumplía, y BCN dejó de estar caída.
+- Revisión: no aplica — el diff solo quita una línea del backlog; lo que la sostiene es la llamada en vivo de arriba.
+- Skills: verification-before-completion.
+- PR: #18
+- Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: el backlog vuelve a tener UI-ES y LEYCHILE-VIVO abiertas. LEYCHILE-VIVO, con el fixture traído por el camino del backend (`fetchChileanNormText`), no con `curl` a secas: sin User-Agent, Ley Chile responde 401.
