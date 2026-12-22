@@ -49,6 +49,8 @@
 
 - [Design system](design-system.md) — color/typography/spacing tokens, the shared
   `components/ui` primitives, and the accessibility baseline
+- [Interface language](interface-language.md) — the Spanish translation: its
+  mechanism, living with upstream, what stays in English, and its steps
 
 ## Testing and CI
 

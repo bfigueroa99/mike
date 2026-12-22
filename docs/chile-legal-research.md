@@ -226,4 +226,6 @@ migration runs the connector reads as not added.
   cases that "RENTA IVA" does not.
 - A tax, customs or environmental decision may have been appealed. The tools
   do not say what became of it, and the assistant is told to say so.
-- Interface text is in English, like the rest of Mike.
+- Interface text is being translated into Spanish (Chile) in steps; see
+  [Interface language](interface-language.md). Until a step lands, its screens
+  are in English.
