@@ -42,3 +42,15 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #11
 - Canario: BCN: sin resultados; Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: CANARIO (BCN vino sin resultados en las dos puertas del cambio, y ok en la línea base de minutos antes); después, MUTACION-B. Ley Chile respondió ok (3147) desde la nube: LEYCHILE-VIVO podría dejar de estar frenada (lo decide el dueño).
+
+
+## Loop 4 · META · 2026-12-22 · fusionado (#12)
+- Qué: `reclamar` acepta `CANARIO` cuando el último canario que corrió vio una fuente rota, con la misma condición que usa `turno` (`fuentesRotas`), y lo sigue negando cuando no hay ninguna rota.
+- Por qué: desde la 2, `turno` daba CANARIO, pero `reclamar` solo aceptaba tareas del backlog, I<k>, R<m>, ROJO y META. Hoy el canario vio `BCN: sin resultados`, `turno` dijo `turno: 4 CANARIO` y `reclamar 4 CANARIO` salió 64: la reparación que pide la directiva no se podía tomar. Se reclamó META para arreglarlo.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 4de7bdbe54) (509 s), con conteo backend 7072 → 7072. La línea base salió VERDE (506 s). `node --test tools/loop.test.mjs`: 45 pasan, 0 fallan. Hay dos pruebas nuevas contra un remoto real. La primera es la de CANARIO con una fuente rota: cayó sin el arreglo con el mismo mensaje que imprimió el repo, y ahora pasa. La segunda niega CANARIO si una entrada más nueva vio la fuente bien. Mutación dirigida: sin la condición (aceptar CANARIO siempre) cae 1 prueba; con la mutación del revisor, cae 1.
+- Rinde: loop — la reparación de una fuente chilena rota que pide la escalera ya se puede reclamar; antes, cada CANARIO terminaba en salida 64.
+- Revisión: subagente (opus). Confirmó el arreglo, que no relaja nada y que no deja reclamar CANARIO dos veces. Su mutación (aceptar CANARIO si alguna entrada tiene campo Canario) sobrevivía a las pruebas: se arregló con una prueba de una fuente que se repuso, y ahora cae. Quedó sin cambiar: `reclamar` valida el id, no la prioridad de la escalera (igual que con META y ROJO); y si una reparación de CANARIO se fusiona con la fuente todavía rota, la escalera la vuelve a pedir (ya pasaba antes).
+- Skills: test-driven-development, revision-adversaria, verification-before-completion.
+- PR: #12
+- Canario: BCN: sin resultados; Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: CANARIO (reparar BCN).

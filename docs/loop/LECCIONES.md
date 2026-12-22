@@ -28,3 +28,6 @@ Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace M
   `backend-build`, sin frenarla), la entrada lleva `- Canario:` (lo exige `cierre` desde la 2) y una fuente que
   `cambió de forma` o vino `sin resultados` hace que `turno` tome `CANARIO` antes que el backlog. Antes, el canario
   solo corría si alguien se acordaba: Actions no corre en el fork (pedido del dueño, a partir del loop 1).
+- 2026-12-22 · `reclamar` acepta `CANARIO` cuando `fuentesRotas` de la bitácora no está vacío (la condición de
+  `turno`). Desde CANARIO-PERIODICO, `turno` daba ese id y `reclamar` lo negaba (64): la primera fuente rota, BCN en
+  la iteración 4, no se podía reparar.
