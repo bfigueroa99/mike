@@ -211,3 +211,29 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #21
 - Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: UI-ES-B2 (las respuestas del asistente), tomada a mano mientras LEYCHILE-VIVO esté primera.
+
+
+## Loop 12 · UI-ES-B2 · 2026-12-22 · fusionado (#22)
+- Qué: lo que muestra una respuesta del asistente ya está en español:
+  - lo que pasa mientras trabaja: pensando, llamadas a conectores, búsquedas y lecturas de documentos, de la web y de jurisprudencia;
+  - las citas y su verificación, las aprobaciones y preguntas, y las ediciones con «Aceptar todo» y «Rechazar todo»;
+  - los subagentes y su estado, las etiquetas de actividad y el botón de copiar.
+
+  Los conteos pasan por `t.plural` («1 resultado», «3 resultados»).
+- Por qué: UI-ES-B2, del plan (#19). Se reclamó a mano porque `turno` daba LEYCHILE-VIVO.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 583f06d332) (603 s); las dos puertas anteriores de esta rama también salieron VERDE (737 s y 628 s). La línea base salió VERDE.
+  - 65 pruebas del frontend buscaban el texto en inglés. Se cambiaron sin saltarse ninguna, y las comprobaciones negativas también se tradujeron, para que sigan probando algo.
+  - Mutación dirigida: que el plural elija siempre «other» hace caer 10 pruebas.
+  - E2E con la pila local, proyecto synthetic, los dos casos del asistente en `assistant-streaming`: el de contenido pasó (1,7 min). El de razonamiento falló primero porque buscaba «Thought process» y «Thinking...»; con la spec cambiada al español pasó (1,5 min).
+  - No evaluado: capturas de una respuesta. Para tener una hace falta un modelo o el stub armado a mano, y las e2e que la arman no guardan capturas.
+- Rinde: producto — los pasos de cada respuesta se leen en español.
+- Revisión: subagente (opus). Encontró, y se arregló:
+  - Tres comprobaciones negativas seguían en inglés y pasaban siempre («Created», «Edited», «Response copied», «Sorry, something went wrong.»). La mutación que eligió el revisor sobrevivía, y ahora cae.
+  - Faltaba traducir «N times».
+  - Algunas etiquetas no concordaban con 1 («Verificadas: 1 cita»).
+
+  Quedó en inglés, porque es de otros pasos: el título del aviso «Couldn't copy this answer» (`packages/client`, UI-ES-I), la línea «Completed in N steps» y «Find stopped»/«Found» (`packages/ui`, UI-ES-I), y el «Sorry, something went wrong.» que guarda el flujo (`lib/assistantTurns.ts`, UI-ES-I).
+- Skills: test-driven-development, revision-adversaria, verification-before-completion, levantar-stack.
+- PR: #22
+- Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: UI-ES-B3 (las ventanas y paneles del asistente).
