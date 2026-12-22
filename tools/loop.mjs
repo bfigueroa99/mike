@@ -897,8 +897,10 @@ function pasoCanario(paso, ctx, log) {
   ctx.canario = canario;
   const c = leerCanario(canario);
   ctx.canarioRotas = c ? c.fuentes.filter((f) => CANARIO_ROTO.includes(f.resultado)).map((f) => f.fuente) : [];
-  const archivo = ctx.lineaBase ? 'canario-linea-base.json' : 'canario.json';
-  writeFileSync(join(ctx.dirEstado, archivo), `${JSON.stringify({ fecha: new Date(ahora() * 1000).toISOString(), head: git(['rev-parse', 'HEAD']).trim(), canario }, null, 2)}\n`);
+  // La línea base deja su canario solo si termina VERDE (al final de la puerta): una base roja no manda.
+  if (!ctx.lineaBase) {
+    writeFileSync(join(ctx.dirEstado, 'canario.json'), `${JSON.stringify({ fecha: new Date(ahora() * 1000).toISOString(), head: git(['rev-parse', 'HEAD']).trim(), canario }, null, 2)}\n`);
+  }
   return { estado: 'ok', motivo: `- Canario: ${canario}`, log };
 }
 
@@ -975,11 +977,16 @@ function cmdPuerta(args) {
   }
   if (lineaBase) {
     writeFileSync(join(estadoDir, 'linea-base.json'), `${JSON.stringify(registro, null, 2)}\n`);
+    if (ctx.canario) writeFileSync(join(estadoDir, 'canario-linea-base.json'), `${JSON.stringify({ fecha: registro.fecha, head: registro.head, canario: ctx.canario }, null, 2)}\n`);
     console.log(`puerta: VERDE (línea base de ${registro.head.slice(0, 10)}; pruebas ${JSON.stringify(ctx.pruebas)}) (${total} s)`);
     return SALIDA.OK;
   }
   if (limpio) {
-    writeFileSync(join(estadoDir, 'sello.json'), `${JSON.stringify(registro, null, 2)}\n`);
+    // La línea del canario que la entrada copia, fijada al sellar: la del paso si corrió, si no la de la línea base
+    // VERDE de un ancestro. Así otra línea base que corra después no la cambia (cierre la cruza: LOOP.md §4).
+    const canario = ctx.canario || canarioDeLaBase(estadoDir);
+    writeFileSync(join(estadoDir, 'sello.json'), `${JSON.stringify({ ...registro, canario }, null, 2)}\n`);
+    if (!ctx.canario && canario) console.log(`canario: el paso no corrió; la entrada copia el de la línea base: - Canario: ${canario}`);
     console.log(`puerta: VERDE (sellado el árbol ${registro.arbol.slice(0, 10)}) (${total} s)`);
   } else {
     console.log(`puerta: VERDE sin sello: había cambios sin commitear; commitéalos y córrela otra vez (${total} s)`);
@@ -1075,8 +1082,26 @@ function cmdCierre(args) {
       const otros = r.stdout.split('\n').filter((a) => a && !REGISTRO.includes(a));
       if (otros.length) falta.push(`cambió algo más que el registro después del sello (${otros.join(', ')}): la puerta otra vez`);
     }
+    if (entrada && entrada.n >= CANARIO_DESDE) falta.push(...cruzarCanario(entrada, sello.canario ?? null));
   }
   return informarCierre(falta, `cierre: listo antes del merge: el árbol sellado más el registro; fusiona y corre cierre ${n} otra vez`);
+}
+
+/** El canario de la línea base VERDE de un ancestro de HEAD (canario-linea-base.json), o null. */
+function canarioDeLaBase(estadoDir) {
+  const base = join(estadoDir, 'canario-linea-base.json');
+  if (!existsSync(base)) return null;
+  const c = JSON.parse(readFileSync(base, 'utf8'));
+  return c.head && esAncestro(c.head, 'HEAD') ? c.canario : null;
+}
+
+/** El campo «Canario» de la entrada contra lo que dijo la puerta: se copia, no se escribe de memoria. */
+export function cruzarCanario(entrada, dicho) {
+  const campo = (entrada.campos.Canario || '').trim();
+  if (dicho === null) {
+    return /^no corrió:/.test(campo) ? [] : [`entrada ${entrada.n}: la puerta sellada no dejó la línea del canario (ni la línea base): «Canario» va «no corrió: motivo»`];
+  }
+  return campo === dicho ? [] : [`entrada ${entrada.n}: «Canario» dice «${campo}» y la puerta sellada dijo «${dicho}»: copia la línea del paso canario`];
 }
 
 function informarCierre(falta, ok) {
