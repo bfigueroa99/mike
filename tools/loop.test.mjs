@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, frenadasSinAviso, fuentesRotas,
-  lineaCanario, MUTADOS, mutadosDesfasados, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, primeraOrden,
+  lineaCanario, MUTADOS, mutadosDesfasados, tocaMutacion, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, primeraOrden,
   promptDeRutina, revisarPrompt, revisarTextos, sesion, sondeo, sondeoSinNovedad, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
 } from './loop.mjs';
 
@@ -163,21 +163,43 @@ describe('formatos', () => {
     assert.equal(lineaCanario('BCN: cambió de forma (falta x)\nTypeError: boom\n    at x\n', { completa: true }), null, 'se cayó a medias');
   });
 
-  test('el paso mutacion corre Stryker solo si el diff toca lo que muta, sus pruebas o su configuración', () => {
+  test('el paso mutacion corre Stryker solo si el diff toca lo que muta, una prueba que lo importa o lo que hace correr a Stryker', () => {
     const paso = PASOS.find((x) => x.id === 'mutacion');
     assert.ok(paso, 'la puerta tiene un paso mutacion');
     assert.deepEqual(paso.cmd, ['npm', 'run', 'test:mutation']);
+    assert.ok(paso.timeoutS >= 2700, 'una corrida tarda unos 13 minutos: el tope por defecto (1800 s) queda corto con margen');
+    assert.equal(typeof paso.requiere, 'function', 'pide backend/src commiteado: Stryker corre inPlace');
+    const archivos = {
+      'backend/src/modules/chat/engine/__tests__/citationLimits.test.ts': 'import { limitCitationPayload } from "../citations";\n',
+      'backend/src/modules/documents/__tests__/documents.access.test.ts': 'vi.mock("../../../lib/access", async (o) => ({ ...(await o()) }));\n',
+      'backend/src/modules/chat/engine/verifyCitations.test.ts': "import { verify } from './verifyCitations.js';\n",
+      'backend/src/lib/__tests__/webSearch.test.ts': 'import { search } from "../webSearch";\n',
+      'backend/src/modules/other/__tests__/citations.test.ts': 'import { x } from "../citations";\n',
+    };
+    const leer = (ruta) => {
+      if (!(ruta in archivos)) throw new Error(`sin ${ruta}`);
+      return archivos[ruta];
+    };
     for (const tocado of [
       'backend/src/lib/privateIp.ts',
-      'backend/src/lib/__tests__/privateIp.test.ts',
+      'backend/src/modules/chat/engine/__tests__/citationLimits.test.ts',
+      'backend/src/modules/documents/__tests__/documents.access.test.ts',
       'backend/src/modules/chat/engine/verifyCitations.test.ts',
-      'backend/src/modules/chat/engine/__tests__/citations.test.ts',
-      'backend/src/lib/__tests__/access.test.ts',
       'backend/stryker.config.json',
-    ]) assert.equal(aplica(paso, [tocado]), true, tocado);
-    for (const otro of ['backend/src/lib/webSearch.ts', 'frontend/src/app/page.tsx', 'docs/loop/BITACORA.md', 'backend/package.json']) {
-      assert.equal(aplica(paso, [otro]), false, otro);
-    }
+      'backend/package.json',
+      'backend/package-lock.json',
+      'backend/vitest.config.mts',
+      'backend/src/lib/__tests__/borrada.test.ts',
+    ]) assert.equal(tocaMutacion(tocado, leer), true, tocado);
+    for (const otro of [
+      'backend/src/lib/webSearch.ts',
+      'backend/src/lib/__tests__/webSearch.test.ts',
+      'backend/src/modules/other/__tests__/citations.test.ts',
+      'frontend/src/app/page.tsx',
+      'docs/loop/BITACORA.md',
+    ]) assert.equal(tocaMutacion(otro, leer), false, otro);
+    assert.equal(aplica(paso, ['backend/src/lib/privateIp.ts']), true);
+    assert.equal(aplica(paso, ['docs/loop/BITACORA.md']), false);
     assert.equal(aplica(paso, [], true), false, 'la línea base no corre Stryker: no hay diff');
   });
 

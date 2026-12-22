@@ -168,9 +168,10 @@ removed workflow from git history as a starting point.
 
 - **Mutation testing gates the loop's changes to the security libs.** The
   loop's local gate (`node tools/loop.mjs puerta`, step `mutacion`) runs
-  `npm run test:mutation` when a diff touches a module in `mutate`, its
-  tests or `stryker.config.json`, and a score under `thresholds.break`
-  turns the gate red. A run costs about 13 minutes, so unrelated changes
+  `npm run test:mutation` when a diff touches a module in `mutate`, a
+  backend test that imports one, or what makes Stryker run
+  (`stryker.config.json`, `backend/package.json` and its lockfile, the
+  vitest config), and a score under `thresholds.break` turns the gate red. A run costs about 13 minutes, so unrelated changes
   never pay it. On GitHub it stays on demand and monthly.
 - **The load harness never gates.** It needs a live stack and real
   provider keys, and it detects capacity/stability drift, not the
