@@ -102,3 +102,20 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #16
 - Canario: BCN: error del servidor (HTTP 404, también la raíz); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: CANARIO-CRUCE.
+
+
+## Loop 7 · CANARIO-CRUCE · 2026-12-22 · fusionado (#17)
+- Qué: antes del merge, `cierre` compara el campo `- Canario:` de la entrada con la línea que fijó el sello. Esa línea es la del paso `canario` de la puerta sellada; si el paso no corrió, es la de la última línea base VERDE de un ancestro, que la puerta imprime al sellar. Si no coincide, sale 1 y dice las dos. Una línea base que no termina VERDE ya no deja su canario.
+- Por qué: la tarea CANARIO-CRUCE (pedido del dueño, 2026-12-22), que dejó anotada la revisión del loop 2: `cierre` solo miraba el formato del campo.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol a0cedaf7f1) (481 s). La línea base salió VERDE (541 s). Las pruebas nuevas de `tools/loop.test.mjs` corren una puerta real con un canario falso de dos fuentes y el camino de la línea base; cayeron primero (esperaba 1, salió 0) y hoy dan 67 pasan. Mutación dirigida: hay tres, y cae una prueba en cada caso:
+  - comparar solo la primera fuente;
+  - ignorar la línea base;
+  - dejar el canario de una base roja.
+
+  En vivo, en este repo: con `- Canario: BCN: ok (10)` en esta entrada, `cierre 7` dijo «FALTA entrada 7: «Canario» dice «BCN: ok (10)» y la puerta sellada dijo «BCN: error del servidor (HTTP 404, también la raíz); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)»»; con la línea copiada, salió 0.
+- Rinde: loop — la línea del canario de cada entrada ya no se puede escribir de memoria ni traer de otra puerta.
+- Revisión: subagente (opus). Confirmó que leer la línea del sello es mejor que leer `canario.json`, porque ese archivo lo reescribe cualquier puerta. Encontró tres cosas, arregladas con pruebas: el respaldo leía un archivo vivo que otra línea base podía cambiar entre la puerta y el cierre; una base roja dejaba su canario; y sus dos mutaciones (sin línea base, solo la primera fuente) sobrevivían. Quedó sin cambiar: un sello anterior a este cambio no trae la línea, así que pide «no corrió» o la puerta otra vez; y un campo partido en dos líneas sale rojo.
+- Skills: test-driven-development, revision-adversaria, verification-before-completion.
+- PR: #17
+- Canario: BCN: error del servidor (HTTP 404, también la raíz); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: el backlog queda sin tareas abiertas (LEYCHILE-VIVO y UI-ES siguen frenadas).
