@@ -11,6 +11,8 @@ describe("the untitled chat placeholder", () => {
         expect(chatTitleForDisplay(null)).toBe("Chat sin título");
         expect(chatTitleForDisplay(UNTITLED_CHAT)).toBe("Chat sin título");
         expect(chatTitleForDisplay("Lease")).toBe("Lease");
+        expect(chatTitleForDisplay("New Chat")).toBe("Chat nuevo");
+        expect(chatTitleForDisplay(null, "new")).toBe("Chat nuevo");
     });
 
     it("pre-fills a rename with the translated placeholder", () => {

@@ -398,7 +398,7 @@ describe("TRChatPanel header", () => {
         });
         expect(
             within(loadingRow).getByRole("status", {
-                name: "Current draft response loading",
+                name: "Cargando la respuesta de Current draft",
             }),
         ).toBeVisible();
         expect(loadingRow.querySelector("time")).not.toBeNull();

@@ -59,7 +59,7 @@ vi.mock("@/app/contexts/ChatHistoryContext", () => ({
                 id: "chat-1",
                 project_id: null,
                 user_id: "user-1",
-                title: "Quarterly filing",
+                title: activeChat.title,
                 created_at: "2026-01-01T00:00:00.000Z",
                 is_owner: true,
                 access_role: "owner",
@@ -639,6 +639,24 @@ describe("ChatView header actions", () => {
         fireEvent.click(await screen.findByText("Eliminar"));
         await waitFor(() => expect(deleteChat).toHaveBeenCalledWith("chat-1"));
         expect(push).toHaveBeenCalledWith("/assistant");
+    });
+
+    it("keeps the untitled placeholder stored in English when a rename leaves it", async () => {
+        const title = activeChat.title;
+        activeChat.title = null;
+        try {
+            renderView();
+            openActions();
+            fireEvent.click(await screen.findByText("Cambiar nombre"));
+            const input = await screen.findByRole("textbox", { name: "Título del chat" });
+            expect(input).toHaveValue("Chat sin título");
+            fireEvent.click(screen.getByRole("button", { name: "Save" }));
+            await waitFor(() =>
+                expect(renameChat).toHaveBeenCalledWith("chat-1", "Untitled chat"),
+            );
+        } finally {
+            activeChat.title = title;
+        }
     });
 });
 

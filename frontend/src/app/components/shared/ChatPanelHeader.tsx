@@ -17,6 +17,7 @@ import { cn } from "@/app/lib/utils";
 import { formatElapsedTime } from "@/app/lib/formatElapsedTime";
 import { chatActivityAt, sortChatsByActivity } from "@/app/lib/chatActivity";
 import { t } from "@/app/lib/i18n";
+import { chatTitleForDisplay } from "@/app/lib/untitledChat";
 
 const HEADER_PILL_CLASS = `flex shrink-0 items-center gap-1 rounded-full px-1 py-0.5 ${LIQUID_GLASS_SUBTLE_CLASS} backdrop-blur-xl`;
 const HEADER_PILL_BUTTON_CLASS = `flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 ${LIQUID_GLASS_HOVER_CLASS}`;
@@ -48,12 +49,12 @@ export function buildChatHistoryItems({
         .filter(
             (chat) =>
                 chat.id !== hiddenChatId &&
-                (chat.title ?? t("New Chat"))
+                chatTitleForDisplay(chat.title, "new")
                     .toLowerCase()
                     .includes(query.trim().toLowerCase()),
         )
         .map((chat) => {
-            const title = chat.title ?? t("New Chat");
+            const title = chatTitleForDisplay(chat.title, "new");
             const activityAt = chatActivityAt(chat);
             const elapsed = formatElapsedTime(activityAt, now);
             const responseStatus = responseStatuses[chat.id];
@@ -65,7 +66,7 @@ export function buildChatHistoryItems({
                     responseStatus === "loading" ? (
                         <Loader2
                             role="status"
-                            aria-label={`${title} response loading`}
+                            aria-label={t("{title} response loading", { title })}
                             className="h-3.5 w-3.5 shrink-0 animate-spin text-blue-600 motion-reduce:animate-none"
                         />
                     ) : (
@@ -82,7 +83,9 @@ export function buildChatHistoryItems({
                         ? {
                               label: elapsed,
                               dateTime: activityAt,
-                              description: `Updated ${new Date(activityAt).toLocaleString()}`,
+                              description: t("Updated {date}", {
+                                  date: new Date(activityAt).toLocaleString(t.locale),
+                              }),
                           }
                         : undefined,
             };

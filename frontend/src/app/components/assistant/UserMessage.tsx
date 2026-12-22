@@ -116,7 +116,7 @@ export function UserMessage({
                                         key={i}
                                         type="button"
                                         onClick={() => onFileClick(f)}
-                                        aria-label={`Open ${f.filename}`}
+                                        aria-label={t("Open {name}", { name: f.filename })}
                                         className={`${className} cursor-pointer transition-colors hover:bg-white/80`}
                                     >
                                         {fileContent}

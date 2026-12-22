@@ -821,7 +821,7 @@ function ChatInputForChatImpl(
                                 <DocumentPill
                                     key={upload.clientId}
                                     filename={upload.filename}
-                                    status="Uploading"
+                                    status={t("Uploading")}
                                     loading
                                 />
                             ))}

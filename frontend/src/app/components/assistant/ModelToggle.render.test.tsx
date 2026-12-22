@@ -318,7 +318,7 @@ describe("ModelToggle availability states", () => {
             name: "No models available",
         });
         expect(trigger).toBeEnabled();
-        expect(trigger).toHaveTextContent("No Models");
+        expect(trigger).toHaveTextContent("Sin modelos");
         expect(trigger.querySelector("svg")).not.toBeInTheDocument();
         await user.click(trigger);
         expect(onNoModelsClick).toHaveBeenCalledWith("api-keys");

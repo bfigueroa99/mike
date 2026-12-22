@@ -161,7 +161,7 @@ describe("ChatPanelHeader", () => {
                 const time = within(row).getByText(elapsed);
                 expect(time.tagName).toBe("TIME");
                 expect(time).toHaveAttribute("datetime");
-                expect(time).toHaveAccessibleName(/^Updated /);
+                expect(time).toHaveAccessibleName(/^Actualizado el /);
                 expect(within(row).getByText(title)).toHaveClass("truncate");
             }
             expect(
@@ -475,7 +475,7 @@ describe("ChatPanelHeader", () => {
         });
         expect(
             within(loadingRow).getByRole("status", {
-                name: "Loading chat response loading",
+                name: "Cargando la respuesta de Loading chat",
             }),
         ).toBeVisible();
         expect(loadingRow.querySelector("time")).not.toBeNull();

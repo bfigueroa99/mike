@@ -158,6 +158,9 @@ export const ES: Catalog = {
         "Se rechazó esa clave de API. Si es tu propia clave, revísala en Ajustes; si no, contacta a tu administrador.",
     "Chat action failed": "No se pudo completar la acción del chat",
     "Hi, {name}": "Hola, {name}",
+    "Updated {date}": "Actualizado el {date}",
+    Uploading: "Subiendo",
+    "Open {name}": "Abrir {name}",
     "AI can make mistakes. Answers are not legal advice.":
         "La IA puede equivocarse. Las respuestas no son asesoría legal.",
     "Quick actions": "Acciones rápidas",

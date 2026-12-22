@@ -428,8 +428,8 @@ describe("ChatInput canSend gating", () => {
         act(() => ref.current?.addFiles([pdf("first.pdf")]));
         act(() => ref.current?.addFiles([pdf("second.pdf")]));
 
-        const first = await screen.findByTitle("first.pdf · Uploading");
-        const second = screen.getByTitle("second.pdf · Uploading");
+        const first = await screen.findByTitle("first.pdf · Subiendo");
+        const second = screen.getByTitle("second.pdf · Subiendo");
         // One row with the attachments, not a stack of rows.
         expect(first.parentElement).toBe(second.parentElement);
         expect(first.parentElement).toHaveClass("flex-wrap");
@@ -441,10 +441,10 @@ describe("ChatInput canSend gating", () => {
 
         // The first batch finishing clears only its own pill.
         await act(async () => finish[0]());
-        expect(screen.queryByTitle("first.pdf · Uploading")).toBeNull();
-        expect(screen.getByTitle("second.pdf · Uploading")).toBeInTheDocument();
+        expect(screen.queryByTitle("first.pdf · Subiendo")).toBeNull();
+        expect(screen.getByTitle("second.pdf · Subiendo")).toBeInTheDocument();
         await act(async () => finish[1]());
-        expect(screen.queryByTitle("second.pdf · Uploading")).toBeNull();
+        expect(screen.queryByTitle("second.pdf · Subiendo")).toBeNull();
     });
 
     it("discards an upload that finishes after switching chats", async () => {

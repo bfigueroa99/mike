@@ -137,7 +137,7 @@ export function ModelToggle({
       modalInput={modalInput}
       toolbar={toolbar}
       triggerClassName={triggerClassName}
-      emptyLabel="No Models"
+      emptyLabel={t("No Models")}
       onEmptyClick={
         onNoModelsClick ? () => onNoModelsClick(emptyReason) : undefined
       }
