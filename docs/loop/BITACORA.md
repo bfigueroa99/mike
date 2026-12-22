@@ -235,5 +235,5 @@ y por qué: `docs/loop/LOOP.md` §7.
   Quedó en inglés, porque es de otros pasos: el título del aviso «Couldn't copy this answer» (`packages/client`, UI-ES-I), la línea «Completed in N steps» y «Find stopped»/«Found» (`packages/ui`, UI-ES-I), y el «Sorry, something went wrong.» que guarda el flujo (`lib/assistantTurns.ts`, UI-ES-I).
 - Skills: test-driven-development, revision-adversaria, verification-before-completion, levantar-stack.
 - PR: #22
-- Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: UI-ES-B3 (las ventanas y paneles del asistente).
