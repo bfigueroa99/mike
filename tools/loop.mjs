@@ -1075,8 +1075,29 @@ function cmdCierre(args) {
       const otros = r.stdout.split('\n').filter((a) => a && !REGISTRO.includes(a));
       if (otros.length) falta.push(`cambió algo más que el registro después del sello (${otros.join(', ')}): la puerta otra vez`);
     }
+    if (entrada && entrada.n >= CANARIO_DESDE) falta.push(...cruzarCanario(entrada, canarioDeLaPuerta(sello)));
   }
   return informarCierre(falta, `cierre: listo antes del merge: el árbol sellado más el registro; fusiona y corre cierre ${n} otra vez`);
+}
+
+/** Lo que dijo el canario de la puerta sellada: su paso, si corrió; si no (un diff que solo toca docs/loop/), el de la
+    línea base de un ancestro de HEAD (canario-linea-base.json). null si ninguno. */
+function canarioDeLaPuerta(sello) {
+  const paso = (sello.pasos || []).find((p) => p.id === 'canario');
+  if (paso && paso.estado === 'ok' && paso.motivo.startsWith('- Canario: ')) return paso.motivo.slice('- Canario: '.length);
+  const base = join(dirEstado(), 'canario-linea-base.json');
+  if (!existsSync(base)) return null;
+  const c = JSON.parse(readFileSync(base, 'utf8'));
+  return c.head && esAncestro(c.head, 'HEAD') ? c.canario : null;
+}
+
+/** El campo «Canario» de la entrada contra lo que dijo la puerta: se copia, no se escribe de memoria. */
+export function cruzarCanario(entrada, dicho) {
+  const campo = (entrada.campos.Canario || '').trim();
+  if (dicho === null) {
+    return /^no corrió:/.test(campo) ? [] : [`entrada ${entrada.n}: la puerta sellada no dejó la línea del canario (ni la línea base): «Canario» va «no corrió: motivo»`];
+  }
+  return campo === dicho ? [] : [`entrada ${entrada.n}: «Canario» dice «${campo}» y la puerta sellada dijo «${dicho}»: copia la línea del paso canario`];
 }
 
 function informarCierre(falta, ok) {

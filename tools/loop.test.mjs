@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, frenadasSinAviso, fuentesRotas,
-  lineaCanario, MUTADOS, mutadosDesfasados, tocaMutacion, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, primeraOrden,
+  lineaCanario, cruzarCanario, MUTADOS, mutadosDesfasados, tocaMutacion, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, primeraOrden,
   promptDeRutina, revisarPrompt, revisarTextos, sesion, sondeo, sondeoSinNovedad, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
 } from './loop.mjs';
 
@@ -757,6 +757,45 @@ describe('puerta, cierre y fusionada', () => {
     assert.equal(r.codigo, SALIDA.OK, r.salida);
     assert.match(r.salida, /quedó cerrada/);
     assert.equal(loop(a, ['fusionada', '1']).codigo, SALIDA.OK, 'la rama local sigue y está en dev');
+  });
+
+  test('cierre: el campo «Canario» tiene que ser el que dijo el canario de la puerta sellada', () => {
+    const { a } = repo();
+    // La entrada 2 es la primera que exige el campo; la 1 ya está en dev.
+    writeFileSync(join(a, 'docs', 'loop', 'BITACORA.md'), `# Bitácora\n\n${entrada(1, 'A2')}`);
+    sh(a, 'git', ['commit', '-qam', 'entrada 1']);
+    sh(a, 'git', ['push', '-q', 'origin', 'dev']);
+    assert.equal(loop(a, ['reclamar', '2', 'A1']).codigo, SALIDA.OK);
+    writeFileSync(join(a, 'src', 'app.txt'), 'dos\n');
+    sh(a, 'git', ['commit', '-qam', 'cambio']);
+    const canario = { id: 'canario', interno: 'canario', cmd: ['node', '-e', "console.log('BCN: ok (10)\\nchile-legal-canary: ok (1 of 1 sources checked)')"] };
+    const r0 = loop(a, ['puerta'], { env: pasos(ok, canario) });
+    assert.equal(r0.codigo, SALIDA.OK, r0.salida);
+    const backlog = readFileSync(join(a, 'docs', 'loop', 'BACKLOG.md'), 'utf8').replace('- [ ] **A1** primera', '- [x] **A1** primera — #7');
+    writeFileSync(join(a, 'docs', 'loop', 'BACKLOG.md'), backlog);
+    const registrar = (campo) => {
+      writeFileSync(join(a, 'docs', 'loop', 'BITACORA.md'), `# Bitácora\n\n${entrada(1, 'A2')}\n${entrada(2, 'A1', { canario: campo, dueno: 'A3 — espera al dueño' })}`);
+      sh(a, 'git', ['commit', '-qam', `registro: ${campo}`]);
+      sh(a, 'git', ['push', '-q', 'origin', 'loop/2']);
+      return loop(a, ['cierre', '2']);
+    };
+    let r = registrar('BCN: sin resultados');
+    assert.equal(r.codigo, SALIDA.ROJO, r.salida);
+    assert.match(r.salida, /«Canario» dice «BCN: sin resultados» y la puerta sellada dijo «BCN: ok \(10\)»/);
+    r = registrar('BCN: ok (10)');
+    assert.equal(r.codigo, SALIDA.OK, r.salida);
+  });
+
+  test('el cruce del canario: sin línea de la puerta, solo vale «no corrió: motivo»', () => {
+    const [con] = parseBitacora(entrada(2, 'A1', { canario: 'BCN: ok (10)' })).entradas;
+    const [sin] = parseBitacora(entrada(2, 'A1', { canario: 'no corrió: el backend no compiló' })).entradas;
+    assert.deepEqual(cruzarCanario(con, 'BCN: ok (10)'), []);
+    assert.match(cruzarCanario(con, 'BCN: ok (9)').join('\n'), /dijo «BCN: ok \(9\)»/);
+    const [dos] = parseBitacora(entrada(2, 'A1', { canario: 'BCN: ok (10); Ley Chile: ok (3)' })).entradas;
+    assert.equal(cruzarCanario(dos, 'BCN: ok (10); Ley Chile: bloqueada').length, 1, 'difiere la segunda fuente');
+    assert.equal(cruzarCanario(dos, 'BCN: ok (10)').length, 1, 'la entrada agrega una fuente que la puerta no dijo');
+    assert.deepEqual(cruzarCanario(sin, null), []);
+    assert.match(cruzarCanario(con, null).join('\n'), /no dejó la línea del canario/);
   });
 
   test('cierre: lo frenado que ninguna entrada avisó va una vez en «Dueño:»; ya avisado, no se repite', () => {

@@ -125,7 +125,8 @@ que `AGENTS.md` pide. **GitHub Actions no corre en este fork**: no hay «CI verd
   el loop no crea tareas programadas: su cadencia es la del loop. **No frena la puerta**: mira fuentes de afuera, no
   el cambio. Imprime `- Canario: BCN: ok (10); Ley Chile: bloqueada; …` (y lo deja en `.git/loop/canario.json`, o
   `canario-linea-base.json`), y
-  esa línea va a la entrada: `cierre` la exige desde la entrada 2. Con cada resultado: `ok` sigue; `bloqueada`,
+  esa línea va a la entrada: `cierre` la exige desde la entrada 2 y la compara con la que dijo el paso `canario` de la
+  puerta sellada (o, si no corrió, con la de la línea base de un ancestro): se copia, no se escribe de memoria. Con cada resultado: `ok` sigue; `bloqueada`,
   `error del servidor` (un 5xx, un 4xx cuando también falla la raíz del sitio, o un 200 con un cuerpo de error) y
   `no responde` solo se anotan (un 4xx solo en la búsqueda es un endpoint que se movió: `cambió de forma`):
   ninguno se arregla con un cambio de este lado (Ley Chile responde 401 fuera de Chile; el 2026-12-22 todo
