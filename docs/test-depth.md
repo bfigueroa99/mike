@@ -1,9 +1,8 @@
 # Test Depth: Mutation Testing and the SSE Load Harness
 
 Two tools that go a level deeper than the regular vitest suite. Neither
-gates merges today: the mutation harness is blocked on upstream tool
-support (see below), and the load harness is local/on-demand — see "What
-gates merges?" at the bottom.
+gates merges today: both are local/on-demand — see "What gates merges?" at
+the bottom.
 
 ## Mutation testing (backend security libs)
 
@@ -22,7 +21,7 @@ dangerous (scope in `backend/stryker.config.json`):
 - `src/lib/downloadTokens.ts` — HMAC-signed download tokens
 - `src/modules/chat/engine/citations.ts` — citation extraction (what the model may
   cite from which document)
-- `src/lib/chat/verifyCitations.ts` — quote-against-source verification
+- `src/modules/chat/engine/verifyCitations.ts` — quote-against-source verification
   (the "verified" badge)
 - `src/lib/privateIp.ts` — the SSRF private/reserved-IP guard for
   server-side connector fetches
@@ -35,46 +34,50 @@ npm ci
 npm run test:mutation
 ```
 
-Takes about a minute locally (~2 in CI). The **Mutation testing**
+Took 12 min 39 s on 2026-12-22 in a cloud session (4 runners; the
+initial test run alone is about 4 minutes). The **Mutation testing**
 workflow can be dispatched from the Actions tab and runs itself monthly
-as a drift check. It is **not** a PR gate — see "Blocked on vitest 5"
-below for why the promotion to one was held back.
+as a drift check. It is **not** a PR gate.
 
-### Blocked on vitest 5 (since 2026-09-11)
+The run is `inPlace`: Stryker mutates the files where they are and puts
+the originals back when it ends (from `backend/.stryker-tmp/backup-*`).
+`npm run test:mutation` refuses to start while `backend/src` has
+uncommitted changes (`pretest:mutation`), so a restore cannot overwrite
+work. Do not edit `backend/` while it runs, and if a run is killed, check
+`git status` before anything else.
 
-`npm run test:mutation` cannot currently produce a real score.
-`@stryker-mutator/vitest-runner` 10.0.0 — the latest release — does not
-work with vitest 5, which the repo moved to in #455 on 2026-09-11. Two
-separate breakages, both reproduced locally on 2026-09-14:
+### Vitest 5 (blocked 2026-09-11, working again 2026-12-22)
 
-1. **Hard crash.** Stryker's sandbox rewrites `tsconfig.json` with
-   `ts.parseConfigFileTextToJson`, an API TypeScript 7 removed, so the run
-   dies with `TypeError: ts.parseConfigFileTextToJson is not a function`
-   before mutating anything. `stryker.config.json` works around this by
-   pointing `tsconfigFile` at a name that does not exist — safe here
-   because `backend/tsconfig.json` has no `extends` and no `references`,
-   so the rewrite it skips is a no-op for this project.
-2. **Silent zero, no workaround.** Past the crash, the initial dry run
-   succeeds and per-test mutant coverage is collected, but the per-mutant
-   runs read back no test results at all (`Ran 0.00 tests per mutant on
-   average`). Every mutant is therefore scored "survived" and the total
-   is **0.00** — a red run that reads as "the tests collapsed" when
-   nothing about the tests changed. `coverageAnalysis: "all"`,
-   `vitest.related: false` and forced static mutant activation were all
-   tried; none of them changes the result.
+From 2026-09-11 (#455, vitest 5) to 2026-12-22, `npm run test:mutation`
+could not produce a real score: `@stryker-mutator/vitest-runner` 10.0 and
+10.1 read back no test results from vitest 5, so every mutant scored
+"survived" and the total was **0.00**. `@stryker-mutator/*` **10.2.0**
+(released 2026-12-18) reads them back. Its `peerDependencies` still say
+`vitest >=2`, as 10.1.1 did, so the support is measured, not declared:
+pinned to exactly 10.2.0 in `backend/package.json` and `backend/bun.lock`
+(`src/__tests__/mutationHarnessPin.test.ts` fails on a range or a drifted
+lockfile), and re-measure before bumping. The 10.2.0 lockfile also moves
+Stryker's own `@babel/*` dependencies, and with them the `@babel/parser`
+and `@babel/types` the regular suite uses, from 8.0.x to 8.1.x. Three settings in `backend/stryker.config.json` make it run here:
 
-So the harness fails loudly rather than lying green — but its failure
-message is misleading, and a 0.00 PR gate would block every
-security-lib PR for a reason that has nothing to do with the PR. That is
-why `mutation.yml` kept its dispatch + cron triggers instead of gaining
-the `pull_request:` trigger it was about to get.
-
-**Revival:** when `@stryker-mutator/*` ships vitest 5 support, bump it,
-run `npm run test:mutation`, confirm a real score, raise
-`thresholds.break` to the new measured floor, and add back the
-`pull_request:` trigger with a `paths:` filter matching the `mutate`
-array in `backend/stryker.config.json`. The last honest measurement is
-below.
+1. **`tsconfigFile` points at a file that does not exist.** Stryker's
+   sandbox rewrites `tsconfig.json` with `ts.parseConfigFileTextToJson`,
+   an API TypeScript 7 removed. `backend/tsconfig.json` has no `extends`
+   and no `references`, so the rewrite it skips is a no-op here.
+2. **`vitest.pool: "forks"`.** Stryker's vitest runner defaults to the
+   `threads` pool. In a worker thread `vi.stubEnv("HOME", …)` changes
+   `process.env` but not the home that `os.homedir()` reads, so
+   `pi.cloud.test.ts` ("refuses the configured region while the shared AWS
+   config file could supply an endpoint") read the real home, missed the
+   test's config file, went on to connect, and failed only under Stryker
+   with «The pending stream has been canceled». `forks` is vitest 5's own
+   default, the pool the regular suite uses: there the stub reaches
+   `os.homedir()` and the test passes. No test is skipped. The runner still
+   differs from the regular run in other ways (one worker, its own setup
+   file, no coverage).
+3. **`inPlace: true`.** A sandbox copy of `backend/` breaks tests that
+   read files outside it by relative path (`byokValidationCases.test.ts`
+   reads `packages/byok-validation/cases.json`).
 
 ### Reading the report
 
@@ -88,26 +91,19 @@ Open `backend/reports/mutation/mutation.html` (in CI: download the
 - **No coverage** — no test even runs that code. Coverage gap, not an
   assertion gap.
 
-Scores last measured 2026-08-27 with all five files in scope, on vitest 4
-(green cron run 2026-09-03; see "Blocked on vitest 5" above for why there
-is no newer number): total 70.0
-(citations 79.2, verifyCitations 63.5, downloadTokens 65.4, access 63.8,
-privateIp 65.9). The access figure is mostly no-coverage mutants in
-`listAccessibleProjectIds`/`filterAccessibleDocumentIds` — its score on
-*covered* code is 82.2. `ignoreStatic` is on: module-load-time mutants
+Scores last measured 2026-12-22 with all five files in scope, on vitest 5
+and Stryker 10.2.0: total **75.89** (1257 killed, 5 timeout, 340
+survived, 61 no coverage): access 79.02, downloadTokens 72.13, privateIp
+65.73, citations 83.27, verifyCitations 70.11. The previous measurement
+(2026-08-27, vitest 4) was 70.0. `ignoreStatic` is on: module-load-time mutants
 (the BlockList subnet tables) can't be toggled by mutation switching and
 would survive spuriously; their runtime behavior is asserted directly in
-`privateIp.test.ts`. `thresholds.break` is **69**, just under the
-measured total, so a run fails only on a genuine regression.
+`privateIp.test.ts`. `thresholds.break` is **75**, just under the
+measured total, so a run fails only on a genuine regression. That floor
+comes from one run, and the 5 timeouts in it depend on machine speed: if a
+slower machine fails at 75 with no change to the code, measure again
+before touching the floor.
 When you kill survivors, raise `break` in the same PR — floors only go up.
-
-### Current tooling limitation
-
-With the backend's TypeScript 7 dependency, Stryker 10 currently aborts during
-sandbox setup because it calls the removed `parseConfigFileTextToJson` API.
-Its corrected mutation targets are discovered, but no mutation score is
-produced. The regular unit, coverage, typecheck, database, and browser checks
-remain separate; a green CI run does not imply this optional harness passed.
 
 ## SSE load harness (k6)
 
@@ -170,13 +166,10 @@ removed workflow from git history as a starting point.
 
 ## What gates merges?
 
-- **Mutation testing does not gate anything today.** It is blocked on
-  vitest 5 support in `@stryker-mutator/vitest-runner` (above). The
-  monthly cron still runs, so the block stays visible in the Actions tab
-  instead of being forgotten. When the block lifts, the intended shape is
-  a path-filtered PR gate on the mutated security libs, their tests and
-  the harness itself: a measured run costs ~2 minutes, so gating those
-  PRs is cheap and unrelated PRs never pay it.
+- **Mutation testing does not gate anything today.** It runs on demand
+  and monthly. The intended shape is a gate only for changes to the
+  mutated security libs, their tests and the harness itself: a run costs
+  about 13 minutes, so unrelated changes never pay it.
 - **The load harness never gates.** It needs a live stack and real
   provider keys, and it detects capacity/stability drift, not the
   correctness of a single diff — it is for before/after checks around
