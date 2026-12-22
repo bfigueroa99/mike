@@ -24,7 +24,7 @@ vi.mock("./ChatInput", () => ({ ChatInput: () => <div /> }));
 import { InitialView } from "./InitialView";
 
 const configure = () =>
-    screen.queryByRole("button", { name: "Configure quick actions" });
+    screen.queryByRole("button", { name: "Configurar acciones rápidas" });
 
 function renderView() {
     return render(

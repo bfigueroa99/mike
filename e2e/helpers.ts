@@ -39,7 +39,7 @@ export async function expectSavedAnswer(page: Page, expectedText: string) {
     const answer = page.locator("div.prose.font-serif.text-gray-900").first();
     await expect(answer).toContainText(expectedText, { timeout: 60_000 });
     // Completion occurs after the backend saves the turn and settles its title.
-    await expect(page.getByRole("button", { name: "Stop response", exact: true })).toBeHidden({
+    await expect(page.getByRole("button", { name: "Detener la respuesta", exact: true })).toBeHidden({
         timeout: 60_000,
     });
     const completedText = await answer.innerText();

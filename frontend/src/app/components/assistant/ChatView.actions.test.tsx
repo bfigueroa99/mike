@@ -59,7 +59,7 @@ vi.mock("@/app/contexts/ChatHistoryContext", () => ({
                 id: "chat-1",
                 project_id: null,
                 user_id: "user-1",
-                title: "Quarterly filing",
+                title: activeChat.title,
                 created_at: "2026-01-01T00:00:00.000Z",
                 is_owner: true,
                 access_role: "owner",
@@ -208,7 +208,7 @@ function renderView(
 }
 
 function openActions() {
-    const trigger = screen.getByRole("button", { name: "Chat actions" });
+    const trigger = screen.getByRole("button", { name: "Acciones del chat" });
     fireEvent.pointerDown(
         trigger,
         new MouseEvent("pointerdown", { bubbles: true, cancelable: true }),
@@ -318,27 +318,27 @@ describe("ChatView streaming scroll controls", () => {
         render(view());
         const { content, viewport, size } = geometry();
         flushFrame();
-        expect(screen.queryByRole("button", { name: "Scroll to bottom" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Ir al final" })).toBeNull();
 
         size.content = 1000;
         act(() => observers.get(content)?.());
         flushFrame();
-        expect(screen.getByRole("button", { name: "Scroll to bottom" })).toBeVisible();
+        expect(screen.getByRole("button", { name: "Ir al final" })).toBeVisible();
 
         viewport.scrollTop = 390; // Within the existing 10px bottom threshold.
         fireEvent.scroll(viewport);
         flushFrame();
-        expect(screen.queryByRole("button", { name: "Scroll to bottom" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Ir al final" })).toBeNull();
 
         viewport.scrollTop = 0;
         fireEvent.scroll(viewport);
         flushFrame();
-        expect(screen.getByRole("button", { name: "Scroll to bottom" })).toBeVisible();
+        expect(screen.getByRole("button", { name: "Ir al final" })).toBeVisible();
 
         size.viewport = 1000;
         act(() => observers.get(viewport)?.());
         flushFrame();
-        expect(screen.queryByRole("button", { name: "Scroll to bottom" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Ir al final" })).toBeNull();
     });
 
     it("does not measure or enqueue scroll state on every streaming chunk", () => {
@@ -388,7 +388,7 @@ describe("ChatView streaming scroll controls", () => {
         size.content = 1000;
         act(() => observers.get(content)?.());
         flushFrame();
-        expect(screen.getByRole("button", { name: "Scroll to bottom" })).toBeVisible();
+        expect(screen.getByRole("button", { name: "Ir al final" })).toBeVisible();
     });
 });
 
@@ -462,8 +462,8 @@ describe("ChatView header actions", () => {
         activeChat.can_leave = true;
         renderView();
         openActions();
-        for (const name of ["Share", "Rename", "Delete"]) expect(screen.queryByRole("menuitem", { name })).toBeNull();
-        fireEvent.click(await screen.findByRole("menuitem", { name: "Leave" }));
+        for (const name of ["Compartir", "Cambiar nombre", "Eliminar"]) expect(screen.queryByRole("menuitem", { name })).toBeNull();
+        fireEvent.click(await screen.findByRole("menuitem", { name: "Salir" }));
         fireEvent.click(screen.getByRole("button", { name: "Leave" }));
         await waitFor(() => expect(leaveChat).toHaveBeenCalledWith("chat-1"));
         await waitFor(() => expect(push).toHaveBeenCalledWith("/assistant"));
@@ -476,7 +476,7 @@ describe("ChatView header actions", () => {
         activeChat.can_leave = true;
         renderView();
         openActions();
-        for (const name of ["Share", "Rename", "Delete", "Leave"]) expect(screen.queryByRole("menuitem", { name })).toBeNull();
+        for (const name of ["Compartir", "Cambiar nombre", "Eliminar", "Salir"]) expect(screen.queryByRole("menuitem", { name })).toBeNull();
     });
 
     it("overlays PageHeader pills and starts a new chat", () => {
@@ -493,7 +493,7 @@ describe("ChatView header actions", () => {
             document.querySelector('[data-slot="chat-messages-content"]'),
         ).toHaveStyle({ paddingTop: "76px" });
 
-        fireEvent.click(screen.getByRole("button", { name: "New chat" }));
+        fireEvent.click(screen.getByRole("button", { name: "Nuevo chat" }));
 
         // New chat leaves the in-flight answer running; only the Stop
         // control aborts it, because the backend persists an aborted stream
@@ -597,7 +597,7 @@ describe("ChatView header actions", () => {
     it("opens chat access from Share", async () => {
         renderView();
         openActions();
-        fireEvent.click(await screen.findByText("Share"));
+        fireEvent.click(await screen.findByText("Compartir"));
 
         expect(
             await screen.findByText("Chat access modal"),
@@ -611,12 +611,12 @@ describe("ChatView header actions", () => {
 
         expect(
             within(mobileHeaderActions).getByRole("button", {
-                name: "New chat",
+                name: "Nuevo chat",
             }),
         ).toBeInTheDocument();
         expect(
             within(mobileHeaderActions).getByRole("button", {
-                name: "Chat actions",
+                name: "Acciones del chat",
             }),
         ).toBeInTheDocument();
     });
@@ -626,8 +626,8 @@ describe("ChatView header actions", () => {
         renderView();
 
         openActions();
-        fireEvent.click(await screen.findByText("Rename"));
-        const input = await screen.findByRole("textbox", { name: "Chat title" });
+        fireEvent.click(await screen.findByText("Cambiar nombre"));
+        const input = await screen.findByRole("textbox", { name: "Título del chat" });
         fireEvent.change(input, { target: { value: "Renamed chat" } });
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
         expect(prompt).not.toHaveBeenCalled();
@@ -636,9 +636,27 @@ describe("ChatView header actions", () => {
         );
 
         openActions();
-        fireEvent.click(await screen.findByText("Delete"));
+        fireEvent.click(await screen.findByText("Eliminar"));
         await waitFor(() => expect(deleteChat).toHaveBeenCalledWith("chat-1"));
         expect(push).toHaveBeenCalledWith("/assistant");
+    });
+
+    it("keeps the untitled placeholder stored in English when a rename leaves it", async () => {
+        const title = activeChat.title;
+        activeChat.title = null;
+        try {
+            renderView();
+            openActions();
+            fireEvent.click(await screen.findByText("Cambiar nombre"));
+            const input = await screen.findByRole("textbox", { name: "Título del chat" });
+            expect(input).toHaveValue("Chat sin título");
+            fireEvent.click(screen.getByRole("button", { name: "Save" }));
+            await waitFor(() =>
+                expect(renameChat).toHaveBeenCalledWith("chat-1", "Untitled chat"),
+            );
+        } finally {
+            activeChat.title = title;
+        }
     });
 });
 
@@ -650,19 +668,19 @@ describe("ChatView side panel and quick actions menu", () => {
 
             // Chat-only controls wait until a chat exists.
             expect(
-                screen.queryByRole("button", { name: "New chat" }) !== null,
+                screen.queryByRole("button", { name: "Nuevo chat" }) !== null,
             ).toBe(!initial);
             openActions();
             expect(
                 await screen.findByRole("menuitem", {
-                    name: "Open side panel",
+                    name: "Abrir panel lateral",
                 }),
             ).toBeInTheDocument();
             expect(
-                screen.getByRole("menuitem", { name: "Edit quick actions" }),
+                screen.getByRole("menuitem", { name: "Editar acciones rápidas" }),
             ).toBeInTheDocument();
             expect(
-                screen.queryByRole("menuitem", { name: "Share" }) !== null,
+                screen.queryByRole("menuitem", { name: "Compartir" }) !== null,
             ).toBe(!initial);
         },
     );
@@ -672,7 +690,7 @@ describe("ChatView side panel and quick actions menu", () => {
 
         openActions();
         fireEvent.click(
-            await screen.findByRole("menuitem", { name: "Open side panel" }),
+            await screen.findByRole("menuitem", { name: "Abrir panel lateral" }),
         );
         fireEvent.click(
             await screen.findByRole("button", { name: "Open Documents" }),
@@ -734,7 +752,7 @@ describe("ChatView side panel and quick actions menu", () => {
 
         openActions();
         fireEvent.click(
-            await screen.findByRole("menuitem", { name: "Edit quick actions" }),
+            await screen.findByRole("menuitem", { name: "Editar acciones rápidas" }),
         );
         expect(screen.getByText("Quick actions modal")).toBeInTheDocument();
     });
@@ -871,9 +889,9 @@ describe("rejected API key", () => {
         renderWithRejectedKey("claude-opus-4-7");
 
         const alert = screen.getByRole("alert");
-        expect(within(alert).getByText("API key rejected")).toBeInTheDocument();
+        expect(within(alert).getByText("Clave de API rechazada")).toBeInTheDocument();
         expect(alert).toHaveTextContent(
-            /The Anthropic \(Claude\) API key was rejected/,
+            /Se rechazó la clave de API de Anthropic \(Claude\)/,
         );
         expect(
             within(alert).getByRole("button", { name: "Go to settings" }),
@@ -884,7 +902,7 @@ describe("rejected API key", () => {
         renderWithRejectedKey("some-unlisted-model");
 
         expect(screen.getByRole("alert")).toHaveTextContent(
-            /That API key was rejected/,
+            /Se rechazó esa clave de API/,
         );
     });
 
@@ -894,7 +912,7 @@ describe("rejected API key", () => {
         renderWithRejectedKey(null);
 
         expect(screen.getByRole("alert")).toHaveTextContent(
-            /That API key was rejected/,
+            /Se rechazó esa clave de API/,
         );
     });
 
@@ -917,7 +935,7 @@ describe("rejected API key", () => {
             </PageChromeContext.Provider>,
         );
 
-        expect(screen.queryByText("API key rejected")).not.toBeInTheDocument();
+        expect(screen.queryByText("Clave de API rechazada")).not.toBeInTheDocument();
     });
 
     it("reports dismissal so the same failure does not reopen it", () => {
@@ -1026,7 +1044,7 @@ describe("assistant document tab actions", () => {
         await waitFor(() => expect(getDocument).toHaveBeenCalled());
         fireEvent.contextMenu(await screen.findByRole("tab", { name: "Budget.xlsx" }));
         expect(screen.queryByRole("menuitem", { name: "Delete file" })).toBeNull();
-        expect(screen.queryByRole("menuitem", { name: "Rename" })).toBeNull();
+        expect(screen.queryByRole("menuitem", { name: "Cambiar nombre" })).toBeNull();
         expect(deleteDocument).not.toHaveBeenCalled();
     });
 

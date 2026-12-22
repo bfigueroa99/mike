@@ -2,6 +2,7 @@
 
 import { createPortal } from "react-dom";
 import { WarningPopup } from "../popups/WarningPopup";
+import { t } from "@/app/lib/i18n";
 
 interface Props {
     open: boolean;
@@ -12,7 +13,7 @@ interface Props {
 
 export function UploadOverlay({
     open,
-    label = "Drop files here to add to chat",
+    label = t("Drop files here to add to chat"),
     warning,
     onWarningClose,
 }: Props) {
@@ -30,7 +31,7 @@ export function UploadOverlay({
             <WarningPopup
                 open={!!warning}
                 onClose={onWarningClose ?? (() => {})}
-                title="Files not added"
+                title={t("Files not added")}
                 message={warning}
             />
         </>

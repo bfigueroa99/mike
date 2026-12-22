@@ -33,7 +33,7 @@ test("project document: read uploaded PDF and reload the saved answer", async ({
     // stress job; navigation must settle before we interact with its controls.
     await expect(page).toHaveURL(/\/projects\/[^/]+\/assistant\/chat$/, { timeout: 30_000 });
     await selectClaudeModel(page);
-    const input = page.getByPlaceholder("How can I help?");
+    const input = page.getByPlaceholder("¿En qué te ayudo?");
     await input.fill("Read test.pdf and quote its first line.");
     await input.press("Enter");
     await expect(page).toHaveURL(/\/projects\/[^/]+\/assistant\/chat\/[^/]+$/);

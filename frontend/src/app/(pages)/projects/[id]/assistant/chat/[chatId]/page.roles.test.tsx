@@ -311,7 +311,7 @@ describe("project chat page — refused mutations are surfaced", () => {
         // Rename is a two-step inline edit on this header: the menu item opens
         // the title field, and committing it is what calls the server.
         fireEvent.click(screen.getByRole("button", { name: "Rename" }));
-        const field = await screen.findByLabelText("Chat title");
+        const field = await screen.findByLabelText("Título del chat");
         fireEvent.change(field, { target: { value: "Renamed thread" } });
         fireEvent.keyDown(field, { key: "Enter" });
 

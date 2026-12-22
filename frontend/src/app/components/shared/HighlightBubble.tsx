@@ -10,6 +10,7 @@ import {
     highlightViewport,
     placeHighlightBubble,
 } from "./highlightBubblePlacement";
+import { t } from "@/app/lib/i18n";
 
 /** How long a highlight may take to be painted before the bubble docks. */
 const DOCK_DELAY_MS = 2500;
@@ -92,7 +93,6 @@ export function HighlightBubble({
         return () => cancelAnimationFrame(frame);
     }, [hostRef, highlightKey, hasMark]);
 
-    const noun = onResolve ? "change" : "citation";
     return (
         <div
             ref={bubbleRef}
@@ -110,32 +110,32 @@ export function HighlightBubble({
                         loading={resolving === "accept"}
                         disabled={resolveDisabled || resolving !== null}
                     >
-                        Accept
+                        {t("Accept")}
                     </BubbleButton>
                     <BubbleButton
                         onClick={() => onResolve("reject")}
                         loading={resolving === "reject"}
                         disabled={resolveDisabled || resolving !== null}
                     >
-                        Reject
+                        {t("Reject")}
                     </BubbleButton>
                 </>
             )}
             <BubbleButton
-                iconName={`Previous ${noun}`}
+                iconName={onResolve ? t("Previous change") : t("Previous citation")}
                 onClick={onPrevious}
                 disabled={!onPrevious}
             >
                 <ChevronLeft aria-hidden="true" className="h-4 w-4" />
             </BubbleButton>
             <BubbleButton
-                iconName={`Next ${noun}`}
+                iconName={onResolve ? t("Next change") : t("Next citation")}
                 onClick={onNext}
                 disabled={!onNext}
             >
                 <ChevronRight aria-hidden="true" className="h-4 w-4" />
             </BubbleButton>
-            <BubbleButton iconName="Clear highlight" onClick={onClose}>
+            <BubbleButton iconName={t("Clear highlight")} onClick={onClose}>
                 <X aria-hidden="true" className="h-4 w-4" />
             </BubbleButton>
         </div>

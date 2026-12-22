@@ -16,6 +16,8 @@ import {
 import { cn } from "@/app/lib/utils";
 import { formatElapsedTime } from "@/app/lib/formatElapsedTime";
 import { chatActivityAt, sortChatsByActivity } from "@/app/lib/chatActivity";
+import { t } from "@/app/lib/i18n";
+import { chatTitleForDisplay } from "@/app/lib/untitledChat";
 
 const HEADER_PILL_CLASS = `flex shrink-0 items-center gap-1 rounded-full px-1 py-0.5 ${LIQUID_GLASS_SUBTLE_CLASS} backdrop-blur-xl`;
 const HEADER_PILL_BUTTON_CLASS = `flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 ${LIQUID_GLASS_HOVER_CLASS}`;
@@ -47,12 +49,12 @@ export function buildChatHistoryItems({
         .filter(
             (chat) =>
                 chat.id !== hiddenChatId &&
-                (chat.title ?? "New Chat")
+                chatTitleForDisplay(chat.title, "new")
                     .toLowerCase()
                     .includes(query.trim().toLowerCase()),
         )
         .map((chat) => {
-            const title = chat.title ?? "New Chat";
+            const title = chatTitleForDisplay(chat.title, "new");
             const activityAt = chatActivityAt(chat);
             const elapsed = formatElapsedTime(activityAt, now);
             const responseStatus = responseStatuses[chat.id];
@@ -64,7 +66,7 @@ export function buildChatHistoryItems({
                     responseStatus === "loading" ? (
                         <Loader2
                             role="status"
-                            aria-label={`${title} response loading`}
+                            aria-label={t("{title} response loading", { title })}
                             className="h-3.5 w-3.5 shrink-0 animate-spin text-blue-600 motion-reduce:animate-none"
                         />
                     ) : (
@@ -81,7 +83,9 @@ export function buildChatHistoryItems({
                         ? {
                               label: elapsed,
                               dateTime: activityAt,
-                              description: `Updated ${new Date(activityAt).toLocaleString()}`,
+                              description: t("Updated {date}", {
+                                  date: new Date(activityAt).toLocaleString(t.locale),
+                              }),
                           }
                         : undefined,
             };
@@ -175,7 +179,7 @@ export function ChatPanelHeader({
                         <FormTextInput
                             ref={titleInputRef}
                             variant="minimal"
-                            aria-label="Chat title"
+                            aria-label={t("Chat title")}
                             value={titleEdit.value}
                             onFocus={(event) => event.currentTarget.select()}
                             onChange={(event) =>
@@ -217,7 +221,7 @@ export function ChatPanelHeader({
                                     )}
                                 >
                                     <span className="min-w-0 truncate text-xs font-medium">
-                                        {currentTitle ?? "New Chat"}
+                                        {currentTitle ?? t("New Chat")}
                                     </span>
                                     <ChevronDown
                                         className={cn(
@@ -232,8 +236,8 @@ export function ChatPanelHeader({
                             loading={loading}
                             emptyLabel={
                                 chats.length === 0
-                                    ? "No chats yet."
-                                    : "No matches."
+                                    ? t("No chats yet.")
+                                    : t("No matches.")
                             }
                             items={historyItems}
                             onSelect={loadChat}
@@ -250,7 +254,7 @@ export function ChatPanelHeader({
                                 type="button"
                                 onClick={onNewChat}
                                 disabled={newChatDisabled}
-                                aria-label="New chat"
+                                aria-label={t("New chat")}
                                 className={cn(
                                     HEADER_PILL_BUTTON_CLASS,
                                     "disabled:cursor-not-allowed disabled:opacity-40",
@@ -267,8 +271,8 @@ export function ChatPanelHeader({
                             <button
                                 type="button"
                                 onClick={onClose}
-                                aria-label="Close chat panel"
-                                title="Close chat panel"
+                                aria-label={t("Close chat panel")}
+                                title={t("Close chat panel")}
                                 className={HEADER_PILL_BUTTON_CLASS}
                             >
                                 <X aria-hidden="true" className="h-3.5 w-3.5" />

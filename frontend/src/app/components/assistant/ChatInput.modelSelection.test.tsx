@@ -247,7 +247,7 @@ describe("ChatInput model selection vs. a degraded profile", () => {
         fireEvent.change(screen.getByRole("combobox"), {
             target: { value: "hello" },
         });
-        fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+        fireEvent.click(screen.getByRole("button", { name: "Enviar mensaje" }));
         await waitFor(() =>
             expect(onSubmit).toHaveBeenCalledWith(
                 expect.objectContaining({ model: STORED }),
@@ -271,7 +271,7 @@ describe("ChatInput model selection vs. a degraded profile", () => {
         fireEvent.change(screen.getByRole("combobox"), {
             target: { value: "hello" },
         });
-        fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+        fireEvent.click(screen.getByRole("button", { name: "Enviar mensaje" }));
         await waitFor(() =>
             expect(onSubmit).toHaveBeenCalledWith(
                 expect.objectContaining({ model: "gpt-6-luna" }),

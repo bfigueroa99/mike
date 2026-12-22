@@ -234,7 +234,7 @@ for (const liveConnector of [false, "calendar", "drive"] as const) {
 
       await page.goto("/assistant/chat/approval-chat");
       if (liveConnector) {
-        const input = page.getByPlaceholder("How can I help?");
+        const input = page.getByPlaceholder("¿En qué te ayudo?");
         await expect(
           page
             .getByRole("button", { name: "Choose model", exact: true })

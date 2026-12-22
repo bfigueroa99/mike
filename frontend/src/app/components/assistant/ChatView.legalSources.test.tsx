@@ -134,7 +134,7 @@ describe("Legal Data Hunter citation to document panel", () => {
         clickInlineCitation();
         await waitFor(() => expect(article.querySelector(".case-quote-highlight")).toHaveTextContent(quote));
         // So does the bubble above the quote.
-        fireEvent.click(within(panel).getByLabelText("Clear highlight"));
+        fireEvent.click(within(panel).getByLabelText("Quitar resaltado"));
         await waitFor(() => expect(article.querySelector(".case-quote-highlight")).toBeNull());
         expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
     });

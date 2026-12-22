@@ -175,11 +175,11 @@ describe("ChatView citation on a chat shared without its documents", () => {
         fireEvent.click(screen.getByRole("button", { name: "citation pill" }));
 
         expect(
-            await screen.findByText("Document not shared"),
+            await screen.findByText("Documento no compartido"),
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                "The person who shared this chat has not shared its documents.",
+                "Quien compartió este chat no compartió sus documentos.",
             ),
         ).toBeInTheDocument();
     });
@@ -194,10 +194,10 @@ describe("ChatView citation on a chat shared without its documents", () => {
         fireEvent.click(screen.getByRole("button", { name: "citation pill" }));
 
         await waitFor(() => expect(listDocumentVersions).toHaveBeenCalled());
-        expect(screen.queryByText("Document not shared")).not.toBeInTheDocument();
+        expect(screen.queryByText("Documento no compartido")).not.toBeInTheDocument();
         expect(
             await screen.findByText(
-                "This document could not be opened. Please try again.",
+                "No se pudo abrir este documento. Inténtalo de nuevo.",
             ),
         ).toBeInTheDocument();
     });
@@ -214,10 +214,10 @@ describe("ChatView citation on a chat shared without its documents", () => {
         fireEvent.click(screen.getByRole("button", { name: "citation pill" }));
 
         expect(
-            await screen.findByText("This document is no longer available."),
+            await screen.findByText("Este documento ya no está disponible."),
         ).toBeInTheDocument();
         expect(
-            screen.queryByText("Document not shared"),
+            screen.queryByText("Documento no compartido"),
         ).not.toBeInTheDocument();
     });
 
@@ -233,10 +233,10 @@ describe("ChatView citation on a chat shared without its documents", () => {
         fireEvent.click(screen.getByRole("button", { name: "citation pill" }));
 
         expect(
-            await screen.findByText("This document is no longer available."),
+            await screen.findByText("Este documento ya no está disponible."),
         ).toBeInTheDocument();
         expect(
-            screen.queryByText("Document not shared"),
+            screen.queryByText("Documento no compartido"),
         ).not.toBeInTheDocument();
     });
 
@@ -251,7 +251,7 @@ describe("ChatView citation on a chat shared without its documents", () => {
         fireEvent.click(screen.getByRole("button", { name: "download card" }));
 
         expect(
-            await screen.findByText("Document not shared"),
+            await screen.findByText("Documento no compartido"),
         ).toBeInTheDocument();
     });
 
@@ -264,7 +264,7 @@ describe("ChatView citation on a chat shared without its documents", () => {
         fireEvent.click(screen.getByRole("button", { name: "download card" }));
 
         expect(
-            await screen.findByText("This document is no longer available."),
+            await screen.findByText("Este documento ya no está disponible."),
         ).toBeInTheDocument();
     });
 
@@ -286,7 +286,7 @@ describe("ChatView citation on a chat shared without its documents", () => {
         fireEvent.click(screen.getByRole("button", { name: "citation pill" }));
 
         expect(await screen.findByTestId("panel-tabs")).toHaveTextContent("1");
-        expect(screen.queryByText("Document not shared")).not.toBeInTheDocument();
+        expect(screen.queryByText("Documento no compartido")).not.toBeInTheDocument();
         const pill = screen.getByRole("button", { name: "citation pill" });
         expect(pill).toHaveAttribute("aria-pressed", "true");
         expect(screen.getByTestId("panel-tabs")).toHaveAttribute("data-kind", "citation");
@@ -317,6 +317,6 @@ it("reports a missing legacy edit version without opening the current version", 
     listDocumentVersions.mockResolvedValue({ current_version_id: "v2", versions: [{ id: "v2", version_number: 2, filename: "agreement.docx" }] });
     renderView();
     fireEvent.click(screen.getByRole("button", { name: "legacy edit" }));
-    expect(await screen.findByText("This document could not be opened. Please try again.")).toBeVisible();
+    expect(await screen.findByText("No se pudo abrir este documento. Inténtalo de nuevo.")).toBeVisible();
     expect(screen.queryByTestId("panel-tabs")).toBeNull();
 });

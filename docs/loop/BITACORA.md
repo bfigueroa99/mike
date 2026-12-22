@@ -185,3 +185,29 @@ y por qué: `docs/loop/LOOP.md` §7.
 - Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: UI-ES-B (el asistente), tomada a mano mientras LEYCHILE-VIVO esté primera. Los avisos de error («Couldn't load your recent projects», «Retry») siguen en inglés hasta UI-ES-I.
 - Dueño: UI-ES-K — mover el traductor a `@mike/client` toca `packages/`, y entonces la puerta construye las imágenes Docker. Desde la sesión en la nube no se puede, porque los contenedores no tienen red. Hace falta una sesión con Docker y red, o decidir que el complemento tenga su propio catálogo.
+
+
+## Loop 11 · UI-ES-B1 · 2026-12-22 · fusionado (#21)
+- Qué: la pantalla del chat ya está en español:
+  - la bienvenida, la caja del mensaje (textos de ayuda, enviar y detener) y el menú «+»;
+  - el selector de modelo, y las acciones, el historial y los paneles laterales de la cabecera;
+  - la capa para soltar archivos, los avisos de clave rechazada y de documento no disponible, y la burbuja de resaltado.
+
+  La regla del «sin título» quedó en `lib/untitledChat.ts`, que comparten la barra lateral, el chat y su historial: «Untitled chat» y «New Chat» se guardan en inglés y se muestran traducidos. UI-ES-B se partió en B1 a B4.
+- Por qué: UI-ES-B, el asistente, que es la pantalla que más usa la persona. Se reclamó a mano porque `turno` daba LEYCHILE-VIVO.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 42ecbc18a2) (596 s). Antes de la revisión había salido VERDE (698 s). La línea base salió VERDE.
+  - Prueba nueva en `ChatView.actions.test.tsx`: renombrar sin cambiar el texto guarda «Untitled chat». Con el mutante de la revisión (sin `chatTitleToStore`), cae.
+  - 88 pruebas del frontend buscaban el texto en inglés. Se cambió solo el texto que cada prueba no encontraba, sin saltarse ninguna; las que buscan textos de pantallas que siguen en inglés («Leave», «Rename» de la pestaña, «Saved Documents» del proyecto) no se tocaron.
+  - E2E con la pila local: `assistant-streaming` («long assistant conversations can stream content», en el proyecto synthetic) pasó en 1,8 min, y `critical-path` dio 2 de 2 (se saltó 1 porque no hay clave de LLM). No evaluado: el resto de `assistant-streaming` y `connector-approval`.
+  - Capturas a 1280 y a 390 de ancho: la bienvenida y el menú «+», sin cortes.
+- Rinde: producto — la pantalla del chat se lee en español.
+- Revisión: subagente (opus). Encontró, y se arregló:
+  - Faltaba una prueba de que el chat guarda el «sin título» en inglés: su mutante sobrevivía.
+  - Quedaban en inglés: «No Models», «Uploading», «Open {archivo}», el indicador de carga y «Updated» del historial (que ahora usa el idioma de la interfaz).
+  - Un título guardado como «New Chat» se veía en inglés en el historial.
+
+  Quedó sin cambiar: un manual sin nombre se envía como «Untitled playbook», que es un valor que viaja al backend.
+- Skills: test-driven-development, revision-adversaria, verification-before-completion, levantar-stack.
+- PR: #21
+- Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: UI-ES-B2 (las respuestas del asistente), tomada a mano mientras LEYCHILE-VIVO esté primera.

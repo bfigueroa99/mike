@@ -95,17 +95,17 @@ describe("ChatInput canSend gating", () => {
     it("opens documents, workflows, and playbooks from the add menu", async () => {
         const user = userEvent.setup();
         renderInput(true);
-        await user.click(screen.getByRole("button", { name: "Add to message" }));
-        expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Upload Documents", "Saved Documents", "Workflows", "Playbooks"]);
+        await user.click(screen.getByRole("button", { name: "Agregar al mensaje" }));
+        expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Subir documentos", "Documentos guardados", "Flujos de trabajo", "Manuales"]);
         expect(vi.mocked(AddDocumentsModal).mock.calls.at(-1)?.[0].open).toBe(false);
-        await user.click(screen.getByRole("menuitem", { name: "Saved Documents" }));
+        await user.click(screen.getByRole("menuitem", { name: "Documentos guardados" }));
         expect(vi.mocked(AddDocumentsModal).mock.calls.at(-1)?.[0]).toMatchObject({ open: true, initialTab: "files" });
         expect(screen.queryByRole("menu")).toBeNull();
-        await user.click(screen.getByRole("button", { name: "Add to message" }));
-        await user.click(screen.getByRole("menuitem", { name: "Workflows" }));
+        await user.click(screen.getByRole("button", { name: "Agregar al mensaje" }));
+        await user.click(screen.getByRole("menuitem", { name: "Flujos de trabajo" }));
         expect(vi.mocked(AssistantWorkflowModal).mock.calls.at(-1)?.[0].open).toBe(true);
-        await user.click(screen.getByRole("button", { name: "Add to message" }));
-        await user.click(screen.getByRole("menuitem", { name: "Playbooks" }));
+        await user.click(screen.getByRole("button", { name: "Agregar al mensaje" }));
+        await user.click(screen.getByRole("menuitem", { name: "Manuales" }));
         expect(vi.mocked(PlaybookPickerModal).mock.calls.at(-1)?.[0].open).toBe(true);
     });
 
@@ -114,10 +114,10 @@ describe("ChatInput canSend gating", () => {
         const upload = dropUploadsToProject ? uploadProjectDocuments : uploadStandaloneDocuments;
         vi.mocked(upload).mockResolvedValue([]);
         render(<ChatInput onSubmit={vi.fn()} onCancel={vi.fn()} isLoading={false} projectId="p1" dropUploadsToProject={dropUploadsToProject} />);
-        const input = screen.getByLabelText("Upload Documents");
+        const input = screen.getByLabelText("Subir documentos");
         const click = vi.spyOn(input, "click");
-        await user.click(screen.getByRole("button", { name: "Add to message" }));
-        await user.click(screen.getByRole("menuitem", { name: "Upload Documents" }));
+        await user.click(screen.getByRole("button", { name: "Agregar al mensaje" }));
+        await user.click(screen.getByRole("menuitem", { name: "Subir documentos" }));
         expect(click).toHaveBeenCalledOnce();
         expect(vi.mocked(AddDocumentsModal).mock.calls.at(-1)?.[0].open).toBe(false);
         const file = new File(["example"], "example.pdf", { type: "application/pdf" });
@@ -131,7 +131,7 @@ describe("ChatInput canSend gating", () => {
     it("omits workflows and playbooks when workflow selection is hidden", async () => {
         const user = userEvent.setup();
         render(<ChatInput onSubmit={vi.fn()} onCancel={vi.fn()} isLoading={false} hideWorkflowButton />);
-        await user.click(screen.getByRole("button", { name: "Add to message" }));
+        await user.click(screen.getByRole("button", { name: "Agregar al mensaje" }));
         expect(screen.queryByRole("menuitem", { name: "Workflows" })).toBeNull();
         expect(screen.queryByRole("menuitem", { name: "Playbooks" })).toBeNull();
     });
@@ -170,21 +170,21 @@ describe("ChatInput canSend gating", () => {
         await user.click(input);
         await user.paste(" \n\t ");
         expect(input).toHaveValue("");
-        expect(screen.getByRole("button", { name: "Send message" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Enviar mensaje" })).toBeDisabled();
     });
 
     it("renders a read-only composer when canSend is false", () => {
         renderInput(false);
 
         const textarea = screen.getByPlaceholderText(
-            "Viewing only — sending needs edit access",
+            "Solo lectura: para enviar hace falta acceso de edición",
         );
         expect(textarea).toBeDisabled();
         expect(
-            screen.getByRole("button", { name: "Send message" }),
+            screen.getByRole("button", { name: "Enviar mensaje" }),
         ).toBeDisabled();
         expect(
-            screen.queryByRole("button", { name: "Add to message" }),
+            screen.queryByRole("button", { name: "Agregar al mensaje" }),
         ).toBeNull();
         expect(
             screen.queryByRole("menu"),
@@ -194,7 +194,7 @@ describe("ChatInput canSend gating", () => {
     it("can stop a pending response while history is still loading", () => {
         const onCancel = vi.fn();
         render(<ChatInput onSubmit={vi.fn()} onCancel={onCancel} isLoading canSend={false} />);
-        const stop = screen.getByRole("button", { name: "Stop response" });
+        const stop = screen.getByRole("button", { name: "Detener la respuesta" });
         expect(stop).toBeEnabled();
         fireEvent.click(stop);
         expect(onCancel).toHaveBeenCalledOnce();
@@ -216,16 +216,16 @@ describe("ChatInput canSend gating", () => {
         );
 
         expect(
-            screen.getByPlaceholderText("A response is still arriving\u2026"),
+            screen.getByPlaceholderText("Todavía está llegando una respuesta\u2026"),
         ).toBeDisabled();
         expect(
             screen.queryByPlaceholderText(
-                "Viewing only \u2014 sending needs edit access",
+                "Solo lectura: para enviar hace falta acceso de edición",
             ),
         ).toBeNull();
         // The turn is stoppable from here even though sending is closed.
         expect(
-            screen.getByRole("button", { name: "Stop response" }),
+            screen.getByRole("button", { name: "Detener la respuesta" }),
         ).toBeEnabled();
     });
 
@@ -241,7 +241,7 @@ describe("ChatInput canSend gating", () => {
         );
 
         expect(
-            screen.getByPlaceholderText("Loading this chat\u2026"),
+            screen.getByPlaceholderText("Cargando este chat\u2026"),
         ).toBeDisabled();
     });
 
@@ -258,7 +258,7 @@ describe("ChatInput canSend gating", () => {
 
         expect(
             screen.getByPlaceholderText(
-                "Viewing only \u2014 sending needs edit access",
+                "Solo lectura: para enviar hace falta acceso de edición",
             ),
         ).toBeDisabled();
     });
@@ -339,15 +339,15 @@ describe("ChatInput canSend gating", () => {
         // statement, not a loading state.
         renderInput(null);
 
-        const textarea = screen.getByPlaceholderText("Loading…");
+        const textarea = screen.getByPlaceholderText("Cargando…");
         expect(textarea).toBeDisabled();
         expect(
             screen.queryByPlaceholderText(
-                "Viewing only — sending needs edit access",
+                "Solo lectura: para enviar hace falta acceso de edición",
             ),
         ).toBeNull();
         expect(
-            screen.getByRole("button", { name: "Send message" }),
+            screen.getByRole("button", { name: "Enviar mensaje" }),
         ).toBeDisabled();
     });
 
@@ -370,10 +370,10 @@ describe("ChatInput canSend gating", () => {
         );
 
         expect(
-            screen.getByPlaceholderText("How can I help?"),
+            screen.getByPlaceholderText("¿En qué te ayudo?"),
         ).not.toBeDisabled();
         expect(
-            screen.getByRole("button", { name: "Add to message" }),
+            screen.getByRole("button", { name: "Agregar al mensaje" }),
         ).toBeInTheDocument();
     });
 
@@ -428,23 +428,23 @@ describe("ChatInput canSend gating", () => {
         act(() => ref.current?.addFiles([pdf("first.pdf")]));
         act(() => ref.current?.addFiles([pdf("second.pdf")]));
 
-        const first = await screen.findByTitle("first.pdf · Uploading");
-        const second = screen.getByTitle("second.pdf · Uploading");
+        const first = await screen.findByTitle("first.pdf · Subiendo");
+        const second = screen.getByTitle("second.pdf · Subiendo");
         // One row with the attachments, not a stack of rows.
         expect(first.parentElement).toBe(second.parentElement);
         expect(first.parentElement).toHaveClass("flex-wrap");
         // The + keeps its icon and stays usable, and the picker stays enabled.
-        const add = screen.getByRole("button", { name: "Add to message" });
+        const add = screen.getByRole("button", { name: "Agregar al mensaje" });
         expect(add).toBeEnabled();
         expect(add.querySelector(".animate-spin")).toBeNull();
-        expect(screen.getByLabelText("Upload Documents")).toBeEnabled();
+        expect(screen.getByLabelText("Subir documentos")).toBeEnabled();
 
         // The first batch finishing clears only its own pill.
         await act(async () => finish[0]());
-        expect(screen.queryByTitle("first.pdf · Uploading")).toBeNull();
-        expect(screen.getByTitle("second.pdf · Uploading")).toBeInTheDocument();
+        expect(screen.queryByTitle("first.pdf · Subiendo")).toBeNull();
+        expect(screen.getByTitle("second.pdf · Subiendo")).toBeInTheDocument();
         await act(async () => finish[1]());
-        expect(screen.queryByTitle("second.pdf · Uploading")).toBeNull();
+        expect(screen.queryByTitle("second.pdf · Subiendo")).toBeNull();
     });
 
     it("discards an upload that finishes after switching chats", async () => {

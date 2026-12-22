@@ -142,7 +142,7 @@ function press(element: HTMLElement) {
 }
 
 function openActions() {
-    press(screen.getByRole("button", { name: "Chat actions" }));
+    press(screen.getByRole("button", { name: "Acciones del chat" }));
 }
 
 describe("the workspace a chat opens", () => {
@@ -221,9 +221,9 @@ describe("AssistantChatColumn header", () => {
         render(<Column newChat onLoadChat={onLoadChat} />);
 
         expect(
-            screen.queryByRole("button", { name: "New chat" }),
+            screen.queryByRole("button", { name: "Nuevo chat" }),
         ).not.toBeInTheDocument();
-        press(screen.getByRole("button", { name: "Chat history" }));
+        press(screen.getByRole("button", { name: "Historial de chats" }));
         fireEvent.click(screen.getByRole("menuitem", { name: /Lease review/ }));
 
         expect(onLoadChat).toHaveBeenCalledWith("chat-2");
@@ -234,7 +234,7 @@ describe("AssistantChatColumn header", () => {
         openActions();
 
         expect(
-            screen.queryByRole("menuitem", { name: "Load chat" }),
+            screen.queryByRole("menuitem", { name: "Cargar chat" }),
         ).not.toBeInTheDocument();
     });
 
@@ -242,10 +242,10 @@ describe("AssistantChatColumn header", () => {
         render(<Column />);
 
         expect(
-            screen.getByRole("button", { name: "New chat" }),
+            screen.getByRole("button", { name: "Nuevo chat" }),
         ).toBeInTheDocument();
         expect(
-            screen.queryByRole("button", { name: "Chat history" }),
+            screen.queryByRole("button", { name: "Historial de chats" }),
         ).not.toBeInTheDocument();
     });
 
@@ -253,7 +253,7 @@ describe("AssistantChatColumn header", () => {
         const onLoadChat = vi.fn();
         render(<Column onLoadChat={onLoadChat} />);
         openActions();
-        fireEvent.click(screen.getByRole("menuitem", { name: "Load chat" }));
+        fireEvent.click(screen.getByRole("menuitem", { name: "Cargar chat" }));
 
         fireEvent.click(
             await screen.findByRole("menuitem", { name: /Board minutes/ }),
@@ -266,7 +266,7 @@ describe("AssistantChatColumn header", () => {
 
     it("leaves the chat in the other pane out of the history", () => {
         render(<Column newChat hiddenChatId="chat-2" />);
-        press(screen.getByRole("button", { name: "Chat history" }));
+        press(screen.getByRole("button", { name: "Historial de chats" }));
 
         expect(
             screen.getByRole("menuitem", { name: /Board minutes/ }),
@@ -282,7 +282,7 @@ describe("AssistantChatColumn header", () => {
         const { unmount } = render(<Column onOpenSideChat={onOpenSideChat} />);
         openActions();
         fireEvent.click(
-            screen.getByRole("menuitem", { name: "Open side chat" }),
+            screen.getByRole("menuitem", { name: "Abrir chat lateral" }),
         );
         expect(onOpenSideChat).toHaveBeenCalled();
         unmount();
@@ -295,10 +295,10 @@ describe("AssistantChatColumn header", () => {
         else expect(column).not.toHaveClass("hidden");
         openActions();
         expect(
-            screen.queryByRole("menuitem", { name: "Open side chat" }),
+            screen.queryByRole("menuitem", { name: "Abrir chat lateral" }),
         ).not.toBeInTheDocument();
         fireEvent.click(
-            screen.getByRole("menuitem", { name: "Close side chat" }),
+            screen.getByRole("menuitem", { name: "Cerrar chat lateral" }),
         );
         expect(onCloseSideChat).toHaveBeenCalled();
     });

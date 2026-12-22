@@ -161,7 +161,7 @@ describe("ChatPanelHeader", () => {
                 const time = within(row).getByText(elapsed);
                 expect(time.tagName).toBe("TIME");
                 expect(time).toHaveAttribute("datetime");
-                expect(time).toHaveAccessibleName(/^Updated /);
+                expect(time).toHaveAccessibleName(/^Actualizado el /);
                 expect(within(row).getByText(title)).toHaveClass("truncate");
             }
             expect(
@@ -228,7 +228,7 @@ describe("ChatPanelHeader", () => {
 
         await user.click(screen.getByRole("button", { name: "Chat actions" }));
         await user.click(screen.getByRole("menuitem", { name: "Rename" }));
-        const input = screen.getByRole("textbox", { name: "Chat title" });
+        const input = screen.getByRole("textbox", { name: "Título del chat" });
         await waitFor(() => expect(input).toHaveFocus());
         expect(input).toHaveValue("Current draft");
         expect(input).toHaveClass("h-6");
@@ -249,7 +249,7 @@ describe("ChatPanelHeader", () => {
 
         expect(onSave).toHaveBeenCalledExactlyOnceWith("Updated advice");
         expect(
-            screen.queryByRole("textbox", { name: "Chat title" }),
+            screen.queryByRole("textbox", { name: "Título del chat" }),
         ).toBeNull();
         await user.click(
             screen.getByRole("button", { name: "Updated advice" }),
@@ -266,7 +266,7 @@ describe("ChatPanelHeader", () => {
 
         await user.click(screen.getByRole("button", { name: "Chat actions" }));
         await user.click(screen.getByRole("menuitem", { name: "Rename" }));
-        const input = screen.getByRole("textbox", { name: "Chat title" });
+        const input = screen.getByRole("textbox", { name: "Título del chat" });
         await user.clear(input);
         await user.type(input, "Discard this");
         await user.keyboard("{Escape}");
@@ -274,7 +274,7 @@ describe("ChatPanelHeader", () => {
 
         expect(onSave).not.toHaveBeenCalled();
         expect(
-            screen.queryByRole("textbox", { name: "Chat title" }),
+            screen.queryByRole("textbox", { name: "Título del chat" }),
         ).toBeNull();
     });
 
@@ -285,10 +285,10 @@ describe("ChatPanelHeader", () => {
 
         await user.click(screen.getByRole("button", { name: "Chat actions" }));
         await user.click(screen.getByRole("menuitem", { name: "Rename" }));
-        const input = screen.getByRole("textbox", { name: "Chat title" });
+        const input = screen.getByRole("textbox", { name: "Título del chat" });
         await user.clear(input);
         await user.type(input, "  Updated advice  ");
-        await user.click(screen.getByRole("button", { name: "New chat" }));
+        await user.click(screen.getByRole("button", { name: "Nuevo chat" }));
 
         expect(onSave).toHaveBeenCalledExactlyOnceWith("Updated advice");
         expect(
@@ -303,7 +303,7 @@ describe("ChatPanelHeader", () => {
 
         await user.click(screen.getByRole("button", { name: "Chat actions" }));
         await user.click(screen.getByRole("menuitem", { name: "Rename" }));
-        const input = screen.getByRole("textbox", { name: "Chat title" });
+        const input = screen.getByRole("textbox", { name: "Título del chat" });
         fireEvent.keyDown(input, { key: "Enter", isComposing: true });
 
         expect(onSave).not.toHaveBeenCalled();
@@ -329,10 +329,10 @@ describe("ChatPanelHeader", () => {
             "pointer-events-none",
             "pr-3",
         );
-        expect(screen.getByRole("button", { name: "New Chat" })).toBeVisible();
-        expect(screen.queryByRole("button", { name: "New chat" })).toBeNull();
+        expect(screen.getByRole("button", { name: "Chat nuevo" })).toBeVisible();
+        expect(screen.queryByRole("button", { name: "Nuevo chat" })).toBeNull();
         expect(
-            screen.getByRole("button", { name: "New Chat" }).parentElement,
+            screen.getByRole("button", { name: "Chat nuevo" }).parentElement,
         ).toHaveClass(
             "liquid-glass-subtle",
             "backdrop-blur-xl",
@@ -358,7 +358,7 @@ describe("ChatPanelHeader", () => {
         );
 
         expect(
-            screen.getByRole("button", { name: "New chat" }).parentElement,
+            screen.getByRole("button", { name: "Nuevo chat" }).parentElement,
         ).toBe(screen.getByRole("button", { name: "Actions" }).parentElement);
 
         await user.click(screen.getByRole("button", { name: "Current draft" }));
@@ -475,7 +475,7 @@ describe("ChatPanelHeader", () => {
         });
         expect(
             within(loadingRow).getByRole("status", {
-                name: "Loading chat response loading",
+                name: "Cargando la respuesta de Loading chat",
             }),
         ).toBeVisible();
         expect(loadingRow.querySelector("time")).not.toBeNull();

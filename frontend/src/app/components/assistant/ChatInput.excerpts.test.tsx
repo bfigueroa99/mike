@@ -80,7 +80,7 @@ describe("ChatInput excerpts", () => {
         expect(screen.queryByText("Notice is 30 days.")).toBeNull();
         // A bare excerpt asks nothing yet.
         expect(
-            screen.getByRole("button", { name: "Send message" }),
+            screen.getByRole("button", { name: "Enviar mensaje" }),
         ).toBeDisabled();
 
         await user.type(screen.getByRole("combobox"), "Is that standard?");
@@ -105,7 +105,7 @@ describe("ChatInput excerpts", () => {
         );
         expect(screen.getByText("Annotated Excerpt")).toBeInTheDocument();
 
-        await user.click(screen.getByRole("button", { name: "Send message" }));
+        await user.click(screen.getByRole("button", { name: "Enviar mensaje" }));
 
         await waitFor(() =>
             expect(onSubmit).toHaveBeenCalledWith(

@@ -176,9 +176,9 @@ describe("TRSidePanel", () => {
         // is gone, so there is nothing to step to.
         const inBubble = (name: string) => screen.getByLabelText(name);
         expect(screen.getByLabelText("Citation 1")).toBeInTheDocument();
-        expect(inBubble("Previous citation")).toBeDisabled();
-        expect(inBubble("Next citation")).toBeDisabled();
-        fireEvent.click(inBubble("Clear highlight"));
+        expect(inBubble("Cita anterior")).toBeDisabled();
+        expect(inBubble("Cita siguiente")).toBeDisabled();
+        fireEvent.click(inBubble("Quitar resaltado"));
         expect(screen.getByTestId("pdf")).not.toHaveAttribute("data-quote");
         expect(screen.queryByLabelText("Citation 1")).toBeNull();
 
@@ -331,11 +331,11 @@ it("steps through the cell's citations, its summary's then its reasoning's", () 
 
     fireEvent.click(screen.getByTitle('Page 1: "First"'));
     expect(shown()).toEqual(["PDF doc-1", "First", "Citation 1"]);
-    press("Next citation");
+    press("Cita siguiente");
     expect(shown()).toEqual(["PDF doc-2", "Second", "Citation 2"]);
-    press("Next citation");
+    press("Cita siguiente");
     expect(shown()).toEqual(["PDF doc-1", "Third", "Citation 3"]);
-    expect(screen.getByLabelText("Next citation")).toBeDisabled();
-    press("Previous citation");
+    expect(screen.getByLabelText("Cita siguiente")).toBeDisabled();
+    press("Cita anterior");
     expect(shown()).toEqual(["PDF doc-2", "Second", "Citation 2"]);
 });
