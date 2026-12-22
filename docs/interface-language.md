@@ -3,7 +3,7 @@
 This fork is translating Mike's interface into Spanish (Chile). The work is
 split into steps, `UI-ES-A` to `UI-ES-L` in
 [`docs/loop/BACKLOG.md`](loop/BACKLOG.md), which together cover every screen of
-the web app and the Word add-in. This note is the contract those steps follow:
+the web app, the Word add-in and the desktop shell. This note is the contract those steps follow:
 the mechanism, how the translation lives alongside upstream, what stays in
 English, and the rule every step meets. Until a step lands, its screens stay in
 English.
@@ -15,9 +15,13 @@ left out: each needs a provider or a compiler plugin in both the Next.js app
 and the add-in's webpack build, and `AGENTS.md` asks for no new UI dependency
 when a small shared helper can do the job.
 
-- **One helper, in `@mike/client`.** `packages/client/src/i18n/` exports
-  `t(source, values?)`. Both the web app and the Word add-in import it from
-  `@mike/client`, so a string shared by both is translated once.
+- **One translator, in `@mike/client`; each app sets its language.**
+  `packages/client/src/i18n/` exports `createTranslator(language)` and the
+  catalog. It stays framework-free and never reads `process.env`: each
+  application builds its own `t` once, in its own module (the web app in
+  `frontend/src/app/lib/i18n.ts`, the add-in in `word-addin/src/shared/`),
+  and screens import `t` from there. A string shared by both apps is still
+  translated once, in the shared catalog.
 - **The key is the English text.** Code keeps the English sentence it has
   today and wraps it: `"Upload files"` becomes `t("Upload files")`. The Spanish
   lives in a catalog, `packages/client/src/i18n/es.ts`, a plain object from
@@ -25,10 +29,19 @@ when a small shared helper can do the job.
 - **Placeholders and plurals.** Values go in braces: `t("Shared with
   {name}", { name })`. A plural passes `count` and both English forms:
   `t.plural(count, { one: "{count} file", other: "{count} files" })`, chosen
-  with `Intl.PluralRules`; the catalog entry is keyed by the `other` form.
-- **The language is per deployment.** `NEXT_PUBLIC_UI_LANGUAGE` (web) and
-  `REACT_APP_UI_LANGUAGE` (add-in) are read at build time, so server and client
-  components agree with no context provider. This fork defaults to `es`; `en`
+  with `Intl.PluralRules`; the catalog entry is keyed by the English `other`
+  form and holds the Spanish forms, `{ one: "{count} archivo", other:
+  "{count} archivos" }`.
+- **Only literals.** `t()` takes a string literal, never a variable: a list of
+  labels wraps each literal where it is defined (`label: t("Projects")`),
+  which works because the language is fixed for the whole build. The catalog
+  test fails on a call whose argument is not a literal.
+- **The language is per deployment.** The web app reads
+  `NEXT_PUBLIC_UI_LANGUAGE`, which Next.js inlines at build time, so server and
+  client components agree with no context provider. The add-in reads
+  `REACT_APP_UI_LANGUAGE`, which must be added to the `EnvironmentPlugin` list
+  in `word-addin/webpack.config.js` (only listed variables reach its bundle).
+  The Electron shell in `desktop/` takes it from its environment at start. This fork defaults to `es`; `en`
   returns the source text unchanged. A per-user switch is not part of this plan:
   it would need a user setting and a provider, and is a decision for the owner.
 - **A missing entry falls back to English.** `t()` never throws and never
@@ -49,21 +62,26 @@ The fork merges `open-legal-products/mike` `main` into `dev` (as in #3). The
 mechanism is chosen so that a merge keeps working and the conflicts it does
 cause are small and visible:
 
-- **English stays in the code**, so a wrapped string differs from upstream only
-  on its own line, and the Spanish sits in files upstream does not have
+- **English stays in the code**, so a wrapped string differs from upstream on
+  its own line plus one `import { t }` per file (and any line a formatter
+  rewraps), and the Spanish sits in files upstream does not have
   (`packages/client/src/i18n/`).
 - **When upstream changes a wrapped string**, the merge conflicts on that line.
   Keep upstream's line and wrap its new text again. The catalog test then fails
   twice: the new English text has no Spanish entry, and the old entry is
   unused. Translating the new text fixes both, so a changed sentence cannot
   silently fall back to English or leave a stale entry behind.
-- **A new upstream screen** arrives unwrapped and shows English until a later
-  step wraps it. Nothing breaks.
+- **A new upstream screen** arrives unwrapped. Before `UI-ES-L` it just shows
+  English. After it, the guard fails the gate on the merge pull request and
+  names each new English text, which that pull request wraps and translates:
+  the failure is the point, so English cannot slip in unnoticed.
 - **Tests follow what the person sees.** Unit and browser tests that find an
   element by its text are updated to the Spanish text in the same step that
   translates it. A test is never skipped, deleted or loosened for a
   translation. Where upstream changes one of those tests, the merge conflicts
-  on that line and is resolved the same way.
+  on that line and is resolved the same way. A new upstream test that looks
+  for English text fails, because the tests run in Spanish; the merge pull
+  request updates it to the Spanish text.
 - **Upstream sync goes in its own pull request**, never mixed with a
   translation step, so a reviewer can tell a conflict resolution from a new
   translation.
@@ -84,6 +102,9 @@ cause are small and visible:
   connector names, file formats and keyboard keys.
 - Content: the person's documents, chats, projects and templates, and the text
   of legal sources (already in Spanish when it is Chilean).
+- Stored values. A default the backend stores (such as the name "Untitled
+  document") stays as stored, because rule 2 below forbids changing stored
+  data; the interface translates it when it shows it.
 
 ## The rule every step meets
 
@@ -99,6 +120,6 @@ A step names the folders it covers, and it is done when:
    Spanish one, and still passes.
 4. The Playwright specs that cover those screens pass in Spanish, or the step
    says which ones could not run and why.
-5. Screenshots at desktop and narrow widths show the longer Spanish text
+5. Screenshots, checked by eye and named in the loop entry, at desktop and narrow widths show the longer Spanish text
    wrapping without clipping or overlap (`docs/design-system.md`, "Fit content
    before making a card compact"), and loading states match.
