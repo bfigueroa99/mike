@@ -55,3 +55,27 @@ y por qué: `docs/loop/LOOP.md` §7.
 - Canario: BCN: sin resultados; Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: CANARIO (reparar BCN). Antes de reclamar, `vecinas` y una búsqueda del cambio en las ramas que «PISA», no solo por el texto propio.
 - Dueño: LEYCHILE-VIVO — el canario de la nube vio hoy `Ley Chile: ok (3147)` en las cinco puertas, no el 401 por el que está frenada: el dueño decide si se destraba. UI-ES — sigue esperando alcance y enfoque.
+
+
+## Loop 5 · CANARIO · 2026-12-22 · fusionado (#15)
+- Qué: el canario de las fuentes chilenas informa como `error del servidor` lo que es un error del servidor:
+  - un 5xx;
+  - un 4xx cuando también falla la raíz del sitio, con el estado (`HTTP 404, también la raíz`);
+  - un 200 cuyo cuerpo es un error (`cuerpo de error`).
+
+  Ninguno de los tres frena la corrida, y el canario agrega una línea `aviso`. Un 4xx solo en la búsqueda es un endpoint que se movió (`cambió de forma`). El canario pide con `guardedFetch`, como los clientes. La lógica por fuente pasó a `backend/src/lib/chileLegal/canary.ts`, con pruebas. El loop acepta el resultado nuevo y solo lo anota. Cierra también CANARIO-GUARDADO.
+- Por qué: el turno dio CANARIO por `BCN: sin resultados`. Todo `datos.bcn.cl`, raíz incluida, responde la página 404 de nginx: el servidor está caído o retirado, no cambió de forma, y no hay código que repararle. Leerlo como «sin resultados» pedía una reparación imposible en cada turno. La regla del dueño para CANARIO-GUARDADO: un error del servidor no es «cambió de forma» ni «todo bien».
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 801c6d02d2) (475 s), con conteo backend 7072 → 7083. La línea base salió VERDE (539 s). La puerta anterior salió ROJA (diff-check: el fixture con CRLF) y se corrigió. Las pruebas de `shape.test.ts` y `canary.test.ts` cayeron primero (`chileErrorBody is not a function`, `Cannot find module '../canary'` y los resultados viejos). Hoy `src/lib/chileLegal/__tests__` da 151 pasan, y `tools/loop.test.mjs` da 62 pasan. Mutación dirigida: volver al `fetch` global y anular `errorBody` hace caer 2 de 6. En vivo, con `guardedFetch`: `BCN: error del servidor (HTTP 404, también la raíz)`; Ley Chile: ok (3147); TC: ok (5); TTA: ok (10); Ambientales: ok (10); `chile-legal-canary: aviso: error del servidor en BCN`; `ok (4 of 5 sources checked)`.
+- Rinde: borde — un servidor caído deja de leerse como «sin resultados» (falla que el loop perseguía sin poder arreglar) y un endpoint movido sigue pidiendo reparación.
+- Revisión: subagente (opus). Encontró varias cosas, todas arregladas, con prueba:
+  - Todo 4xx pasaba a ser «error del servidor», y entonces un endpoint movido no pedía reparación. Ahora cuenta como error del servidor solo si también falla la raíz.
+  - Un 200 con cuerpo de error y la lista vacía daba «sin resultados», y con resultados daba «ok».
+  - Faltaban fixtures, y nada probaba el script: su mutación (`fetch` global y `errorBody = false`) sobrevivía, y ahora cae.
+  - El resumen «ok» se leía como «todo bien»; ahora va precedido de la línea `aviso`.
+  - Un comentario viejo en `tools/loop.mjs`.
+
+  Quedó sin cambiar: una fuente caída para siempre solo se anota, nunca escala. Una página HTML de mantenimiento con 200 da «cambió de forma». En una POST (TTA, Ambientales), una redirección o una negativa de la guarda se lee «no responde».
+- Skills: test-driven-development, derecho-chileno, revision-adversaria, verification-before-completion.
+- PR: #15
+- Canario: BCN: error del servidor (HTTP 404, también la raíz); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: CANARIO-CRUCE. BCN: mientras `datos.bcn.cl` no responda, la búsqueda de normas del producto falla para quien la use. Si no vuelve, hace falta otra fuente para la búsqueda, y eso lo decide el dueño.
