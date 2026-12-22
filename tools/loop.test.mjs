@@ -768,7 +768,7 @@ describe('puerta, cierre y fusionada', () => {
     assert.equal(loop(a, ['reclamar', '2', 'A1']).codigo, SALIDA.OK);
     writeFileSync(join(a, 'src', 'app.txt'), 'dos\n');
     sh(a, 'git', ['commit', '-qam', 'cambio']);
-    const canario = { id: 'canario', interno: 'canario', cmd: ['node', '-e', "console.log('BCN: ok (10)\\nchile-legal-canary: ok (1 of 1 sources checked)')"] };
+    const canario = { id: 'canario', interno: 'canario', cmd: ['node', '-e', "console.log('BCN: ok (10)\\nLey Chile: bloqueada\\nchile-legal-canary: ok (1 of 2 sources checked)')"] };
     const r0 = loop(a, ['puerta'], { env: pasos(ok, canario) });
     assert.equal(r0.codigo, SALIDA.OK, r0.salida);
     const backlog = readFileSync(join(a, 'docs', 'loop', 'BACKLOG.md'), 'utf8').replace('- [ ] **A1** primera', '- [x] **A1** primera — #7');
@@ -781,8 +781,37 @@ describe('puerta, cierre y fusionada', () => {
     };
     let r = registrar('BCN: sin resultados');
     assert.equal(r.codigo, SALIDA.ROJO, r.salida);
-    assert.match(r.salida, /«Canario» dice «BCN: sin resultados» y la puerta sellada dijo «BCN: ok \(10\)»/);
-    r = registrar('BCN: ok (10)');
+    assert.match(r.salida, /«Canario» dice «BCN: sin resultados» y la puerta sellada dijo «BCN: ok \(10\); Ley Chile: bloqueada»/);
+    r = registrar('BCN: ok (10); Ley Chile: ok (3)');
+    assert.equal(r.codigo, SALIDA.ROJO, 'difiere la segunda fuente');
+    r = registrar('BCN: ok (10); Ley Chile: bloqueada');
+    assert.equal(r.codigo, SALIDA.OK, r.salida);
+  });
+
+  test('cierre: si el canario no corrió en la puerta, la entrada copia el de la línea base VERDE, fijado al sellar', () => {
+    const { a } = repo();
+    writeFileSync(join(a, 'docs', 'loop', 'BITACORA.md'), `# Bitácora\n\n${entrada(1, 'A2')}`);
+    sh(a, 'git', ['commit', '-qam', 'entrada 1']);
+    sh(a, 'git', ['push', '-q', 'origin', 'dev']);
+    const dice = (linea) => ({ id: 'canario', interno: 'canario', fuera: ['docs/loop/**'], cmd: ['node', '-e', `console.log(${JSON.stringify(`${linea}\nchile-legal-canary: ok (1 of 1 sources checked)`)})`] });
+    const roja = { id: 'roja', cmd: ['node', '-e', 'process.exit(1)'] };
+    // Una línea base que termina roja no deja su canario.
+    assert.equal(loop(a, ['puerta', '--linea-base'], { env: pasos(dice('BCN: no responde'), roja) }).codigo, SALIDA.ROJO);
+    assert.equal(existsSync(join(a, '.git', 'loop', 'canario-linea-base.json')), false);
+    assert.equal(loop(a, ['puerta', '--linea-base'], { env: pasos(dice('BCN: ok (10)')) }).codigo, SALIDA.OK);
+    assert.equal(loop(a, ['reclamar', '2', 'A1']).codigo, SALIDA.OK);
+    const backlog = readFileSync(join(a, 'docs', 'loop', 'BACKLOG.md'), 'utf8').replace('- [ ] **A1** primera', '- [x] **A1** primera — #7');
+    writeFileSync(join(a, 'docs', 'loop', 'BACKLOG.md'), backlog);
+    sh(a, 'git', ['commit', '-qam', 'solo el backlog']);
+    let r = loop(a, ['puerta'], { env: pasos(dice('BCN: sin resultados')) });
+    assert.equal(r.codigo, SALIDA.OK, r.salida);
+    assert.match(r.salida, /la entrada copia el de la línea base: - Canario: BCN: ok \(10\)/);
+    // Otra línea base VERDE después del sello no cambia lo que la entrada copia.
+    writeFileSync(join(a, '.git', 'loop', 'canario-linea-base.json'), JSON.stringify({ head: sh(a, 'git', ['rev-parse', 'origin/dev']).trim(), canario: 'BCN: cambió de forma' }));
+    writeFileSync(join(a, 'docs', 'loop', 'BITACORA.md'), `# Bitácora\n\n${entrada(1, 'A2')}\n${entrada(2, 'A1', { canario: 'BCN: ok (10)', dueno: 'A3 — espera al dueño' })}`);
+    sh(a, 'git', ['commit', '-qam', 'registro']);
+    sh(a, 'git', ['push', '-q', 'origin', 'loop/2']);
+    r = loop(a, ['cierre', '2']);
     assert.equal(r.codigo, SALIDA.OK, r.salida);
   });
 
