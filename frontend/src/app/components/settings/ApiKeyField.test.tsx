@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MikeApiError } from "@/app/lib/mikeApi";
@@ -79,6 +79,42 @@ describe("ApiKeyField", () => {
 
     expect(input.value.length).toBeGreaterThan(0);
     expect(input.readOnly).toBe(true);
+  });
+
+  it("shows the saved state for two seconds and leaves no timer behind when it unmounts", async () => {
+    vi.useFakeTimers();
+    try {
+      const { unmount } = render(
+        <ApiKeyField
+          label="Anthropic (Claude) API Key"
+          hasSavedKey={false}
+          onSave={vi.fn().mockResolvedValue(true)}
+          onRemove={vi.fn().mockResolvedValue(true)}
+        />,
+      );
+      const save = async () => {
+        fireEvent.change(screen.getByLabelText("Anthropic (Claude) API Key"), {
+          target: { value: "new-key" },
+        });
+        await act(async () => {
+          fireEvent.click(screen.getByRole("button", { name: "Save" }));
+        });
+      };
+
+      await save();
+      expect(screen.getByRole("button", { name: "Saved" })).toBeInTheDocument();
+      await act(() => vi.advanceTimersByTimeAsync(2000));
+      expect(screen.queryByRole("button", { name: "Saved" })).toBeNull();
+
+      await save();
+      expect(screen.getByRole("button", { name: "Saved" })).toBeInTheDocument();
+      unmount();
+      // A timer that outlives the field calls setState after the page is
+      // gone; under Vitest that is an unhandled error that fails the run.
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("shows a recovery toast when saving returns false", async () => {

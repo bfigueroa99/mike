@@ -2,27 +2,23 @@
 
 ## Quién lo dispara
 
-**Hoy, nadie.** El loop está armado pero no programado: crear, cambiar o borrar una tarea programada es del dueño,
-nunca del loop (`docs/loop/LOOP.md` §11). La primera iteración conviene correrla a mano, mirándola: `/iteracion` en
-Claude Code o `$iteracion` en Codex, en un checkout de `origin/dev`.
-
-Para programarlo, una de dos:
-
-- **Una tarea programada de Claude Code en la nube** que cree una sesión nueva en cada disparo, con
-  `bfigueroa99/mike` (escritura) y `bfigueroa99/skillsf99` (lectura) en la sesión, y el prompt de abajo.
-- **La rotación de la cuenta** (`bfigueroa99/turnos-loops`): sumar mike a sus proyectos. Esa rotación ya adjunta
-  skillsf99 y supermcp a cada turno.
+**La rotación de la cuenta** (`bfigueroa99/turnos-loops`): cada turno que le toca a mike abre una sesión nueva que
+sigue esta skill. Cuántos turnos le tocan lo decide el dueño con la prioridad de mike en la rotación; el loop no lo
+cambia (`docs/loop/LOOP.md` §11). El prompt de abajo es el de una tarea programada propia, si el dueño quiere una
+aparte; la rotación lee la skill directamente.
 
 ## Cadencia
 
-- **Más de 4 horas entre disparos.** Un reclamo vence a las 4 h sin movimiento (`RECLAMO_H` en `tools/loop.mjs`):
-  con disparos más seguidos, una corrida muerta bloquea la siguiente.
-- **Para empezar, uno al día**, fuera de las horas en que el dueño trabaja en el repo. La puerta sola tarda unos 10
-  minutos (medido el 2026-12-10). La iteración entera no está medida todavía: `node tools/loop.mjs salud` la mide
-  con los reclamos.
+- **Un reclamo vence a las 4 h sin movimiento** (`RECLAMO_H` en `tools/loop.mjs`). La rotación puede dar dos turnos a
+  mike con una hora de diferencia: un reclamo vivo de otra sesión no se retoma (es `viva-ajena`); si esa corrida
+  murió, a las 4 h pasa a muerta o a varada y el turno lo dice (`docs/loop/LOOP.md` §3).
+- **El reposo cuesta poco** porque se decide con la primera orden, antes del entorno. **El sondeo** con el backlog
+  vacío tiene su propia espera (`SONDEO_DIAS` y `SONDEO_MAX_DIAS` en `tools/loop.mjs`): el reposo dice cuándo es el
+  próximo.
 - **La alarma**: `salud` avisa cuando el último reclamo tiene tres veces la cadencia medida y al menos 12 horas. Solo
-  la ve quien la corre: la tarea programada que deja de disparar no avisa sola.
-- **Cambiar la cadencia** lo decide el dueño; META puede proponerlo en el «Siguiente» de su entrada, con la medición.
+  la ve quien la corre: la tarea que deja de disparar no avisa sola.
+- **Cambiar la cadencia** lo decide el dueño; META puede proponerlo en el «Siguiente» de su entrada, con la medición
+  (salud, y las corridas de la rotación).
 
 ## El arnés
 
