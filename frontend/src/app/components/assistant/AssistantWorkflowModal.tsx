@@ -37,7 +37,7 @@ export function AssistantWorkflowModal({
             onSelect={onSelect}
             workflowType="assistant"
             breadcrumbs={breadcrumbs}
-            primaryLabel="Use"
+            primaryLabel={t("Use")}
             initialWorkflowId={initialWorkflowId}
         />
     );

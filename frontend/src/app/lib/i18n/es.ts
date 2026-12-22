@@ -366,7 +366,7 @@ export const ES: Catalog = {
         "No se pudieron enviar estas respuestas. Inténtalo de nuevo.",
     "Sending inputs…": "Enviando respuestas…",
     "Inputs sent": "Respuestas enviadas",
-    Dismiss: "Descartar",
+    Dismiss: "Cerrar",
     "Mike wants to run this action. Approve it to run it now.":
         "Mike quiere ejecutar esta acción. Apruébala para que se ejecute ahora.",
     Approve: "Aprobar",
@@ -388,7 +388,12 @@ export const ES: Catalog = {
         "No tienes permiso para eliminar este archivo.",
     "This file could not be deleted. Please try again.":
         "No se pudo eliminar este archivo. Inténtalo de nuevo.",
-    "Open Documents": "Documentos abiertos",
+    "Open Documents": "Abrir documentos",
+    Use: "Usar",
+    "Ask for source documents before launching this workflow.":
+        "Pide los documentos de origen antes de iniciar este flujo de trabajo.",
+    "Show this action in the Assistant initial view.":
+        "Muestra esta acción en la vista inicial del asistente.",
     "Assistant documents": "Documentos del asistente",
     "Add workflow": "Agregar flujo de trabajo",
     "Loading document": "Cargando documento",
@@ -421,7 +426,7 @@ export const ES: Catalog = {
     Inactive: "Inactiva",
     Name: "Nombre",
     "Quick action name": "Nombre de la acción rápida",
-    "Workflow used": "Flujo de trabajo que usa",
+    "Workflow used": "Flujo de trabajo",
     "Select an assistant workflow": "Elige un flujo de trabajo del asistente",
     Prompt: "Instrucción",
     "Prompt placed in the Assistant composer": "Instrucción que se pone en la caja del asistente",

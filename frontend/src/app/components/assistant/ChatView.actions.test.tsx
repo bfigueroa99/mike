@@ -693,7 +693,7 @@ describe("ChatView side panel and quick actions menu", () => {
             await screen.findByRole("menuitem", { name: "Abrir panel lateral" }),
         );
         fireEvent.click(
-            await screen.findByRole("button", { name: "Documentos abiertos" }),
+            await screen.findByRole("button", { name: "Abrir documentos" }),
         );
         fireEvent.click(
             screen.getByRole("button", { name: "Pick Budget.xlsx" }),
@@ -702,7 +702,7 @@ describe("ChatView side panel and quick actions menu", () => {
         const viewer = await screen.findByTestId("spreadsheet-viewer");
         expect(viewer).toHaveAttribute("data-document-id", "excel-1");
         // The placeholder gives way; only the tab bar's + keeps the name.
-        expect(screen.queryByText("Documentos abiertos")).not.toBeInTheDocument();
+        expect(screen.queryByText("Abrir documentos")).not.toBeInTheDocument();
         expect(
             screen.queryByRole("button", { name: "Pick Budget.xlsx" }),
         ).not.toBeInTheDocument();
@@ -720,7 +720,7 @@ describe("ChatView side panel and quick actions menu", () => {
         );
 
         expect(
-            await screen.findByRole("button", { name: "Documentos abiertos" }),
+            await screen.findByRole("button", { name: "Abrir documentos" }),
         ).toBeInTheDocument();
         expect(
             screen.queryByTestId("spreadsheet-viewer"),
@@ -741,7 +741,7 @@ describe("ChatView side panel and quick actions menu", () => {
             screen.queryByRole("button", { name: "Pick Budget.xlsx" }),
         ).not.toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole("button", { name: "Open Documents" }));
+        fireEvent.click(screen.getByRole("button", { name: "Abrir documentos" }));
         expect(
             screen.getByRole("button", { name: "Pick Budget.xlsx" }),
         ).toBeInTheDocument();

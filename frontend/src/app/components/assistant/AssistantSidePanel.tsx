@@ -366,7 +366,7 @@ export function AssistantSidePanel({
                 onClose={(id) => viewers.requestClose([id], () => onCloseTab(id))}
                 onClosePanel={() => viewers.requestClose(tabs.map((tab) => tab.id), onCloseAll)}
                 onAdd={onOpenDocuments}
-                addLabel="Open Documents"
+                addLabel={t("Open Documents")}
                 onReorder={onReorderTabs}
                 tabs={tabs.map((tab) => {
                     const { external, legalIcon } = documentCapabilities(tab.document);

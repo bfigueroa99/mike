@@ -236,7 +236,7 @@ describe("AskInputPopup", () => {
         expect(screen.getByText("Please review.")).toBeInTheDocument();
         // An approval has no Skip: rejecting is the way to decline.
         expect(
-            screen.queryByRole("button", { name: "Skip" }),
+            screen.queryByRole("button", { name: "Omitir" }),
         ).not.toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", { name: "Aprobar" }));

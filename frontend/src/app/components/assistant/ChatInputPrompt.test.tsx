@@ -212,7 +212,7 @@ it("closes once the answer is accepted, without waiting for it to finish streami
     fireEvent.change(screen.getByRole("textbox", { name: "What is the client name?" }), { target: { value: "Acme" } });
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() => expect(screen.getByText("Regular composer")).toBeVisible());
-    expect(screen.queryByText("Sending inputs…")).toBeNull();
+    expect(screen.queryByText("Enviando respuestas…")).toBeNull();
 });
 
 it("does not restore a failed prompt into a different chat", async () => {

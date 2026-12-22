@@ -381,14 +381,14 @@ function QuickActionForm({
       </div>
       <ToggleRow
         label={t("Request document upload")}
-        caption="Ask for source documents before launching this workflow."
+        caption={t("Ask for source documents before launching this workflow.")}
         checked={documentUpload}
         onChange={onDocumentUploadChange}
       />
       {enabled !== undefined && onEnabledChange && (
         <ToggleRow
           label={t("Active")}
-          caption="Show this action in the Assistant initial view."
+          caption={t("Show this action in the Assistant initial view.")}
           checked={enabled}
           onChange={onEnabledChange}
         />
