@@ -7,11 +7,15 @@
 // seen before users meet it as silently missing results.
 //
 // Prints one line per source with only its outcome: ok, bloqueada (the source
-// refused this network), cambió de forma, sin resultados or no responde; for a
-// change of shape, the names of the missing fields. Never queries or texts.
-// Exits 1 when any source changed shape or found nothing; a blocked or silent
-// source is reported but does not fail the run (Ley Chile only answers from
-// Chile).
+// refused this network), error del servidor (an HTTP error status, or a 200
+// whose body is an error object), cambió de forma, sin resultados or no
+// responde; for a change of shape, the names of the missing fields, and for a
+// server error, its HTTP status. Never queries or texts. Exits 1 when any
+// source changed shape or found nothing; a blocked, failing or silent source
+// is reported but does not fail the run (Ley Chile only answers from Chile).
+//
+// Requests go through the same guarded fetch as the backend's clients
+// (guardedFetch: the SSRF address check, no redirects to private ranges).
 //
 // Needs the backend built first: npm ci && npm run build in backend/.
 //
@@ -72,7 +76,7 @@ const CHECKS = [
 function recordingFetch() {
   const seen = { status: null, body: null };
   const fetcher = async (url, init) => {
-    const response = await fetch(url, init);
+    const response = await chile.guardedChileFetch(url, init);
     if (seen.status === null) {
       seen.status = response.status;
       seen.body = response.ok ? await response.clone().text() : null;
@@ -105,13 +109,23 @@ for (const check of CHECKS) {
   }
   const payload = parsed(check, seen.body);
   const missing = !error && payload !== undefined ? chile.missingChileSourceFields(check.kind, payload) : [];
-  const outcome = chile.chileCanaryOutcome({ status: seen.status, error, missing, results });
-  const detail = outcome === "ok" ? ` (${results})` : missing.length > 0 ? ` (falta ${missing.join(", ")})` : "";
+  const errorBody = !check.text && chile.chileErrorBody(payload);
+  const outcome = chile.chileCanaryOutcome({ status: seen.status, error, missing, results, errorBody });
+  const detail =
+    outcome === "ok"
+      ? ` (${results})`
+      : outcome === "error del servidor"
+        ? seen.status >= 400
+          ? ` (HTTP ${seen.status})`
+          : " (cuerpo de error)"
+        : missing.length > 0
+          ? ` (falta ${missing.join(", ")})`
+          : "";
   console.log(`${check.source}: ${outcome}${detail}`);
   if (chile.chileCanaryFails(outcome)) failed = true;
-  if (outcome !== "bloqueada" && outcome !== "no responde") checked += 1;
+  if (outcome !== "bloqueada" && outcome !== "no responde" && outcome !== "error del servidor") checked += 1;
 }
 
-// A run where every source was blocked or silent checked nothing: say so.
+// A run where every source was blocked, failing or silent checked nothing: say so.
 console.log(`chile-legal-canary: ${failed ? "FAILED" : "ok"} (${checked} of ${CHECKS.length} sources checked)`);
 process.exit(failed ? 1 : 0);

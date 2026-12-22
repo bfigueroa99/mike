@@ -6,6 +6,7 @@ import {
   CHILE_SOURCE_SHAPES,
   chileCanaryFails,
   chileCanaryOutcome,
+  chileErrorBody,
   missingChileSourceFields,
   type ChileShapeKind,
 } from "../shape";
@@ -178,16 +179,45 @@ describe("chileCanaryOutcome", () => {
 
   it("calls an empty answer no results", () => {
     expect(chileCanaryOutcome({ status: 200, error: null, missing: [], results: 0 })).toBe("sin resultados");
-    expect(chileCanaryOutcome({ status: 404, error: error("not_found"), missing: [], results: 0 })).toBe("sin resultados");
+  });
+
+  // A search endpoint that answers 404 is gone or down, not empty: on 2026-12-22 every
+  // path of datos.bcn.cl, its root included, answered nginx's 404 page, and the canary
+  // called it "sin resultados", a repair the loop could never make.
+  it("calls an HTTP error from the server a server error, not no results or a change of shape", () => {
+    expect(chileCanaryOutcome({ status: 404, error: error("not_found"), missing: [], results: 0 })).toBe("error del servidor");
+    expect(chileCanaryOutcome({ status: 500, error: error("unavailable"), missing: [], results: 0 })).toBe("error del servidor");
+    expect(chileCanaryOutcome({ status: 503, error: error("unavailable"), missing: [], results: 0 })).toBe("error del servidor");
+  });
+
+  it("calls a 200 whose body is an error a server error, not a change of shape", () => {
+    expect(chileCanaryOutcome({ status: 200, error: null, missing: ["data[].RIT"], results: 0, errorBody: true })).toBe("error del servidor");
+    expect(chileCanaryOutcome({ status: 200, error: error("bad_response"), missing: [], results: 0, errorBody: true })).toBe("error del servidor");
   });
 
   it("calls a source that cannot be reached not answering", () => {
     expect(chileCanaryOutcome({ status: null, error: error("unavailable"), missing: [], results: 0 })).toBe("no responde");
     expect(chileCanaryOutcome({ status: null, error: error("timeout"), missing: [], results: 0 })).toBe("no responde");
-    expect(chileCanaryOutcome({ status: 503, error: error("unavailable"), missing: [], results: 0 })).toBe("no responde");
   });
 
   it("fails the canary only on a change of shape or no results", () => {
-    expect(["ok", "bloqueada", "no responde", "cambió de forma", "sin resultados"].map((outcome) => chileCanaryFails(outcome))).toEqual([false, false, false, true, true]);
+    expect(["ok", "bloqueada", "no responde", "error del servidor", "cambió de forma", "sin resultados"].map((outcome) => chileCanaryFails(outcome))).toEqual([false, false, false, false, true, true]);
+  });
+});
+
+describe("chileErrorBody", () => {
+  it("sees an error object a server sends with a 200", () => {
+    expect(chileErrorBody({ error: "Internal Server Error" })).toBe(true);
+    expect(chileErrorBody({ error: { code: 500, message: "boom" } })).toBe(true);
+    expect(chileErrorBody({ errors: [{ message: "boom" }] })).toBe(true);
+  });
+
+  it("does not see one in a real answer or an empty error list", () => {
+    expect(chileErrorBody(json("tta-search.json"))).toBe(false);
+    expect(chileErrorBody(json("bcn-search.json"))).toBe(false);
+    expect(chileErrorBody({ errors: [], data: [] })).toBe(false);
+    expect(chileErrorBody({ error: null, data: [] })).toBe(false);
+    expect(chileErrorBody([{ error: "x" }])).toBe(false);
+    expect(chileErrorBody("<html>")).toBe(false);
   });
 });

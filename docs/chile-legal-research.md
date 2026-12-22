@@ -189,11 +189,18 @@ node scripts/chile-legal-canary.mjs
 
 It prints one line per source with only its outcome, never queries or texts:
 `ok` (with the result count), `bloqueada` (the source refused this network,
-HTTP 401, 403 or 429), `cambió de forma` (with the missing fields),
-`sin resultados` or `no responde`. It exits 1 when a source changed shape or
-found nothing. A blocked or silent source does not fail the run: Ley Chile
-refuses connections from outside Chile, so from most networks it reads
-`bloqueada`. The last line says how many sources were actually checked.
+HTTP 401, 403 or 429), `error del servidor` (any other HTTP error status, with
+the status, or a 200 whose body is an error object, `{"error": …}` or a
+non-empty `{"errors": […]}`), `cambió de forma` (with the missing fields),
+`sin resultados` or `no responde` (the source could not be reached, or timed
+out). It exits 1 when a source changed shape or found nothing. A blocked,
+failing or silent source does not fail the run: none of them is something a
+change on this side can repair. Ley Chile has refused connections from outside
+Chile, so from many networks it reads `bloqueada`. On 2026-12-22 every path of
+`datos.bcn.cl` answered nginx's 404 page, and the canary read it as
+`sin resultados` before `error del servidor` existed. The last line says how
+many sources were actually checked; a server error does not count as checked.
+Requests go through `guardedFetch`, like the backend's own clients.
 
 ## Database
 

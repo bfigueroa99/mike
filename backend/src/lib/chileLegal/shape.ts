@@ -194,7 +194,25 @@ export function missingChileSourceFields(kind: ChileShapeKind, payload: unknown)
   return kind === "leychile-norm" ? missingNormFields(payload) : missingJsonFields(kind, payload);
 }
 
-export type ChileCanaryOutcome = "ok" | "bloqueada" | "cambió de forma" | "sin resultados" | "no responde";
+export type ChileCanaryOutcome =
+  | "ok"
+  | "bloqueada"
+  | "error del servidor"
+  | "cambió de forma"
+  | "sin resultados"
+  | "no responde";
+
+/**
+ * Whether a parsed answer is the error object a server sends with a 200 (`{"error": …}` or a
+ * non-empty `{"errors": […]}`) rather than data: read for its fields, it would look like a
+ * change of shape.
+ */
+export function chileErrorBody(payload: unknown): boolean {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
+  const body = payload as Record<string, unknown>;
+  if (body.error !== undefined && body.error !== null && body.error !== false && body.error !== "") return true;
+  return Array.isArray(body.errors) && body.errors.length > 0;
+}
 
 /** One source's canary result, from the HTTP status, the client's error, the missing fields and the result count. */
 export function chileCanaryOutcome(args: {
@@ -202,8 +220,13 @@ export function chileCanaryOutcome(args: {
   error: unknown;
   missing: readonly string[];
   results: number;
+  /** The 200 answer was an error object (chileErrorBody), not data. */
+  errorBody?: boolean;
 }): ChileCanaryOutcome {
   if (args.status === 401 || args.status === 403 || args.status === 429) return "bloqueada";
+  // The server answered, with an error: neither an empty result nor a new shape.
+  if (args.status !== null && args.status >= 400) return "error del servidor";
+  if (args.errorBody && (args.error || args.missing.length > 0)) return "error del servidor";
   if (args.error) {
     if (!(args.error instanceof ChileLegalSourceError)) return "cambió de forma";
     switch (args.error.failure) {
