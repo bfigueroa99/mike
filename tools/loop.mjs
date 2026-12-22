@@ -548,9 +548,11 @@ function cmdReclamar(args) {
   const valido =
     ['ROJO', 'META'].includes(id) || /^I\d+$/.test(id) ||
     (/^R\d+$/.test(id) && e.reclamos.some((c) => c.n === Number(id.slice(1)) && c.estado === 'varada')) ||
+    // CANARIO lo da `turno` cuando el último canario vio una fuente rota: sin esta línea, se daba y no se podía tomar.
+    (id === 'CANARIO' && fuentesRotas(e.entradas).length > 0) ||
     e.items.some((i) => i.id === id && !i.hecha && !i.frenada);
   if (!valido) {
-    throw new LoopError(`reclamar: ${id} no es una tarea abierta y sin frenar de ${BACKLOG} en origin/${INTEGRACION}, ni I<k>, R<m> de una varada, ROJO o META`, SALIDA.USO);
+    throw new LoopError(`reclamar: ${id} no es una tarea abierta y sin frenar de ${BACKLOG} en origin/${INTEGRACION}, ni I<k>, R<m> de una varada, ROJO, META o CANARIO con una fuente rota en el último canario`, SALIDA.USO);
   }
   if (resolver(`refs/remotes/origin/${rama}`)) {
     console.log(`reclamar: ${rama} ya existe en origin; pide el turno de nuevo`);
