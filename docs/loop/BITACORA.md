@@ -135,3 +135,23 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #18
 - Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: el backlog vuelve a tener UI-ES y LEYCHILE-VIVO abiertas. LEYCHILE-VIVO, con el fixture traído por el camino del backend (`fetchChileanNormText`), no con `curl` a secas: sin User-Agent, Ley Chile responde 401.
+
+
+## Loop 9 · UI-ES · 2026-12-22 · fusionado (#19)
+- Qué: el plan de la interfaz en español. `docs/interface-language.md` dice el mecanismo: un traductor sin dependencias nuevas en `@mike/client`, con el texto en inglés como clave, un catálogo `es.ts`, el idioma por despliegue (`es` por omisión) y una prueba del catálogo. También dice cómo convive con los merges del upstream, qué queda en inglés y la regla común de cada paso. UI-ES se partió en UI-ES-A a UI-ES-L, del marco de la app y el asistente (lo que más se ve) a una guarda final contra texto sin traducir, y cubren web, complemento de Word y app de escritorio.
+- Por qué: la tarea UI-ES, destrabada por el dueño (#13, 2026-12-22: toda la interfaz). Se reclamó a mano porque `turno` daba LEYCHILE-VIVO (la destrabó el sondeo del loop 8), y esta corrida tenía el encargo de no tomarla.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 47c8a48be7) (662 s), con conteo backend 7083 → 7083 y frontend 5171 → 5171; antes de la revisión había salido VERDE (726 s) sobre la primera versión. La primera línea base salió ROJA (frontend-tests: 2 de `ChatHistoryContext.workspace.test.tsx`, un `findByText` que vence a los 1000 ms). Ese archivo solo dio 25 de 25 tres veces, y la segunda línea base salió VERDE (578 s): es intermitente bajo carga, no un `dev` roto. `node tools/loop.mjs check` → en orden. No aplica: e2e y capturas, porque no cambia nada de la interfaz; prueba que falla y mutación, porque solo cambian docs.
+- Rinde: evidencia — la tarea más grande del backlog queda partida en doce pasos tomables, con un mecanismo decidido antes de tocar código.
+- Revisión: subagente (opus). Encontró, y se arregló:
+  - `desktop/` sin paso: ahora va en UI-ES-K.
+  - `providers.tsx`, `site-logo.tsx` y `shared/views` sin paso que los nombrara: ahora los nombran A y C.
+  - Textos del backend (exportaciones, «Untitled document») sin cubrir: ahora van en J, y lo guardado no se cambia.
+  - Un `t()` que leyera `process.env` dentro de `@mike/client` rompía el complemento: ahora cada app arma su `t`, y el complemento suma su variable a `EnvironmentPlugin`.
+  - La nota prometía de más sobre el upstream (el `import`, las pruebas nuevas en inglés, la guarda de L).
+  - Faltaba decir la forma de los plurales y que `t()` solo recibe literales.
+
+  Quedó sin cambiar: ninguna máquina detecta que se borre un paso o la nota (`check` sigue en orden), y las capturas son una comprobación a ojo.
+- Skills: revision-adversaria, verification-before-completion.
+- PR: #19
+- Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: UI-ES-A, tomada a mano mientras LEYCHILE-VIVO esté primera. Propuesta: alargar o quitar el plazo de 1000 ms de `ChatHistoryContext.workspace.test.tsx`, que hizo roja una línea base.
