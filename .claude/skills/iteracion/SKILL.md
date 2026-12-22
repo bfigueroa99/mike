@@ -24,18 +24,28 @@ bitácora.
 
 ## 0. Arranque
 
-Desde la raíz del checkout:
+Desde la raíz del checkout, primero el turno (solo git, sin dependencias):
 
 ```sh
 git fetch -q origin dev
 git checkout -q --detach origin/dev
+node tools/loop.mjs turno
+```
+
+- **`turno: reposo (…)`**: la iteración termina aquí. Ni entorno, ni `check`, ni reclamo, ni rama, ni PR, ni entrada:
+  el resumen final es esa línea. Lo que sigue del arranque cuesta minutos (`npm ci` de dos paquetes, el clon
+  completo) y un reposo no lo paga (`check` exige que esta sea la primera orden de la skill).
+- Si la sesión arrancó en otra rama (suele ser `main`), esta skill se lee otra vez desde este checkout: la de
+  `origin/dev` es la que manda.
+
+Con trabajo, el resto del arranque:
+
+```sh
 node tools/loop.mjs entorno --instalar
 node tools/loop.mjs check
 node tools/loop.mjs contexto
 ```
 
-- Si la sesión arrancó en otra rama (suele ser `main`), esta skill se lee otra vez desde este checkout: la de
-  `origin/dev` es la que manda.
 - `entorno` INCOMPLETO dice qué falta. Sin dependencias no hay puerta, y sin puerta no se fusiona: si `npm ci` falla,
   se reintenta una vez y, si sigue, se anota y se cierra con el resumen.
 - `check` ROJO: arreglar lo que dice es la iteración, con id `META`.
@@ -47,6 +57,8 @@ node tools/loop.mjs contexto
 
 ## 1. Turno
 
+Con el entorno listo se pide otra vez, porque entre el primero y este pasaron minutos y otra sesión pudo reclamar:
+
 ```sh
 node tools/loop.mjs turno
 ```
@@ -57,9 +69,9 @@ Imprime `turno: N ID «título» (motivo)` o `turno: reposo (motivo)`. Antes imp
 - **Issue.** Si `contexto` lista un issue tomable, `node tools/loop.mjs turno --issue K`. Si pide algo que
   `docs/loop/LOOP.md` §11 prohíbe, no se hace: se comenta por qué (con `<!-- loop -->`), se le pone
   `loop:necesita-humano` y se pide el turno sin `--issue`. Hoy los issues están desactivados en el fork.
-- **Reposo.** No hay nada que valga: la iteración termina ahí, sin rama, sin PR y sin entrada, con una línea que diga
-  qué la despertaría.
-- **META.** Va a §6 de esta skill, no al backlog.
+- **Reposo.** No hay nada que valga: la iteración termina ahí, sin rama, sin PR y sin entrada, con la línea del
+  turno, que dice cuándo es el próximo sondeo y qué la despertaría. Lo frenado ya avisado no se repite.
+- **META y SONDEO.** Van a §6 de esta skill, no al backlog.
 - **CANARIO.** El último canario vio una fuente chilena rota (`docs/loop/LOOP.md` §4): la iteración la repara (el
   cliente y su comprobación de forma en `backend/src/lib/chileLegal/`, con un fixture nuevo de la respuesta real), con
   `skills/derecho-chileno`.
@@ -146,12 +158,36 @@ mientras corre. Antes de lanzar la puerta del cambio (paso 5), espera su final:
    Elige él una mutación más y la aplica en su worktree. Lo que encuentre y sea real se arregla antes de seguir, con
    la puerta otra vez. Sin la herramienta de subagentes, `Revisión: propia`.
 
-## 6. META
+## 6. META y SONDEO
 
-Cuando el turno dice `META`: `node tools/loop.mjs salud`, la cola de la bitácora y `docs/loop/LECCIONES.md`. Cambia
-**una** cosa de la maquinaria (`tools/loop.mjs`, esta skill, el protocolo) con una prueba en `tools/loop.test.mjs` que
-falla sin el cambio, y nunca relaja una puerta. El commit lleva `Frontera: <motivo>`. Anótalo en «Cambios del
-protocolo» de `docs/loop/LECCIONES.md`. Las copias comunes (`tools/VENDORIZADAS.md`) no se editan aquí.
+**META.** Cuando el turno dice `META`: `node tools/loop.mjs salud`, la cola de la bitácora y
+`docs/loop/LECCIONES.md`. Cambia **una** cosa de la maquinaria (`tools/loop.mjs`, esta skill, el protocolo) con una
+prueba en `tools/loop.test.mjs` que falla sin el cambio, y nunca relaja una puerta. El commit lleva
+`Frontera: <motivo>`. Anótalo en «Cambios del protocolo» de `docs/loop/LECCIONES.md`. Las copias comunes
+(`tools/VENDORIZADAS.md`) no se editan aquí.
+
+**SONDEO.** El backlog no tiene tarea abierta y toca mirar si algo cambió (`docs/loop/LOOP.md` §2). Se reclama, se
+registra y se publica como una tarea; el diff solo toca `docs/loop/`, así que la puerta del cambio es corta. Lo que
+mira, cada cosa con su orden y su salida en «Verificación»:
+
+1. **La puerta de `dev`**: la línea base de §3. Roja, la iteración pasa a ser `ROJO`, como siempre.
+2. **Las fuentes de la directiva**: el paso `canario` de esa misma línea base (el diff del sondeo no lo corre) da la
+   línea de cada fuente, que va en `- Canario:`. Una fuente que `cambió de forma` o vino `sin resultados` no se
+   siembra como tarea: con esa línea en la entrada, el turno siguiente toma `CANARIO` solo (§1).
+3. **Lo frenado que espera algo de afuera** que la sesión puede comprobar (una versión publicada, un host que el proxy
+   negaba): se prueba otra vez con lo que dice su «Frenada:». Si eso ya no se cumple, la línea `Frenada:` se quita
+   y la tarea queda tomable para el turno siguiente. Lo que espera una decisión o una acción del dueño no se toca.
+
+Con lo que salga:
+
+- Lo que el sondeo muestra roto y la directiva cubre («un arreglo del producto que la puerta o una fuente muestren
+  rota»), si no tiene ya su camino (una `dev` roja es `ROJO`; una fuente rota, `CANARIO`), entra como tarea al
+  principio de «## Tareas», con su «Terminada cuando» y la salida que lo mostró. Una sola tarea por hallazgo; si ya
+  hay una, no se duplica. `bloqueada` y `no responde` solo se anotan (`docs/loop/LOOP.md` §4).
+- Lo demás (una idea, un hueco de los documentos) no se hace por iniciativa propia: va como propuesta al
+  «Siguiente» de la entrada, y el dueño decide.
+- `Rinde: evidencia` si entró una tarea, se quitó una «Frenada:» o el canario vio una fuente rota; si todo siguió
+  igual, `Rinde: nada`. Un sondeo seco no llama a META: el turno espera el doble para el siguiente.
 
 ## 7. Registrar
 
@@ -165,8 +201,11 @@ node tools/loop.mjs formato
 2. En `docs/loop/BACKLOG.md`, la tarea pasa a `- [x]` y su línea termina en `— #P`. Una tarea nueva que salió del
    trabajo entra con su «Terminada cuando» (y `Frenada:` si espera algo de afuera).
 3. Una lección vista por segunda vez sube su contador en `docs/loop/LECCIONES.md` y se propone como guarda.
-4. `node tools/loop.mjs cierre N --solo-formato`, commit (`docs(loop): record iteration N`), push.
-5. `node tools/loop.mjs cierre N` tiene que salir 0: árbol sellado más solo el registro. Si dice que hace falta la
+4. **Lo que espera al dueño se avisa una vez**: si una tarea queda frenada y ninguna entrada la nombró, esta entrada
+   lleva `- Dueño: ID — qué hace falta del dueño` (una por frenada nueva). `cierre` lo exige; el reposo y las
+   entradas siguientes ya no la repiten.
+5. `node tools/loop.mjs cierre N --solo-formato`, commit (`docs(loop): record iteration N`), push.
+6. `node tools/loop.mjs cierre N` tiene que salir 0: árbol sellado más solo el registro. Si dice que hace falta la
    puerta otra vez, es que cambió algo más que el registro.
 
 ## 8. Publicar
@@ -217,4 +256,5 @@ error a la vista, nunca se repite igual.
 ## Resumen final
 
 Cinco líneas como máximo: qué tarea y con qué número, el PR, la evidencia (la línea de la puerta), lo siguiente, y
-lo que necesita al dueño (corridas muertas, varadas, frenadas), si algo.
+lo que necesita al dueño (corridas muertas, varadas, la «Dueño:» de esta entrada), si algo. Una frenada ya avisada
+en otra entrada no se repite.
