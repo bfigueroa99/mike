@@ -772,3 +772,26 @@ process.exit(codigo);
     assert.match(r.salida, /no comprobado/);
   });
 });
+
+describe('esperar.mjs y su lista', () => {
+  test('cada orden que la skill y LOOP.md lanzan con esperar.mjs está en tools/esperar.json, y nada más', async () => {
+    // esperar.mjs (copia de GraphBranch) solo lanza lo de tools/esperar.json: si la skill nombra una orden que no
+    // está, el loop no puede lanzarla; si la lista trae una que nadie nombra, amplía de balde lo que corre
+    // desprendido con `Bash(node tools/esperar.mjs *)` en el allow.
+    const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
+    const { esperable, lista } = await import('./esperar.mjs');
+    const permitidas = lista();
+    const usadas = [];
+    for (const d of ['.claude/skills/iteracion/SKILL.md', 'docs/loop/LOOP.md']) {
+      for (const m of readFileSync(join(raiz, d), 'utf8').matchAll(/esperar\.mjs --lanzar [\w.-]+ -- ([^`\n]+)/g)) {
+        const orden = m[1].trim().split(/\s+/);
+        assert.ok(esperable(orden, permitidas), `${d} lanza «${m[1].trim()}», que no está en tools/esperar.json`);
+        usadas.push(orden.join(' '));
+      }
+    }
+    for (const o of [...permitidas.ordenes, ...permitidas.con_argumentos]) {
+      assert.ok(usadas.some((u) => u.startsWith(o.join(' '))), `tools/esperar.json trae «${o.join(' ')}» y ningún documento la lanza`);
+    }
+    assert.equal(esperable(['git', 'push', '--force', 'origin', 'main'], permitidas), false);
+  });
+});

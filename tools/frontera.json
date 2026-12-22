@@ -3,10 +3,11 @@
   "base": "origin/dev",
   "_pruebas": "Los *.test.* y *.spec.* y las carpetas e2e ya van por defecto; las pruebas de SQL del backend son archivos .sql en su carpeta.",
   "pruebas_extra": ["backend/src/__tests__/sql/**"],
-  "_protegidos": "La puerta (tools/loop.mjs, y lo que corre: los scripts de cada package.json, la config de vitest, eslint y tsc, el workflow de CI que la puerta imita), esperar.mjs y el propio arnés (frontera, guardia, permisos). Tocar uno pasa solo con una línea `Frontera: <motivo>` en un commit.",
+  "_protegidos": "La puerta (tools/loop.mjs, y lo que corre: los scripts de cada package.json, la config de vitest, eslint y tsc, el workflow de CI que la puerta imita), esperar.mjs con su lista esperar.json y el propio arnés (frontera, guardia, permisos). Tocar uno pasa solo con una línea `Frontera: <motivo>` en un commit.",
   "protegidos": [
     "tools/loop.mjs",
     "tools/esperar.mjs",
+    "tools/esperar.json",
     "tools/frontera.py",
     "tools/frontera.json",
     ".claude/hooks/guardia.py",
