@@ -464,7 +464,7 @@ describe("ChatView header actions", () => {
         openActions();
         for (const name of ["Compartir", "Cambiar nombre", "Eliminar"]) expect(screen.queryByRole("menuitem", { name })).toBeNull();
         fireEvent.click(await screen.findByRole("menuitem", { name: "Salir" }));
-        fireEvent.click(screen.getByRole("button", { name: "Leave" }));
+        fireEvent.click(screen.getByRole("button", { name: "Salir" }));
         await waitFor(() => expect(leaveChat).toHaveBeenCalledWith("chat-1"));
         await waitFor(() => expect(push).toHaveBeenCalledWith("/assistant"));
         expect(deleteChat).not.toHaveBeenCalled();
@@ -693,7 +693,7 @@ describe("ChatView side panel and quick actions menu", () => {
             await screen.findByRole("menuitem", { name: "Abrir panel lateral" }),
         );
         fireEvent.click(
-            await screen.findByRole("button", { name: "Open Documents" }),
+            await screen.findByRole("button", { name: "Abrir documentos" }),
         );
         fireEvent.click(
             screen.getByRole("button", { name: "Pick Budget.xlsx" }),
@@ -702,7 +702,7 @@ describe("ChatView side panel and quick actions menu", () => {
         const viewer = await screen.findByTestId("spreadsheet-viewer");
         expect(viewer).toHaveAttribute("data-document-id", "excel-1");
         // The placeholder gives way; only the tab bar's + keeps the name.
-        expect(screen.queryByText("Open Documents")).not.toBeInTheDocument();
+        expect(screen.queryByText("Abrir documentos")).not.toBeInTheDocument();
         expect(
             screen.queryByRole("button", { name: "Pick Budget.xlsx" }),
         ).not.toBeInTheDocument();
@@ -720,7 +720,7 @@ describe("ChatView side panel and quick actions menu", () => {
         );
 
         expect(
-            await screen.findByRole("button", { name: "Open Documents" }),
+            await screen.findByRole("button", { name: "Abrir documentos" }),
         ).toBeInTheDocument();
         expect(
             screen.queryByTestId("spreadsheet-viewer"),
@@ -741,7 +741,7 @@ describe("ChatView side panel and quick actions menu", () => {
             screen.queryByRole("button", { name: "Pick Budget.xlsx" }),
         ).not.toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole("button", { name: "Open Documents" }));
+        fireEvent.click(screen.getByRole("button", { name: "Abrir documentos" }));
         expect(
             screen.getByRole("button", { name: "Pick Budget.xlsx" }),
         ).toBeInTheDocument();
@@ -1030,7 +1030,7 @@ describe("assistant document tab actions", () => {
         fireEvent.click(screen.getByRole("button", { name: "Open Budget.xlsx" }));
         fireEvent.contextMenu(await screen.findByRole("tab", { name: "Budget.xlsx" }));
         fireEvent.click(await screen.findByRole("menuitem", { name: "Delete file" }));
-        expect(screen.getByRole("dialog", { name: "Delete file?" })).toBeVisible();
+        expect(screen.getByRole("dialog", { name: "¿Eliminar el archivo?" })).toBeVisible();
         expect(deleteDocument).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
         expect(screen.getByRole("tab", { name: "Budget.xlsx" })).toBeVisible();
@@ -1060,10 +1060,10 @@ describe("assistant document tab actions", () => {
             await screen.findByRole("tab", { name: "Budget.xlsx" }),
         );
         fireEvent.click(await screen.findByRole("menuitem", { name: "Delete file" }));
-        fireEvent.click(screen.getByRole("button", { name: "Delete file" }));
+        fireEvent.click(screen.getByRole("button", { name: "Eliminar archivo" }));
         expect(
             await screen.findByText(
-                "This file could not be deleted. Please try again.",
+                "No se pudo eliminar este archivo. Inténtalo de nuevo.",
             ),
         ).toBeVisible();
         expect(screen.getByRole("tab", { name: "Budget.xlsx" })).toBeVisible();
@@ -1072,7 +1072,7 @@ describe("assistant document tab actions", () => {
         );
         fireEvent.contextMenu(screen.getByRole("tab", { name: "Budget.xlsx" }));
         fireEvent.click(await screen.findByRole("menuitem", { name: "Delete file" }));
-        fireEvent.click(screen.getByRole("button", { name: "Delete file" }));
+        fireEvent.click(screen.getByRole("button", { name: "Eliminar archivo" }));
         await waitFor(() =>
             expect(
                 screen.queryByRole("tab", { name: "Budget.xlsx" }),

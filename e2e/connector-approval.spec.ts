@@ -261,15 +261,15 @@ for (const liveConnector of [false, "calendar", "drive"] as const) {
         ),
       ).toBeVisible();
       if (liveConnector === "drive") {
-        await card.getByText("Current item before this change").click();
+        await card.getByText("El elemento antes de este cambio").click();
         await expect(card.getByText(/Original agreement/)).toBeVisible();
       } else if (liveConnector) {
         await expect(
-          card.getByText("Date and time: 2026-10-01T15:00:00+08:00", {
+          card.getByText("Fecha y hora: 2026-10-01T15:00:00+08:00", {
             exact: true,
           }),
         ).toBeVisible();
-        await card.getByText("Current item before this change").click();
+        await card.getByText("El elemento antes de este cambio").click();
         await expect(card.getByText(/Original meeting room/)).toBeVisible();
       } else {
         await expect(
@@ -291,7 +291,7 @@ for (const liveConnector of [false, "calendar", "drive"] as const) {
         animations: "disabled",
       });
 
-      await page.getByRole("button", { name: "Approve", exact: true }).click();
+      await page.getByRole("button", { name: "Aprobar", exact: true }).click();
       await expect(
         page.getByText(
           liveConnector

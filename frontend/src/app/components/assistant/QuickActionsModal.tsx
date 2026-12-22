@@ -15,6 +15,7 @@ import { SearchBar } from "../ui/search-bar";
 import { listWorkflows } from "@/app/lib/mikeApi";
 import { reportFault, userFacingApiError } from "@/app/lib/userFacingError";
 import { LIQUID_GLASS_MODAL_ROW_HOVER_CLASS } from "@/app/components/ui/liquid-surface";
+import { t } from "@/app/lib/i18n";
 
 type Screen = "list" | "details" | "create";
 
@@ -54,7 +55,7 @@ function QuickActionsModalForWorkspace({
     if (!open || workflows.length > 0) return;
     void listWorkflows("assistant", workspace ?? "personal")
       .then((rows) => setWorkflows(rows))
-      .catch(() => setError("Could not load assistant workflows."));
+      .catch(() => setError(t("Could not load assistant workflows.")));
   }, [open, workflows.length, workspace]);
 
   const availableWorkflows = useMemo(() => {
@@ -112,7 +113,7 @@ function QuickActionsModalForWorkspace({
           operation: "quick_actions.run",
         });
       setError(
-        userFacingApiError(reason, "Could not save quick action."),
+        userFacingApiError(reason, t("Could not save quick action.")),
       );
     } finally {
       setSaving(false);
@@ -136,7 +137,7 @@ function QuickActionsModalForWorkspace({
           operation: "quick_actions.run",
         });
       setError(
-        userFacingApiError(reason, "Could not create quick action."),
+        userFacingApiError(reason, t("Could not create quick action.")),
       );
     } finally {
       setSaving(false);
@@ -145,13 +146,13 @@ function QuickActionsModalForWorkspace({
 
   const breadcrumbs =
     screen === "list"
-      ? ["Assistant", "Quick Actions"]
+      ? [t("Assistant"), t("Quick Actions")]
       : [
-          "Assistant",
-          "Quick Actions",
+          t("Assistant"),
+          t("Quick Actions"),
           screen === "create"
-            ? "New Quick Action"
-            : (selected?.name ?? "Quick Action"),
+            ? t("New Quick Action")
+            : (selected?.name ?? t("Quick Action")),
         ];
 
   return (
@@ -163,7 +164,7 @@ function QuickActionsModalForWorkspace({
       secondaryAction={
         screen !== "list"
           ? {
-              label: "Back",
+              label: t("Back"),
               variant: "primary",
               onClick: resetToList,
               disabled: saving,
@@ -174,7 +175,7 @@ function QuickActionsModalForWorkspace({
       primaryAction={
         screen === "list"
           ? {
-              label: "Add",
+              label: t("Add"),
               icon: <Plus className="h-3.5 w-3.5" />,
               variant: "blue",
               onClick: () => setScreen("create"),
@@ -182,13 +183,13 @@ function QuickActionsModalForWorkspace({
             }
           : screen === "create"
             ? {
-                label: saving ? "Creating…" : "Create",
+                label: saving ? t("Creating…") : t("Create"),
                 variant: "blue",
                 disabled: saving || !workflowId || !name.trim(),
                 onClick: () => void create(),
               }
             : {
-                label: saving ? "Saving…" : "Save",
+                label: saving ? t("Saving…") : t("Save"),
                 variant: "blue",
                 disabled:
                   saving || !selectedHasChanges || !selected?.name.trim(),
@@ -202,7 +203,7 @@ function QuickActionsModalForWorkspace({
             <SearchBar
               value={search}
               onValueChange={setSearch}
-              placeholder="Search quick actions..."
+              placeholder={t("Search quick actions...")}
               autoFocus
             />
           </div>
@@ -218,7 +219,7 @@ function QuickActionsModalForWorkspace({
             )}
             {filteredActions.length === 0 ? (
               <p className="py-10 text-center text-sm text-gray-400">
-                No quick actions found.
+                {t("No quick actions found.")}
               </p>
             ) : (
               filteredActions.map((action) => (
@@ -241,7 +242,7 @@ function QuickActionsModalForWorkspace({
                         : "text-xs text-gray-400"
                     }
                   >
-                    {action.enabled ? "Active" : "Inactive"}
+                    {action.enabled ? t("Active") : t("Inactive")}
                   </span>
                 </button>
               ))
@@ -348,46 +349,46 @@ function QuickActionForm({
       className="flex min-h-0 flex-1 flex-col gap-6 px-2 pt-1 pb-5"
     >
       <div>
-        <FieldLabel htmlFor="quick-action-name">Name</FieldLabel>
+        <FieldLabel htmlFor="quick-action-name">{t("Name")}</FieldLabel>
         <FormTextInput
           id="quick-action-name"
           value={name}
           onChange={(event) => onNameChange(event.target.value)}
-          placeholder="Quick action name"
+          placeholder={t("Quick action name")}
           variant="minimal"
           autoFocus
         />
       </div>
       <div>
-        <FieldLabel htmlFor="quick-action-workflow">Workflow used</FieldLabel>
+        <FieldLabel htmlFor="quick-action-workflow">{t("Workflow used")}</FieldLabel>
         <ModalSelect
           id="quick-action-workflow"
           value={workflowId}
-          placeholder="Select an assistant workflow"
+          placeholder={t("Select an assistant workflow")}
           options={workflowOptions}
           onChange={onWorkflowChange}
         />
       </div>
       <div>
-        <FieldLabel htmlFor="quick-action-prompt">Prompt</FieldLabel>
+        <FieldLabel htmlFor="quick-action-prompt">{t("Prompt")}</FieldLabel>
         <ModalTextarea
           id="quick-action-prompt"
           value={prompt}
           onChange={(event) => onPromptChange(event.target.value)}
           className="h-28 min-h-28"
-          placeholder="Prompt placed in the Assistant composer"
+          placeholder={t("Prompt placed in the Assistant composer")}
         />
       </div>
       <ToggleRow
-        label="Request document upload"
-        caption="Ask for source documents before launching this workflow."
+        label={t("Request document upload")}
+        caption={t("Ask for source documents before launching this workflow.")}
         checked={documentUpload}
         onChange={onDocumentUploadChange}
       />
       {enabled !== undefined && onEnabledChange && (
         <ToggleRow
-          label="Active"
-          caption="Show this action in the Assistant initial view."
+          label={t("Active")}
+          caption={t("Show this action in the Assistant initial view.")}
           checked={enabled}
           onChange={onEnabledChange}
         />

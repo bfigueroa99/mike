@@ -2,38 +2,39 @@
 
 import type { ConnectorApprovalItem } from "@mike/contracts";
 import { ChevronRight } from "lucide-react";
+import { t } from "@/app/lib/i18n";
 
 // Readable labels for the argument names Mike's built-in connectors use.
 // Anything else (for example an MCP server's own parameters) shows its key.
 const labels: Record<string, string> = {
-  to: "To",
+  to: t("To"),
   cc: "Cc",
   bcc: "Bcc",
-  subject: "Subject",
-  body: "Message",
-  calendar_id: "Calendar",
-  event_id: "Event",
-  file_id: "File",
-  parent_id: "Destination folder",
-  file_type: "File type",
-  content: "New contents",
-  file: "File",
-  destination: "Destination folder",
-  name: "Name",
-  draft_id: "Draft",
-  message_id: "Message",
-  summary: "Title",
-  description: "Description",
-  location: "Location",
-  start: "Start",
-  end: "End (exclusive for all-day events)",
-  attendees: "Attendees",
-  add_label_ids: "Add labels",
-  remove_label_ids: "Remove labels",
-  date: "Date",
-  dateTime: "Date and time",
-  timeZone: "Time zone",
-  email: "Email",
+  subject: t("Subject"),
+  body: t("Message"),
+  calendar_id: t("Calendar"),
+  event_id: t("Event"),
+  file_id: t("File"),
+  parent_id: t("Destination folder"),
+  file_type: t("File type"),
+  content: t("New contents"),
+  file: t("File"),
+  destination: t("Destination folder"),
+  name: t("Name"),
+  draft_id: t("Draft"),
+  message_id: t("Message"),
+  summary: t("Title"),
+  description: t("Description"),
+  location: t("Location"),
+  start: t("Start"),
+  end: t("End (exclusive for all-day events)"),
+  attendees: t("Attendees"),
+  add_label_ids: t("Add labels"),
+  remove_label_ids: t("Remove labels"),
+  date: t("Date"),
+  dateTime: t("Date and time"),
+  timeZone: t("Time zone"),
+  email: t("Email"),
 };
 
 function argumentLabel(key: string): string {
@@ -52,18 +53,18 @@ function display(value: unknown): string {
 
 function consequenceNote(item: ConnectorApprovalItem): string | null {
   if (item.tool_name === "google_drive_replace_file_content")
-    return "This replaces all file contents with the text shown below. Existing Google Doc formatting is replaced.";
+    return t("This replaces all file contents with the text shown below. Existing Google Doc formatting is replaced.");
   if (item.tool_name === "google_drive_trash_file")
-    return "This moves the item to Google Drive Trash. Trashing a folder affects its contents.";
+    return t("This moves the item to Google Drive Trash. Trashing a folder affects its contents.");
   if (item.tool_name === "google_drive_move_file")
-    return "Moving this item may change access inherited from its folder.";
+    return t("Moving this item may change access inherited from its folder.");
   if (
     item.binding.type === "google" &&
     item.binding.provider === "google-calendar"
   )
-    return "Google will notify attendees of this change. Deleting an event sends cancellation notices.";
+    return t("Google will notify attendees of this change. Deleting an event sends cancellation notices.");
   if (item.tool_name === "gmail_delete_draft")
-    return "This deletes the draft. Review its contents before approving.";
+    return t("This deletes the draft. Review its contents before approving.");
   return null;
 }
 
@@ -90,7 +91,7 @@ export function ConnectorActionCard({ item }: { item: ConnectorApprovalItem }) {
         </p>
         {item.requested_by && (
           <p className="mt-0.5 text-xs text-gray-500 [overflow-wrap:anywhere]">
-            Requested by subagent: {item.requested_by}
+            {t("Requested by subagent:")} {item.requested_by}
           </p>
         )}
       </div>
@@ -107,7 +108,7 @@ export function ConnectorActionCard({ item }: { item: ConnectorApprovalItem }) {
           ))}
         </dl>
       ) : (
-        <p className="text-sm text-gray-500">This action takes no details.</p>
+        <p className="text-sm text-gray-500">{t("This action takes no details.")}</p>
       )}
       {item.before !== undefined && (
         <details className="group/approval-details">
@@ -116,7 +117,7 @@ export function ConnectorActionCard({ item }: { item: ConnectorApprovalItem }) {
               aria-hidden="true"
               className="size-3 shrink-0 group-open/approval-details:rotate-90"
             />
-            Current item before this change
+            {t("Current item before this change")}
           </summary>
           <pre className="mt-2 max-h-60 overflow-auto whitespace-pre-wrap font-sans text-xs text-gray-700 [overflow-wrap:anywhere]">
             {display(item.before)}

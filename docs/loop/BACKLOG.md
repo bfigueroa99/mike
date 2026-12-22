@@ -44,7 +44,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `(pages)/assistant` y, en `components/assistant`, `ChatView`, `ChatInput`, `InitialView`, `ModelToggle`, `AddDocButton`, `UploadOverlay`, `UserMessage`, `AssistantChatHistoryMenu` y `AssistantChatDivider`, más `ChatPanelHeader` y `HighlightBubble` de `components/shared`, están en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-B (loop 11).
 - [x] **UI-ES-B2** Las respuestas del asistente — #22
   - Terminada cuando: `AssistantMessage` y `components/assistant/message` (pasos, búsquedas, citas, subagentes, ediciones) están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
-- [ ] **UI-ES-B3** Las ventanas y paneles del asistente
+- [x] **UI-ES-B3** Las ventanas y paneles del asistente — #23
   - Terminada cuando: lo que queda de `components/assistant` (`AskInputPopup`, `QuickActionsModal`, `AssistantDocumentPanelHost`, `LeaveChatPopup`, `ChatAccessModal`, `AssistantWorkflowModal`, `CaseView`, `AssistantSidePanel`, `WorkflowSlashMenu`, `AssistantChatPane`, `ChatInputPrompt`, `EditCard`, `PreResponseWrapper`) y `ConnectorActionCard` de `components/shared` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
 - [ ] **UI-ES-B4** Historial, memoria e IDE
   - Terminada cuando: `(pages)/history`, `(pages)/ide`, `components/history` y `components/memory` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).

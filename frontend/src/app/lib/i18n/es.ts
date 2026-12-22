@@ -360,4 +360,113 @@ export const ES: Catalog = {
     "Starting a subagent...": "Iniciando un subagente...",
     "Running {name}...": "Ejecutando {name}...",
     "Working...": "Trabajando...",
+
+    // The assistant's windows and panels
+    "Could not send these inputs. Please try again.":
+        "No se pudieron enviar estas respuestas. Inténtalo de nuevo.",
+    "Sending inputs…": "Enviando respuestas…",
+    "Inputs sent": "Respuestas enviadas",
+    Dismiss: "Cerrar",
+    "Mike wants to run this action. Approve it to run it now.":
+        "Mike quiere ejecutar esta acción. Apruébala para que se ejecute ahora.",
+    Approve: "Aprobar",
+    Unskip: "No omitir",
+    Skip: "Omitir",
+    Confirmed: "Confirmado",
+    Confirm: "Confirmar",
+    "Type your answer...": "Escribe tu respuesta...",
+    Other: "Otro",
+    "Add the following documents if available:": "Agrega estos documentos si los tienes:",
+    "Delete file?": "¿Eliminar el archivo?",
+    "Delete “{name}” and its versions? This cannot be undone.":
+        "¿Eliminar «{name}» y sus versiones? Esto no se puede deshacer.",
+    "Delete this file and its versions? This cannot be undone.":
+        "¿Eliminar este archivo y sus versiones? Esto no se puede deshacer.",
+    "Delete file": "Eliminar archivo",
+    "Delete failed": "No se pudo eliminar",
+    "You do not have permission to delete this file.":
+        "No tienes permiso para eliminar este archivo.",
+    "This file could not be deleted. Please try again.":
+        "No se pudo eliminar este archivo. Inténtalo de nuevo.",
+    "Open Documents": "Abrir documentos",
+    Use: "Usar",
+    "Ask for source documents before launching this workflow.":
+        "Pide los documentos de origen antes de iniciar este flujo de trabajo.",
+    "Show this action in the Assistant initial view.":
+        "Muestra esta acción en la vista inicial del asistente.",
+    "Assistant documents": "Documentos del asistente",
+    "Add workflow": "Agregar flujo de trabajo",
+    "Loading document": "Cargando documento",
+    "No content was returned for this document.": "No llegó contenido para este documento.",
+    "No document text returned.": "No llegó texto del documento.",
+    "Sharing details could not be loaded, so access cannot be changed here.":
+        "No se pudieron cargar los datos de acceso, así que aquí no se puede cambiar el acceso.",
+    Access: "Acceso",
+    Owners: "Propietarios",
+    "The chat could not be left. Please try again.":
+        "No se pudo salir del chat. Inténtalo de nuevo.",
+    "Leave chat?": "¿Salir del chat?",
+    "Your shared access will be removed. An owner can share this chat with you again.":
+        "Se quitará tu acceso compartido. Un propietario puede volver a compartirte este chat.",
+    "Chat not left": "No se salió del chat",
+    "Could not load assistant workflows.": "No se pudieron cargar los flujos de trabajo del asistente.",
+    "Could not save quick action.": "No se pudo guardar la acción rápida.",
+    "Could not create quick action.": "No se pudo crear la acción rápida.",
+    "Quick Actions": "Acciones rápidas",
+    "New Quick Action": "Nueva acción rápida",
+    "Quick Action": "Acción rápida",
+    Add: "Agregar",
+    "Creating…": "Creando…",
+    Create: "Crear",
+    "Saving…": "Guardando…",
+    Save: "Guardar",
+    "Search quick actions...": "Buscar acciones rápidas...",
+    "No quick actions found.": "No se encontraron acciones rápidas.",
+    Active: "Activa",
+    Inactive: "Inactiva",
+    Name: "Nombre",
+    "Quick action name": "Nombre de la acción rápida",
+    "Workflow used": "Flujo de trabajo",
+    "Select an assistant workflow": "Elige un flujo de trabajo del asistente",
+    Prompt: "Instrucción",
+    "Prompt placed in the Assistant composer": "Instrucción que se pone en la caja del asistente",
+    "Request document upload": "Pedir que se suban documentos",
+    "Workflow commands": "Comandos de flujos de trabajo",
+
+    // Connector actions waiting for approval
+    To: "Para",
+    Subject: "Asunto",
+    Message: "Mensaje",
+    Calendar: "Calendario",
+    Event: "Evento",
+    File: "Archivo",
+    "Destination folder": "Carpeta de destino",
+    "File type": "Tipo de archivo",
+    "New contents": "Contenido nuevo",
+    Draft: "Borrador",
+    Title: "Título",
+    Description: "Descripción",
+    Location: "Ubicación",
+    Start: "Inicio",
+    "End (exclusive for all-day events)": "Fin (excluido en eventos de todo el día)",
+    Attendees: "Asistentes",
+    "Add labels": "Agregar etiquetas",
+    "Remove labels": "Quitar etiquetas",
+    Date: "Fecha",
+    "Date and time": "Fecha y hora",
+    "Time zone": "Zona horaria",
+    Email: "Correo",
+    "This replaces all file contents with the text shown below. Existing Google Doc formatting is replaced.":
+        "Esto reemplaza todo el contenido del archivo por el texto de abajo. Se pierde el formato que tenía el documento de Google.",
+    "This moves the item to Google Drive Trash. Trashing a folder affects its contents.":
+        "Esto mueve el elemento a la papelera de Google Drive. Mover una carpeta a la papelera afecta a su contenido.",
+    "Moving this item may change access inherited from its folder.":
+        "Mover este elemento puede cambiar el acceso que hereda de su carpeta.",
+    "Google will notify attendees of this change. Deleting an event sends cancellation notices.":
+        "Google avisará de este cambio a los asistentes. Eliminar un evento envía avisos de cancelación.",
+    "This deletes the draft. Review its contents before approving.":
+        "Esto elimina el borrador. Revisa su contenido antes de aprobar.",
+    "Requested by subagent:": "Lo pidió el subagente:",
+    "This action takes no details.": "Esta acción no lleva detalles.",
+    "Current item before this change": "El elemento antes de este cambio",
 };

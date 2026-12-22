@@ -68,7 +68,7 @@ describe("chat input prompts", () => {
             screen.getByRole("textbox", { name: "What is the client name?" }),
             { target: { value: "Acme" } },
         );
-        fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+        fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
         await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
         expect(onSubmit).toHaveBeenCalledWith(
             {
@@ -165,7 +165,7 @@ describe("chat input prompts", () => {
             screen.getByRole("button", { name: /Draft agreement/ }),
         );
         fireEvent.click(screen.getByRole("button", { name: "Attach draft" }));
-        fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+        fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
         await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
         expect(onSubmit.mock.calls[0][0]).toMatchObject({
             assistant_message_id: "assistant-1",
@@ -191,14 +191,14 @@ it.each(["null", "reject"])("retains entered inputs after a %s submission failur
     const onSubmit = vi.fn().mockImplementationOnce(() => new Promise<string | null>((resolve, fail) => { settle = resolve; reject = fail; })).mockResolvedValueOnce("project-chat-1");
     const { rerender } = render(input({ onSubmit }));
     fireEvent.change(screen.getByRole("textbox", { name: "What is the client name?" }), { target: { value: "Acme" } });
-    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     expect(onSubmit).toHaveBeenCalledOnce();
     // The real hook appends this before it knows whether the request succeeded.
     rerender(input({ onSubmit, messages: [messages[0], { ...messages[1], events: [askEvent, { type: "ask_inputs_response", assistant_message_id: "assistant-1", ask_event_id: "ask-1", responses: [] }] }] }));
     await act(async () => { if (failure === "null") settle(null); else reject(new Error("offline")); });
     expect(screen.getByRole("textbox", { name: "What is the client name?" })).toHaveValue("Acme");
-    expect(screen.getByRole("alert")).toHaveTextContent("Could not send these inputs");
-    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("No se pudieron enviar estas respuestas");
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() => expect(screen.getByText("Regular composer")).toBeVisible());
     expect(onSubmit).toHaveBeenCalledTimes(2);
 });
@@ -210,9 +210,9 @@ it("closes once the answer is accepted, without waiting for it to finish streami
     });
     render(input({ onSubmit }));
     fireEvent.change(screen.getByRole("textbox", { name: "What is the client name?" }), { target: { value: "Acme" } });
-    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() => expect(screen.getByText("Regular composer")).toBeVisible());
-    expect(screen.queryByText("Sending inputs…")).toBeNull();
+    expect(screen.queryByText("Enviando respuestas…")).toBeNull();
 });
 
 it("does not restore a failed prompt into a different chat", async () => {
@@ -220,7 +220,7 @@ it("does not restore a failed prompt into a different chat", async () => {
     const onSubmit = vi.fn(() => new Promise<null>((resolve) => { settle = resolve; }));
     const { rerender } = render(input({ onSubmit }));
     fireEvent.change(screen.getByRole("textbox", { name: "What is the client name?" }), { target: { value: "Acme" } });
-    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     rerender(input({ chatKey: "other-chat", messages: [], onSubmit }));
     await act(async () => settle(null));
     expect(screen.getByText("Regular composer")).toBeVisible();
@@ -233,7 +233,7 @@ it("ignores a late success after leaving and returning to the same chat", async 
     const onSubmit = vi.fn(() => new Promise<string>((resolve) => { settle = resolve; }));
     const { rerender } = render(input({ onSubmit }));
     fireEvent.change(screen.getByRole("textbox", { name: "What is the client name?" }), { target: { value: "Acme" } });
-    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     rerender(input({ chatKey: "other-chat", messages: [], onSubmit }));
     rerender(input({ onSubmit }));
     await act(async () => settle("project-chat-1"));

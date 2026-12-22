@@ -237,3 +237,27 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #22
 - Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: UI-ES-B3 (las ventanas y paneles del asistente).
+
+
+## Loop 13 · UI-ES-B3 · 2026-12-22 · fusionado (#23)
+- Qué: las ventanas y paneles del asistente ya están en español:
+  - la tarjeta de preguntas y aprobaciones, y las acciones rápidas (la lista y el editor);
+  - el panel de documentos y la confirmación para eliminar un archivo;
+  - las ventanas de salir del chat y de acceso al chat, y el selector de flujos de trabajo;
+  - el visor de casos, el menú «/» de flujos y la tarjeta de acción de conector, con sus campos y advertencias.
+
+  El texto que la tarjeta de preguntas le devuelve a Mike («Approved: …», «Responses to Mike's questions») sigue en inglés, porque se envía. Una prueba que ya existía falla si cambia: con `t()` en «Approved» cae «shows the exact connector action and submits an approval decision».
+- Por qué: UI-ES-B3, que cierra el asistente después de B1 (#21) y B2 (#22).
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol db79ac7653) (587 s); las dos puertas anteriores de esta rama también salieron VERDE (566 s y 614 s). La línea base salió VERDE.
+  - 28 pruebas del frontend buscaban el texto en inglés. Se cambiaron sin saltarse ninguna; las que buscan textos de piezas que siguen en inglés (el menú «Delete file» de la pestaña) se dejaron.
+  - E2E con la pila local: `connector-approval` dio 6 de 6. Las 4 «Live» fallaron primero porque la tarjeta ya decía «Fecha y hora»; con la spec en español pasaron.
+  - Capturas a 1280 y a 390 de ancho de la ventana de acciones rápidas, sin cortes. No evaluado: la captura del editor de una acción, porque sin flujos de trabajo el botón «Agregar» queda desactivado.
+- Rinde: producto — las ventanas del asistente se leen en español, y el asistente queda traducido entero salvo las piezas comunes (UI-ES-I).
+- Revisión: subagente (opus). Encontró, y se arregló:
+  - Seguían en inglés los textos de ayuda de los interruptores de acciones rápidas, el botón «+» del panel («Open Documents») y «Use» del selector de flujos.
+  - Dos comprobaciones negativas seguían en inglés («Skip», «Sending inputs…»). Su mutante (el botón Omitir también en las aprobaciones) sobrevivía, y ahora cae.
+  - «Open Documents» es una acción («Abrir documentos») y «Dismiss» cierra la tarjeta («Cerrar»).
+- Skills: test-driven-development, revision-adversaria, verification-before-completion, levantar-stack.
+- PR: #23
+- Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: UI-ES-B4 (historial, memoria e IDE). Siguen en inglés las piezas comunes que usan estas ventanas (el editor de acceso, «Save» del cambio de nombre, el menú de la pestaña), que son de UI-ES-I.

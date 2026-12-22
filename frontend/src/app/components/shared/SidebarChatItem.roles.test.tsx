@@ -89,7 +89,7 @@ describe("SidebarChatItem role gates", () => {
         }
         fireEvent.click(screen.getByRole("menuitem", { name: "Salir" }));
         expect(leaveChat).not.toHaveBeenCalled();
-        fireEvent.click(screen.getByRole("button", { name: "Leave" }));
+        fireEvent.click(screen.getByRole("button", { name: "Salir" }));
         await waitFor(() => expect(leaveChat).toHaveBeenCalledWith("chat-1"));
         await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
         expect(deleteChat).not.toHaveBeenCalled();
@@ -108,8 +108,8 @@ describe("SidebarChatItem role gates", () => {
         render(<SidebarChatItem chat={chat({ can_leave: true, access_role: "viewer" })} isActive onSelect={vi.fn()} />);
         openMenu();
         fireEvent.click(await screen.findByRole("menuitem", { name: "Salir" }));
-        fireEvent.click(screen.getByRole("button", { name: "Leave" }));
-        expect(await screen.findByText("The chat could not be left. Please try again.")).toBeVisible();
+        fireEvent.click(screen.getByRole("button", { name: "Salir" }));
+        expect(await screen.findByText("No se pudo salir del chat. Inténtalo de nuevo.")).toBeVisible();
         expect(screen.queryByText("internal database details")).toBeNull();
         expect(deleteChat).not.toHaveBeenCalled();
         expect(push).not.toHaveBeenCalled();
