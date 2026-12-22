@@ -679,6 +679,42 @@ export const ARGS_IMAGENES = {
 };
 const IMAGENES = ['backend', 'frontend', 'word-addin'];
 const CONSTRUIR_IMAGENES = IMAGENES.map((d) => ['docker build -q', `-f ${d}/Dockerfile`, ...(ARGS_IMAGENES[d] || []).map((a) => `--build-arg ${a}`), '.'].join(' ')).join(' && ');
+/** Los módulos que muta Stryker (`mutate` de backend/stryker.config.json, relativos a backend/); `check` comprueba que
+    siguen siendo esos. */
+export const MUTADOS = [
+  'src/lib/access.ts',
+  'src/lib/downloadTokens.ts',
+  'src/modules/chat/engine/citations.ts',
+  'src/lib/privateIp.ts',
+  'src/modules/chat/engine/verifyCitations.ts',
+];
+/** Lo que mira el paso mutacion: cada módulo mutado, sus pruebas (al lado o en __tests__/) y la configuración de
+    Stryker. Una corrida tarda unos 13 minutos: solo cuando el diff toca esto (docs/test-depth.md). */
+const TOCA_MUTACION = [
+  ...MUTADOS.flatMap((m) => {
+    const ruta = `backend/${m}`;
+    const dir = ruta.slice(0, ruta.lastIndexOf('/'));
+    const nombre = ruta.slice(ruta.lastIndexOf('/') + 1, -'.ts'.length);
+    return [ruta, `${dir}/${nombre}.test.ts`, `${dir}/__tests__/${nombre}.test.ts`, `${dir}/__tests__/${nombre}.*.test.ts`];
+  }),
+  'backend/stryker.config.json',
+];
+
+/** Lo que difiere entre `mutate` de stryker.config.json y MUTADOS. */
+export function mutadosDesfasados(config, mutados) {
+  let lista;
+  try {
+    lista = JSON.parse(config).mutate;
+  } catch {
+    return ['stryker.config.json no se lee como JSON'];
+  }
+  if (!Array.isArray(lista)) return ['stryker.config.json no tiene la lista mutate'];
+  return [
+    ...lista.filter((m) => !mutados.includes(m)).map((m) => `falta ${m}`),
+    ...mutados.filter((m) => !lista.includes(m)).map((m) => `sobra ${m}`),
+  ];
+}
+
 /** Los pasos del producto no miran el registro del loop: un diff que solo toca docs/loop/ no los cambia. Solo
     docs/loop/: otros docs sí los leen pruebas del producto (releaseVersion.test.ts lee docs/deployment.md). */
 const SOLO_LOOP = ['docs/loop/**'];
@@ -702,6 +738,9 @@ export const PASOS = [
   { id: 'canario', dir: 'backend', interno: 'canario', fuera: SOLO_LOOP },
   { id: 'backend-typecheck-test', dir: 'backend', cmd: ['npm', 'run', 'typecheck:test'], fuera: SOLO_LOOP },
   { id: 'backend-typecheck-contracts', dir: 'backend', cmd: ['npm', 'run', 'typecheck:contracts'], fuera: SOLO_LOOP },
+  // Stryker sobre los módulos de seguridad, solo si el diff los toca: un puntaje bajo thresholds.break sale 1 y la
+  // puerta queda roja (docs/loop/LOOP.md §5). Corre inPlace y restaura los archivos al terminar.
+  { id: 'mutacion', dir: 'backend', cmd: ['npm', 'run', 'test:mutation'], toca: TOCA_MUTACION, fuera: SOLO_LOOP, timeoutS: 2700 },
   { id: 'backend-google-db', dir: 'backend', cmd: ['bash', 'scripts/test-google-workspace-db.sh'], toca: TOCA_DB, requiere: DOCKER, fuera: SOLO_LOOP },
   { id: 'deps-frontend', deps: 'frontend', fuera: SOLO_LOOP },
   { id: 'frontend-tests', dir: 'frontend', cmd: ['npm', 'run', 'test:coverage'], cuenta: 'frontend', fuera: SOLO_LOOP },
@@ -1362,6 +1401,10 @@ function cmdCheck() {
   const primera = primeraOrden(docs[SKILL]);
   if (primera !== 'turno') p.push(`${SKILL}: su primera orden es \`node tools/loop.mjs ${primera}\`; tiene que ser \`turno\`, para que un reposo termine antes del entorno y de la puerta`);
   p.push(...citasRotas(readdirSync(join(RAIZ, 'docs', 'loop')).filter((a) => a.endsWith('.md')).map((a) => `docs/loop/${a}`)));
+  const stryker = 'backend/stryker.config.json';
+  if (existsSync(join(RAIZ, stryker))) {
+    for (const f of mutadosDesfasados(leerLocal(stryker), MUTADOS)) p.push(`el paso mutacion no mira lo que muta ${stryker}: ${f} (MUTADOS en tools/loop.mjs)`);
+  }
   const imagenes = '.github/workflows/docker-images.yml';
   if (existsSync(join(RAIZ, imagenes))) {
     for (const f of faltanBuildArgs(leerLocal(imagenes), ARGS_IMAGENES)) p.push(`el paso imagenes no pasa el build arg ${f} que pide ${imagenes} (ARGS_IMAGENES en tools/loop.mjs)`);

@@ -166,10 +166,12 @@ removed workflow from git history as a starting point.
 
 ## What gates merges?
 
-- **Mutation testing does not gate anything today.** It runs on demand
-  and monthly. The intended shape is a gate only for changes to the
-  mutated security libs, their tests and the harness itself: a run costs
-  about 13 minutes, so unrelated changes never pay it.
+- **Mutation testing gates the loop's changes to the security libs.** The
+  loop's local gate (`node tools/loop.mjs puerta`, step `mutacion`) runs
+  `npm run test:mutation` when a diff touches a module in `mutate`, its
+  tests or `stryker.config.json`, and a score under `thresholds.break`
+  turns the gate red. A run costs about 13 minutes, so unrelated changes
+  never pay it. On GitHub it stays on demand and monthly.
 - **The load harness never gates.** It needs a live stack and real
   provider keys, and it detects capacity/stability drift, not the
   correctness of a single diff — it is for before/after checks around

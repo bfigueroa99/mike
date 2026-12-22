@@ -149,8 +149,9 @@ mientras corre. Antes de lanzar la puerta del cambio (paso 5), espera su final:
    `INCOMPLETA (…)`. Un paso rojo imprime su cola y la ruta de su log entero: se lee, no se corre otra vez para
    verlo. Arreglar, commitear, empujar y lanzarla de nuevo. Nada se edita mientras corre.
 3. **Mutación dirigida**: revierte el arreglo (o invierte la condición) en un worktree aparte, corre la prueba nueva,
-   mírala caer y descarta la mutación. Si la prueba pasa igual, no prueba nada. Stryker no corre con vitest 5: la
-   mutación es esta, a mano.
+   mírala caer y descarta la mutación. Si la prueba pasa igual, no prueba nada. Si el diff toca un módulo que muta
+   Stryker (o sus pruebas, o su configuración), la puerta además corre su paso `mutacion` (unos 13 minutos más) y un
+   puntaje bajo el piso la deja roja: su línea `Final mutation score` va a la verificación de la entrada.
 4. **Lo vivo**: si el cambio toca un flujo de la web, la e2e que lo cubre (`npm run test:e2e`, con lo que piden
    `docs/e2e-ci.md` y `docs/safe-local-testing.md`); si toca una fuente chilena, una llamada real si el proxy la deja.
    Lo que no se pudo, se dice.

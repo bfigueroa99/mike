@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, frenadasSinAviso, fuentesRotas,
-  lineaCanario, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, primeraOrden,
+  lineaCanario, MUTADOS, mutadosDesfasados, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, primeraOrden,
   promptDeRutina, revisarPrompt, revisarTextos, sesion, sondeo, sondeoSinNovedad, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
 } from './loop.mjs';
 
@@ -161,6 +161,31 @@ describe('formatos', () => {
     const entera = 'BCN: ok (10)\nLey Chile: bloqueada\nchile-legal-canary: ok (1 of 2 sources checked)\n';
     assert.equal(lineaCanario(entera, { completa: true }), 'BCN: ok (10); Ley Chile: bloqueada');
     assert.equal(lineaCanario('BCN: cambió de forma (falta x)\nTypeError: boom\n    at x\n', { completa: true }), null, 'se cayó a medias');
+  });
+
+  test('el paso mutacion corre Stryker solo si el diff toca lo que muta, sus pruebas o su configuración', () => {
+    const paso = PASOS.find((x) => x.id === 'mutacion');
+    assert.ok(paso, 'la puerta tiene un paso mutacion');
+    assert.deepEqual(paso.cmd, ['npm', 'run', 'test:mutation']);
+    for (const tocado of [
+      'backend/src/lib/privateIp.ts',
+      'backend/src/lib/__tests__/privateIp.test.ts',
+      'backend/src/modules/chat/engine/verifyCitations.test.ts',
+      'backend/src/modules/chat/engine/__tests__/citations.test.ts',
+      'backend/src/lib/__tests__/access.test.ts',
+      'backend/stryker.config.json',
+    ]) assert.equal(aplica(paso, [tocado]), true, tocado);
+    for (const otro of ['backend/src/lib/webSearch.ts', 'frontend/src/app/page.tsx', 'docs/loop/BITACORA.md', 'backend/package.json']) {
+      assert.equal(aplica(paso, [otro]), false, otro);
+    }
+    assert.equal(aplica(paso, [], true), false, 'la línea base no corre Stryker: no hay diff');
+  });
+
+  test('check ve una lista de módulos mutados que ya no es la de stryker.config.json', () => {
+    const config = (mutate) => JSON.stringify({ testRunner: 'vitest', mutate });
+    assert.deepEqual(mutadosDesfasados(config(MUTADOS), MUTADOS), []);
+    assert.deepEqual(mutadosDesfasados(config([...MUTADOS, 'src/lib/nuevo.ts']), MUTADOS), ['falta src/lib/nuevo.ts']);
+    assert.deepEqual(mutadosDesfasados(config(MUTADOS.slice(1)), MUTADOS), [`sobra ${MUTADOS[0]}`]);
   });
 
   test('un error del servidor se anota tal cual y no pide CANARIO', () => {

@@ -149,10 +149,14 @@ que `AGENTS.md` pide. **GitHub Actions no corre en este fork**: no hay «CI verd
 ## 5. Verificar de verdad
 
 - **La prueba que falla sin el cambio**, vista fallar por la razón esperada (`skills/test-driven-development`).
-- **Mutación dirigida**: revertir el arreglo y ver caer la prueba. La mitad mecánica (Stryker,
-  `npm run test:mutation --prefix backend`) está rota con vitest 5 (`.github/workflows/mutation.yml`); mientras
-  tanto, el revisor elige y aplica una mutación sobre el diff, que el autor no elige (guía §6: sin esa mitad, la
-  mitad de lo «cubierto» tenía mutantes vivos).
+- **Mutación dirigida**: revertir el arreglo y ver caer la prueba. Además, el revisor elige y aplica una mutación
+  sobre el diff, que el autor no elige (guía §6: sin esa mitad, la mitad de lo «cubierto» tenía mutantes vivos).
+- **La mitad mecánica** (Stryker, `npm run test:mutation --prefix backend`, de vuelta con vitest 5 desde el loop 3):
+  la corre el paso `mutacion` de la puerta cuando el diff toca un módulo de `mutate` de
+  `backend/stryker.config.json`, sus pruebas o esa configuración (`MUTADOS` en `tools/loop.mjs`; `check` comprueba
+  que es la misma lista). Un puntaje bajo `thresholds.break` deja la puerta roja, y no se fusiona. Tarda unos 13
+  minutos, por eso no corre en cada iteración ni en la línea base. Con ella, la mutación a mano sigue para el resto
+  del diff.
 - **El camino de producción**: la prueba ejerce la capa que producción llama, con dobles no más permisivos que el
   original. Un error se prueba por lo que lee la persona (`describeError` y `notifyError` en la web), no solo por
   su código.
