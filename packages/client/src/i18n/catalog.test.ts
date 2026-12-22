@@ -11,6 +11,34 @@ const SOURCE_DIRS = ["frontend/src", "word-addin/src", "packages/ui/src"];
 
 /** A file takes part when it imports `t` from an i18n module. */
 const IMPORTS_T = /import\s*\{[^}]*\bt\b[^}]*\}\s*from\s*["'][^"']*\/i18n["']/;
+/** Renaming `t` on import would hide its calls from this test. */
+const ALIASES_T = /import\s*\{[^}]*\bt\s+as\s+\w+[^}]*\}\s*from\s*["'][^"']*\/i18n["']/;
+
+/** The text with comments blanked out (newlines kept), strings untouched. */
+export function withoutComments(text: string): string {
+    let out = "";
+    let i = 0;
+    while (i < text.length) {
+        const c = text[i];
+        if (c === '"' || c === "'" || c === "`") {
+            let j = i + 1;
+            while (j < text.length && text[j] !== c) j += text[j] === "\\" ? 2 : 1;
+            out += text.slice(i, j + 1);
+            i = j + 1;
+        } else if (c === "/" && text[i + 1] === "/") {
+            while (i < text.length && text[i] !== "\n") i += 1;
+        } else if (c === "/" && text[i + 1] === "*") {
+            const end = text.indexOf("*/", i + 2);
+            const stop = end < 0 ? text.length : end + 2;
+            out += text.slice(i, stop).replace(/[^\n]/g, " ");
+            i = stop;
+        } else {
+            out += c;
+            i += 1;
+        }
+    }
+    return out;
+}
 
 type Found = { plain: string[]; plural: string[]; problems: string[] };
 
@@ -35,9 +63,11 @@ function skipSpace(text: string, i: number): number {
 }
 
 /** The translator calls in one source file. */
-export function scanSource(text: string, where = "source"): Found {
+export function scanSource(source: string, where = "source"): Found {
     const found: Found = { plain: [], plural: [], problems: [] };
-    const call = /(?<![\w.$])t(\.plural)?\(/g;
+    const text = withoutComments(source);
+    if (ALIASES_T.test(text)) found.problems.push(`${where}: import t without renaming it`);
+    const call = /(?<![\w.$])t\s*(?:\?\.\s*)?(\.\s*plural)?\s*(?:\?\.\s*)?\(/g;
     for (let match = call.exec(text); match; match = call.exec(text)) {
         const line = text.slice(0, match.index).split("\n").length;
         let i = skipSpace(text, match.index + match[0].length);
@@ -113,6 +143,16 @@ describe("scanSource", () => {
         const found = scanSource("t(label); t(`Hi ${name}`); t(\"a\" + b); t.plural(n, forms);");
         expect(found.plain).toEqual([]);
         expect(found.problems).toHaveLength(4);
+    });
+
+    it("sees spaced and optional calls, and skips comments", () => {
+        const found = scanSource(`t ("One"); t?.("Two"); // t("Ghost")\n/* t("Ghost2") */ x = "// not a comment"; t("Three")`);
+        expect(found.plain).toEqual(["One", "Two", "Three"]);
+    });
+
+    it("rejects renaming t on import", () => {
+        const found = scanSource(`import { t as tr } from "@/app/lib/i18n";\ntr("Hidden");`);
+        expect(found.problems).toHaveLength(1);
     });
 
     it("ignores other functions that end in t", () => {

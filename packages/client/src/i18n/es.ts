@@ -23,7 +23,7 @@ export const ES: Catalog = {
     History: "Historial",
     "No history yet": "Aún no hay historial",
     "Some history could not be loaded. Try again":
-        "No se pudo cargar parte del historial. Reintentar",
+        "No se pudo cargar parte del historial. Intentar de nuevo",
     "Account menu": "Menú de la cuenta",
     Settings: "Ajustes",
     "Sign out": "Cerrar sesión",
@@ -49,6 +49,9 @@ export const ES: Catalog = {
     "Untitled chat": "Chat sin título",
     "{title} response loading": "Cargando la respuesta de {title}",
     Shared: "Compartido",
+    "(Shared)": "(compartido)",
+    "(Response loading)": "(cargando respuesta)",
+    "(Response complete)": "(respuesta lista)",
     "Actions for {title}": "Acciones de {title}",
     "Open in side chat": "Abrir en el chat lateral",
     Share: "Compartir",
@@ -79,7 +82,8 @@ export const ES: Catalog = {
 
     // Shared actions and states
     Retry: "Reintentar",
-    "Try again": "Reintentar",
+    "Try again": "Intentar de nuevo",
+    New: "Nuevo",
     "Loading...": "Cargando...",
     Home: "Inicio",
     "Contact support": "Contactar a soporte",

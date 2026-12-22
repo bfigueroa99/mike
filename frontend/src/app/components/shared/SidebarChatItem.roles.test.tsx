@@ -31,10 +31,10 @@ function chat(overrides: Partial<Chat>): Chat {
     } as Chat;
 }
 
-function openMenu() {
+function openMenu(title = "Quarterly filing") {
     // Radix opens on pointerdown, not click.
     const trigger = screen.getByRole("button", {
-        name: "Acciones de Quarterly filing",
+        name: `Acciones de ${title}`,
     });
     fireEvent.pointerDown(
         trigger,
@@ -203,6 +203,36 @@ describe("SidebarChatItem role gates", () => {
         );
     });
 
+    it("stores the untitled placeholder in English when it is saved unchanged", async () => {
+        renameChat.mockResolvedValue(undefined);
+        render(
+            <SidebarChatItem
+                chat={chat({ is_owner: true, title: null })}
+                isActive
+                onSelect={vi.fn()}
+            />,
+        );
+        expect(screen.getByText("Chat sin título")).toBeInTheDocument();
+        openMenu("Chat sin título");
+        fireEvent.click(await screen.findByText("Cambiar nombre"));
+        expect(await screen.findByLabelText("Título del chat")).toHaveValue("Chat sin título");
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+        expect(renameChat).toHaveBeenCalledWith("chat-1", "Untitled chat");
+    });
+
+    it("shows a stored English placeholder title in Spanish", () => {
+        render(
+            <SidebarChatItem
+                chat={chat({ is_owner: true, title: "Untitled chat" })}
+                isActive
+                onSelect={vi.fn()}
+            />,
+        );
+        expect(screen.getByText("Chat sin título")).toBeInTheDocument();
+        expect(screen.queryByText("Untitled chat")).not.toBeInTheDocument();
+    });
+
     it("keeps the actions trigger revealed while its menu is open", async () => {
         // The trigger is zero-width until the row is hovered; collapsing it
         // under an open menu moves the menu's anchor.
@@ -244,8 +274,8 @@ describe("SidebarChatItem role gates", () => {
         // row's tooltip nor its accessible name: a screen-reader user heard
         // exactly what the thread's owner hears.
         expect(
-            screen.getByRole("button", { name: "Quarterly filing (Shared)" }),
-        ).toHaveAttribute("title", "Quarterly filing (Shared)");
+            screen.getByRole("button", { name: "Quarterly filing (compartido)" }),
+        ).toHaveAttribute("title", "Quarterly filing (compartido)");
     });
 
     it("does not mark the caller's own chat", () => {

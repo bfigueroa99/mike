@@ -23,7 +23,7 @@ describe("app error boundary", () => {
             <ErrorBoundaryPage error={error} reset={vi.fn()} />,
         );
         rerender(<ErrorBoundaryPage error={error} reset={vi.fn()} />);
-        await user.click(screen.getByRole("button", { name: "Reintentar" }));
+        await user.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
 
         expect(reporting.reportError).toHaveBeenCalledTimes(1);
     });
@@ -64,7 +64,7 @@ describe("app error boundary", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Reintentar" }));
+        await user.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
 
         expect(reset).toHaveBeenCalledTimes(1);
     });
@@ -96,7 +96,7 @@ describe("app error boundary", () => {
         render(<ErrorBoundaryPage error={new Error("boom")} />);
 
         expect(
-            screen.queryByRole("button", { name: "Reintentar" }),
+            screen.queryByRole("button", { name: "Intentar de nuevo" }),
         ).not.toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Inicio" })).toBeInTheDocument();
     });

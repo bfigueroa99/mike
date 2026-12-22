@@ -141,14 +141,14 @@ describe("AppSidebar account dropdown", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", {
-        name: "Quarterly filing (Response loading)",
+        name: "Quarterly filing (cargando respuesta)",
       }),
     ).toBeInTheDocument();
 
     act(() => turn.finish());
 
     const completedRow = await screen.findByRole("button", {
-      name: "Quarterly filing (Response complete)",
+      name: "Quarterly filing (respuesta lista)",
     });
     expect(
       completedRow.parentElement?.querySelector("span[aria-hidden='true']"),

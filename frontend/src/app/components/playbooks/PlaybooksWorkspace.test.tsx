@@ -460,7 +460,7 @@ describe("playbooks page", () => {
     );
     // The real router changes the URL a moment after Back; hold it there.
     navigation.push.mockImplementationOnce(() => {});
-    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    await userEvent.click(screen.getByRole("button", { name: "Atrás" }));
 
     expect(navigation.push).toHaveBeenLastCalledWith("/playbooks?tab=mine");
     // While the URL still names the playbook, the table shows, not a
@@ -623,7 +623,7 @@ describe("playbooks page", () => {
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog", { name: "Details" })).toBeNull();
     expect(screen.getByLabelText("Rule")).toHaveValue("Liability cap");
-    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    await userEvent.click(screen.getByRole("button", { name: "Atrás" }));
     expect(
       await screen.findByRole("link", {
         name: "Updated playbook",
@@ -1064,7 +1064,7 @@ describe("playbooks page", () => {
       await screen.findByRole("menuitem", { name: "Delete playbook" }),
     );
     expect(deletePlaybook).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    await userEvent.click(screen.getByRole("button", { name: "Atrás" }));
     expect(
       screen.queryByRole("dialog", { name: "Delete playbook?" }),
     ).toBeNull();
@@ -1135,7 +1135,7 @@ describe("playbooks page", () => {
     ).toHaveAttribute("aria-pressed", "true");
 
     // Returning to the table and opening another playbook clears the findings.
-    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    await userEvent.click(screen.getByRole("button", { name: "Atrás" }));
     await userEvent.click(screen.getByRole("link", { name: /Playbook B/i }));
 
     await waitFor(() => {
@@ -1518,7 +1518,7 @@ describe("playbooks page", () => {
     expect(screen.getByLabelText("Additional guidance")).toHaveValue(
       "Keep this guidance",
     );
-    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    await userEvent.click(screen.getByRole("button", { name: "Atrás" }));
     expect(updatePlaybook).toHaveBeenLastCalledWith(
       "pb-new",
       expect.objectContaining({
@@ -1611,7 +1611,7 @@ describe("playbooks page", () => {
     );
     expect(await screen.findByDisplayValue("Replaced")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
-    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    await userEvent.click(screen.getByRole("button", { name: "Atrás" }));
     const rows = await screen.findAllByRole("link", { name: /Replaced/i });
     expect(rows).toHaveLength(1);
     expect(screen.queryByRole("link", { name: /Playbook A/i })).toBeNull();
@@ -1799,7 +1799,7 @@ describe("playbooks page", () => {
       ).getByRole("button", { name: "Add rule" })).toBeDisabled();
 
     // Leaving and coming back does not reopen it for editing.
-    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    await userEvent.click(screen.getByRole("button", { name: "Atrás" }));
     await userEvent.click(
       await screen.findByRole("link", { name: "Playbook A" }),
     );
@@ -1851,7 +1851,7 @@ describe("playbooks page", () => {
 
     // The old rules plus the edit would have overwritten the replacement.
     expect(updatePlaybook).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    await userEvent.click(screen.getByRole("button", { name: "Atrás" }));
     expect(
       await screen.findByRole("link", { name: "Replaced" }),
     ).toBeInTheDocument();

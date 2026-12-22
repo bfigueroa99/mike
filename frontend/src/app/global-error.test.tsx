@@ -28,7 +28,7 @@ describe("GlobalError", () => {
         const reset = vi.fn();
         renderError(reset);
 
-        const tryAgain = screen.getByRole("button", { name: "Reintentar" });
+        const tryAgain = screen.getByRole("button", { name: "Intentar de nuevo" });
         const back = screen.getByRole("button", { name: "Atrás" });
         expect(tryAgain.tagName).toBe("BUTTON");
         expect(tryAgain.getAttribute("type")).toBe("button");
