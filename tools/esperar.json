@@ -1,0 +1,8 @@
+{
+  "_que": "Lo que tools/esperar.mjs (copia común de GraphBranch) acepta lanzar en mike: las órdenes largas que la skill y docs/loop/LOOP.md mandan esperar. Se compara pieza a pieza; ampliarla amplía lo que corre sin preguntar (Bash(node tools/esperar.mjs *) está en el allow).",
+  "ordenes": [
+    ["node", "tools/loop.mjs", "puerta"],
+    ["node", "../mike-linea-base/tools/loop.mjs", "puerta", "--linea-base"]
+  ],
+  "con_argumentos": []
+}

@@ -28,6 +28,22 @@ Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace M
   `backend-build`, sin frenarla), la entrada lleva `- Canario:` (lo exige `cierre` desde la 2) y una fuente que
   `cambió de forma` o vino `sin resultados` hace que `turno` tome `CANARIO` antes que el backlog. Antes, el canario
   solo corría si alguien se acordaba: Actions no corre en el fork (pedido del dueño, a partir del loop 1).
-- 2026-12-22 · `reclamar` acepta `CANARIO` cuando `fuentesRotas` de la bitácora no está vacío (la condición de
-  `turno`). Desde CANARIO-PERIODICO, `turno` daba ese id y `reclamar` lo negaba (64): la primera fuente rota, BCN en
-  la iteración 4, no se podía reparar.
+- 2026-12-21 · Sesión fuera del loop (pedido del dueño: mejorar los loops con la guía de skillsf99). Tres cambios
+  con sus pruebas en `tools/loop.test.mjs`:
+  - **SONDEO** (`decidirTurno`, `sondeo`): con el backlog sin tarea abierta, el turno sondea la puerta de `dev`, las
+    fuentes y lo frenado antes de reposar, con espera de `SONDEO_DIAS` que se dobla por cada sondeo seco. Falla que
+    corrige: ocho reposos seguidos en la rotación (14 al 18 de diciembre) sin que nada mirara si una fuente o una
+    frenada había cambiado; `@stryker-mutator/vitest-runner` publicó la 10.2.0 el 2026-12-18 y nadie lo vio.
+  - **«Dueño:» y el reposo** (`frenadasSinAviso`, `cierre`): lo frenado se avisa una vez en una entrada y el reposo no
+    lo repite. Falla: los ocho reposos repetían «3 frenadas esperan al dueño».
+  - **El turno primero**: la skill pide `turno` antes que `entorno --instalar` y `check` lo exige (`primeraOrden`),
+    para que un reposo no pague `npm ci`; e `issues` lee `has_issues`: en el fork respondía «ninguno abierto» porque
+    GitHub da la lista con solo los PR, no el 410 que suponía la prueba.
+  - Al fusionar con CANARIO-PERIODICO: `reclamar` acepta `CANARIO` (el turno lo daba y `reclamar` lo rechazaba), y
+    el paso 2 del sondeo es el `canario` de la línea base: una fuente rota la repara `CANARIO`, no se siembra.
+- 2026-12-22 · Sesión fuera del loop (pedido del dueño: resolver los PR abiertos). Al juntar #6 y #9:
+  - **`vecinas` sale 2 si no pudo actualizar las ramas** (#6). Falla: el fetch fallaba en silencio y respondía
+    «ninguna rama reciente» con lo que tenía de antes.
+  - **`cierre` rechaza un sondeo que dice que rindió sin novedad** (`sondeoSinNovedad`). Falla, vista al simular 30
+    turnos con una fuente que nadie puede reparar: el sondeo que la volvía a ver rota contaba como `evidencia`, borraba
+    las dos sin valor y el turno repetía CANARIO, CANARIO, META y SONDEO los 30; con la guarda gasta 6 y descansa.

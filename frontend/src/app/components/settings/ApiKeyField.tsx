@@ -110,6 +110,14 @@ export function ApiKeyField({
     setSettingError(null);
   }, [savedSettingValue]);
 
+  // Acknowledge a save briefly. The cleanup cancels the timer when the field
+  // unmounts, for example when its modal closes right after saving.
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 2000);
+    return () => clearTimeout(timer);
+  }, [saved]);
+
   const keyDirty = value.trim().length > 0;
   const settingDirty =
     !!setting && settingValue.trim() !== savedSettingValue;
@@ -161,7 +169,6 @@ export function ApiKeyField({
       if (ok) {
         setValue("");
         setSaved(true);
-        setTimeout(() => setSaved(false), 2000);
       } else {
         // The caller reports failure as `false`, with no error to classify.
         notifyError(

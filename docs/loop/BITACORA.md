@@ -44,13 +44,14 @@ y por qué: `docs/loop/LOOP.md` §7.
 - Siguiente: CANARIO (BCN vino sin resultados en las dos puertas del cambio, y ok en la línea base de minutos antes); después, MUTACION-B. Ley Chile respondió ok (3147) desde la nube: LEYCHILE-VIVO podría dejar de estar frenada (lo decide el dueño).
 
 
-## Loop 4 · META · 2026-12-22 · fusionado (#12)
-- Qué: `reclamar` acepta `CANARIO` cuando el último canario que corrió vio una fuente rota, con la misma condición que usa `turno` (`fuentesRotas`), y lo sigue negando cuando no hay ninguna rota.
-- Por qué: desde la 2, `turno` daba CANARIO, pero `reclamar` solo aceptaba tareas del backlog, I<k>, R<m>, ROJO y META. Hoy el canario vio `BCN: sin resultados`, `turno` dijo `turno: 4 CANARIO` y `reclamar 4 CANARIO` salió 64: la reparación que pide la directiva no se podía tomar. Se reclamó META para arreglarlo.
-- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 4de7bdbe54) (509 s), con conteo backend 7072 → 7072. La línea base salió VERDE (506 s). `node --test tools/loop.test.mjs`: 45 pasan, 0 fallan. Hay dos pruebas nuevas contra un remoto real. La primera es la de CANARIO con una fuente rota: cayó sin el arreglo con el mismo mensaje que imprimió el repo, y ahora pasa. La segunda niega CANARIO si una entrada más nueva vio la fuente bien. Mutación dirigida: sin la condición (aceptar CANARIO siempre) cae 1 prueba; con la mutación del revisor, cae 1.
-- Rinde: loop — la reparación de una fuente chilena rota que pide la escalera ya se puede reclamar; antes, cada CANARIO terminaba en salida 64.
-- Revisión: subagente (opus). Confirmó el arreglo, que no relaja nada y que no deja reclamar CANARIO dos veces. Su mutación (aceptar CANARIO si alguna entrada tiene campo Canario) sobrevivía a las pruebas: se arregló con una prueba de una fuente que se repuso, y ahora cae. Quedó sin cambiar: `reclamar` valida el id, no la prioridad de la escalera (igual que con META y ROJO); y si una reparación de CANARIO se fusiona con la fuente todavía rota, la escalera la vuelve a pedir (ya pasaba antes).
+## Loop 4 · META · 2026-12-22 · sin fusionar
+- Qué: nada del código. El arreglo era que `reclamar` aceptara `CANARIO` solo con una fuente rota en el último canario. Quedó fuera al integrar `dev`: #14, de una sesión del dueño fusionada mientras esta iteración corría, ya hace que `reclamar` acepte `CANARIO`, sin condición y con su propia prueba. Por el protocolo, si otra rama ya hace el cambio, el de esta iteración no entra.
+- Por qué: hoy el canario vio `BCN: sin resultados`, `turno` dijo `turno: 4 CANARIO` y `reclamar 4 CANARIO` salió 64 sobre el `dev` de antes de #14. Se reclamó META para arreglarlo.
+- Verificación: antes de integrar `dev`, `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 4de7bdbe54) (509 s), con 45 pruebas de `tools/loop.test.mjs`. La versión estricta cae sin el arreglo y con la mutación del revisor. Después de integrar #14, la puerta corre sobre el merge, que solo suma este registro a `dev`.
+- Rinde: nada — `dev` ya traía el arreglo por #14.
+- Revisión: subagente (opus). Confirmó el arreglo estricto; su mutación sobrevivía y se cubrió con una prueba antes de que llegara #14. Queda como propuesta, no hecha: si se quiere que `reclamar` niegue `CANARIO` cuando ninguna fuente está rota, la prueba de #14 («los ids reservados que da el turno se reclaman: CANARIO también») dice lo contrario a propósito, así que lo decide el dueño.
 - Skills: test-driven-development, revision-adversaria, verification-before-completion.
 - PR: #12
 - Canario: BCN: sin resultados; Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
-- Siguiente: CANARIO (reparar BCN).
+- Siguiente: CANARIO (reparar BCN). Antes de reclamar, `vecinas` y una búsqueda del cambio en las ramas que «PISA», no solo por el texto propio.
+- Dueño: LEYCHILE-VIVO — el canario de la nube vio hoy `Ley Chile: ok (3147)` en las cinco puertas, no el 401 por el que está frenada: el dueño decide si se destraba. UI-ES — sigue esperando alcance y enfoque.
