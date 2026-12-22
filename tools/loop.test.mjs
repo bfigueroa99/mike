@@ -164,9 +164,12 @@ describe('formatos', () => {
   });
 
   test('un error del servidor se anota tal cual y no pide CANARIO', () => {
-    const salida = 'BCN: error del servidor (HTTP 404)\nLey Chile: ok (3147)\nchile-legal-canary: ok (1 of 2 sources checked)\n';
+    const salida = [
+      'BCN: error del servidor (HTTP 404, también la raíz)', 'Ley Chile: ok (3147)',
+      'chile-legal-canary: aviso: error del servidor en BCN', 'chile-legal-canary: ok (1 of 2 sources checked)', '',
+    ].join('\n');
     const linea = lineaCanario(salida, { completa: true });
-    assert.equal(linea, 'BCN: error del servidor (HTTP 404); Ley Chile: ok (3147)');
+    assert.equal(linea, 'BCN: error del servidor (HTTP 404, también la raíz); Ley Chile: ok (3147)');
     const [e] = parseBitacora(entrada(3, 'A1', { canario: linea })).entradas;
     assert.deepEqual(comprobarEntrada(e), []);
     assert.deepEqual(fuentesRotas([e]), []);
