@@ -54,7 +54,7 @@ describe("reasoning scroll fade", () => {
     }
 
     function geometry() {
-        const viewport = screen.getByRole("region", { name: "Thought process" });
+        const viewport = screen.getByRole("region", { name: "Razonamiento" });
         const content = viewport.firstElementChild!;
         const size = { content: 80, viewport: 144 };
         const readHeight = vi.fn(() => size.content);
@@ -120,7 +120,7 @@ describe("reasoning scroll fade", () => {
 
         const pendingResize = observers.get(content)!;
         act(pendingResize);
-        fireEvent.click(screen.getByRole("button", { name: "Thinking..." }));
+        fireEvent.click(screen.getByRole("button", { name: "Pensando..." }));
         expect(frames.size).toBe(0);
         expect(observers.size).toBe(0);
         act(pendingResize);
@@ -128,7 +128,7 @@ describe("reasoning scroll fade", () => {
         flushFrame();
         expect(readHeight).not.toHaveBeenCalled();
 
-        fireEvent.click(screen.getByRole("button", { name: "Thinking..." }));
+        fireEvent.click(screen.getByRole("button", { name: "Pensando..." }));
         expect(observers.size).toBe(2);
         expect(frames.size).toBe(1);
         view.unmount();
@@ -163,25 +163,25 @@ describe("DocDownloadBlock", () => {
 describe("document step labels", () => {
     it("names a failed replication as a failure and drops the copy count", () => {
         render(<DocReplicatedBlock filename="lease.docx" count={3} hasError />);
-        expect(screen.getByText("Replication failed")).toBeInTheDocument();
-        expect(screen.queryByText("Replicated")).not.toBeInTheDocument();
+        expect(screen.getByText("No se pudo copiar")).toBeInTheDocument();
+        expect(screen.queryByText("Copiado")).not.toBeInTheDocument();
         expect(screen.queryByText("3 times")).not.toBeInTheDocument();
     });
 
     it("keeps the copy count on a replication that succeeded", () => {
         render(<DocReplicatedBlock filename="lease.docx" count={3} />);
-        expect(screen.getByText("Replicated")).toBeInTheDocument();
-        expect(screen.getByText("3 times")).toBeInTheDocument();
+        expect(screen.getByText("Copiado")).toBeInTheDocument();
+        expect(screen.getByText("3 veces")).toBeInTheDocument();
     });
 
     it.each([
-        ["a creation", <DocCreatedBlock key="c" filename="memo.docx" interrupted />, "Creation stopped", "Created"],
-        ["an edit", <DocEditBlock key="e" filename="memo.docx" interrupted />, "Edit stopped", "Edited"],
+        ["a creation", <DocCreatedBlock key="c" filename="memo.docx" interrupted />, "Creación detenida", "Creado"],
+        ["an edit", <DocEditBlock key="e" filename="memo.docx" interrupted />, "Edición detenida", "Editado"],
         [
             "a replication",
             <DocReplicatedBlock key="r" filename="memo.docx" count={2} interrupted />,
-            "Replication stopped",
-            "Replicated",
+            "Copia detenida",
+            "Copiado",
         ],
     ])("shows %s the turn stopped before its result as stopped", (_label, block, stopped, done) => {
         render(block);
@@ -227,14 +227,14 @@ describe("CourtListenerBlock searches", () => {
     it("names the searches of a stopped call without claiming they ran", () => {
         render(<CourtListenerBlock label="Stopped 1 search in 1 case" interrupted items={items} />);
         fireEvent.click(screen.getByRole("button", { name: /Stopped 1 search in 1 case/ }));
-        expect(screen.getByText(/Search for "damages" in Roe v\. Doe/)).toBeInTheDocument();
+        expect(screen.getByText(/Búsqueda de «damages» en Roe v\. Doe/)).toBeInTheDocument();
         expect(screen.queryByText(/Searched for/)).not.toBeInTheDocument();
     });
 
     it("keeps the completed wording for searches that reported", () => {
         render(<CourtListenerBlock label="Ran 1 search in 1 case" items={items} />);
         fireEvent.click(screen.getByRole("button", { name: /Ran 1 search in 1 case/ }));
-        expect(screen.getByText(/Searched for "damages" in Roe v\. Doe \(2 matches\)/)).toBeInTheDocument();
+        expect(screen.getByText(/Se buscó «damages» en Roe v\. Doe \(2 coincidencias\)/)).toBeInTheDocument();
     });
 });
 
@@ -270,7 +270,7 @@ describe("AskInputsBlock", () => {
         );
 
         const toggle = screen.getByRole("button", {
-            name: "Asked for input",
+            name: "Pidió información",
         });
         expect(toggle).toHaveAttribute("aria-expanded", "false");
         expect(
@@ -310,7 +310,7 @@ describe("event line consistency", () => {
         );
 
         // Unanswered blocks open by default: chevron down, nothing rotated.
-        const toggle = screen.getByRole("button", { name: "Asking for input" });
+        const toggle = screen.getByRole("button", { name: "Pidiendo información" });
         expect(toggle).toHaveAttribute("aria-expanded", "true");
         expect(container.querySelector("svg.-rotate-90")).toBeNull();
 

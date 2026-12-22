@@ -10,6 +10,7 @@ import {
     citationVerificationDescription,
     citationVerificationPillClassName,
 } from "./citationVerification";
+import { t } from "@/app/lib/i18n";
 
 type CitationSourceRow = {
     key: string;
@@ -120,7 +121,7 @@ export function buildCitationAppendix(citations: Citation[]) {
     });
     const textLines = [
         "",
-        "Citations",
+        t("Citations"),
         ...entries.map((entry) => {
             const quote = entry.quote ? ` "${entry.quote}"` : "";
             return `${entry.number} ${ensureTerminalPeriod(entry.label)}${quote}`;
@@ -128,7 +129,7 @@ export function buildCitationAppendix(citations: Citation[]) {
     ];
     const html = [
         `<section class="copied-citations">`,
-        `<h3>Citations</h3>`,
+        `<h3>${escapeHtmlText(t("Citations"))}</h3>`,
         ...entries.map((entry) => {
             const label = escapeHtmlText(ensureTerminalPeriod(entry.label));
             const quote = entry.quote
@@ -162,7 +163,7 @@ export function CitationsBlock({
             <div className={`overflow-hidden ${RESPONSE_GLASS_SURFACE}`}>
                 <div className="flex items-center justify-between gap-3 bg-white/25 px-3 py-2">
                     <h3 className="text-base font-serif text-gray-900">
-                        Citations
+                        {t("Citations")}
                     </h3>
                 </div>
                 <div>

@@ -67,7 +67,7 @@ function renderView(citation: DocumentCitation) {
 }
 function clickInlineCitation() {
     const paragraph = screen.getByText(/The law provides a fair hearing/);
-    fireEvent.click(within(paragraph).getByRole("button", { name: "Citation 1" }));
+    fireEvent.click(within(paragraph).getByRole("button", { name: "Cita 1" }));
 }
 beforeEach(() => {
     vi.clearAllMocks();

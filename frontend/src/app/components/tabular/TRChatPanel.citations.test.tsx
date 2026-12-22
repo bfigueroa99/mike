@@ -102,8 +102,8 @@ describe("TRChatPanel citations", () => {
             render(<TRChatPanel reviewId="review-1" onCitationClick={vi.fn()} />);
             await user.click(await screen.findByRole("button", { name: "Ask" }));
             const toggle = await screen.findByRole("button", { name: /step/i });
-            if (!screen.queryByText("Citation recording stopped")) await user.click(toggle);
-            expect(await screen.findByText("Citation recording stopped")).toBeVisible();
+            if (!screen.queryByText("Registro de citas detenido")) await user.click(toggle);
+            expect(await screen.findByText("Registro de citas detenido")).toBeVisible();
             expect(screen.queryByText("Recording citations...")).toBeNull();
         },
     );

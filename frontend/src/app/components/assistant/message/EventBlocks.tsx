@@ -16,13 +16,14 @@ import type { AssistantEvent } from "../../shared/types";
 import { FileTypeIcon } from "../../shared/FileTypeIcon";
 import { RESPONSE_GLASS_SURFACE, withoutMarkdownNode } from "./messageStyles";
 import { SourceTypeIcon } from "./CitationSources";
+import { t } from "@/app/lib/i18n";
 
 const THINKING_PHRASES = [
-    "Thinking...",
-    "Pondering...",
-    "Analyzing...",
-    "Reviewing...",
-    "Reasoning...",
+    t("Thinking..."),
+    t("Pondering..."),
+    t("Analyzing..."),
+    t("Reviewing..."),
+    t("Reasoning..."),
 ];
 
 // ---------------------------------------------------------------------------
@@ -77,7 +78,7 @@ export function EventBlock({
 
 export function ReasoningContent({
     text,
-    label = "Thought process",
+    label = t("Thought process"),
     streaming = false,
 }: {
     text: string;
@@ -203,7 +204,7 @@ export function ReasoningBlock({
                 label={
                     isStreaming
                         ? THINKING_PHRASES[thinkingIndex]
-                        : "Thought process"
+                        : t("Thought process")
                 }
             />
             {isContentOpen && <ReasoningContent text={text} streaming={isStreaming} />}
@@ -297,10 +298,10 @@ export function DocCreatedBlock({
             <div className="flex min-w-0 items-center gap-1.5">
                 <EventLabel className="shrink-0">
                     {isStreaming
-                        ? "Creating"
+                        ? t("Creating")
                         : interrupted
-                          ? "Creation stopped"
-                          : "Created"}
+                          ? t("Creation stopped")
+                          : t("Created")}
                 </EventLabel>
                 {isStreaming || !onClick ? (
                     <span className="flex min-w-0 items-center gap-1.5">
@@ -363,15 +364,15 @@ export function DocReplicatedBlock({
     }) => void;
 }) {
     const label = isStreaming
-        ? "Replicating"
+        ? t("Replicating")
         : hasError
-          ? "Replication failed"
+          ? t("Replication failed")
           : interrupted
-            ? "Replication stopped"
-            : "Replicated";
+            ? t("Replication stopped")
+            : t("Replicated");
     const suffix =
         !isStreaming && !hasError && !interrupted && count > 1
-            ? ` ${count} times`
+            ? ` ${t("{count} times", { count })}`
             : isStreaming
               ? "..."
               : "";
@@ -572,12 +573,12 @@ export function WorkflowAppliedBlock({
     return (
         <EventBlock showConnector={showConnector} dotColor="green">
             <div className="flex min-w-0 items-center gap-1.5">
-                <EventLabel className="shrink-0">Read</EventLabel>
+                <EventLabel className="shrink-0">{t("Read")}</EventLabel>
                 {onClick ? (
                     <button
                         type="button"
                         onClick={onClick}
-                        aria-label={`Open workflow ${title}`}
+                        aria-label={t("Open workflow {title}", { title })}
                         className="flex min-w-0 cursor-pointer items-center gap-1.5 text-left transition-colors hover:text-gray-700"
                     >
                         <WorkflowSkeuoIcon className="h-3.5 w-3.5 shrink-0" />
@@ -634,10 +635,10 @@ export function CitationsRecordedBlock({
     const failed = !isStreaming && !interrupted && !changes;
     const showsSources = recorded && !isStreaming && sources.length > 0;
     const label = isStreaming
-        ? "Recording citations"
+        ? t("Recording citations")
         : interrupted
-          ? "Citation recording stopped"
-          : changes || "Could not record citations";
+          ? t("Citation recording stopped")
+          : changes || t("Could not record citations");
     const problems =
         isStreaming || interrupted
             ? []
@@ -709,11 +710,11 @@ export function AskInputsBlock({
     const onlyApprovals = event.items.every((item) => item.kind === "approval");
     const label = onlyApprovals
         ? response
-            ? "Asked for approval"
-            : "Asking for approval"
+            ? t("Asked for approval")
+            : t("Asking for approval")
         : response
-          ? "Asked for input"
-          : "Asking for input";
+          ? t("Asked for input")
+          : t("Asking for input");
     return (
         <EventBlock
             showConnector={showConnector}
@@ -732,9 +733,9 @@ export function AskInputsBlock({
                             if (!itemResponse) return null;
                             if (itemResponse.kind === "approval")
                                 return itemResponse.decision === "approve"
-                                    ? "Approved"
-                                    : "Rejected";
-                            if (itemResponse.skipped) return "Skipped";
+                                    ? t("Approved")
+                                    : t("Rejected");
+                            if (itemResponse.skipped) return t("Skipped");
                             if (itemResponse.kind === "multi_choice") {
                                 return itemResponse.answers?.join(", ") ?? "";
                             }
@@ -744,22 +745,22 @@ export function AskInputsBlock({
                             const filenames = itemResponse.filenames;
                             return filenames.length
                                 ? filenames.join(", ")
-                                : "No documents attached";
+                                : t("No documents attached");
                         })();
                         return (
                             <div key={item.id}>
                                 <p className="text-xs text-gray-500">
                                     {index + 1}.{" "}
                                     {item.kind === "documents"
-                                        ? "Documents"
+                                        ? t("Documents")
                                         : item.kind === "approval"
-                                          ? "Approval"
-                                          : "Question"}
+                                          ? t("Approval")
+                                          : t("Question")}
                                 </p>
                                 <p className="mt-0.5 [overflow-wrap:anywhere]">
                                     {item.kind === "documents"
                                         ? item.document_types.join(", ") ||
-                                          "Documents requested"
+                                          t("Documents requested")
                                         : item.kind === "approval"
                                           ? `${item.connector_name}: ${item.title}`
                                           : item.question}
@@ -835,17 +836,17 @@ export function CourtListenerBlock({
                         const label = [item.caseName, item.citation]
                             .filter(Boolean)
                             .join(", ");
-                        const primary = label || item.url || "Unknown case";
+                        const primary = label || item.url || t("Unknown case");
                         // A stopped call never reported these searches, so
                         // they are named, not claimed as done.
                         const searchText = item.query
-                            ? `${interrupted ? "Search for" : "Searched for"} "${item.query}" in ${primary}${
+                            ? `${
+                                  interrupted
+                                      ? t("Search for “{query}” in {case}", { query: item.query, case: primary })
+                                      : t("Searched for “{query}” in {case}", { query: item.query, case: primary })
+                              }${
                                   typeof item.totalMatches === "number"
-                                      ? ` (${item.totalMatches} ${
-                                            item.totalMatches === 1
-                                                ? "match"
-                                                : "matches"
-                                        })`
+                                      ? ` (${t.plural(item.totalMatches, { one: "{count} match", other: "{count} matches" })})`
                                       : ""
                               }`
                             : null;
@@ -897,12 +898,12 @@ export function DocEditBlock({
     onClick?: () => void;
 }) {
     const label = isStreaming
-        ? "Editing"
+        ? t("Editing")
         : hasError
-          ? "Edit failed"
+          ? t("Edit failed")
           : interrupted
-            ? "Edit stopped"
-            : "Edited";
+            ? t("Edit stopped")
+            : t("Edited");
 
     return (
         <DocEditBlockUI

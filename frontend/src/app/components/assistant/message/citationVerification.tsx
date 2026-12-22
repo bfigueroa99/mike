@@ -1,4 +1,5 @@
 import type { Citation, PanelDocumentQuote } from "../../shared/types";
+import { t } from "@/app/lib/i18n";
 
 export type CitationVerificationDisplayState = "verified" | "unverified";
 
@@ -9,8 +10,8 @@ type VerificationPresentation = {
 };
 
 const UNVERIFIED_PRESENTATION: VerificationPresentation = {
-  label: "Could not verify quote",
-  description: "Quote could not be matched to the source text.",
+  label: t("Could not verify quote"),
+  description: t("Quote could not be matched to the source text."),
   pillClassName:
     "!bg-red-100/85 !text-red-800 hover:!bg-red-200/80 hover:!text-red-800 dark:!bg-red-950 dark:!text-white dark:hover:!bg-red-900 dark:hover:!text-white",
 };
@@ -44,5 +45,5 @@ export function citationVerificationAriaLabel(citation: Citation): string {
   const state = citationVerificationState(citation);
   const suffix =
     state === "unverified" ? `. ${UNVERIFIED_PRESENTATION.label}` : "";
-  return `Citation ${citation.ref}${suffix}`;
+  return `${t("Citation {ref}", { ref: citation.ref })}${suffix}`;
 }

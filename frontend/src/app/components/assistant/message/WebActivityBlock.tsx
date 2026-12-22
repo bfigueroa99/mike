@@ -4,6 +4,7 @@ import { WebSkeuoIcon } from "@/app/components/shared/WebSkeuoIcon";
 import type { AssistantEvent } from "../../shared/types";
 import { EventBlock } from "./EventBlocks";
 import { EventDisclosureButton, EventLabel } from "./EventDisclosure";
+import { t } from "@/app/lib/i18n";
 
 type WebSearchEvent = Extract<AssistantEvent, { type: "web_search" }>;
 type WebReadEvent = Extract<AssistantEvent, { type: "web_read" }>;
@@ -135,17 +136,22 @@ export function WebSearchBlock({
 }) {
     const [open, setOpen] = useState(false);
     const query = event.query.trim();
-    const forQuery = query ? <> for &ldquo;{query}&rdquo;</> : null;
     const error = event.error;
-    const label: ReactNode = isStreaming ? (
-        <>Searching the web{forQuery}</>
-    ) : interrupted ? (
-        <>Web search stopped{forQuery}</>
-    ) : error ? (
-        query ? <>Web search failed{forQuery}</> : "Web search unavailable"
-    ) : (
-        <>Searched the web{forQuery}</>
-    );
+    const label: ReactNode = isStreaming
+        ? query
+            ? t("Searching the web for “{query}”", { query })
+            : t("Searching the web")
+        : interrupted
+          ? query
+              ? t("Web search stopped for “{query}”", { query })
+              : t("Web search stopped")
+          : error
+            ? query
+                ? t("Web search failed for “{query}”", { query })
+                : t("Web search unavailable")
+            : query
+              ? t("Searched the web for “{query}”", { query })
+              : t("Searched the web");
     const results = event.results;
 
     return (
@@ -194,12 +200,12 @@ export function WebReadBlock({
             <WebEventLabel>
                 <EventLabel>
                     {isStreaming
-                        ? "Reading"
+                        ? t("Reading")
                         : error
-                          ? "Read failed"
+                          ? t("Read failed")
                           : interrupted
-                            ? "Read stopped"
-                            : "Read"}
+                            ? t("Read stopped")
+                            : t("Read")}
                 </EventLabel>{" "}
                 {/* Only a page the server actually read is a link: the model
                     picks the URL, and it may not be one the user should open. */}

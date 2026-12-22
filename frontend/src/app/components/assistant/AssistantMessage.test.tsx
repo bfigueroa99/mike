@@ -41,14 +41,14 @@ describe("AssistantMessage copy", () => {
             </>,
         );
 
-        await user.click(screen.getByRole("button", { name: "Copy response" }));
+        await user.click(screen.getByRole("button", { name: "Copiar respuesta" }));
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent("Couldn't copy this answer");
-        expect(alert).toHaveTextContent("clipboard permission");
+        expect(alert).toHaveTextContent("permiso del portapapeles");
         expect(alert).not.toHaveTextContent("Write permission denied.");
         expect(
-            screen.queryByRole("button", { name: "Response copied" }),
+            screen.queryByRole("button", { name: "Respuesta copiada" }),
         ).not.toBeInTheDocument();
         vi.unstubAllGlobals();
     });

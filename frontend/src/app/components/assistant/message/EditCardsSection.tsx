@@ -9,6 +9,7 @@ import {
     resolveEdit,
     type EditResolutionHandlers,
 } from "../editResolution";
+import { t } from "@/app/lib/i18n";
 
 /**
  * Card rendered above the per-edit EditCards when a message produced
@@ -115,8 +116,8 @@ function BulkEditActions({
                         versionId: annotation.version_id ?? null,
                         message:
                             verb === "accept"
-                                ? "Couldn't save one or more accepts."
-                                : "Couldn't save one or more rejects.",
+                                ? t("Couldn't save one or more accepts.")
+                                : t("Couldn't save one or more rejects."),
                     });
                 }
                 done++;
@@ -137,7 +138,7 @@ function BulkEditActions({
                 disabled={!!busy}
                 loading={busy === "accept"}
             >
-                {busy === "accept" ? "Accepting all..." : "Accept all"}
+                {busy === "accept" ? t("Accepting all...") : t("Accept all")}
             </PillButtonUI>
             <PillButtonUI
                 tone="white"
@@ -146,7 +147,7 @@ function BulkEditActions({
                 disabled={!!busy}
                 loading={busy === "reject"}
             >
-                {busy === "reject" ? "Rejecting all..." : "Reject all"}
+                {busy === "reject" ? t("Rejecting all...") : t("Reject all")}
             </PillButtonUI>
             {progress && (
                 <span className="text-xs font-sans text-gray-500">

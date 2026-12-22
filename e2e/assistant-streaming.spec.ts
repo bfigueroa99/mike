@@ -124,7 +124,7 @@ for (const scope of ["assistant", "project", "tabular"] as const) {
                     await input.press("Enter");
                     if (streamKind === "reasoning" && turn === 2) {
                         await page.waitForFunction(() => Boolean((window as Window & { finishReasoning?: () => void }).finishReasoning), undefined, { timeout: 180_000 });
-                        const reasoning = page.getByRole("region", { name: "Thought process", exact: true }).last();
+                        const reasoning = page.getByRole("region", { name: "Razonamiento", exact: true }).last();
                         await expect(reasoning).toContainText("Sentence 149 in answer 2.");
                         await expect(page.getByRole("button", { name: /^(Expand|Minimise) thought process$/ })).toHaveCount(0);
                         await expect.poll(() => reasoning.evaluate((element) =>
@@ -155,7 +155,7 @@ for (const scope of ["assistant", "project", "tabular"] as const) {
                         await expect(reasoningFade).toBeVisible();
                         await page.keyboard.press("End");
                         await expect(reasoningFade).toBeHidden();
-                        const disclosure = page.getByRole("button", { name: /^(Thinking|Pondering|Analyzing|Reviewing|Reasoning)\.\.\.$/ }).last();
+                        const disclosure = page.getByRole("button", { name: /^(Pensando|Meditando|Analizando|Revisando|Razonando)\.\.\.$/ }).last();
                         await disclosure.click();
                         await expect(disclosure).toHaveAttribute("aria-expanded", "false");
                         await expect(reasoning).toBeHidden();
