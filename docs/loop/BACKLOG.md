@@ -37,5 +37,4 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
 - [ ] **LEYCHILE-VIVO** El parser del XML de Ley Chile, probado contra XML real
   - Terminada cuando: un fixture tomado de una respuesta real de `www.leychile.cl/Consulta/obtxml` para una norma con títulos, párrafos y artículos anidados está en `backend/src/lib/chileLegal/__tests__/fixtures/`, la búsqueda de un artículo pasa sobre él, y la viñeta del parser en «Limits and known gaps» de `docs/chile-legal-research.md` se actualiza.
 - [ ] **UI-ES** Interfaz en español
-  - Terminada cuando: el dueño decidió alcance y enfoque, y la tarea se partió en pasos con su propio criterio.
-  - Frenada: hoy toda la interfaz de mike está en inglés (`docs/chile-legal-research.md`); traducirla es una decisión de producto grande (librería, alcance, cómo convive con el upstream). Espera al dueño.
+  - Terminada cuando: la tarea se partió en pasos con su propio criterio, que juntos cubren toda la interfaz (alcance que eligió el dueño el 2026-12-22: toda, no solo las pantallas principales); y una nota en `docs/` dice con qué librería o mecanismo se traduce, cómo convive con el upstream sin que cada actualización pise los textos, y qué queda en inglés. Hoy toda la interfaz está en inglés (`docs/chile-legal-research.md`).
