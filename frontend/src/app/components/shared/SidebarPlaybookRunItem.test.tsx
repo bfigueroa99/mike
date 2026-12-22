@@ -23,7 +23,7 @@ describe("SidebarPlaybookRunItem", () => {
         const onOpen = vi.fn();
         render(<SidebarPlaybookRunItem run={run} isActive={false} onOpen={onOpen} />);
         const link = screen.getByRole("link", {
-            name: "Playbook run: Vendor MSA playbook: Master services agreement (final).docx",
+            name: "Ejecución de manual: Vendor MSA playbook: Master services agreement (final).docx",
         });
         expect(link).toHaveAttribute("href", "/playbooks/pb-1?tab=runs&run=run-1");
         const title = measure(260, 160);
@@ -46,11 +46,11 @@ describe("SidebarPlaybookRunItem", () => {
             <SidebarPlaybookRunItem run={run} isActive={false} status="loading" onOpen={vi.fn()} />,
         );
         expect(screen.getByRole("status", {
-            name: "Master services agreement (final).docx review running",
+            name: "Revisión en curso: Master services agreement (final).docx",
         })).toBeInTheDocument();
         rerender(<SidebarPlaybookRunItem run={run} isActive status="complete" onOpen={vi.fn()} />);
         expect(screen.queryByRole("status")).toBeNull();
         expect(screen.getByRole("link")).toHaveAttribute("aria-current", "page");
-        expect(screen.getByRole("link")).toHaveAccessibleName(/\(Complete\)$/);
+        expect(screen.getByRole("link")).toHaveAccessibleName(/\(terminada\)$/);
     });
 });

@@ -106,7 +106,7 @@ describe("AppSidebar failures", () => {
         renderSidebar();
 
         await user.click(screen.getByText("Alice").closest("button")!);
-        await user.click(screen.getByRole("menuitem", { name: "Sign out" }));
+        await user.click(screen.getByRole("menuitem", { name: "Cerrar sesión" }));
 
         await waitFor(() =>
             expect(screen.getByRole("alert")).toHaveTextContent(

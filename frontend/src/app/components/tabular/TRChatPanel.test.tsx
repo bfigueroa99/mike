@@ -149,7 +149,7 @@ describe("TRChatPanel header", () => {
         await user.click(screen.getByRole("menuitem", { name: /Earlier advice/ }));
         await act(async () => rejectInitial(new Error("Old request failed")));
         expect(screen.queryByText("Chat unavailable")).not.toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         // An obsolete finally handler must not clear the latest loading state.
         expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveAttribute("aria-disabled", "true");
         await user.keyboard("{Escape}");
@@ -176,7 +176,7 @@ describe("TRChatPanel header", () => {
         expect(screen.queryByText("Retired history")).not.toBeInTheDocument();
         expect(screen.queryByText("Chat unavailable")).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "New Chat" })).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Actions" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Acciones" })).not.toBeInTheDocument();
     });
 
     it("positions loaded history below the header and remeasures equal-length threads", async () => {
@@ -289,7 +289,7 @@ describe("TRChatPanel header", () => {
     it("hides actions and the close button until a chat is active, with times instead of history row menus", async () => {
         const user = userEvent.setup();
         render(<TRChatPanel reviewId="review-1" onCitationClick={vi.fn()} />);
-        expect(screen.queryByRole("button", { name: "Actions" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Acciones" })).toBeNull();
         expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
         expect(screen.queryByRole("button", { name: "New chat" })).toBeNull();
         await waitFor(() => expect(getTabularChats).toHaveBeenCalled());
@@ -308,7 +308,7 @@ describe("TRChatPanel header", () => {
                 "chat-2",
             ),
         );
-        expect(screen.getByRole("button", { name: "Actions" })).toBeVisible();
+        expect(screen.getByRole("button", { name: "Acciones" })).toBeVisible();
         expect(screen.getByRole("button", { name: "New chat" })).toBeVisible();
     });
 
@@ -449,9 +449,9 @@ describe("TRChatPanel header", () => {
         );
         await screen.findByRole("button", { name: "Current draft" });
         expect(
-            screen.getByRole("button", { name: "Actions" }).parentElement,
+            screen.getByRole("button", { name: "Acciones" }).parentElement,
         ).toBe(screen.getByRole("button", { name: "New chat" }).parentElement);
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         expect(screen.queryByRole("menuitem", { name: "Memory" })).toBeNull();
         await user.click(screen.getByRole("menuitem", { name: "Rename" }));
         const input = screen.getByRole("textbox", { name: "Chat title" });
@@ -481,7 +481,7 @@ describe("TRChatPanel header", () => {
         );
         await screen.findByRole("button", { name: "Current draft" });
         await user.click(screen.getByRole("button", { name: "New chat" }));
-        expect(screen.queryByRole("button", { name: "Actions" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Acciones" })).toBeNull();
         await user.click(screen.getByRole("button", { name: "New Chat" }));
         expect(
             screen.getByRole("menuitem", { name: /Current draft/ }),
@@ -501,7 +501,7 @@ describe("TRChatPanel header", () => {
         );
         await screen.findByRole("button", { name: "Current draft" });
         expect(screen.getByRole("button", { name: "New chat" })).toBeDisabled();
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         for (const name of ["Rename", "Delete"]) {
             const item = screen.getByRole("menuitem", { name });
             expect(item).toHaveAttribute("aria-disabled", "true");
@@ -521,13 +521,13 @@ describe("TRChatPanel header", () => {
             />,
         );
         await screen.findByRole("button", { name: "Current draft" });
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         await user.click(screen.getByRole("menuitem", { name: "Delete" }));
         expect(deleteTabularChat).toHaveBeenCalledExactlyOnceWith(
             "review-1",
             "chat-1",
         );
-        expect(screen.queryByRole("button", { name: "Actions" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Acciones" })).toBeNull();
         expect(screen.getByRole("button", { name: "New Chat" })).toBeVisible();
     });
 
@@ -545,7 +545,7 @@ describe("TRChatPanel header", () => {
             </>,
         );
         await screen.findByRole("button", { name: "Current draft" });
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         await user.click(screen.getByRole("menuitem", { name: "Delete" }));
 
         const alert = await screen.findByRole("alert");
@@ -578,7 +578,7 @@ describe("TRChatPanel header", () => {
             </>,
         );
         await screen.findByRole("button", { name: "Current draft" });
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         await user.click(screen.getByRole("menuitem", { name: "Delete" }));
 
         // While the delete is in flight the user opens another thread.
@@ -623,7 +623,7 @@ describe("TRChatPanel header", () => {
             </>,
         );
         await screen.findByRole("button", { name: "Current draft" });
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         await user.click(screen.getByRole("menuitem", { name: "Rename" }));
         const input = await screen.findByRole("textbox");
         await user.clear(input);

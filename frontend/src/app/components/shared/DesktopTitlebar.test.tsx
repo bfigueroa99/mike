@@ -27,8 +27,8 @@ describe("DesktopTitlebar", () => {
     it("offers only the directions the history can move in, and follows it", () => {
         const history = stubNavigation({ canGoBack: false, canGoForward: false });
         render(<DesktopTitlebar />);
-        const back = screen.getByRole("button", { name: "Back", hidden: true });
-        const forward = screen.getByRole("button", { name: "Forward", hidden: true });
+        const back = screen.getByRole("button", { name: "Atrás", hidden: true });
+        const forward = screen.getByRole("button", { name: "Adelante", hidden: true });
         expect(back).toBeDisabled();
         expect(forward).toBeDisabled();
 
@@ -45,8 +45,8 @@ describe("DesktopTitlebar", () => {
         const goBack = vi.spyOn(window.history, "back").mockImplementation(() => {});
         const goForward = vi.spyOn(window.history, "forward").mockImplementation(() => {});
         render(<DesktopTitlebar />);
-        await userEvent.click(screen.getByRole("button", { name: "Back", hidden: true }));
-        await userEvent.click(screen.getByRole("button", { name: "Forward", hidden: true }));
+        await userEvent.click(screen.getByRole("button", { name: "Atrás", hidden: true }));
+        await userEvent.click(screen.getByRole("button", { name: "Adelante", hidden: true }));
         expect(goBack).toHaveBeenCalledTimes(1);
         expect(goForward).toHaveBeenCalledTimes(1);
     });

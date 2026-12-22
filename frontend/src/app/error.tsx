@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { pillButtonUIClassName } from "@mike/ui";
 import { CrashScreen } from "@/app/components/shared/CrashScreen";
+import { t } from "@/app/lib/i18n";
 
 export default function Error({
     error,
@@ -21,7 +22,7 @@ export default function Error({
                     href="/"
                     className={pillButtonUIClassName({ tone, size: "normal" })}
                 >
-                    Home
+                    {t("Home")}
                 </Link>
             )}
         />

@@ -141,13 +141,13 @@ function mockDetail(over: Partial<TabularReview>) {
 
 async function openActionsMenu() {
     await waitFor(() =>
-        expect(screen.getByLabelText("Actions")).toBeInTheDocument(),
+        expect(screen.getByLabelText("Acciones")).toBeInTheDocument(),
     );
     fireEvent.pointerDown(
-        screen.getByLabelText("Actions"),
+        screen.getByLabelText("Acciones"),
         new MouseEvent("pointerdown", { bubbles: true }),
     );
-    fireEvent.click(screen.getByLabelText("Actions"));
+    fireEvent.click(screen.getByLabelText("Acciones"));
     await waitFor(() =>
         expect(screen.getByText("Edit details")).toBeInTheDocument(),
     );

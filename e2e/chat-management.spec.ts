@@ -19,14 +19,14 @@ test("chat lifecycle: answer survives reload, rename and delete persist", async 
     const chatId = new URL(chatUrl).pathname.split("/").at(-1);
     await expectSavedAnswer(page, reply);
 
-    const openSidebar = page.getByTitle("Open sidebar").first();
+    const openSidebar = page.getByTitle("Abrir barra lateral").first();
     if (await openSidebar.isVisible()) await openSidebar.click();
     // The just-created chat is first. Once renamed, use its unique title.
     const row = page.locator('[data-slot="sidebar-chat-row"]').first();
     await row.hover();
     await row.locator("button").last().click();
-    await page.getByRole("menuitem", { name: "Rename", exact: true }).click();
-    await page.getByLabel("Chat title").fill(title);
+    await page.getByRole("menuitem", { name: "Cambiar nombre", exact: true }).click();
+    await page.getByLabel("Título del chat").fill(title);
     const renamed = page.waitForResponse(r =>
         new URL(r.url()).pathname === `/api/chat/${chatId}` && r.request().method() === "PATCH",
     );
@@ -42,7 +42,7 @@ test("chat lifecycle: answer survives reload, rename and delete persist", async 
     const deleted = page.waitForResponse(r =>
         new URL(r.url()).pathname === `/api/chat/${chatId}` && r.request().method() === "DELETE",
     );
-    await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Eliminar", exact: true }).click();
     expect((await deleted).ok()).toBe(true);
 
     // A fresh load must reject the deleted chat, not merely hide an optimistic row.

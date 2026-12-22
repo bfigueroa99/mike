@@ -27,6 +27,9 @@ export * from "./messageExcerpts";
 // Active workspace: remembering, falling back and switching
 export * from "./workspaceSelection";
 
+// Interface language (docs/interface-language.md)
+export * from "./i18n";
+
 // Sentry event hygiene
 export * from "./sentryEvent";
 export * from "./sentryPrivacy";

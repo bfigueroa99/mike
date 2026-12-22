@@ -16,6 +16,7 @@ import { preloadSidebarIcons } from "@/app/components/shared/AppSidebarSkeuoIcon
 import { FullScreenLoader } from "@/app/components/shared/FullScreenLoader";
 import { HeaderButtonUI, HeaderButtonsUI } from "@mike/ui";
 import { cn } from "@/app/lib/utils";
+import { t } from "@/app/lib/i18n";
 
 export default function MikeLayout({
     children,
@@ -135,8 +136,8 @@ export default function MikeLayout({
                                             <HeaderButtonUI
                                                 iconOnly
                                                 onClick={handleSidebarToggle}
-                                                title="Open sidebar"
-                                                aria-label="Open sidebar"
+                                                title={t("Open sidebar")}
+                                                aria-label={t("Open sidebar")}
                                             >
                                                 <PanelLeft className="h-4 w-4" />
                                             </HeaderButtonUI>

@@ -9,6 +9,7 @@ import {
 } from "@mike/ui";
 import { cn } from "@/app/lib/utils";
 import { LIQUID_GLASS_HOVER_CLASS } from "@/app/components/ui/liquid-surface";
+import { t } from "@/app/lib/i18n";
 
 export type HeaderActionsMenuItem = {
     label: string;
@@ -20,7 +21,7 @@ export type HeaderActionsMenuItem = {
 
 export function HeaderActionsMenu({
     items,
-    title = "Actions",
+    title = t("Actions"),
     triggerClassName,
     onCloseAutoFocus,
     modal = true,

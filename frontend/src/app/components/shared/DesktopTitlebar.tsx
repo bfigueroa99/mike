@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HeaderButtonUI } from "@mike/ui";
+import { t } from "@/app/lib/i18n";
 
 type NavigationHistory = EventTarget & {
     canGoBack: boolean;
@@ -45,8 +46,8 @@ export function DesktopTitlebar() {
             <div data-slot="desktop-history" className="hidden items-center gap-0.5">
                 <HeaderButtonUI
                     iconOnly
-                    aria-label="Back"
-                    title="Back"
+                    aria-label={t("Back")}
+                    title={t("Back")}
                     disabled={!back}
                     onClick={() => window.history.back()}
                 >
@@ -54,8 +55,8 @@ export function DesktopTitlebar() {
                 </HeaderButtonUI>
                 <HeaderButtonUI
                     iconOnly
-                    aria-label="Forward"
-                    title="Forward"
+                    aria-label={t("Forward")}
+                    title={t("Forward")}
                     disabled={!forward}
                     onClick={() => window.history.forward()}
                 >

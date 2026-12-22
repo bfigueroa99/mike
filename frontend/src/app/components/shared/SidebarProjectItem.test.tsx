@@ -85,7 +85,7 @@ describe("mergeProjectRecentItems", () => {
     );
 
     expect(items.map((item) => [item.kind, item.title, item.href])).toEqual([
-      ["chat", "Untitled chat", "/projects/p1/assistant/chat/c2"],
+      ["chat", "Chat sin título", "/projects/p1/assistant/chat/c2"],
       ["review", "Lease review", "/projects/p1/tabular-reviews/r1"],
       ["chat", "Old chat", "/projects/p1/assistant/chat/c1"],
     ]);
@@ -109,7 +109,7 @@ describe("SidebarProjectItem", () => {
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Show recent chats and reviews in Atlas",
+        name: "Mostrar los chats y revisiones recientes de Atlas",
       }),
     );
 
@@ -123,7 +123,7 @@ describe("SidebarProjectItem", () => {
 
     const links = await screen.findAllByRole("link");
     expect(links.map((link) => link.getAttribute("aria-label"))).toEqual([
-      "Tabular review: Lease review",
+      "Revisión tabular: Lease review",
       "Chat: Due diligence",
     ]);
     expect(links[0]).toHaveAttribute(
@@ -192,10 +192,10 @@ describe("SidebarProjectItem", () => {
       screen.queryByRole("link", { name: "View all in project" }),
     ).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "See more" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ver más" }));
 
     await waitFor(() => expect(itemLinks()).toHaveLength(total));
-    expect(screen.queryByRole("button", { name: "See more" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ver más" })).toBeNull();
   });
 
   it("fetches the next page of reviews when See more needs it", async () => {
@@ -213,12 +213,12 @@ describe("SidebarProjectItem", () => {
       ]);
     renderItem(current);
 
-    await screen.findByRole("link", { name: "Tabular review: Review 9" });
-    fireEvent.click(screen.getByRole("button", { name: "See more" }));
-    fireEvent.click(await screen.findByRole("button", { name: "See more" }));
+    await screen.findByRole("link", { name: "Revisión tabular: Review 9" });
+    fireEvent.click(screen.getByRole("button", { name: "Ver más" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Ver más" }));
 
     expect(
-      await screen.findByRole("link", { name: "Tabular review: Oldest review" }),
+      await screen.findByRole("link", { name: "Revisión tabular: Oldest review" }),
     ).toBeInTheDocument();
     expect(listTabularReviews).toHaveBeenLastCalledWith(
       current.id,
@@ -246,9 +246,9 @@ describe("SidebarProjectItem", () => {
     const { rerender } = renderItem(current, {
       pathname: `/projects/${current.id}`,
     });
-    await screen.findByRole("link", { name: "Tabular review: Review 9" });
+    await screen.findByRole("link", { name: "Revisión tabular: Review 9" });
 
-    fireEvent.click(screen.getByRole("button", { name: "See more" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ver más" }));
     await waitFor(() =>
       expect(listTabularReviews).toHaveBeenCalledWith(
         current.id,
@@ -273,12 +273,12 @@ describe("SidebarProjectItem", () => {
     // Recent enough that it would show if it were merged. It started before
     // the refresh, so it is dropped instead.
     finishPage([review("r-late", "Late page review", "2026-10-04T00:00:00Z")]);
-    await screen.findByRole("button", { name: "See more" });
+    await screen.findByRole("button", { name: "Ver más" });
     expect(
       screen.getByRole("link", { name: "Chat: New matter chat" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: "Tabular review: Late page review" }),
+      screen.queryByRole("link", { name: "Revisión tabular: Late page review" }),
     ).not.toBeInTheDocument();
   });
 
@@ -311,9 +311,9 @@ describe("SidebarProjectItem", () => {
     const { rerender } = renderItem(current, {
       pathname: `/projects/${current.id}`,
     });
-    await screen.findByRole("link", { name: "Tabular review: Review 9" });
+    await screen.findByRole("link", { name: "Revisión tabular: Review 9" });
 
-    fireEvent.click(screen.getByRole("button", { name: "See more" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ver más" }));
     await waitFor(() => expect(laterPageCalls).toBe(1));
 
     rerender(
@@ -325,17 +325,17 @@ describe("SidebarProjectItem", () => {
         onOpenProject={vi.fn()}
       />,
     );
-    await screen.findByRole("link", { name: "Tabular review: New review" });
+    await screen.findByRole("link", { name: "Revisión tabular: New review" });
 
     // The stale page holds only the old 11th review and says there is
     // nothing after it.
     finishStalePage([older[10]]);
-    // The button reads "Loading..." until the page settles.
-    await screen.findByRole("button", { name: "See more" });
+    // The button reads "Cargando..." until the page settles.
+    await screen.findByRole("button", { name: "Ver más" });
 
     // The refreshed list still has more to load, so See more asks the
     // server again from the refreshed offset.
-    fireEvent.click(screen.getByRole("button", { name: "See more" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ver más" }));
     await waitFor(() => expect(laterPageCalls).toBe(2));
     expect(listTabularReviews).toHaveBeenLastCalledWith(
       current.id,
@@ -349,7 +349,7 @@ describe("SidebarProjectItem", () => {
     renderItem(project());
 
     expect(
-      await screen.findByText("No chats or reviews yet"),
+      await screen.findByText("Aún no hay chats ni revisiones"),
     ).toBeInTheDocument();
   });
 
@@ -361,12 +361,12 @@ describe("SidebarProjectItem", () => {
       await screen.findByRole("link", { name: "Chat: Due diligence" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Some items could not be loaded.",
+      "No se pudieron cargar algunos elementos.",
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(
-      await screen.findByRole("link", { name: "Tabular review: Lease review" }),
+      await screen.findByRole("link", { name: "Revisión tabular: Lease review" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
@@ -377,13 +377,13 @@ describe("SidebarProjectItem", () => {
     renderItem(project());
 
     expect(
-      await screen.findByRole("button", { name: "Retry" }),
+      await screen.findByRole("button", { name: "Reintentar" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText("No chats or reviews yet"),
+      screen.queryByText("Aún no hay chats ni revisiones"),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(
       await screen.findByRole("link", { name: "Chat: Due diligence" }),
     ).toBeInTheDocument();
@@ -409,18 +409,18 @@ describe("SidebarProjectItem", () => {
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Could not refresh items.",
+      "No se pudieron actualizar los elementos.",
     );
     expect(
       screen.getByRole("link", { name: "Chat: Due diligence" }),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     await waitFor(() =>
       expect(screen.queryByRole("alert")).not.toBeInTheDocument(),
     );
     expect(
-      screen.getByRole("link", { name: "Tabular review: Lease review" }),
+      screen.getByRole("link", { name: "Revisión tabular: Lease review" }),
     ).toBeInTheDocument();
   });
 
@@ -429,7 +429,7 @@ describe("SidebarProjectItem", () => {
     vi.mocked(listTabularReviews).mockRejectedValueOnce(new Error("boom"));
     renderItem(project());
 
-    fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Reintentar" }));
 
     await waitFor(() =>
       expect(

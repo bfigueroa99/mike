@@ -273,7 +273,7 @@ describe("project side chat menu", () => {
             .getByRole("button", { name: "Send question" })
             .closest<HTMLElement>('[data-chat-pane="primary"]')!;
         const openActions = () => {
-            const trigger = within(primary).getByRole("button", { name: "Actions" });
+            const trigger = within(primary).getByRole("button", { name: "Acciones" });
             fireEvent.pointerDown(
                 trigger,
                 new MouseEvent("pointerdown", { bubbles: true, cancelable: true }),
