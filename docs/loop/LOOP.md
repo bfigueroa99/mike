@@ -125,8 +125,11 @@ que `AGENTS.md` pide. **GitHub Actions no corre en este fork**: no hay «CI verd
   el loop no crea tareas programadas: su cadencia es la del loop. **No frena la puerta**: mira fuentes de afuera, no
   el cambio. Imprime `- Canario: BCN: ok (10); Ley Chile: bloqueada; …` (y lo deja en `.git/loop/canario.json`, o
   `canario-linea-base.json`), y
-  esa línea va a la entrada: `cierre` la exige desde la entrada 2. Con cada resultado: `ok` sigue; `bloqueada` y
-  `no responde` solo se anotan (Ley Chile responde 401 fuera de Chile); `cambió de forma` o `sin resultados` hacen
+  esa línea va a la entrada: `cierre` la exige desde la entrada 2. Con cada resultado: `ok` sigue; `bloqueada`,
+  `error del servidor` (un 5xx, un 4xx cuando también falla la raíz del sitio, o un 200 con un cuerpo de error) y
+  `no responde` solo se anotan (un 4xx solo en la búsqueda es un endpoint que se movió: `cambió de forma`):
+  ninguno se arregla con un cambio de este lado (Ley Chile responde 401 fuera de Chile; el 2026-12-22 todo
+  `datos.bcn.cl` daba 404); `cambió de forma` o `sin resultados` hacen
   que el turno siguiente tome `CANARIO` (§2) antes que el backlog, porque la directiva pone la estabilidad antes
   que el alcance. Si el canario no terminó (sin su resumen y una línea por fuente; se cae a medias también con 1), el
   paso sale `no-evaluado`; si pasó su tope, se guarda lo que alcanzó a decir, o `no corrió: …`. Una entrada que dice

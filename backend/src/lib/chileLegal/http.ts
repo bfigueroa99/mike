@@ -55,6 +55,9 @@ export const MAX_PDF_BYTES = 16 * 1024 * 1024;
 const defaultFetch: ChileLegalFetch = (url, init) =>
   guardedFetch(url, init, { label: "Chilean legal source URL" });
 
+/** The guarded fetch every client uses by default, for callers (the canary) that wrap it. */
+export const guardedChileFetch: ChileLegalFetch = defaultFetch;
+
 function statusError(source: ChileLegalSourceName, status: number): ChileLegalSourceError {
   if (status === 429) {
     return new ChileLegalSourceError(

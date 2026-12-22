@@ -184,7 +184,7 @@ Con lo que salga:
 - Lo que el sondeo muestra roto y la directiva cubre («un arreglo del producto que la puerta o una fuente muestren
   rota»), si no tiene ya su camino (una `dev` roja es `ROJO`; una fuente rota, `CANARIO`), entra como tarea al
   principio de «## Tareas», con su «Terminada cuando» y la salida que lo mostró. Una sola tarea por hallazgo; si ya
-  hay una, no se duplica. `bloqueada` y `no responde` solo se anotan (`docs/loop/LOOP.md` §4).
+  hay una, no se duplica. `bloqueada`, `error del servidor` y `no responde` solo se anotan (`docs/loop/LOOP.md` §4).
 - Lo demás (una idea, un hueco de los documentos) no se hace por iniciativa propia: va como propuesta al
   «Siguiente» de la entrada, y el dueño decide.
 - `Rinde: evidencia` si entró una tarea, se quitó una «Frenada:» o las fuentes rotas no son las que ya decía la última

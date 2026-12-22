@@ -163,6 +163,18 @@ describe('formatos', () => {
     assert.equal(lineaCanario('BCN: cambió de forma (falta x)\nTypeError: boom\n    at x\n', { completa: true }), null, 'se cayó a medias');
   });
 
+  test('un error del servidor se anota tal cual y no pide CANARIO', () => {
+    const salida = [
+      'BCN: error del servidor (HTTP 404, también la raíz)', 'Ley Chile: ok (3147)',
+      'chile-legal-canary: aviso: error del servidor en BCN', 'chile-legal-canary: ok (1 of 2 sources checked)', '',
+    ].join('\n');
+    const linea = lineaCanario(salida, { completa: true });
+    assert.equal(linea, 'BCN: error del servidor (HTTP 404, también la raíz); Ley Chile: ok (3147)');
+    const [e] = parseBitacora(entrada(3, 'A1', { canario: linea })).entradas;
+    assert.deepEqual(comprobarEntrada(e), []);
+    assert.deepEqual(fuentesRotas([e]), []);
+  });
+
   test('una cabecera con otro formato queda a la vista', () => {
     const { raras } = parseBitacora('## Loop 1 · A1 · ayer · listo\n');
     assert.equal(raras.length, 1);

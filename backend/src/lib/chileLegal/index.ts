@@ -8,6 +8,7 @@
 
 export {
   ChileLegalSourceError,
+  guardedChileFetch,
   type ChileLegalFailure,
   type ChileLegalFetch,
   type ChileLegalSourceName,
@@ -63,6 +64,7 @@ export {
   CHILE_SOURCE_SHAPES,
   chileCanaryFails,
   chileCanaryOutcome,
+  chileErrorBody,
   missingChileSourceFields,
   type ChileCanaryOutcome,
   type ChileShapeKind,
@@ -88,3 +90,9 @@ export {
   parseChileSourceId,
   type ChileSourceId,
 } from "./documents";
+export {
+  CANARY_DEFAULT_FETCH,
+  runChileCanaryCheck,
+  type ChileCanaryCheck,
+  type ChileCanaryResult,
+} from "./canary";
