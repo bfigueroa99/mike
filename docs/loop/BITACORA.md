@@ -155,3 +155,33 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #19
 - Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: UI-ES-A, tomada a mano mientras LEYCHILE-VIVO esté primera. Propuesta: alargar o quitar el plazo de 1000 ms de `ChatHistoryContext.workspace.test.tsx`, que hizo roja una línea base.
+
+
+## Loop 10 · UI-ES-A · 2026-12-22 · fusionado (#20)
+- Qué: el marco que ve la persona en todas las pantallas ya está en español:
+  - la barra lateral: navegación, proyectos recientes, historial, menú de la cuenta, y las filas de chat, proyecto, revisión y manual con sus menús;
+  - la barra de título del escritorio y los controles de la cabecera;
+  - la metadata de la app y las pantallas 404 y de error.
+
+  El traductor, sin dependencias nuevas, está en `frontend/src/app/lib/i18n/` (`t`, `t.plural`, catálogo `es.ts`). El idioma va por despliegue con `NEXT_PUBLIC_UI_LANGUAGE` (`es` por omisión) y `<html lang>` lo sigue. Una prueba del catálogo falla si un texto no tiene entrada, si una entrada no se usa o si `t()` recibe algo que no es un literal.
+- Por qué: UI-ES-A, el primer paso del plan (#19). Se reclamó a mano porque `turno` daba LEYCHILE-VIVO, y el encargo de esta corrida era no tomarla.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 9359f188dd) (654 s), con conteo frontend 5171 → 5194. La línea base salió VERDE (799 s).
+  - La puerta anterior salió ROJA (imagenes). El traductor estaba en `packages/client`, y en la nube un contenedor no tiene red: `docker run node:22-slim npm view lodash version` corta por tiempo (124), también con `--network host`. Por eso el traductor pasó al frontend, y moverlo a `@mike/client` quedó en UI-ES-K.
+  - Las pruebas nuevas cayeron primero: el traductor (`Failed to resolve import "./translator"`) y la de guardar «Untitled chat».
+  - Mutación dirigida, cada una con su prueba caída: que `t()` devuelva siempre el inglés hace caer 4; quitar el mapeo al guardar hace caer 1.
+  - 87 pruebas del frontend buscaban el texto en inglés. Se cambiaron al español sin saltarse ninguna; las que buscan textos de pantallas que aún no se traducen («Leave», «Retry» del aviso) quedaron en inglés.
+  - E2E con la pila local (Supabase en Docker y Chromium del entorno): `auth-flows` da 4 de 5. Falla «login with valid credentials», y falla igual sobre `dev`: el onboarding queda en blanco con `next dev`. `chat-management` se saltó porque no hay clave de LLM.
+  - Capturas a 1280 y a 390 de ancho: el asistente, el menú de la cuenta y la 404. El español entra sin cortarse ni encimarse.
+- Rinde: producto — la barra lateral, los menús, la 404 y la pantalla de error se leen en español.
+- Revisión: subagente (opus). Encontró, y se arregló con pruebas:
+  - Renombrar un chat sin título sin cambiarlo guardaba «Chat sin título»: ahora se guarda «Untitled chat» y se muestra traducido.
+  - Quedaban en inglés «(Shared)», los marcadores de respuesta de la fila, y los «New» y «Back» por omisión de la cabecera.
+  - El escáner no veía `t (`, `t?.(` ni un `t` renombrado, y contaba lo que estaba en comentarios.
+  - «Try again» y «Retry» daban el mismo texto.
+
+  Su mutación (cambiar Ocultar por Mostrar) hizo caer 3 pruebas.
+- Skills: test-driven-development, revision-adversaria, verification-before-completion, levantar-stack.
+- PR: #20
+- Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: UI-ES-B (el asistente), tomada a mano mientras LEYCHILE-VIVO esté primera. Los avisos de error («Couldn't load your recent projects», «Retry») siguen en inglés hasta UI-ES-I.
+- Dueño: UI-ES-K — mover el traductor a `@mike/client` toca `packages/`, y entonces la puerta construye las imágenes Docker. Desde la sesión en la nube no se puede, porque los contenedores no tienen red. Hace falta una sesión con Docker y red, o decidir que el complemento tenga su propio catálogo.
