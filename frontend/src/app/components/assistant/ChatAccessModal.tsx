@@ -13,6 +13,8 @@ import {
 import { can, roleFrom } from "@/app/lib/permissions";
 import { notifyError, userFacingApiError } from "@/app/lib/userFacingError";
 import type { Chat } from "@/app/components/shared/types";
+import { t } from "@/app/lib/i18n";
+import { chatTitleForDisplay } from "@/app/lib/untitledChat";
 
 interface Props {
     open: boolean;
@@ -46,7 +48,7 @@ export function ChatAccessModal({ open, chat, onClose }: Props) {
             setAccessError(
                 userFacingApiError(
                     error,
-                    "Sharing details could not be loaded, so access cannot be changed here.",
+                    t("Sharing details could not be loaded, so access cannot be changed here."),
                 ),
             );
             notifyError(error, {
@@ -119,9 +121,9 @@ export function ChatAccessModal({ open, chat, onClose }: Props) {
             // the owner able to aim Remove at themselves.
             currentUserId={user?.id ?? null}
             breadcrumb={[
-                "Assistant",
-                chat.title?.trim() || "Untitled chat",
-                "Access",
+                t("Assistant"),
+                chatTitleForDisplay(chat.title?.trim() || null),
+                t("Access"),
             ]}
             access={{
                 grants: access?.grants ?? [],
@@ -130,7 +132,7 @@ export function ChatAccessModal({ open, chat, onClose }: Props) {
                     access?.inherited_from_project_id ??
                     chat.project_id ??
                     null,
-                ownerLabel: "Owners",
+                ownerLabel: t("Owners"),
                 resourceNoun: "chat",
                 // Role-derived, so the Share Access label and input are there
                 // the moment the modal opens: the roster below carries its own

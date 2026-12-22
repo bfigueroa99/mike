@@ -103,7 +103,7 @@ describe("CaseView", () => {
             />,
         );
 
-        fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+        fireEvent.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
         expect(onRetry).toHaveBeenCalledOnce();
     });
 
@@ -187,7 +187,7 @@ describe("CaseView", () => {
         it("shows a spinner, not an empty body, while the text loads", () => {
             render(<CaseView document={saved} isLoading />);
             expect(
-                screen.getByRole("status", { name: "Loading document" }),
+                screen.getByRole("status", { name: "Cargando documento" }),
             ).toBeInTheDocument();
             expect(
                 screen.queryByText("No document text returned."),
@@ -211,7 +211,7 @@ describe("CaseView", () => {
             expect(
                 screen.queryByText("No document text returned."),
             ).not.toBeInTheDocument();
-            fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+            fireEvent.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
             expect(onRetry).toHaveBeenCalledOnce();
         });
 
@@ -225,7 +225,7 @@ describe("CaseView", () => {
                 />,
             );
             expect(screen.getByText("Held, the appeal is allowed.")).toBeInTheDocument();
-            expect(screen.queryByRole("status", { name: "Loading document" })).not.toBeInTheDocument();
+            expect(screen.queryByRole("status", { name: "Cargando documento" })).not.toBeInTheDocument();
         });
     });
 });

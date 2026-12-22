@@ -2,6 +2,7 @@
 
 import type { Workflow } from "../shared/types";
 import { WorkflowPickerModal } from "../workflows/WorkflowPickerModal";
+import { t } from "@/app/lib/i18n";
 
 interface Props {
     open: boolean;
@@ -22,12 +23,12 @@ export function AssistantWorkflowModal({
 }: Props) {
     const breadcrumbs = projectName
         ? [
-              "Projects",
+              t("Projects"),
               `${projectName}${projectCmNumber ? ` (#${projectCmNumber})` : ""}`,
-              "Assistant",
-              "Add workflow",
+              t("Assistant"),
+              t("Add workflow"),
           ]
-        : ["Assistant", "Add workflow"];
+        : [t("Assistant"), t("Add workflow")];
 
     return (
         <WorkflowPickerModal

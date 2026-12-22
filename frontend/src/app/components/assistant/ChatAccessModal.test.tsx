@@ -155,7 +155,7 @@ describe("ChatAccessModal", () => {
             />,
         );
 
-        expect(screen.getByText("Assistant / Quarterly filing / Access")).toBeInTheDocument();
+        expect(screen.getByText("Asistente / Quarterly filing / Acceso")).toBeInTheDocument();
         expect(screen.getByTestId("current-email")).toHaveTextContent(
             "me@example.com",
         );
@@ -320,7 +320,7 @@ describe("ChatAccessModal", () => {
 
         await waitFor(() =>
             expect(screen.getByTestId("access-error")).toHaveTextContent(
-                "Sharing details could not be loaded, so access cannot be changed here.",
+                "No se pudieron cargar los datos de acceso, así que aquí no se puede cambiar el acceso.",
             ),
         );
     });

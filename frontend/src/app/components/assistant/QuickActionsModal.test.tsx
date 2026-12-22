@@ -54,10 +54,10 @@ describe("QuickActionsModal", () => {
         expect(
             document.querySelector('[data-slot="quick-action-form"]'),
         ).not.toHaveClass("overflow-y-auto");
-        const save = screen.getByRole("button", { name: "Save" });
+        const save = screen.getByRole("button", { name: "Guardar" });
         expect(save).toBeDisabled();
 
-        fireEvent.change(screen.getByLabelText("Name"), {
+        fireEvent.change(screen.getByLabelText("Nombre"), {
             target: { value: "Proofread contract" },
         });
         expect(save).toBeEnabled();

@@ -5,6 +5,7 @@ import { ConfirmPopup } from "@/app/components/popups/ConfirmPopup";
 import { WarningPopup } from "@/app/components/popups/WarningPopup";
 import { useChatHistoryContext } from "@/app/contexts/ChatHistoryContext";
 import { userFacingApiError } from "@/app/lib/userFacingError";
+import { t } from "@/app/lib/i18n";
 
 export function LeaveChatPopup({
     chatId,
@@ -29,7 +30,7 @@ export function LeaveChatPopup({
         } catch (cause) {
             setError(userFacingApiError(
                 cause,
-                "The chat could not be left. Please try again.",
+                t("The chat could not be left. Please try again."),
             ));
         } finally {
             setLeaving(false);
@@ -40,16 +41,16 @@ export function LeaveChatPopup({
         <>
             <ConfirmPopup
                 open={!error}
-                title="Leave chat?"
-                message="Your shared access will be removed. An owner can share this chat with you again."
-                confirmLabel="Leave"
+                title={t("Leave chat?")}
+                message={t("Your shared access will be removed. An owner can share this chat with you again.")}
+                confirmLabel={t("Leave")}
                 confirmStatus={leaving ? "loading" : "idle"}
                 onConfirm={() => void confirmLeave()}
                 onCancel={() => { if (!leaving) onClose(); }}
             />
             <WarningPopup
                 open={!!error}
-                title="Chat not left"
+                title={t("Chat not left")}
                 message={error}
                 onClose={() => { setError(null); onClose(); }}
             />

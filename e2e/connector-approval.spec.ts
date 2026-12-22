@@ -291,7 +291,7 @@ for (const liveConnector of [false, "calendar", "drive"] as const) {
         animations: "disabled",
       });
 
-      await page.getByRole("button", { name: "Approve", exact: true }).click();
+      await page.getByRole("button", { name: "Aprobar", exact: true }).click();
       await expect(
         page.getByText(
           liveConnector

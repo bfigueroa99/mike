@@ -41,7 +41,7 @@ describe("AskInputPopup", () => {
             target: { value: "1 Legal Plaza\nSingapore 048583" },
         });
         expect(screen.getByText("30 / 5,000")).toBeInTheDocument();
-        fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+        fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
 
         await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
         expect(onSubmit.mock.calls[0][0]).toEqual({
@@ -94,18 +94,18 @@ describe("AskInputPopup", () => {
             }),
             { target: { value: "Old Name" } },
         );
-        fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+        fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
 
-        fireEvent.click(screen.getAllByRole("button", { name: "Question" })[0]);
+        fireEvent.click(screen.getAllByRole("button", { name: "Pregunta" })[0]);
         const nameInput = screen.getByRole("textbox", {
             name: "What is the company name?",
         });
         fireEvent.change(nameInput, { target: { value: "New Name" } });
         expect(
-            screen.getByRole("button", { name: "Confirm" }),
+            screen.getByRole("button", { name: "Confirmar" }),
         ).toBeEnabled();
         expect(onSubmit).not.toHaveBeenCalled();
-        fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+        fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
 
         fireEvent.change(
             screen.getByRole("textbox", {
@@ -113,7 +113,7 @@ describe("AskInputPopup", () => {
             }),
             { target: { value: "1 Legal Plaza" } },
         );
-        fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+        fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
 
         await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
         expect(onSubmit.mock.calls[0][0].responses[0]).toMatchObject({
@@ -162,7 +162,7 @@ describe("AskInputPopup", () => {
             screen.getByRole("button", { name: /Non-solicitation/ }),
         ).toHaveAttribute("aria-pressed", "true");
 
-        fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+        fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
 
         await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
         expect(onSubmit.mock.calls[0][0]).toEqual({
@@ -229,7 +229,7 @@ describe("AskInputPopup", () => {
             />,
         );
 
-        expect(screen.getByText("Approval")).toBeInTheDocument();
+        expect(screen.getByText("Aprobación")).toBeInTheDocument();
         expect(screen.getByText("Send email")).toBeInTheDocument();
         expect(screen.getByText("Gmail · me@example.com")).toBeInTheDocument();
         expect(screen.getByText("counsel@example.com")).toBeInTheDocument();
@@ -239,7 +239,7 @@ describe("AskInputPopup", () => {
             screen.queryByRole("button", { name: "Skip" }),
         ).not.toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+        fireEvent.click(screen.getByRole("button", { name: "Aprobar" }));
 
         await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
         expect(onSubmit.mock.calls[0][0]).toEqual({
@@ -285,10 +285,10 @@ describe("AskInputPopup", () => {
             />,
         );
 
-        fireEvent.click(screen.getByRole("button", { name: "Reject" }));
+        fireEvent.click(screen.getByRole("button", { name: "Rechazar" }));
         expect(onSubmit).not.toHaveBeenCalled();
         expect(screen.getByText("Post message")).toBeInTheDocument();
-        fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+        fireEvent.click(screen.getByRole("button", { name: "Aprobar" }));
 
         await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
         expect(onSubmit.mock.calls[0][0].responses).toEqual([
@@ -308,6 +308,6 @@ it("caps Other choice answers at the backend limit", () => {
     fireEvent.change(input, { target: { value: "x".repeat(1001) } });
     expect(input).toHaveValue("x".repeat(1000));
     expect(screen.getByText("1,000 / 1,000")).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     expect(onSubmit.mock.calls[0][0].responses[0].answer).toHaveLength(1000);
 });

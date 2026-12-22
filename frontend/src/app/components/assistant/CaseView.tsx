@@ -16,6 +16,7 @@ import {
     highlightDocxQuote,
     QUOTE_HIGHLIGHT_CLASS,
 } from "../shared/views/highlightDocxQuote";
+import { t } from "@/app/lib/i18n";
 
 const CASE_HTML_SANITIZER_CONFIG = {
     ALLOWED_TAGS: [
@@ -212,7 +213,7 @@ export function CaseView({
                 {visibleLoading && (
                     <div
                         role="status"
-                        aria-label="Loading document"
+                        aria-label={t("Loading document")}
                         className={cn(
                             "flex h-full min-h-0 items-center justify-center p-5",
                             surfaceClassName,
@@ -236,7 +237,7 @@ export function CaseView({
                         </p>
                         {onRetry && (
                             <PillButtonUI tone="white" onClick={onRetry}>
-                                Try again
+                                {t("Try again")}
                             </PillButtonUI>
                         )}
                     </div>
@@ -250,7 +251,7 @@ export function CaseView({
                                 surfaceClassName,
                             )}
                         >
-                            No content was returned for this document.
+                            {t("No content was returned for this document.")}
                         </p>
                     )}
                 {!visibleLoading && !visibleError && activeSubdocument && (
@@ -305,7 +306,7 @@ function CaseSubdocument({
                 />
             ) : (
                 <div data-case-text-body className="whitespace-pre-wrap font-serif text-sm leading-7 text-gray-900 [&_p]:my-3">
-                    {subdocument.text || "No document text returned."}
+                    {subdocument.text || t("No document text returned.")}
                 </div>
             )}
         </article>
