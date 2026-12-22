@@ -261,3 +261,23 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #23
 - Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: UI-ES-B4 (historial, memoria e IDE). Siguen en inglés las piezas comunes que usan estas ventanas (el editor de acceso, «Save» del cambio de nombre, el menú de la pestaña), que son de UI-ES-I.
+
+## Loop 14 · LEYCHILE-VIVO · 2026-12-22 · fusionado (#24)
+- Qué: el parser del XML de Ley Chile queda probado contra una respuesta real, no solo contra el fixture escrito a mano:
+  - el fixture `leychile-ley-20393.xml` es la Ley 20.393 (`idNorma` 1008668), bajada el 2026-12-22 de `obtxml`, con artículos dentro de párrafos, dentro de títulos, dentro del «Doble Articulado» del Artículo Primero; solo se le quitaron los espacios al final de línea (`git diff --check`), y su lectura da lo mismo que la respuesta cruda;
+  - la búsqueda de un artículo pasa sobre él por número, con `bis` y `quáter` (con y sin tilde) y por ordinal (`primero`);
+  - la viñeta del parser en «Limits and known gaps» de `docs/chile-legal-research.md` dice qué quedó probado y qué no (un código con libros, una norma con partes derogadas).
+
+  No cambió código del producto: el parser ya leía bien la estructura real.
+- Por qué: LEYCHILE-VIVO, que la directiva pide (lo que el asistente cita de una fuente, probado contra datos reales). Ley Chile responde desde la nube si la petición trae User-Agent: `curl -A "Mozilla/5.0"` a `obtxml?opt=7&idNorma=1008668` dio 200, 70999 bytes.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 7b20e7f810) (545 s), conteo backend 7083 → 7088. La puerta anterior de esta rama, sin la prueba de la revisión, también salió VERDE (750 s). La línea base salió VERDE (711 s).
+  - `npm test --prefix backend -- src/lib/chileLegal/__tests__/chileLegal.test.ts`: 24 pasan.
+  - Las pruebas nuevas cayeron primero por el texto real, que corta líneas dentro de las frases; se comparan con los espacios juntados.
+  - Mutación dirigida: no bajar a las partes anidadas hace caer 3 de las pruebas nuevas (y la vieja); guardar un nombre vacío en vez de `null` para un título llamado `&#160;` hace caer solo una nueva.
+  - Comparación: la lectura del fixture y la de la respuesta cruda son iguales (`toEqual`).
+- Rinde: evidencia — la búsqueda de artículos queda probada contra XML real de Ley Chile, y la revisión dejó una guarda que faltaba.
+- Revisión: subagente (opus). Confirmó que el fixture es la respuesta real (bajada de nuevo: igual sin los espacios finales) y la estructura que dicen la prueba y la doc. Encontró, y se arregló: el filtro de artículos de `findArticle` no lo probaba nada; su mutación (toda parte con nombre cuenta como artículo) sobrevivía a las 23 pruebas, y ahora la mata «finds only artículos when a título or libro carries the same name». Quedó anotado, sin arreglar: el respaldo por el encabezado del texto no se alcanza con datos reales, y el arrastre de `derogado` no lo cubre el fixture real (la doc ya lo dice).
+- Skills: revision-adversaria (la leyó y siguió el subagente revisor). Las demás de la tabla no se leyeron en esta corrida.
+- PR: #24
+- Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: UI-ES-B4 (historial, memoria e IDE). Ley Chile salió `bloqueada` en esta puerta y `ok (3147)` en la línea base de minutos antes: responde a ratos (dio también 429 a otras normas).
