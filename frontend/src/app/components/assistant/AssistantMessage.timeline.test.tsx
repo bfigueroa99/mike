@@ -143,7 +143,7 @@ describe("AssistantMessage timeline", () => {
 
         // The response is not branded an error…
         expect(
-            screen.queryByText("Sorry, something went wrong."),
+            screen.queryByText(/Sorry, something went wrong\.|Lo siento, algo salió mal\./),
         ).not.toBeInTheDocument();
 
         // …while the failed step still reports itself once the steps are open.
@@ -508,7 +508,7 @@ describe("AssistantMessage timeline", () => {
             );
             openTimeline();
             fireEvent.click(pill("Review the lease"));
-            fireEvent.click(screen.getByRole("button", { name: /Verificadas: 1 cita/ }));
+            fireEvent.click(screen.getByRole("button", { name: /Verificación lista: 1 cita/ }));
             expect(screen.getByText("Roe v. Wade, 410 U.S. 113")).toBeVisible();
         });
     });
@@ -542,13 +542,13 @@ describe("AssistantMessage stopped steps", () => {
             "Búsqueda de jurisprudencia detenida",
             "Se detuvo la obtención de 2 casos",
             "Búsqueda en el caso detenida",
-            "Lectura del caso detenida caso",
+            "Se detuvo la lectura del caso caso",
             "Se detuvo la verificación de 3 citas",
         ]) {
             expect(screen.getByText(label)).toBeInTheDocument();
         }
         expect(screen.queryByText(/0 resultados|0 coincidencias/)).not.toBeInTheDocument();
-        expect(screen.queryByText(/^Se buscó jurisprudencia|^Obtenidos|^Verificadas|^Se leyó el caso/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/^Se buscó jurisprudencia|^Obtención lista|^Verificación lista|^Se leyó el caso/)).not.toBeInTheDocument();
     });
 
     it("says a subagent the turn stopped was stopped, not finished", () => {

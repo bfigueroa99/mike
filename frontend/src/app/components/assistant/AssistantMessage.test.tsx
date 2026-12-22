@@ -48,7 +48,7 @@ describe("AssistantMessage copy", () => {
         expect(alert).toHaveTextContent("permiso del portapapeles");
         expect(alert).not.toHaveTextContent("Write permission denied.");
         expect(
-            screen.queryByRole("button", { name: "Response copied" }),
+            screen.queryByRole("button", { name: "Respuesta copiada" }),
         ).not.toBeInTheDocument();
         vi.unstubAllGlobals();
     });

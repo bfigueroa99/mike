@@ -22,7 +22,7 @@ describe("document search disclosure", () => {
 
     it("labels a stopped search as stopped, with no match count to reveal", () => {
         render(<DocSearchBlock event={event} interrupted />);
-        expect(screen.getByText("Búsqueda detenida en los documentos del proyecto para «change of control»")).toBeInTheDocument();
+        expect(screen.getByText("Se detuvo la búsqueda de «change of control» en los documentos del proyecto")).toBeInTheDocument();
         expect(screen.queryByRole("button")).not.toBeInTheDocument();
         expect(screen.queryByText("0 coincidencias")).not.toBeInTheDocument();
     });

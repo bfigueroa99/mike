@@ -372,7 +372,7 @@ export function DocReplicatedBlock({
             : t("Replicated");
     const suffix =
         !isStreaming && !hasError && !interrupted && count > 1
-            ? ` ${count} times`
+            ? ` ${t("{count} times", { count })}`
             : isStreaming
               ? "..."
               : "";

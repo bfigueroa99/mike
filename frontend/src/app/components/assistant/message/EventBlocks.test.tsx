@@ -171,12 +171,12 @@ describe("document step labels", () => {
     it("keeps the copy count on a replication that succeeded", () => {
         render(<DocReplicatedBlock filename="lease.docx" count={3} />);
         expect(screen.getByText("Copiado")).toBeInTheDocument();
-        expect(screen.getByText("3 times")).toBeInTheDocument();
+        expect(screen.getByText("3 veces")).toBeInTheDocument();
     });
 
     it.each([
-        ["a creation", <DocCreatedBlock key="c" filename="memo.docx" interrupted />, "Creación detenida", "Created"],
-        ["an edit", <DocEditBlock key="e" filename="memo.docx" interrupted />, "Edición detenida", "Edited"],
+        ["a creation", <DocCreatedBlock key="c" filename="memo.docx" interrupted />, "Creación detenida", "Creado"],
+        ["an edit", <DocEditBlock key="e" filename="memo.docx" interrupted />, "Edición detenida", "Editado"],
         [
             "a replication",
             <DocReplicatedBlock key="r" filename="memo.docx" count={2} interrupted />,
