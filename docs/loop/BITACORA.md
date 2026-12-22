@@ -128,7 +128,7 @@ y por qué: `docs/loop/LOOP.md` §7.
   - La puerta de `dev`: `node ../mike-linea-base/tools/loop.mjs puerta --linea-base` → puerta: VERDE (línea base de 5eb6943a18; pruebas {"backend":7083,"frontend":5171}) (862 s).
   - Las fuentes: el paso `canario` de esa línea base dio todas `ok`. BCN, que en las entradas 5 a 7 daba `error del servidor (HTTP 404, también la raíz)`, volvió con 10 resultados.
   - Lo frenado: la «Frenada:» de LEYCHILE-VIVO decía que Ley Chile responde 401 fuera de Chile. `curl -A "Mozilla/5.0" -H "Accept: application/xml, text/xml" "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=172986"` desde la sesión en la nube → 200, 2913503 bytes, `<Norma … normaId="172986" …>`. El mismo `curl` sin User-Agent da 401, y la raíz `https://www.leychile.cl/` también. El canario, que pide con `guardedFetch`, leyó 3147 partes, como ya decía desde la entrada 5. UI-ES esperaba una decisión del dueño: la tomó en #13 mientras corría este sondeo, y llegó con `git merge --no-ff origin/dev`.
-  - `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol afa7f6054f) (13 s); el diff solo toca `docs/loop/`.
+  - `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 143f98d078) (11 s), después de integrar `dev`; el diff solo toca `docs/loop/`.
 - Rinde: evidencia — se quitó una «Frenada:» que ya no se cumplía, y BCN dejó de estar caída.
 - Revisión: no aplica — el diff solo quita una línea del backlog; lo que la sostiene es la llamada en vivo de arriba.
 - Skills: verification-before-completion.
