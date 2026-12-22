@@ -26,3 +26,19 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #8
 - Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (3); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: que `cierre` cruce el campo «Canario» con `.git/loop/canario.json` de la puerta sellada (propuesta, no está en el backlog).
+
+
+## Loop 3 · MUTACION-A · 2026-12-22 · fusionado (#11)
+- Qué: `npm run test:mutation --prefix backend` vuelve a dar un puntaje real, 75.89, con los cinco módulos de seguridad. `@stryker-mutator/*` quedó fijado en 10.2.0 exacta, en `package.json` y en `bun.lock`, con una prueba que falla con un rango o con un `bun.lock` desfasado. `stryker.config.json` usa `vitest.pool: "forks"` e `inPlace`, y `thresholds.break` pasa de 69 a 75. Un `pretest:mutation` no deja arrancar con `backend/src` sucio. `docs/test-depth.md` y `mutation.yml` ya no dicen que está bloqueada.
+- Por qué: la tarea MUTACION, que el dueño destrabó el 2026-12-22 (#10), aunque el peer de la 10.2.0 siga diciendo `vitest >=2`. No cabía en una iteración y se partió: esta es la A; la B (que el loop la use) queda abierta.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol d2f929489d) (472 s), con conteo backend 7070 → 7072 y frontend 5170 → 5170. La línea base salió VERDE (726 s). La primera puerta del cambio, sobre 013e5fe1, salió VERDE (619 s). `npm run test:mutation --prefix backend` imprimió «Final mutation score of 75.89 is greater than or equal to break threshold 69» y «Done in 12 minutes and 38 seconds»: access 79.02, downloadTokens 72.13, privateIp 65.73, citations 83.27, verifyCitations 70.11. Mutación dirigida, quitando cada ajuste de a uno:
+  - sin `pool: forks` (el `threads` por defecto), la corrida inicial cae en `pi.cloud.test.ts` con «The pending stream has been canceled»;
+  - sin `inPlace`, cae en `byokValidationCases.test.ts` («Cannot find module '../../../../packages/byok-validation/cases.json'»);
+  - con `^10.2.0` en `package.json` caen las dos pruebas de `mutationHarnessPin.test.ts`, y con el `bun.lock` viejo cae una;
+  - con `backend/src` sucio, `pretest:mutation` sale 1.
+- Rinde: evidencia — la mutación mecánica de las librerías de seguridad (acceso, tokens, citas, guarda SSRF) vuelve a medir, tras tres meses dando 0.00.
+- Revisión: subagente (opus). Encontró `bun.lock` todavía en 10.1.1, un pin exacto que nada hacía cumplir (su mutación, cambiar a `^10.2.0`, sobrevivía a la puerta), texto que exageraba («exactly as in the gate»), un piso salido de una sola corrida, el arrastre de `@babel/*` sin nombrar y el riesgo de `inPlace` sin guarda. Todo eso se arregló, con prueba donde cabía. Quedó sin cambiar: el `if:` de `mutation.yml` dice que corre en forks (cosmético).
+- Skills: test-driven-development, revision-adversaria, verification-before-completion.
+- PR: #11
+- Canario: BCN: sin resultados; Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: CANARIO (BCN vino sin resultados en las dos puertas del cambio, y ok en la línea base de minutos antes); después, MUTACION-B. Ley Chile respondió ok (3147) desde la nube: LEYCHILE-VIVO podría dejar de estar frenada (lo decide el dueño).
