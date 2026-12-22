@@ -121,6 +121,90 @@ describe("Ley Chile norm text", () => {
     expect(articleKey("Art. 1°")).toBe("1");
   });
 
+  describe("on a real response (Ley 20.393, idNorma 1008668)", () => {
+    // Taken from www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1008668 on
+    // 2026-12-22, with only the spaces at line ends removed (git diff
+    // --check); the parser drops those anyway. It nests artículos inside
+    // párrafos inside títulos inside the "Doble Articulado" of Artículo
+    // Primero, and its names come entity-encoded and padded ("11 BIS",
+    // "&#160;").
+    const real = parseLeyChileXml(fixture("leychile-ley-20393.xml"), 1008668);
+    const outline = real.parts.map((part) => [part.kind, part.name]);
+    // Ley Chile wraps lines inside sentences.
+    const flat = (part: { text: string } | undefined) => part?.text.replace(/\s+/g, " ");
+
+    it("reads the metadata", () => {
+      expect(real.title).toBe("ESTABLECE LA RESPONSABILIDAD PENAL DE LAS PERSONAS JURÍDICAS EN LOS DELITOS QUE INDICA");
+      expect(real.commonNames).toEqual([]);
+      expect(real.versionDate).toBe("2023-08-17");
+      expect(real.repealed).toBe(false);
+      expect(real.parts.some((part) => part.repealed)).toBe(false);
+    });
+
+    it("keeps títulos, párrafos and artículos in document order whatever the nesting", () => {
+      const kinds = new Set(real.parts.map((part) => part.kind));
+      expect(kinds).toEqual(new Set([null, "Artículo", "Título", "Párrafo"]));
+      expect(outline.slice(0, 8)).toEqual([
+        [null, null],
+        ["Artículo", "PRIMERO"],
+        ["Artículo", "1"],
+        ["Artículo", "2"],
+        ["Título", null],
+        ["Párrafo", null],
+        ["Artículo", "3"],
+        ["Artículo", "4"],
+      ]);
+      expect(real.parts[4].text).toMatch(/^TÍTULO I\s+Responsabilidad Penal de las Personas Jurídicas$/);
+      expect(flat(real.parts[5])).toMatch(/^1\.- De la atribución de responsabilidad penal/);
+      expect(real.parts.filter((part) => part.kind === "Título").map((part) => part.text.split(/\s+/).slice(0, 2).join(" "))).toEqual([
+        "TÍTULO I",
+        "TÍTULO II",
+        "TÍTULO III",
+      ]);
+      expect(real.parts.filter((part) => part.kind === "Párrafo")).toHaveLength(8);
+      expect(outline.slice(-3)).toEqual([
+        ["Artículo", "SEGUNDO"],
+        ["Artículo", "TERCERO"],
+        [null, null],
+      ]);
+      expect(flat(real.parts.at(-1))).toMatch(/Subsecretaria de Hacienda\.$/);
+      expect(real.parts.every((part) => part.text === part.text.trim() && part.text !== "")).toBe(true);
+    });
+
+    it("finds an article nested in a párrafo of a título", () => {
+      const found = findArticle(real, "3");
+      expect(found).toHaveLength(1);
+      expect(flat(found[0])).toMatch(/^Artículo 3°\.- Presupuestos de la responsabilidad penal\./);
+      expect(flat(findArticle(real, "Art. 19°")[0])).toMatch(/^Artículo 19\.- Extinción de la responsabilidad penal\./);
+      expect(flat(findArticle(real, "1")[0])).toMatch(/^"Artículo 1°\.- Contenido de la ley\./);
+    });
+
+    it("finds articles whose names carry bis, quáter or an ordinal", () => {
+      expect(flat(findArticle(real, "11 bis")[0])).toMatch(/^Artículo 11 bis\.- Supervisión de la persona jurídica\./);
+      expect(flat(findArticle(real, "artículo 17 quáter")[0])).toMatch(/^Artículo 17 quáter\.- Ejecución de la supervisión/);
+      expect(findArticle(real, "17 quater")[0].name).toBe("17 QUÁTER");
+      expect(flat(findArticle(real, "primero")[0])).toMatch(/^Artículo Primero\.- Apruébase la siguiente ley/);
+      expect(findArticle(real, "17")).toHaveLength(1);
+      expect(findArticle(real, "30")).toEqual([]);
+    });
+  });
+
+  it("finds only artículos when a título or libro carries the same name", () => {
+    // Ley 20.393 leaves its títulos and párrafos unnamed; other norms name a
+    // Libro or Título "PRIMERO" or "I", which must not answer for an article.
+    const named = {
+      ...norm,
+      parts: [
+        { kind: "Libro", name: "PRIMERO", text: "LIBRO PRIMERO De las personas", repealed: false },
+        { kind: "Título", name: "I", text: "TÍTULO I De las personas", repealed: false },
+        { kind: "Artículo", name: "PRIMERO", text: "Artículo primero.- Texto.", repealed: false },
+        { kind: "Artículo", name: "1", text: "Artículo 1°.- Texto.", repealed: false },
+      ],
+    };
+    expect(findArticle(named, "primero").map((part) => part.kind)).toEqual(["Artículo"]);
+    expect(findArticle(named, "I")).toEqual([]);
+  });
+
   it("refuses a document that is not a norm", () => {
     expect(() => parseLeyChileXml("<html><body>Error</body></html>", 1)).toThrow(ChileLegalSourceError);
   });

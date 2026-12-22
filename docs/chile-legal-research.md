@@ -215,10 +215,16 @@ migration runs the connector reads as not added.
 ## Limits and known gaps
 
 - The Ley Chile XML parser was written against BCN's published structure and a
-  hand-made fixture, because Ley Chile refused the test environment's
-  connections. It keeps every part's text in document order whatever the
-  nesting, so an unexpected structure degrades to a whole-norm read rather than
-  failing, but article lookup should be checked against live XML from Chile.
+  hand-made fixture, and is now also tested against a real response: Ley 20.393
+  (`idNorma` 1008668, taken on 2026-12-22, in
+  `backend/src/lib/chileLegal/__tests__/fixtures/leychile-ley-20393.xml`),
+  whose artículos sit inside párrafos inside títulos inside the "Doble
+  Articulado" of its Artículo Primero, with names such as `11 BIS` and
+  `17 QUÁTER`. Article lookup finds them by number, by `bis`/`quáter` with or
+  without the accent, and by ordinal (`primero`). It keeps every part's text in
+  document order whatever the nesting, so an unexpected structure degrades to a
+  whole-norm read rather than failing. One norm is not all of them: a code with
+  libros, or a norm with repealed parts, has not been checked against live XML.
 - The TC's, the TTA's and the environmental courts' search backends are not
   documented APIs. A change of shape can make the tools return fewer results
   rather than an error; run the canary (above) to tell the two apart.
