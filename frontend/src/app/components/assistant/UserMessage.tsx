@@ -12,6 +12,7 @@ import {
     parseExcerpts,
     type MessageExcerpt,
 } from "@mike/client";
+import { t } from "@/app/lib/i18n";
 
 interface Props {
     content: string;
@@ -65,7 +66,7 @@ export function UserMessage({
                                     <button
                                         type="button"
                                         onClick={() => onWorkflowClick(workflow)}
-                                        aria-label={`Open workflow ${workflow.title}`}
+                                        aria-label={t("Open workflow {title}", { title: workflow.title })}
                                         className="inline-flex min-w-0 items-center gap-1 rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                                     >
                                         <WorkflowSkeuoIcon className="h-3.5 w-3.5 shrink-0" />
@@ -86,7 +87,7 @@ export function UserMessage({
                         {playbook && (
                             <Link
                                 href={playbookPath(playbook.id)}
-                                aria-label={`Open playbook ${playbook.title}`}
+                                aria-label={t("Open playbook {title}", { title: playbook.title })}
                                 className="inline-flex min-w-0 items-center gap-1 rounded-full border border-slate-700 bg-slate-700 py-0.5 pl-2 pr-2.5 text-xs text-white shadow transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
                             >
                                 <PlaybookSkeuoIcon className="h-3.5 w-3.5 shrink-0" />

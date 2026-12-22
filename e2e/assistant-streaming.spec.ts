@@ -114,7 +114,7 @@ for (const scope of ["assistant", "project", "tabular"] as const) {
                 : scope === "tabular"
                     ? "/tabular-reviews/stress-review?chat=streaming-regression"
                     : "/assistant/chat/streaming-regression");
-            const input = page.getByPlaceholder("How can I help?");
+            const input = page.getByPlaceholder("¿En qué te ayudo?");
             await expect(input).toBeVisible();
             await expect(page.getByRole("button", { name: "Choose model", exact: true }).last()).toHaveAttribute("title", "Choose model — Test model");
             // Continue beyond the customer's eight messages in the same conversation.
@@ -167,7 +167,7 @@ for (const scope of ["assistant", "project", "tabular"] as const) {
                         await page.evaluate(() => (window as Window & { finishReasoning?: () => void }).finishReasoning?.());
                     }
                     await expect(page.getByText(streamKind === "reasoning" ? `Final answer ${turn}.` : `Sentence 119 in answer ${turn}.`, { exact: false })).toBeVisible({ timeout: 180_000 });
-                    await expect(page.getByRole("button", { name: "Stop response", exact: true })).toBeHidden();
+                    await expect(page.getByRole("button", { name: "Detener la respuesta", exact: true })).toBeHidden();
                     expect(errors, `Browser errors after follow-up ${turn}`).toEqual([]);
                 });
             }
@@ -179,9 +179,9 @@ for (const scope of ["assistant", "project", "tabular"] as const) {
                     viewport.scrollTop = 0;
                     viewport.dispatchEvent(new Event("scroll"));
                 });
-                await expect(page.getByRole("button", { name: "Scroll to bottom", exact: true })).toBeVisible();
-                await page.getByRole("button", { name: "Scroll to bottom", exact: true }).click();
-                await expect(page.getByRole("button", { name: "Scroll to bottom", exact: true })).toBeHidden();
+                await expect(page.getByRole("button", { name: "Ir al final", exact: true })).toBeVisible();
+                await page.getByRole("button", { name: "Ir al final", exact: true }).click();
+                await expect(page.getByRole("button", { name: "Ir al final", exact: true })).toBeHidden();
             }
             expect(errors).toEqual([]);
         });
@@ -244,7 +244,7 @@ test("scoped document search activity streams, renders mocked history after relo
     // The first stream adopts search-activity; reloading below then exercises
     // its stored question, search result and answer.
     await page.goto("/assistant");
-    const input = page.getByPlaceholder("How can I help?");
+    const input = page.getByPlaceholder("¿En qué te ayudo?");
     await expect(page.getByRole("button", { name: "Choose model", exact: true })).toHaveAttribute("title", "Choose model — Claude Sonnet 5.5");
     await input.fill("Find documents containing a change of control clause in my document library.");
     await input.press("Enter");
@@ -254,7 +254,7 @@ test("scoped document search activity streams, renders mocked history after relo
     await page.screenshot({ path: progress });
     await testInfo.attach("Document search in progress", { path: progress, contentType: "image/png" });
     await page.evaluate(() => (window as Window & { completeDocumentSearch?: () => void }).completeDocumentSearch?.());
-    await expect(page.getByRole("button", { name: "Stop response", exact: true })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Detener la respuesta", exact: true })).toBeHidden();
     await page.getByRole("button", { name: "Completed in 1 step", exact: true }).click();
     await page.getByRole("button", { name: /Searched the document library/ }).click();
     await expect(page.getByText("3 matches", { exact: true })).toBeVisible();

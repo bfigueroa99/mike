@@ -10,6 +10,7 @@ import { useWorkspacePreferences } from "@/app/hooks/useWorkspacePreferences";
 import { MikeIcon, LIQUID_GLASS_HOVER_CLASS, LIQUID_GLASS_SUBTLE_CLASS } from "@mike/ui";
 import { ChatInput, type ChatInputHandle } from "./ChatInput";
 import type { Document, Message, QuickAction } from "../shared/types";
+import { t } from "@/app/lib/i18n";
 
 interface InitialViewProps {
     onSubmit: (message: Message) => void;
@@ -115,7 +116,7 @@ export function InitialView({
                                 "transform 900ms cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 800ms ease-in-out 300ms",
                         }}
                     >
-                        Hi, {username}
+                        {t("Hi, {name}", { name: username })}
                     </h1>
                 </div>
             </div>
@@ -133,7 +134,7 @@ export function InitialView({
             <div className="min-h-0 w-full max-w-4xl justify-self-center px-0 pt-1 xl:px-8">
                 <div className="text-center">
                     <p className="text-xs py-2 mb-12 text-gray-500">
-                        AI can make mistakes. Answers are not legal advice.
+                        {t("AI can make mistakes. Answers are not legal advice.")}
                     </p>
                 </div>
 
@@ -148,12 +149,12 @@ export function InitialView({
                                     aria-hidden="true"
                                     className="h-3.5 w-3.5 shrink-0"
                                 />
-                                Quick actions
+                                {t("Quick actions")}
                             </span>
                             <button
                                 type="button"
                                 onClick={onEditQuickActions}
-                                aria-label="Configure quick actions"
+                                aria-label={t("Configure quick actions")}
                                 className="absolute left-full ml-1.5 flex h-5 w-5 items-center justify-center text-gray-400 opacity-0 transition-all hover:text-gray-700 group-hover:opacity-100 focus:opacity-100"
                             >
                                 <MoreHorizontal className="h-3.5 w-3.5" />

@@ -36,8 +36,11 @@ import {
     useSidebarTitleSlide,
 } from "./useSidebarTitleSlide";
 import { t } from "@/app/lib/i18n";
-
-const UNTITLED_CHAT = "Untitled chat";
+import {
+    chatTitleForDisplay,
+    chatTitleForEditing,
+    chatTitleToStore,
+} from "@/app/lib/untitledChat";
 
 interface Props {
     chat: Chat;
@@ -75,12 +78,7 @@ export function SidebarChatItem({
     const canLeave = chat.can_leave === true && chat.project_id === null && role !== "owner";
     // One label for the row's tooltip and its accessible name, so the
     // "Shared" marker rendered beside the title is part of both.
-    // The untitled placeholder is shown translated but stored in English:
-    // a translation never changes what is saved (docs/interface-language.md).
-    const chatTitle =
-        chat.title == null || chat.title === UNTITLED_CHAT
-            ? t("Untitled chat")
-            : chat.title;
+    const chatTitle = chatTitleForDisplay(chat.title);
     const rowLabel = [
         projectName ? `${projectName}: ${chatTitle}` : chatTitle,
         chat.is_owner === false ? t("(Shared)") : null,
@@ -101,10 +99,7 @@ export function SidebarChatItem({
     const handleRenameSave = async (title: string) => {
         setRenaming(true);
         try {
-            await renameChat(
-                chat.id,
-                title === t("Untitled chat") ? UNTITLED_CHAT : title,
-            );
+            await renameChat(chat.id, chatTitleToStore(title));
             setRenameOpen(false);
         } catch (error) {
             // The context put the old title back; without this the user
@@ -276,11 +271,7 @@ export function SidebarChatItem({
                 open={renameOpen}
                 breadcrumbs={[t("Assistant"), t("Rename Chat")]}
                 label={t("Chat title")}
-                initialValue={
-                    chat.title?.trim() && chat.title !== UNTITLED_CHAT
-                        ? chat.title.trim()
-                        : t("Untitled chat")
-                }
+                initialValue={chatTitleForEditing(chat.title)}
                 saving={renaming}
                 onClose={() => {
                     if (!renaming) setRenameOpen(false);

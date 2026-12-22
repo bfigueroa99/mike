@@ -1054,7 +1054,7 @@ describe("project chat workspace lifecycle", () => {
         await renderWorkspace();
         // Radix opens on pointerdown, not click.
         fireEvent.pointerDown(
-            screen.getByRole("button", { name: "New Chat" }),
+            screen.getByRole("button", { name: "Chat nuevo" }),
             new MouseEvent("pointerdown", { bubbles: true, cancelable: true }),
         );
         const rows = await screen.findAllByRole("menuitem");
@@ -1169,7 +1169,7 @@ describe("leaving a project chat mid-stream", () => {
 
         // Radix opens on pointerdown, not click.
         fireEvent.pointerDown(
-            screen.getByRole("button", { name: "New Chat" }),
+            screen.getByRole("button", { name: "Chat nuevo" }),
             new MouseEvent("pointerdown", { bubbles: true, cancelable: true }),
         );
         fireEvent.click(
@@ -1234,7 +1234,7 @@ describe("leaving a project chat mid-stream", () => {
         });
         // Radix opens on pointerdown, not click.
         fireEvent.pointerDown(
-            screen.getByRole("button", { name: "New Chat" }),
+            screen.getByRole("button", { name: "Chat nuevo" }),
             new MouseEvent("pointerdown", { bubbles: true, cancelable: true }),
         );
         fireEvent.click(
@@ -1286,7 +1286,7 @@ describe("leaving a project chat mid-stream", () => {
             finishHistory({
                 chat: {
                     id: "created-chat",
-                    title: "New Chat",
+                    title: "Chat nuevo",
                     user_id: "u1",
                     model: null,
                     reasoning_level: null,
@@ -1339,7 +1339,7 @@ describe("leaving a project chat mid-stream", () => {
             expect(screen.getByText("First answer")).toBeVisible(),
         );
 
-        fireEvent.click(screen.getByRole("button", { name: "New chat" }));
+        fireEvent.click(screen.getByRole("button", { name: "Nuevo chat" }));
         await waitFor(() =>
             expect(window.location.pathname).toBe(
                 "/projects/p1/assistant/chat",

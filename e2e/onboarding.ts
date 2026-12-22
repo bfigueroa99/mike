@@ -12,7 +12,7 @@ export async function completeOnboardingIfRequired(page: Page): Promise<void> {
     if (new URL(page.url()).pathname === "/onboarding/profile") {
         const continueButton = page.getByRole("button", { name: "Continue" });
         const assistantInput = page.getByRole("combobox", {
-            name: "How can I help?",
+            name: "¿En qué te ayudo?",
         });
         await expect(continueButton.or(assistantInput)).toBeVisible({
             timeout: 15_000,

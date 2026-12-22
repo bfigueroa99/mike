@@ -23,7 +23,7 @@ describe("HighlightBubble", () => {
         const onNext = vi.fn();
         const onClose = vi.fn();
         renderBubble({ onPrevious, onNext, onClose });
-        expect(names()).toEqual(["Previous citation", "Next citation", "Clear highlight"]);
+        expect(names()).toEqual(["Cita anterior", "Cita siguiente", "Quitar resaltado"]);
         for (const button of screen.getAllByRole("button", { hidden: true })) fireEvent.click(button);
         for (const handler of [onPrevious, onNext, onClose]) expect(handler).toHaveBeenCalledOnce();
         expect(screen.getByLabelText("Citation 1")).toHaveClass("liquid-glass-translucent", "rounded-full");
@@ -32,9 +32,9 @@ describe("HighlightBubble", () => {
     it("offers accept and reject first for a tracked change", () => {
         const onResolve = vi.fn();
         renderBubble({ onResolve });
-        expect(names()).toEqual(["Accept", "Reject", "Previous change", "Next change", "Clear highlight"]);
-        fireEvent.click(screen.getByText("Accept"));
-        fireEvent.click(screen.getByText("Reject"));
+        expect(names()).toEqual(["Aceptar", "Rechazar", "Cambio anterior", "Cambio siguiente", "Quitar resaltado"]);
+        fireEvent.click(screen.getByText("Aceptar"));
+        fireEvent.click(screen.getByText("Rechazar"));
         expect(onResolve.mock.calls).toEqual([["accept"], ["reject"]]);
     });
 

@@ -24,6 +24,7 @@ import {
 } from "@/app/contexts/WorkspaceContext";
 import { useOllamaModels } from "@/app/hooks/useOllamaModels";
 import { useConfiguredModels } from "@/app/hooks/useConfiguredModels";
+import { t } from "@/app/lib/i18n";
 
 export type { ReasoningLevel };
 
@@ -114,9 +115,9 @@ export function ModelToggle({
     }
   }, [normalizedReasoningLevel, onReasoningChange, reasoningLevel]);
   const selectedLabel = apiKeysLoading
-    ? (models.find((model) => model.id === value)?.label ?? "Select model")
+    ? (models.find((model) => model.id === value)?.label ?? t("Select model"))
     : (selected?.label ??
-      (availableModels.length > 0 ? "Select model" : "No Models"));
+      (availableModels.length > 0 ? t("Select model") : t("No Models")));
   // In an organization workspace the keys and model lists are its admins'
   // to set, so an empty picker says who can fix it.
   const { workspaceId } = useWorkspace();

@@ -168,14 +168,14 @@ describe("TRChatPanel header", () => {
         render(<TRChatPanel reviewId="review-1" initialChatId="chat-1" onCitationClick={vi.fn()} />);
         const user = userEvent.setup();
         await screen.findByRole("button", { name: "Current draft" });
-        await user.click(screen.getByRole("button", { name: "New chat" }));
+        await user.click(screen.getByRole("button", { name: "Nuevo chat" }));
         await act(async () => {
             if (outcome === "success") resolveHistory([{ id: "old", chat_id: "chat-1", role: "user", content: "Retired history", created_at: "2026-09-29" }]);
             else rejectHistory(new Error("Retired request failed"));
         });
         expect(screen.queryByText("Retired history")).not.toBeInTheDocument();
         expect(screen.queryByText("Chat unavailable")).not.toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "New Chat" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Chat nuevo" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Acciones" })).not.toBeInTheDocument();
     });
 
@@ -291,9 +291,9 @@ describe("TRChatPanel header", () => {
         render(<TRChatPanel reviewId="review-1" onCitationClick={vi.fn()} />);
         expect(screen.queryByRole("button", { name: "Acciones" })).toBeNull();
         expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
-        expect(screen.queryByRole("button", { name: "New chat" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Nuevo chat" })).toBeNull();
         await waitFor(() => expect(getTabularChats).toHaveBeenCalled());
-        await user.click(screen.getByRole("button", { name: "New Chat" }));
+        await user.click(screen.getByRole("button", { name: "Chat nuevo" }));
         const row = await screen.findByRole("menuitem", {
             name: /Earlier advice/,
         });
@@ -309,7 +309,7 @@ describe("TRChatPanel header", () => {
             ),
         );
         expect(screen.getByRole("button", { name: "Acciones" })).toBeVisible();
-        expect(screen.getByRole("button", { name: "New chat" })).toBeVisible();
+        expect(screen.getByRole("button", { name: "Nuevo chat" })).toBeVisible();
     });
 
     it("warns when an initial chat cannot be loaded", async () => {
@@ -450,11 +450,11 @@ describe("TRChatPanel header", () => {
         await screen.findByRole("button", { name: "Current draft" });
         expect(
             screen.getByRole("button", { name: "Acciones" }).parentElement,
-        ).toBe(screen.getByRole("button", { name: "New chat" }).parentElement);
+        ).toBe(screen.getByRole("button", { name: "Nuevo chat" }).parentElement);
         await user.click(screen.getByRole("button", { name: "Acciones" }));
         expect(screen.queryByRole("menuitem", { name: "Memory" })).toBeNull();
         await user.click(screen.getByRole("menuitem", { name: "Rename" }));
-        const input = screen.getByRole("textbox", { name: "Chat title" });
+        const input = screen.getByRole("textbox", { name: "Título del chat" });
         await waitFor(() => expect(input).toHaveFocus());
         await user.clear(input);
         await user.type(input, "Updated advice{Enter}");
@@ -480,9 +480,9 @@ describe("TRChatPanel header", () => {
             />,
         );
         await screen.findByRole("button", { name: "Current draft" });
-        await user.click(screen.getByRole("button", { name: "New chat" }));
+        await user.click(screen.getByRole("button", { name: "Nuevo chat" }));
         expect(screen.queryByRole("button", { name: "Acciones" })).toBeNull();
-        await user.click(screen.getByRole("button", { name: "New Chat" }));
+        await user.click(screen.getByRole("button", { name: "Chat nuevo" }));
         expect(
             screen.getByRole("menuitem", { name: /Current draft/ }),
         ).toBeVisible();
@@ -500,7 +500,7 @@ describe("TRChatPanel header", () => {
             />,
         );
         await screen.findByRole("button", { name: "Current draft" });
-        expect(screen.getByRole("button", { name: "New chat" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Nuevo chat" })).toBeDisabled();
         await user.click(screen.getByRole("button", { name: "Acciones" }));
         for (const name of ["Rename", "Delete"]) {
             const item = screen.getByRole("menuitem", { name });
@@ -528,7 +528,7 @@ describe("TRChatPanel header", () => {
             "chat-1",
         );
         expect(screen.queryByRole("button", { name: "Acciones" })).toBeNull();
-        expect(screen.getByRole("button", { name: "New Chat" })).toBeVisible();
+        expect(screen.getByRole("button", { name: "Chat nuevo" })).toBeVisible();
     });
 
     it("puts the chat back and explains when deleting it fails", async () => {
@@ -582,7 +582,7 @@ describe("TRChatPanel header", () => {
         await user.click(screen.getByRole("menuitem", { name: "Delete" }));
 
         // While the delete is in flight the user opens another thread.
-        await user.click(screen.getByRole("button", { name: /New Chat/ }));
+        await user.click(screen.getByRole("button", { name: /Chat nuevo/ }));
         await user.click(
             await screen.findByRole("menuitem", { name: /Earlier advice/ }),
         );

@@ -1,0 +1,21 @@
+// The untitled-chat placeholder is stored in English and shown translated: a
+// translation never changes what is saved (docs/interface-language.md).
+import { t } from "@/app/lib/i18n";
+
+export const UNTITLED_CHAT = "Untitled chat";
+
+/** The title to show for a chat: the stored placeholder, or none, reads translated. */
+export function chatTitleForDisplay(title: string | null | undefined): string {
+    return title == null || title === UNTITLED_CHAT ? t("Untitled chat") : title;
+}
+
+/** The value to pre-fill a rename field with. */
+export function chatTitleForEditing(title: string | null | undefined): string {
+    const trimmed = title?.trim();
+    return trimmed && trimmed !== UNTITLED_CHAT ? trimmed : t("Untitled chat");
+}
+
+/** The title to save: the translated placeholder, left unchanged, saves as stored before. */
+export function chatTitleToStore(input: string): string {
+    return input === t("Untitled chat") ? UNTITLED_CHAT : input;
+}

@@ -397,7 +397,7 @@ describe("ModelToggle availability states", () => {
         // trigger falls back to the picker prompt.
         expect(
             screen.getByRole("button", { name: "Choose model" }),
-        ).toHaveTextContent("Select model");
+        ).toHaveTextContent("Elegir modelo");
     });
 });
 

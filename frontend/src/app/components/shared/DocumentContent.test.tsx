@@ -222,7 +222,7 @@ describe.each(["assistant", "project"] as const)(
                 deleted_text: "Old wording",
             });
             expect(screen.queryByText("New wording")).toBeNull();
-            for (const name of ["View", "Accept", "Reject", "Close tracked change"])
+            for (const name of ["View", "Aceptar", "Rechazar", "Close tracked change"])
                 expect(screen.queryByRole("button", { name })).toBeNull();
             rerender(content(surface, mode));
             expect(viewerProps().highlightEdit.key).toBe(highlighted.key);
@@ -455,11 +455,11 @@ describe("highlight bubble", () => {
         const { onPrevious, onNext, onClose } = controls();
         render(show({ kind: "citation", citation }, { onPrevious, onNext, onClose }));
         expect(bubble()).toHaveAttribute("aria-label", "Citation 1");
-        fireEvent.click(button("Previous citation"));
-        fireEvent.click(button("Next citation"));
-        fireEvent.click(button("Clear highlight"));
+        fireEvent.click(button("Cita anterior"));
+        fireEvent.click(button("Cita siguiente"));
+        fireEvent.click(button("Quitar resaltado"));
         for (const handler of [onPrevious, onNext, onClose]) expect(handler).toHaveBeenCalledOnce();
-        expect(screen.queryByText("Accept")).toBeNull();
+        expect(screen.queryByText("Aceptar")).toBeNull();
     });
 
     it("is shown only for a highlight, in the open tab, where the host controls it", () => {
@@ -477,7 +477,7 @@ describe("highlight bubble", () => {
         resolveEdit.mockResolvedValue({ status: `${verb}ed`, version_id: "v1", download_url: null });
         const actions = controls();
         render(show(editMode, actions));
-        fireEvent.click(button(verb === "accept" ? "Accept" : "Reject"));
+        fireEvent.click(button(verb === "accept" ? "Aceptar" : "Rechazar"));
         await waitFor(() => expect(actions.edit.onAdvance).toHaveBeenCalledOnce());
         expect(resolveEdit).toHaveBeenCalledExactlyOnceWith("doc", "edit", verb);
         expect(actions.edit.onResolveStart).toHaveBeenCalledWith({ editId: "edit", documentId: "doc", verb });
@@ -491,10 +491,10 @@ describe("highlight bubble", () => {
         resolveEdit.mockRejectedValue(new Error("offline"));
         const actions = controls();
         render(show(editMode, actions));
-        fireEvent.click(button("Accept"));
+        fireEvent.click(button("Aceptar"));
         await waitFor(() => expect(actions.edit.onError).toHaveBeenCalledOnce());
         expect(actions.edit.onAdvance).not.toHaveBeenCalled();
-        await waitFor(() => expect(button("Accept")).toBeEnabled());
+        await waitFor(() => expect(button("Aceptar")).toBeEnabled());
     });
 
     it("does not pull the reader back from something they opened meanwhile", async () => {
@@ -502,7 +502,7 @@ describe("highlight bubble", () => {
         resolveEdit.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
         const actions = controls();
         const { rerender } = render(show(editMode, actions));
-        fireEvent.click(button("Accept"));
+        fireEvent.click(button("Aceptar"));
         const other = controls();
         rerender(show({ kind: "edit", edit: { ...edit, edit_id: "other" } }, other));
         finish({ status: "accepted", version_id: "v1", download_url: null });
@@ -522,17 +522,17 @@ describe("highlight bubble", () => {
             discard: vi.fn(),
         });
         viewerProps().onCloseGuardReady(guard(false));
-        fireEvent.click(button("Accept"));
+        fireEvent.click(button("Aceptar"));
         await waitFor(() => expect(actions.edit.onError).toHaveBeenCalledOnce());
         expect(resolveEdit).not.toHaveBeenCalled();
 
-        await waitFor(() => expect(button("Accept")).toBeEnabled());
+        await waitFor(() => expect(button("Aceptar")).toBeEnabled());
         viewerProps().onCloseGuardReady(guard(true));
         resolveEdit.mockImplementation(async () => {
             order.push("resolve");
             return { status: "accepted", version_id: "v1", download_url: null };
         });
-        fireEvent.click(button("Accept"));
+        fireEvent.click(button("Aceptar"));
         await waitFor(() => expect(actions.edit.onAdvance).toHaveBeenCalledOnce());
         expect(order).toEqual(["save", "save", "resolve"]);
     });
@@ -543,9 +543,9 @@ describe("highlight bubble", () => {
         ["it is already resolved", { status: "accepted" as const }, true],
     ])("cannot accept or reject when %s", (_, overrides, canEdit) => {
         render(show(editMode, controls(overrides), { canEdit }));
-        expect(button("Accept")).toBeDisabled();
-        expect(button("Reject")).toBeDisabled();
-        expect(button("Next change")).toBeEnabled();
-        expect(button("Clear highlight")).toBeEnabled();
+        expect(button("Aceptar")).toBeDisabled();
+        expect(button("Rechazar")).toBeDisabled();
+        expect(button("Cambio siguiente")).toBeEnabled();
+        expect(button("Quitar resaltado")).toBeEnabled();
     });
 });

@@ -78,6 +78,7 @@ import {
 import { userFacingApiError } from "@/app/lib/userFacingError";
 import { serializeExcerpts, type MessageExcerpt, type NoModelsReason } from "@mike/client";
 import { useConfiguredModels } from "@/app/hooks/useConfiguredModels";
+import { t } from "@/app/lib/i18n";
 
 export interface ChatInputHandle {
     addDoc: (doc: Document) => void;
@@ -156,10 +157,10 @@ function placeholderFor({
     chatLoading: boolean;
     isLoading: boolean;
 }): string {
-    if (canSend === null) return "Loading…";
-    if (!canSend) return "Viewing only — sending needs edit access";
-    if (!chatLoading) return "How can I help?";
-    return isLoading ? "A response is still arriving…" : "Loading this chat…";
+    if (canSend === null) return t("Loading…");
+    if (!canSend) return t("Viewing only — sending needs edit access");
+    if (!chatLoading) return t("How can I help?");
+    return isLoading ? t("A response is still arriving…") : t("Loading this chat…");
 }
 
 function ChatInputForChatImpl(
@@ -393,7 +394,7 @@ function ChatInputForChatImpl(
             if (!composerOpen) {
                 if (canSend === false) {
                     setUploadWarning(
-                        "Only someone with edit access can add documents.",
+                        t("Only someone with edit access can add documents."),
                     );
                 }
                 return;
@@ -479,7 +480,7 @@ function ChatInputForChatImpl(
                         ? failedUploadMessage(error.outcomes)
                         : userFacingApiError(
                               error,
-                              "Documents could not be uploaded. Please try again.",
+                              t("Documents could not be uploaded. Please try again."),
                           ),
                 );
             } finally {
@@ -765,7 +766,7 @@ function ChatInputForChatImpl(
                                             );
                                             setWorkflowModalOpen(true);
                                         }}
-                                        aria-label={`Open workflow ${selectedWorkflow.title}`}
+                                        aria-label={t("Open workflow {title}", { title: selectedWorkflow.title })}
                                         className="inline-flex min-w-0 items-center gap-1 rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                                     >
                                         <WorkflowSkeuoIcon className="h-3.5 w-3.5 shrink-0" />
@@ -931,7 +932,7 @@ function ChatInputForChatImpl(
                             <button
                                 type="button"
                                 aria-label={
-                                    isLoading ? "Stop response" : "Send message"
+                                    isLoading ? t("Stop response") : t("Send message")
                                 }
                                 className={cn(
                                     COMPOSER_SEND_BUTTON_CLASS,
@@ -967,7 +968,7 @@ function ChatInputForChatImpl(
                 accept={SUPPORTED_DOCUMENT_ACCEPT}
                 multiple
                 hidden
-                aria-label="Upload Documents"
+                aria-label={t("Upload Documents")}
                 disabled={!composerOpen}
                 onChange={(event) => {
                     const files = Array.from(event.currentTarget.files ?? []);
@@ -991,8 +992,8 @@ function ChatInputForChatImpl(
                 uploadStateId={`assistant-chat:${projectId ?? "standalone"}`}
                 breadcrumb={
                     selectedWorkflow
-                        ? ["Assistant", selectedWorkflow.title, "Add Documents"]
-                        : ["Assistant", "Add Documents"]
+                        ? [t("Assistant"), selectedWorkflow.title, t("Add Documents")]
+                        : [t("Assistant"), t("Add Documents")]
                 }
             />
             <AssistantWorkflowModal
@@ -1020,8 +1021,8 @@ function ChatInputForChatImpl(
                 }
                 breadcrumbs={
                     projectName
-                        ? ["Projects", projectName, "Assistant", "Add playbook"]
-                        : ["Assistant", "Add playbook"]
+                        ? [t("Projects"), projectName, t("Assistant"), t("Add playbook")]
+                        : [t("Assistant"), t("Add playbook")]
                 }
                 initialPlaybookId={playbookModalInitialId}
             />
@@ -1036,8 +1037,8 @@ function ChatInputForChatImpl(
             <WarningPopup
                 open={modelRequiredWarning}
                 onClose={() => setModelRequiredWarning(false)}
-                title="Select a model"
-                message="Choose a model before sending your message."
+                title={t("Select a model")}
+                message={t("Choose a model before sending your message.")}
             />
             <UploadOverlay
                 open={isDraggingFiles}

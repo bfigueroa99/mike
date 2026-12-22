@@ -26,7 +26,7 @@ describe("AssistantChatDivider", () => {
     it("reports the distance dragged", () => {
         const onResize = vi.fn();
         render(<AssistantChatDivider onResize={onResize} />);
-        const divider = screen.getByRole("separator", { name: "Resize chats" });
+        const divider = screen.getByRole("separator", { name: "Cambiar el tamaño de los chats" });
 
         fireEvent.mouseDown(divider, { clientX: 400 });
         fireEvent.mouseMove(window, { clientX: 360 });
@@ -40,7 +40,7 @@ describe("AssistantChatDivider", () => {
     it("resizes from the keyboard", () => {
         const onResize = vi.fn();
         render(<AssistantChatDivider onResize={onResize} />);
-        const divider = screen.getByRole("separator", { name: "Resize chats" });
+        const divider = screen.getByRole("separator", { name: "Cambiar el tamaño de los chats" });
 
         fireEvent.keyDown(divider, { key: "ArrowLeft" });
         fireEvent.keyDown(divider, { key: "ArrowRight" });
