@@ -77,16 +77,16 @@ describe("AppSidebar account dropdown", () => {
 
     await user.click(screen.getByText("Alice").closest("button")!);
 
-    expect(screen.getByRole("menuitem", { name: "Settings" })).toBeVisible();
+    expect(screen.getByRole("menuitem", { name: "Ajustes" })).toBeVisible();
     expect(screen.queryByRole("menuitem", { name: "My Activity" })).toBeNull();
-    expect(screen.queryByRole("menuitem", { name: "History" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Historial" })).toBeNull();
     expect(screen.queryByRole("menuitem", { name: "Memory" })).toBeNull();
   });
 
   it("shows the IDE navigation directly below Assistant", () => {
     render(<AppSidebar isOpen onToggle={vi.fn()} />);
 
-    const assistant = screen.getByRole("button", { name: "Assistant" });
+    const assistant = screen.getByRole("button", { name: "Asistente" });
     const ide = screen.getByRole("button", { name: "IDE" });
 
     expect(assistant.nextElementSibling).toBe(ide);
@@ -99,7 +99,7 @@ describe("AppSidebar account dropdown", () => {
     render(<><AppSidebar isOpen onToggle={vi.fn()} /><ToastViewportUI /></>);
 
     await user.click(screen.getByText("Alice").closest("button")!);
-    await user.click(screen.getByRole("menuitem", { name: "Sign out" }));
+    await user.click(screen.getByRole("menuitem", { name: "Cerrar sesión" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't sign out");
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
@@ -127,7 +127,7 @@ describe("AppSidebar account dropdown", () => {
 
     expect(
       await screen.findByRole("status", {
-        name: "Quarterly filing response loading",
+        name: "Cargando la respuesta de Quarterly filing",
       }),
     ).toBeInTheDocument();
 
@@ -136,19 +136,19 @@ describe("AppSidebar account dropdown", () => {
 
     expect(
       await screen.findByRole("status", {
-        name: "Quarterly filing response loading",
+        name: "Cargando la respuesta de Quarterly filing",
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", {
-        name: "Quarterly filing (Response loading)",
+        name: "Quarterly filing (cargando respuesta)",
       }),
     ).toBeInTheDocument();
 
     act(() => turn.finish());
 
     const completedRow = await screen.findByRole("button", {
-      name: "Quarterly filing (Response complete)",
+      name: "Quarterly filing (respuesta lista)",
     });
     expect(
       completedRow.parentElement?.querySelector("span[aria-hidden='true']"),
@@ -190,7 +190,7 @@ describe("AppSidebar account dropdown", () => {
 
     expect(
       await screen.findByRole("status", {
-        name: "Quarterly filing response loading",
+        name: "Cargando la respuesta de Quarterly filing",
       }),
     ).toBeInTheDocument();
 
@@ -208,8 +208,8 @@ describe("AppSidebar account dropdown", () => {
   });
 
   it.each([
-    { isOpen: true, toggleName: "Close sidebar" },
-    { isOpen: false, toggleName: "Open sidebar" },
+    { isOpen: true, toggleName: "Cerrar barra lateral" },
+    { isOpen: false, toggleName: "Abrir barra lateral" },
   ])(
     "keeps the header row at its controls' height, inside the sidebar's padding, when isOpen is $isOpen",
     ({ isOpen, toggleName }) => {
@@ -246,7 +246,7 @@ describe("AppSidebar account dropdown", () => {
     (isOpen) => {
       render(<AppSidebar isOpen={isOpen} onToggle={vi.fn()} />);
 
-      expect(screen.getByRole("button", { name: "Account menu" })).toHaveClass(
+      expect(screen.getByRole("button", { name: "Menú de la cuenta" })).toHaveClass(
         "h-7",
         "shrink-0",
       );
@@ -263,12 +263,12 @@ describe("AppSidebar account dropdown", () => {
 
     expect(
       await screen.findByRole("button", {
-        name: "Hide recent chats and reviews in Open matter",
+        name: "Ocultar los chats y revisiones recientes de Open matter",
       }),
     ).toHaveAttribute("aria-expanded", "true");
     expect(
       screen.getByRole("button", {
-        name: "Show recent chats and reviews in Other matter",
+        name: "Mostrar los chats y revisiones recientes de Other matter",
       }),
     ).toHaveAttribute("aria-expanded", "false");
     // The expanded button can render before the row's loading effect runs.
@@ -287,7 +287,7 @@ describe("AppSidebar account dropdown", () => {
     render(<AppSidebar isOpen onToggle={vi.fn()} />);
 
     const toggle = await screen.findByRole("button", {
-      name: "Hide recent chats and reviews in Open matter",
+      name: "Ocultar los chats y revisiones recientes de Open matter",
     });
     const list = toggle.closest(".overflow-y-auto");
     expect(list).toHaveClass("max-h-64");
@@ -304,12 +304,12 @@ describe("AppSidebar account dropdown", () => {
 
     rerender(<AppSidebar isOpen onToggle={vi.fn()} />);
 
-    expect(screen.getByText("Assistant")).toHaveClass("sidebar-fade-in-2");
+    expect(screen.getByText("Asistente")).toHaveClass("sidebar-fade-in-2");
     // The logo too, or it sits over the toggle while the sidebar is narrow.
     expect(
       document.querySelector('[data-slot="sidebar-logo"]'),
     ).toHaveClass("sidebar-fade-in");
-    expect(screen.getByText("Recent Projects").closest("button")).toHaveClass(
+    expect(screen.getByText("Proyectos recientes").closest("button")).toHaveClass(
       "sidebar-fade-in",
     );
   });
@@ -317,7 +317,7 @@ describe("AppSidebar account dropdown", () => {
   it("does not fade contents of a sidebar that is open on first render", () => {
     render(<AppSidebar isOpen onToggle={vi.fn()} />);
 
-    expect(screen.getByText("Assistant")).not.toHaveClass("sidebar-fade-in-2");
+    expect(screen.getByText("Asistente")).not.toHaveClass("sidebar-fade-in-2");
     expect(
       document.querySelector('[data-slot="sidebar-logo"]'),
     ).not.toHaveClass("sidebar-fade-in");

@@ -144,7 +144,7 @@ test.describe("logout (isolated user)", () => {
 
     // The account menu has the same accessible name with a photo or monogram.
     const userMenuButton = page.getByRole("button", {
-        name: "Account menu",
+        name: "Menú de la cuenta",
         exact: true,
     });
     await expect(userMenuButton).toBeVisible({ timeout: 10_000 });
@@ -153,7 +153,7 @@ test.describe("logout (isolated user)", () => {
     /* The dropdown that appears contains a "Settings" menu item which
        navigates to /settings via router.push("/settings"). */
     const accountSettingsItem = page.getByRole("menuitem", {
-        name: "Settings",
+        name: "Ajustes",
     });
     await expect(accountSettingsItem).toBeVisible({ timeout: 5_000 });
     await accountSettingsItem.click();
@@ -171,7 +171,7 @@ test.describe("logout (isolated user)", () => {
     await expect(userMenuButton).toBeVisible({ timeout: 10_000 });
     await userMenuButton.click();
     const signOutButton = page.getByRole("menuitem", {
-        name: "Sign out",
+        name: "Cerrar sesión",
         exact: true,
     });
     await expect(signOutButton).toBeVisible({ timeout: 5_000 });

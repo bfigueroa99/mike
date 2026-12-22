@@ -100,10 +100,10 @@ const heading = () =>
   document.querySelector('[data-slot="sidebar-heading"]') as HTMLElement;
 
 const openAccountMenu = (user: ReturnType<typeof userEvent.setup>) =>
-  user.click(screen.getByRole("button", { name: "Account menu" }));
+  user.click(screen.getByRole("button", { name: "Menú de la cuenta" }));
 
 const openWorkspaceMenu = (user: ReturnType<typeof userEvent.setup>) =>
-  user.click(screen.getByRole("button", { name: "Switch workspace" }));
+  user.click(screen.getByRole("button", { name: "Cambiar de espacio de trabajo" }));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -121,18 +121,18 @@ describe("AppSidebar workspace switcher", () => {
     const review = { id: "review", title: "Running review", updated_at: "2026-10-15T00:00:00Z", is_running: true } as TabularReview;
     vi.mocked(listTabularReviews).mockResolvedValueOnce([review]);
     render(<AppSidebar isOpen onToggle={vi.fn()} />);
-    const history = within(screen.getByRole("region", { name: "History" }));
-    const row = await history.findByRole("link", { name: "Tabular review: Running review (Running)" });
+    const history = within(screen.getByRole("region", { name: "Historial" }));
+    const row = await history.findByRole("link", { name: "Revisión tabular: Running review (en curso)" });
     const chat = history.getByRole("button", { name: "Keep this chat" });
     let resolve!: (rows: TabularReview[]) => void;
     vi.mocked(listTabularReviews).mockReturnValueOnce(new Promise(done => { resolve = done; }));
     act(() => notifyTabularReviewsChanged());
     expect(history.getByRole("button", { name: "Keep this chat" })).toBe(chat);
-    expect(history.getByRole("link", { name: "Tabular review: Running review (Running)" })).toBe(row);
+    expect(history.getByRole("link", { name: "Revisión tabular: Running review (en curso)" })).toBe(row);
     await act(async () => resolve([{ ...review, is_running: false, is_complete: true }]));
-    expect(history.getByRole("link", { name: "Tabular review: Running review (Complete)" })).toBe(row);
+    expect(history.getByRole("link", { name: "Revisión tabular: Running review (terminada)" })).toBe(row);
     expect(history.getByRole("button", { name: "Keep this chat" })).toBe(chat);
-    expect(history.queryByRole("status", { name: "Running review review running" })).toBeNull();
+    expect(history.queryByRole("status", { name: "Revisión en curso: Running review" })).toBeNull();
   });
 
   it("combines chats and project and standalone reviews in History by last update", async () => {
@@ -146,14 +146,14 @@ describe("AppSidebar workspace switcher", () => {
     ] as TabularReview[]);
     state.pathname = "/projects/matter/tabular-reviews/project-review";
     render(<AppSidebar isOpen onToggle={vi.fn()} />);
-    expect(screen.getByRole("button", { name: "History" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Historial" })).toHaveAttribute("aria-expanded", "true");
     expect(screen.queryByText("Assistant History")).toBeNull();
-    const history = within(screen.getByRole("region", { name: "History" }));
-    const projectReview = await history.findByRole("link", { name: "Tabular review: Matter Alpha: Older review edited today" });
+    const history = within(screen.getByRole("region", { name: "Historial" }));
+    const projectReview = await history.findByRole("link", { name: "Revisión tabular: Matter Alpha: Older review edited today" });
     expect(projectReview).toHaveAttribute("title", "Matter Alpha: Older review edited today");
     expect(projectReview).toHaveTextContent("Matter Alpha: Older review edited today");
     const chat = history.getByRole("button", { name: "Discussion" });
-    const standalone = history.getByRole("link", { name: "Tabular review: Standalone review" });
+    const standalone = history.getByRole("link", { name: "Revisión tabular: Standalone review" });
     expect(projectReview).toHaveAttribute("href", "/projects/matter/tabular-reviews/project-review");
     expect(projectReview).toHaveAttribute("aria-current", "page");
     expect(standalone).toHaveAttribute("href", "/tabular-reviews/standalone");
@@ -168,7 +168,7 @@ describe("AppSidebar workspace switcher", () => {
     expect(heading()).toHaveTextContent("Mike");
     // The logo is only the way home.
     expect(
-      screen.queryByRole("button", { name: "Switch workspace" }),
+      screen.queryByRole("button", { name: "Cambiar de espacio de trabajo" }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Mike" })).toHaveAttribute(
       "href",
@@ -178,7 +178,7 @@ describe("AppSidebar workspace switcher", () => {
       screen.getByRole("link", { name: "Mike" }).querySelector("svg"),
     ).toBeNull();
     await openAccountMenu(user);
-    expect(screen.getByRole("menuitem", { name: "Settings" })).toBeVisible();
+    expect(screen.getByRole("menuitem", { name: "Ajustes" })).toBeVisible();
     expect(screen.queryByRole("menuitemradio")).not.toBeInTheDocument();
     expect(screen.queryByText("Workspace")).not.toBeInTheDocument();
   });
@@ -191,7 +191,7 @@ describe("AppSidebar workspace switcher", () => {
     expect(heading()).toHaveTextContent("Acme LLP");
     expect(heading()).not.toHaveTextContent("Mike");
     // The name is the switcher, and says in full which workspace it is.
-    const switcher = screen.getByRole("button", { name: "Switch workspace" });
+    const switcher = screen.getByRole("button", { name: "Cambiar de espacio de trabajo" });
     expect(switcher).toContainElement(heading());
     expect(switcher).toHaveAttribute("title", "Acme LLP");
     // A chevron says the name opens a menu.
@@ -215,7 +215,7 @@ describe("AppSidebar workspace switcher", () => {
     render(<AppSidebar isOpen onToggle={vi.fn()} />);
 
     expect(
-      screen.getByRole("status", { name: "Loading workspace" }),
+      screen.getByRole("status", { name: "Cargando espacio de trabajo" }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Mike")).not.toBeInTheDocument();
   });
@@ -227,7 +227,7 @@ describe("AppSidebar workspace switcher", () => {
     const organizationClasses = heading().className;
     expect(heading()).toHaveClass("text-lg");
     expect(
-      screen.getByRole("button", { name: "Close sidebar" }).parentElement,
+      screen.getByRole("button", { name: "Cerrar barra lateral" }).parentElement,
     ).toHaveClass("h-7", "shrink-0");
     unmount();
 
@@ -244,7 +244,7 @@ describe("AppSidebar workspace switcher", () => {
 
     expect(screen.queryByText(/Workspace:/)).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Account menu" }),
+      screen.getByRole("button", { name: "Menú de la cuenta" }),
     ).not.toHaveTextContent("Acme LLP");
   });
 
@@ -281,7 +281,7 @@ describe("AppSidebar workspace switcher", () => {
     const user = userEvent.setup();
     render(<AppSidebar isOpen onToggle={vi.fn()} />);
 
-    const switcher = screen.getByRole("button", { name: "Switch workspace" });
+    const switcher = screen.getByRole("button", { name: "Cambiar de espacio de trabajo" });
     // The button reaches the sidebar's inner edge; its padding keeps the logo in.
     expect(switcher).toHaveClass("w-full", "px-1.5");
     expect(switcher.parentElement).not.toHaveClass("px-1.5");
@@ -300,7 +300,7 @@ describe("AppSidebar workspace switcher", () => {
     render(<AppSidebar isOpen onToggle={vi.fn()} />);
 
     await openAccountMenu(user);
-    expect(screen.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
+    expect(screen.getByRole("menuitem", { name: "Cerrar sesión" })).toBeVisible();
     expect(screen.queryByRole("menuitemradio")).not.toBeInTheDocument();
     expect(screen.queryByText("Workspace")).not.toBeInTheDocument();
   });
@@ -324,7 +324,7 @@ describe("AppSidebar workspace switcher", () => {
     // `hidden`: the open menu takes the rest of the page out of the
     // accessibility tree.
     expect(
-      screen.getByRole("button", { name: "Recent Projects", hidden: true }),
+      screen.getByRole("button", { name: "Proyectos recientes", hidden: true }),
     ).toHaveClass("text-xs", "font-semibold");
     expect(label).not.toHaveClass("uppercase");
     expect(label).not.toHaveClass("tracking-wider");
@@ -367,7 +367,7 @@ describe("AppSidebar workspace switcher", () => {
     render(<AppSidebar isOpen onToggle={vi.fn()} />);
 
     await openAccountMenu(user);
-    expect(screen.getByRole("menuitem", { name: "Settings" })).toBeVisible();
+    expect(screen.getByRole("menuitem", { name: "Ajustes" })).toBeVisible();
     expect(
       screen.queryByRole("menuitem", { name: "Organization" }),
     ).not.toBeInTheDocument();
@@ -479,9 +479,9 @@ describe("AppSidebar workspace switcher", () => {
     // The collapsed sidebar has no heading to name the workspace in.
     expect(document.querySelector('[data-slot="sidebar-heading"]')).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "Switch workspace" }),
+      screen.queryByRole("button", { name: "Cambiar de espacio de trabajo" }),
     ).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Open sidebar" }));
+    await user.click(screen.getByRole("button", { name: "Abrir barra lateral" }));
     expect(onToggle).toHaveBeenCalledOnce();
   });
 
@@ -595,8 +595,8 @@ describe("AppSidebar workspace switcher", () => {
   it("lines the empty projects placeholder up with the Recent Projects button", async () => {
     render(<AppSidebar isOpen onToggle={vi.fn()} />);
 
-    const placeholder = await screen.findByText("No projects yet");
-    const button = screen.getByRole("button", { name: "Recent Projects" });
+    const placeholder = await screen.findByText("Aún no hay proyectos");
+    const button = screen.getByRole("button", { name: "Proyectos recientes" });
     const horizontalPadding = (element: HTMLElement) =>
       [...element.classList].filter((name) => /^px-/.test(name));
     expect(horizontalPadding(placeholder)).toEqual(horizontalPadding(button));

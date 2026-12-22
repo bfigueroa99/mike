@@ -17,6 +17,7 @@ import {
     SIDEBAR_TITLE_SLIDE_CLASS,
     useSidebarTitleSlide,
 } from "./useSidebarTitleSlide";
+import { t } from "@/app/lib/i18n";
 
 /** A playbook run in History: "Playbook: document", opening the run. */
 export function SidebarPlaybookRunItem({
@@ -31,14 +32,20 @@ export function SidebarPlaybookRunItem({
     onOpen: () => void;
 }) {
     const { titleRef, titleStyle, slideHandlers } = useSidebarTitleSlide();
-    const documentName = run.documentName?.trim() || "Untitled document";
-    const playbookName = run.playbookName.trim() || "Untitled playbook";
+    const documentName = run.documentName?.trim() || t("Untitled document");
+    const playbookName = run.playbookName.trim() || t("Untitled playbook");
     const fullTitle = `${playbookName}: ${documentName}`;
     return (
         <Link
             href={playbookRunPath(run)}
             title={fullTitle}
-            aria-label={`Playbook run: ${fullTitle}${status === "loading" ? " (Running)" : status === "complete" ? " (Complete)" : ""}`}
+            aria-label={
+                status === "loading"
+                    ? t("Playbook run: {title} (Running)", { title: fullTitle })
+                    : status === "complete"
+                      ? t("Playbook run: {title} (Complete)", { title: fullTitle })
+                      : t("Playbook run: {title}", { title: fullTitle })
+            }
             onClick={onOpen}
             aria-current={isActive ? "page" : undefined}
             {...slideHandlers}
@@ -53,7 +60,7 @@ export function SidebarPlaybookRunItem({
                 {status === "loading" ? (
                     <Loader2
                         role="status"
-                        aria-label={`${documentName} review running`}
+                        aria-label={t("{title} review running", { title: documentName })}
                         className="h-3.5 w-3.5 animate-spin text-blue-600 motion-reduce:animate-none"
                     />
                 ) : status === "complete" ? (

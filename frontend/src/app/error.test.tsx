@@ -23,7 +23,7 @@ describe("app error boundary", () => {
             <ErrorBoundaryPage error={error} reset={vi.fn()} />,
         );
         rerender(<ErrorBoundaryPage error={error} reset={vi.fn()} />);
-        await user.click(screen.getByRole("button", { name: "Try again" }));
+        await user.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
 
         expect(reporting.reportError).toHaveBeenCalledTimes(1);
     });
@@ -45,7 +45,7 @@ describe("app error boundary", () => {
 
         const href = decodeURIComponent(
             screen
-                .getByRole("link", { name: "Contact support" })
+                .getByRole("link", { name: "Contactar a soporte" })
                 .getAttribute("href") ?? "",
         );
         for (const leaked of ["users_secret", "db.ts:12"]) {
@@ -64,7 +64,7 @@ describe("app error boundary", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Try again" }));
+        await user.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
 
         expect(reset).toHaveBeenCalledTimes(1);
     });
@@ -80,7 +80,7 @@ describe("app error boundary", () => {
             />,
         );
 
-        const support = screen.getByRole("link", { name: "Contact support" });
+        const support = screen.getByRole("link", { name: "Contactar a soporte" });
         const href = decodeURIComponent(
             support.getAttribute("href") ?? "",
         ).replace(/%20/g, " ");
@@ -89,15 +89,15 @@ describe("app error boundary", () => {
         expect(
             screen.queryByText(/undefined is not a function/),
         ).not.toBeInTheDocument();
-        expect(screen.getByText(/Error reference: abc123/)).toBeInTheDocument();
+        expect(screen.getByText(/Referencia del error: abc123/)).toBeInTheDocument();
     });
 
     it("still renders without a reset handler", () => {
         render(<ErrorBoundaryPage error={new Error("boom")} />);
 
         expect(
-            screen.queryByRole("button", { name: "Try again" }),
+            screen.queryByRole("button", { name: "Intentar de nuevo" }),
         ).not.toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Inicio" })).toBeInTheDocument();
     });
 });

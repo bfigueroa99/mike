@@ -30,6 +30,7 @@ import {
 } from "./pageHeaderStyles";
 import { usePageSurface } from "./PageSheet";
 import { useIsDesktop } from "@/app/hooks/useIsDesktop";
+import { t } from "@/app/lib/i18n";
 
 export interface PageHeaderBreadcrumb {
     label?: ReactNode;
@@ -315,7 +316,7 @@ function PageHeaderNewActionControl({
     action: PageHeaderNewAction;
     disabled: boolean;
 }) {
-    const title = action.title ?? "New";
+    const title = action.title ?? t("New");
     return (
         <HeaderButtonUI
             onClick={action.onClick}
@@ -386,7 +387,7 @@ function PageHeaderSearchActionControl({
                                 setOpen(false);
                             }}
                             disabled={disabled}
-                            aria-label="Clear search"
+                            aria-label={t("Clear search")}
                             className="shrink-0 rounded-full p-0.5 text-gray-400 transition-colors hover:bg-black/5 hover:text-gray-600"
                         >
                             <X className="h-3.5 w-3.5" />
@@ -490,8 +491,8 @@ function PageHeaderBreadcrumbs({ items }: { items: PageHeaderBreadcrumb[] }) {
                             <HeaderButtonUI
                                 iconOnly
                                 onClick={parent.onClick}
-                                title={parent.title ?? "Back"}
-                                aria-label={parent.title ?? "Back"}
+                                title={parent.title ?? t("Back")}
+                                aria-label={parent.title ?? t("Back")}
                             >
                                 <ChevronLeft className="h-4 w-4" />
                             </HeaderButtonUI>
@@ -503,8 +504,8 @@ function PageHeaderBreadcrumbs({ items }: { items: PageHeaderBreadcrumb[] }) {
                         type="button"
                         onClick={parent.onClick}
                         className="shrink-0 text-gray-400 transition-colors hover:text-gray-600 sm:hidden"
-                        title={parent.title ?? "Back"}
-                        aria-label={parent.title ?? "Back"}
+                        title={parent.title ?? t("Back")}
+                        aria-label={parent.title ?? t("Back")}
                     >
                         <ChevronLeft className="h-5 w-5" />
                     </button>
@@ -657,8 +658,8 @@ function CollapsedBreadcrumbGroup({
                     <button
                         type="button"
                         className="text-gray-500 transition-colors hover:text-gray-700"
-                        aria-label="Show collapsed breadcrumbs"
-                        title="Show path"
+                        aria-label={t("Show collapsed breadcrumbs")}
+                        title={t("Show path")}
                     >
                         …
                     </button>

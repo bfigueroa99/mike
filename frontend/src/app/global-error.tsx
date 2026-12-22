@@ -6,6 +6,7 @@ import "./fonts/fonts.css";
 import "./globals.css";
 import { CrashScreen } from "@/app/components/shared/CrashScreen";
 import { PillButtonUI } from "@mike/ui";
+import { t, uiLanguage } from "@/app/lib/i18n";
 
 export default function GlobalError({
     error,
@@ -15,9 +16,9 @@ export default function GlobalError({
     reset?: () => void;
 }) {
     return (
-        <html lang="en">
+        <html lang={uiLanguage}>
             <head>
-                <title>Something went wrong – Mike</title>
+                <title>{t("Something went wrong – Mike")}</title>
             </head>
             <body className="font-sans antialiased">
                 <CrashScreen
@@ -34,7 +35,7 @@ export default function GlobalError({
                             size="normal"
                             onClick={() => window.history.back()}
                         >
-                            Back
+                            {t("Back")}
                         </PillButtonUI>
                     )}
                 />

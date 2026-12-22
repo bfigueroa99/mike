@@ -31,10 +31,10 @@ function chat(overrides: Partial<Chat>): Chat {
     } as Chat;
 }
 
-function openMenu() {
+function openMenu(title = "Quarterly filing") {
     // Radix opens on pointerdown, not click.
     const trigger = screen.getByRole("button", {
-        name: "Actions for Quarterly filing",
+        name: `Acciones de ${title}`,
     });
     fireEvent.pointerDown(
         trigger,
@@ -62,7 +62,7 @@ describe("SidebarChatItem role gates", () => {
         );
         const buttons = row.querySelectorAll("button");
         expect(buttons[buttons.length - 1]).toHaveAccessibleName(
-            "Actions for Quarterly filing",
+            "Acciones de Quarterly filing",
         );
     });
 
@@ -75,7 +75,7 @@ describe("SidebarChatItem role gates", () => {
             />,
         );
         openMenu();
-        fireEvent.click(await screen.findByText("Share"));
+        fireEvent.click(await screen.findByText("Compartir"));
 
         expect(await screen.findByText("Chat access modal")).toBeInTheDocument();
     });
@@ -83,11 +83,11 @@ describe("SidebarChatItem role gates", () => {
     it.each(["viewer", "editor"] as const)("hides owner actions and lets a shared %s leave", async (role) => {
         render(<SidebarChatItem chat={chat({ is_owner: false, access_role: role, can_leave: true })} isActive onSelect={vi.fn()} />);
         openMenu();
-        expect(await screen.findByRole("menuitem", { name: "Leave" })).toBeVisible();
-        for (const name of ["Share", "Rename", "Delete"]) {
+        expect(await screen.findByRole("menuitem", { name: "Salir" })).toBeVisible();
+        for (const name of ["Compartir", "Cambiar nombre", "Eliminar"]) {
             expect(screen.queryByRole("menuitem", { name })).toBeNull();
         }
-        fireEvent.click(screen.getByRole("menuitem", { name: "Leave" }));
+        fireEvent.click(screen.getByRole("menuitem", { name: "Salir" }));
         expect(leaveChat).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole("button", { name: "Leave" }));
         await waitFor(() => expect(leaveChat).toHaveBeenCalledWith("chat-1"));
@@ -100,14 +100,14 @@ describe("SidebarChatItem role gates", () => {
         { project_id: null, can_leave: false },
     ])("does not offer Leave for project or audited access: %j", (access) => {
         render(<SidebarChatItem chat={chat({ ...access, access_role: "viewer" })} isActive onSelect={vi.fn()} />);
-        expect(screen.queryByRole("button", { name: "Actions for Quarterly filing" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Acciones de Quarterly filing" })).toBeNull();
     });
 
     it("shows a failed leave without deleting or navigating", async () => {
         leaveChat.mockRejectedValue(new Error("internal database details"));
         render(<SidebarChatItem chat={chat({ can_leave: true, access_role: "viewer" })} isActive onSelect={vi.fn()} />);
         openMenu();
-        fireEvent.click(await screen.findByRole("menuitem", { name: "Leave" }));
+        fireEvent.click(await screen.findByRole("menuitem", { name: "Salir" }));
         fireEvent.click(screen.getByRole("button", { name: "Leave" }));
         expect(await screen.findByText("The chat could not be left. Please try again.")).toBeVisible();
         expect(screen.queryByText("internal database details")).toBeNull();
@@ -124,7 +124,7 @@ describe("SidebarChatItem role gates", () => {
             />,
         );
         openMenu();
-        fireEvent.click(await screen.findByText("Delete"));
+        fireEvent.click(await screen.findByText("Eliminar"));
 
         expect(deleteChat).toHaveBeenCalledWith("chat-1");
     });
@@ -143,14 +143,14 @@ describe("SidebarChatItem role gates", () => {
             />,
         );
         openMenu();
-        fireEvent.click(await screen.findByText("Delete"));
+        fireEvent.click(await screen.findByText("Eliminar"));
 
         expect(deleteChat).toHaveBeenCalledWith("chat-1");
     });
 
     it("hides management and Leave when role metadata is missing", () => {
         render(<SidebarChatItem chat={chat({})} isActive onSelect={vi.fn()} />);
-        expect(screen.queryByRole("button", { name: "Actions for Quarterly filing" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Acciones de Quarterly filing" })).toBeNull();
     });
 
     it("surfaces a failed rename instead of a silent revert", async () => {
@@ -166,16 +166,16 @@ describe("SidebarChatItem role gates", () => {
             />,
         );
         openMenu();
-        fireEvent.click(await screen.findByText("Rename"));
-        const input = await screen.findByLabelText("Chat title");
+        fireEvent.click(await screen.findByText("Cambiar nombre"));
+        const input = await screen.findByLabelText("Título del chat");
         fireEvent.change(input, { target: { value: "New title" } });
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
         expect(
-            await screen.findByText(/could not be renamed/i),
+            await screen.findByText(/No se pudo cambiar el nombre del chat/i),
         ).toBeInTheDocument();
         // The modal stays open with the typed title so it can be retried.
-        expect(screen.getByLabelText("Chat title")).toHaveValue("New title");
+        expect(screen.getByLabelText("Título del chat")).toHaveValue("New title");
         await waitFor(() =>
             expect(screen.getByRole("button", { name: "Save" })).toBeEnabled(),
         );
@@ -191,16 +191,46 @@ describe("SidebarChatItem role gates", () => {
             />,
         );
         openMenu();
-        fireEvent.click(await screen.findByText("Rename"));
-        const input = await screen.findByLabelText("Chat title");
+        fireEvent.click(await screen.findByText("Cambiar nombre"));
+        const input = await screen.findByLabelText("Título del chat");
         expect(input).toHaveValue("Quarterly filing");
         fireEvent.change(input, { target: { value: "  New title  " } });
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
         expect(renameChat).toHaveBeenCalledWith("chat-1", "New title");
         await waitFor(() =>
-            expect(screen.queryByLabelText("Chat title")).not.toBeInTheDocument(),
+            expect(screen.queryByLabelText("Título del chat")).not.toBeInTheDocument(),
         );
+    });
+
+    it("stores the untitled placeholder in English when it is saved unchanged", async () => {
+        renameChat.mockResolvedValue(undefined);
+        render(
+            <SidebarChatItem
+                chat={chat({ is_owner: true, title: null })}
+                isActive
+                onSelect={vi.fn()}
+            />,
+        );
+        expect(screen.getByText("Chat sin título")).toBeInTheDocument();
+        openMenu("Chat sin título");
+        fireEvent.click(await screen.findByText("Cambiar nombre"));
+        expect(await screen.findByLabelText("Título del chat")).toHaveValue("Chat sin título");
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+        expect(renameChat).toHaveBeenCalledWith("chat-1", "Untitled chat");
+    });
+
+    it("shows a stored English placeholder title in Spanish", () => {
+        render(
+            <SidebarChatItem
+                chat={chat({ is_owner: true, title: "Untitled chat" })}
+                isActive
+                onSelect={vi.fn()}
+            />,
+        );
+        expect(screen.getByText("Chat sin título")).toBeInTheDocument();
+        expect(screen.queryByText("Untitled chat")).not.toBeInTheDocument();
     });
 
     it("keeps the actions trigger revealed while its menu is open", async () => {
@@ -214,11 +244,11 @@ describe("SidebarChatItem role gates", () => {
             />,
         );
         const trigger = screen.getByRole("button", {
-            name: "Actions for Quarterly filing",
+            name: "Acciones de Quarterly filing",
         });
         expect(trigger).toHaveClass("pointer-events-none");
         openMenu();
-        await screen.findByText("Rename");
+        await screen.findByText("Cambiar nombre");
 
         expect(trigger).toHaveClass("w-6", "opacity-100");
         expect(trigger).not.toHaveClass("pointer-events-none");
@@ -238,14 +268,14 @@ describe("SidebarChatItem role gates", () => {
         );
 
         // Plain text, using the same muted treatment as project prefixes.
-        const marker = screen.getByText("Shared");
+        const marker = screen.getByText("Compartido");
         expect(marker).toHaveClass("text-xs", "text-gray-400", "font-normal");
         // The marker renders in a sibling element, so it reached neither the
         // row's tooltip nor its accessible name: a screen-reader user heard
         // exactly what the thread's owner hears.
         expect(
-            screen.getByRole("button", { name: "Quarterly filing (Shared)" }),
-        ).toHaveAttribute("title", "Quarterly filing (Shared)");
+            screen.getByRole("button", { name: "Quarterly filing (compartido)" }),
+        ).toHaveAttribute("title", "Quarterly filing (compartido)");
     });
 
     it("does not mark the caller's own chat", () => {
@@ -257,17 +287,17 @@ describe("SidebarChatItem role gates", () => {
             />,
         );
 
-        expect(screen.queryByText("Shared")).not.toBeInTheDocument();
+        expect(screen.queryByText("Compartido")).not.toBeInTheDocument();
     });
 
     it("claims nothing about a row that carries no is_owner at all", () => {
-        // A row with no ownership field has told us nothing; "Shared" would
+        // A row with no ownership field has told us nothing; "Compartido" would
         // be a claim we cannot make, the same reason roleFrom fails closed.
         render(
             <SidebarChatItem chat={chat({})} isActive onSelect={vi.fn()} />,
         );
 
-        expect(screen.queryByText("Shared")).not.toBeInTheDocument();
+        expect(screen.queryByText("Compartido")).not.toBeInTheDocument();
     });
 
     it("surfaces a failed delete instead of swallowing it", async () => {
@@ -280,10 +310,10 @@ describe("SidebarChatItem role gates", () => {
             />,
         );
         openMenu();
-        fireEvent.click(await screen.findByText("Delete"));
+        fireEvent.click(await screen.findByText("Eliminar"));
 
         expect(
-            await screen.findByText(/could not be deleted/i),
+            await screen.findByText(/No se pudo eliminar el chat/i),
         ).toBeInTheDocument();
     });
 
@@ -297,7 +327,7 @@ describe("SidebarChatItem role gates", () => {
             />,
         );
         openMenu();
-        expect(screen.queryByText("Open in side chat")).not.toBeInTheDocument();
+        expect(screen.queryByText("Abrir en el chat lateral")).not.toBeInTheDocument();
         unmount();
 
         render(
@@ -309,7 +339,7 @@ describe("SidebarChatItem role gates", () => {
             />,
         );
         openMenu();
-        fireEvent.click(await screen.findByText("Open in side chat"));
+        fireEvent.click(await screen.findByText("Abrir en el chat lateral"));
 
         expect(onOpenInSideChat).toHaveBeenCalled();
     });
