@@ -41,7 +41,9 @@ as a drift check. It is **not** a PR gate.
 
 The run is `inPlace`: Stryker mutates the files where they are and puts
 the originals back when it ends (from `backend/.stryker-tmp/backup-*`).
-Do not edit `backend/` while it runs, and if a run is killed, check
+`npm run test:mutation` refuses to start while `backend/src` has
+uncommitted changes (`pretest:mutation`), so a restore cannot overwrite
+work. Do not edit `backend/` while it runs, and if a run is killed, check
 `git status` before anything else.
 
 ### Vitest 5 (blocked 2026-09-11, working again 2026-12-22)
@@ -52,8 +54,11 @@ could not produce a real score: `@stryker-mutator/vitest-runner` 10.0 and
 "survived" and the total was **0.00**. `@stryker-mutator/*` **10.2.0**
 (released 2026-12-18) reads them back. Its `peerDependencies` still say
 `vitest >=2`, as 10.1.1 did, so the support is measured, not declared:
-pinned to exactly 10.2.0 in `backend/package.json`, and re-measure before
-bumping. Three settings in `backend/stryker.config.json` make it run here:
+pinned to exactly 10.2.0 in `backend/package.json` and `backend/bun.lock`
+(`src/__tests__/mutationHarnessPin.test.ts` fails on a range or a drifted
+lockfile), and re-measure before bumping. The 10.2.0 lockfile also moves
+Stryker's own `@babel/*` dependencies, and with them the `@babel/parser`
+and `@babel/types` the regular suite uses, from 8.0.x to 8.1.x. Three settings in `backend/stryker.config.json` make it run here:
 
 1. **`tsconfigFile` points at a file that does not exist.** Stryker's
    sandbox rewrites `tsconfig.json` with `ts.parseConfigFileTextToJson`,
@@ -63,9 +68,13 @@ bumping. Three settings in `backend/stryker.config.json` make it run here:
    `threads` pool. In a worker thread `vi.stubEnv("HOME", …)` changes
    `process.env` but not the home that `os.homedir()` reads, so
    `pi.cloud.test.ts` ("refuses the configured region while the shared AWS
-   config file could supply an endpoint") read the real home and failed
-   only under Stryker. `forks` is vitest 5's own default, so every test
-   runs as it does in the regular suite; none is skipped.
+   config file could supply an endpoint") read the real home, missed the
+   test's config file, went on to connect, and failed only under Stryker
+   with «The pending stream has been canceled». `forks` is vitest 5's own
+   default, the pool the regular suite uses: there the stub reaches
+   `os.homedir()` and the test passes. No test is skipped. The runner still
+   differs from the regular run in other ways (one worker, its own setup
+   file, no coverage).
 3. **`inPlace: true`.** A sandbox copy of `backend/` breaks tests that
    read files outside it by relative path (`byokValidationCases.test.ts`
    reads `packages/byok-validation/cases.json`).
@@ -90,7 +99,10 @@ survived, 61 no coverage): access 79.02, downloadTokens 72.13, privateIp
 (the BlockList subnet tables) can't be toggled by mutation switching and
 would survive spuriously; their runtime behavior is asserted directly in
 `privateIp.test.ts`. `thresholds.break` is **75**, just under the
-measured total, so a run fails only on a genuine regression.
+measured total, so a run fails only on a genuine regression. That floor
+comes from one run, and the 5 timeouts in it depend on machine speed: if a
+slower machine fails at 75 with no change to the code, measure again
+before touching the floor.
 When you kill survivors, raise `break` in the same PR — floors only go up.
 
 ## SSE load harness (k6)
