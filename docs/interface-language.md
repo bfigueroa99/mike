@@ -15,16 +15,18 @@ left out: each needs a provider or a compiler plugin in both the Next.js app
 and the add-in's webpack build, and `AGENTS.md` asks for no new UI dependency
 when a small shared helper can do the job.
 
-- **One translator, in `@mike/client`; each app sets its language.**
-  `packages/client/src/i18n/` exports `createTranslator(language)` and the
-  catalog. It stays framework-free and never reads `process.env`: each
-  application builds its own `t` once, in its own module (the web app in
-  `frontend/src/app/lib/i18n.ts`, the add-in in `word-addin/src/shared/`),
-  and screens import `t` from there. A string shared by both apps is still
-  translated once, in the shared catalog.
+- **One translator; each app sets its language.** `createTranslator(language,
+  catalog)` and the Spanish catalog live in `frontend/src/app/lib/i18n/`, which
+  also builds the web app's `t`; screens import `t` from `@/app/lib/i18n`. The
+  translator is framework-free and never reads `process.env`, so step
+  `UI-ES-K` moves it and the catalog to `@mike/client` when the Word add-in
+  needs them, and the add-in builds its own `t`. It starts in the web app
+  because any change under `packages/` makes the loop gate build the Docker
+  images, and the loop's cloud session cannot (its containers have no
+  network).
 - **The key is the English text.** Code keeps the English sentence it has
   today and wraps it: `"Upload files"` becomes `t("Upload files")`. The Spanish
-  lives in a catalog, `packages/client/src/i18n/es.ts`, a plain object from
+  lives in a catalog, `es.ts` beside the translator, a plain object from
   English to Spanish. There are no invented message ids to keep in sync.
 - **Placeholders and plurals.** Values go in braces: `t("Shared with
   {name}", { name })`. A plural passes `count` and both English forms:
@@ -65,7 +67,7 @@ cause are small and visible:
 - **English stays in the code**, so a wrapped string differs from upstream on
   its own line plus one `import { t }` per file (and any line a formatter
   rewraps), and the Spanish sits in files upstream does not have
-  (`packages/client/src/i18n/`).
+  (`frontend/src/app/lib/i18n/es.ts`).
 - **When upstream changes a wrapped string**, the merge conflicts on that line.
   Keep upstream's line and wrap its new text again. The catalog test then fails
   twice: the new English text has no Spanish entry, and the old entry is

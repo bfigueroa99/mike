@@ -6,7 +6,7 @@ import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ES } from "./es";
 
-const ROOT = resolve(__dirname, "../../../..");
+const ROOT = resolve(__dirname, "../../../../..");
 const SOURCE_DIRS = ["frontend/src", "word-addin/src", "packages/ui/src"];
 
 /** A file takes part when it imports `t` from an i18n module. */
@@ -162,6 +162,10 @@ describe("scanSource", () => {
 
 describe("the Spanish catalog", () => {
     const found = scanRepository();
+
+    it("finds the texts the interface translates (a positive control)", () => {
+        expect(found.plain).toContain("Open sidebar");
+    });
 
     it("only receives string literals", () => {
         expect(found.problems).toEqual([]);
