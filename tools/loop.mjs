@@ -366,6 +366,18 @@ const sumarDias = (fecha, d) => {
 /** Un sondeo seco (sin tarea nueva ni frenada destrabada) no cuenta para «dos sin valor»: su gasto lo frena su espera. */
 const sondeoSeco = (e) => e.id === 'SONDEO' && primeraPalabra(e.campos.Rinde) === 'nada';
 
+/** Un sondeo que dice que rindió sin novedad: no dejó nada tomable en el backlog y las fuentes rotas son las mismas que ya
+    traía la última entrada con canario. `cierre` lo rechaza: con «evidencia» por una fuente que ya se sabía rota y nadie
+    puede reparar, el turno repetía CANARIO, CANARIO, META y SONDEO sin llegar nunca al reposo. */
+export function sondeoSinNovedad(entrada, previas, items) {
+  if (entrada.id !== 'SONDEO' || sondeoSeco(entrada)) return false;
+  if (items.some((i) => !i.hecha && !i.frenada)) return false;
+  const c = leerCanario(entrada.campos.Canario);
+  if (!c || c.noCorrio) return true;
+  const rotas = (es) => fuentesRotas(es).sort().join('|');
+  return rotas([entrada]) === rotas(previas);
+}
+
 /** Si toca sondear (docs/loop/LOOP.md §2). Sin sondeo previo, o con otra entrada después del último (hubo trabajo
     desde entonces), ya. Si no, a los SONDEO_DIAS de la fecha del último, el doble por cada sondeo seco seguido, hasta
     SONDEO_MAX_DIAS. Pura: la fecha de hoy entra como argumento. */
@@ -968,8 +980,13 @@ function cmdCierre(args) {
     if (!item && !RESERVADOS.test(entrada.id)) falta.push(`${entrada.id} no está en el backlog ni es I<k>, R<m>, ROJO, META, SONDEO o CANARIO`);
   }
   if (entrada && (!fusionado || soloFormato)) {
-    const sinAviso = frenadasSinAviso(parseBacklog(backlog).items, parseBitacora(texto).entradas);
+    const { items } = parseBacklog(backlog);
+    const { entradas } = parseBitacora(texto);
+    const sinAviso = frenadasSinAviso(items, entradas);
     if (sinAviso.length) falta.push(`entrada ${n}: «- Dueño:» tiene que nombrar lo frenado que ninguna entrada avisó: ${sinAviso.join(', ')} (una vez: después el reposo no lo repite)`);
+    if (sondeoSinNovedad(entrada, entradas.filter((e) => e.n < n), items)) {
+      falta.push(`entrada ${n}: el sondeo no dejó nada tomable en el backlog y las fuentes rotas son las de antes: va «- Rinde: nada» (así el turno siguiente espera, en vez de volver a repararlas)`);
+    }
   }
   if (!fusionado || soloFormato) falta.push(...citasRotas(REGISTRO));
   if (soloFormato) return informarCierre(falta, `cierre: la entrada ${n} tiene el formato que pide el cierre`);

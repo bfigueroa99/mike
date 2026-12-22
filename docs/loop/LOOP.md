@@ -57,7 +57,9 @@ español, como los demás loops del dueño y las copias comunes que trae (`tools
   `CANARIO` al turno siguiente, siembra solo lo demás que la directiva ya cubre y quita una «Frenada:» cuando su
   propia condición ya no se cumple; lo demás va al «Siguiente». Vence sin sondeo previo, cuando
   hubo trabajo después del último, o a los `SONDEO_DIAS` del último, el doble por cada sondeo seco seguido, hasta
-  `SONDEO_MAX_DIAS` (`tools/loop.mjs`). Con tareas abiertas no se sondea.
+  `SONDEO_MAX_DIAS` (`tools/loop.mjs`). Con tareas abiertas no se sondea. Una fuente que ya se sabía rota no es
+  novedad: `cierre` pide `Rinde: nada` en ese sondeo, para que la reparación que nadie puede hacer acabe en reposo
+  (§4) y no en CANARIO, CANARIO, META y SONDEO sin fin.
 - **Dos sin valor seguidas** obligan a cambiar de eje: META; si META ya pasó, el sondeo si está vencido y no queda
   tarea abierta, y si no, reposo y el dueño. Un sondeo seco no cuenta, ni aquí ni para las 10 de la META periódica: su
   gasto lo frena su espera. Lo decide la herramienta, no cada sesión: una sesión no recuerda a la anterior.
@@ -87,7 +89,8 @@ español, como los demás loops del dueño y las copias comunes que trae (`tools
   queda en el remoto y el relevo lo rescata.
 - **Vecinas**: `node tools/loop.mjs vecinas N` antes del cambio y antes del merge. Mira todas las ramas recientes,
   no solo las del loop: una sesión del dueño trabaja sin reclamo y a veces sin PR, y en otro loop fusionó lo mismo
-  dos minutos antes (guía §4). Si otra rama ya hace tu cambio, suelta y toma otro.
+  dos minutos antes (guía §4). Si otra rama ya hace tu cambio, suelta y toma otro. Si no pudo actualizar las ramas
+  sale 2 y no comprobó nada: eso no es «ninguna rama toca lo tuyo».
 
 ## 4. La puerta
 

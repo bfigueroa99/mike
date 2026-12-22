@@ -41,3 +41,9 @@ Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace M
     GitHub da la lista con solo los PR, no el 410 que suponía la prueba.
   - Al fusionar con CANARIO-PERIODICO: `reclamar` acepta `CANARIO` (el turno lo daba y `reclamar` lo rechazaba), y
     el paso 2 del sondeo es el `canario` de la línea base: una fuente rota la repara `CANARIO`, no se siembra.
+- 2026-12-22 · Sesión fuera del loop (pedido del dueño: resolver los PR abiertos). Al juntar #6 y #9:
+  - **`vecinas` sale 2 si no pudo actualizar las ramas** (#6). Falla: el fetch fallaba en silencio y respondía
+    «ninguna rama reciente» con lo que tenía de antes.
+  - **`cierre` rechaza un sondeo que dice que rindió sin novedad** (`sondeoSinNovedad`). Falla, vista al simular 30
+    turnos con una fuente que nadie puede reparar: el sondeo que la volvía a ver rota contaba como `evidencia`, borraba
+    las dos sin valor y el turno repetía CANARIO, CANARIO, META y SONDEO los 30; con la guarda gasta 6 y descansa.

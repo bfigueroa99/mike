@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import {
   aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, frenadasSinAviso, fuentesRotas,
   lineaCanario, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, primeraOrden,
-  promptDeRutina, revisarPrompt, revisarTextos, sesion, sondeo, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
+  promptDeRutina, revisarPrompt, revisarTextos, sesion, sondeo, sondeoSinNovedad, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
 } from './loop.mjs';
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'loop.mjs');
@@ -366,6 +366,39 @@ describe('la escalera del turno', () => {
     assert.equal(decidirTurno({ items, entradas: mezcla, reclamos: [], numero: 12, fecha: HOY }).id, 'META', 'las de trabajo sí');
   });
 
+  test('una fuente que nadie puede reparar acaba en reposo con sondeos espaciados, no en un turno gastado tras otro', () => {
+    const rota = 'BCN: ok (10); Tribunal Constitucional: cambió de forma (falta hits[].rol)';
+    const una = (n, id, rinde, fecha) => parseBitacora(entrada(n, id, { rinde, fecha, canario: rota })).entradas[0];
+    const entradas = [una(1, 'A1', 'producto', '2026-12-01')];
+    const pasos = [];
+    for (let d = 2; d <= 31; d += 1) { // un turno al día: la reparación y META no rinden, y el sondeo dice lo que `cierre` acepta
+      const fecha = `2026-12-${String(d).padStart(2, '0')}`;
+      const t = decidirTurno({ items: vacio, entradas, reclamos: [], numero: entradas.length + 1, fecha });
+      if (t.tipo === 'reposo') continue;
+      const evidencia = una(t.n, t.id, 'evidencia', fecha);
+      const rinde = t.id === 'SONDEO' && !sondeoSinNovedad(evidencia, entradas, vacio) ? 'evidencia' : 'nada';
+      pasos.push(t.id);
+      entradas.push(una(t.n, t.id, rinde, fecha));
+    }
+    assert.deepEqual(pasos, ['CANARIO', 'CANARIO', 'META', 'SONDEO', 'SONDEO', 'SONDEO']);
+  });
+
+  test('sondeoSinNovedad: rinde si quedó algo tomable o cambiaron las fuentes rotas; lo mismo de antes, no', () => {
+    const son = (n, canario, rinde = 'evidencia') => parseBitacora(entrada(n, 'SONDEO', { rinde, canario })).entradas[0];
+    const tc = 'BCN: ok (10); Tribunal Constitucional: cambió de forma (falta x)';
+    const dos = 'BCN: sin resultados; Tribunal Constitucional: cambió de forma (falta x)';
+    const sana = 'BCN: ok (10); Tribunal Constitucional: ok (3)';
+    assert.equal(sondeoSinNovedad(son(2, tc), [son(1, tc)], vacio), true, 'la misma rota');
+    assert.equal(sondeoSinNovedad(son(2, sana), [son(1, sana)], vacio), true, 'todo sano, como antes');
+    assert.equal(sondeoSinNovedad(son(2, tc), [son(1, sana)], vacio), false, 'rota nueva');
+    assert.equal(sondeoSinNovedad(son(2, dos), [son(1, tc)], vacio), false, 'otra más');
+    assert.equal(sondeoSinNovedad(son(2, sana), [son(1, tc)], vacio), false, 'volvió');
+    assert.equal(sondeoSinNovedad(son(2, tc), [son(1, tc)], items), false, 'quedó algo tomable en el backlog');
+    assert.equal(sondeoSinNovedad(son(2, 'no corrió: sin red'), [son(1, tc)], vacio), true, 'sin canario no hay novedad');
+    assert.equal(sondeoSinNovedad(son(2, tc, 'nada'), [son(1, tc)], vacio), false, 'ya dice que no rindió');
+    assert.equal(sondeoSinNovedad(ent(2, 'META', 'loop', HOY), [], vacio), false, 'solo juzga sondeos');
+  });
+
   test('una fecha imposible en la cabecera del último sondeo no tumba el turno: el sondeo vence', () => {
     const rara = [ent(1, 'SONDEO', 'nada', '2026-13-01')];
     assert.equal(sondeo(rara, HOY).vencido, true);
@@ -681,6 +714,24 @@ describe('puerta, cierre y fusionada', () => {
     assert.equal(loop(a, ['cierre', '2', '--solo-formato']).codigo, SALIDA.OK, 'avisada en una entrada anterior');
   });
 
+  test('cierre: un sondeo que encontró lo mismo de antes no puede decir que rindió', () => {
+    const { a } = repo();
+    const cerrarBacklog = readFileSync(join(a, 'docs', 'loop', 'BACKLOG.md'), 'utf8').replaceAll('- [ ] **A1**', '- [x] **A1**').replaceAll('- [ ] **A2**', '- [x] **A2**');
+    assert.equal(loop(a, ['reclamar', '1', 'SONDEO']).codigo, SALIDA.OK);
+    writeFileSync(join(a, 'docs', 'loop', 'BACKLOG.md'), cerrarBacklog);
+    const rota = 'BCN: cambió de forma (falta x)';
+    const bit = join(a, 'docs', 'loop', 'BITACORA.md');
+    const con = (rinde, antes = rota) => writeFileSync(bit, `# Bitácora\n\n${entrada(1, 'META', { dueno: 'A3', canario: antes })}\n${entrada(2, 'SONDEO', { rinde, canario: rota })}`);
+    con('evidencia', CANARIO_OK);
+    assert.equal(loop(a, ['cierre', '2', '--solo-formato']).codigo, SALIDA.OK, 'recién rota: es novedad');
+    con('evidencia');
+    const r = loop(a, ['cierre', '2', '--solo-formato']);
+    assert.equal(r.codigo, SALIDA.ROJO, r.salida);
+    assert.match(r.salida, /entrada 2: .*Rinde: nada/);
+    con('nada');
+    assert.equal(loop(a, ['cierre', '2', '--solo-formato']).codigo, SALIDA.OK);
+  });
+
   test('cierre: el registro no cita una migración que no existe (migrationLedger.test.ts recorre docs/)', () => {
     const { a } = repo();
     mkdirSync(join(a, 'backend', 'migrations'), { recursive: true });
@@ -736,7 +787,6 @@ PATH="$ORIGINAL_PATH" exec git "$@"
     assert.match(r.salida, /vecinas: no se pudo actualizar el listado remoto/);
     assert.doesNotMatch(r.salida, /ninguna rama reciente/);
   });
-
 });
 
 describe('issues con un gh de mentira', () => {

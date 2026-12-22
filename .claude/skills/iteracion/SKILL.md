@@ -123,7 +123,8 @@ mientras corre. Antes de lanzar la puerta del cambio (paso 5), espera su final:
    `ID-B`…, cada una con su criterio) y haz la primera. Lee lo que `AGENTS.md` pide para la parte que tocas
    (`docs/backend-architecture.md`, `docs/design-system.md`, migraciones, observabilidad) antes de escribir.
 2. **Vecinas**, antes de empezar y antes del merge: `node tools/loop.mjs vecinas N`. Si sale `PISA` y la otra rama ya
-   hace tu cambio, `node tools/loop.mjs soltar N` y vuelve al paso 1.
+   hace tu cambio, `node tools/loop.mjs soltar N` y vuelve al paso 1. Si sale 2, no pudo leer las ramas y no comprobó
+   nada: se repite, y sin esa respuesta no se fusiona.
 3. **Primero la prueba que falla**, vista fallar por la razón esperada; después el código. Mientras iteras, solo el
    archivo de prueba: `npm test --prefix backend -- <ruta>` o `npm test --prefix frontend -- <ruta>`.
 4. **Commits chicos y empujados**: `git push -u origin loop/N` tras cada uno verificado. Lo que muere con la sesión
@@ -186,8 +187,9 @@ Con lo que salga:
   hay una, no se duplica. `bloqueada` y `no responde` solo se anotan (`docs/loop/LOOP.md` §4).
 - Lo demás (una idea, un hueco de los documentos) no se hace por iniciativa propia: va como propuesta al
   «Siguiente» de la entrada, y el dueño decide.
-- `Rinde: evidencia` si entró una tarea, se quitó una «Frenada:» o el canario vio una fuente rota; si todo siguió
-  igual, `Rinde: nada`. Un sondeo seco no llama a META: el turno espera el doble para el siguiente.
+- `Rinde: evidencia` si entró una tarea, se quitó una «Frenada:» o las fuentes rotas no son las que ya decía la última
+  entrada con canario; si todo siguió igual, también con la misma fuente rota, `Rinde: nada` (`cierre` lo comprueba).
+  Un sondeo seco no llama a META: el turno espera el doble para el siguiente.
 
 ## 7. Registrar
 
