@@ -71,7 +71,7 @@ export const RESERVADOS = /^(I\d+|R\d+|ROJO|META|SONDEO|CANARIO)$/;
 /** Lo que imprime scripts/chile-legal-canary.mjs por fuente. Los dos primeros de ROTO hacen que el turno siguiente
     repare antes que nada del backlog (la directiva: la estabilidad va antes que el alcance); `bloqueada` y `no responde`
     solo se anotan (Ley Chile responde 401 fuera de Chile). */
-export const CANARIO_RESULTADOS = ['ok', 'bloqueada', 'cambió de forma', 'sin resultados', 'no responde'];
+export const CANARIO_RESULTADOS = ['ok', 'bloqueada', 'error del servidor', 'cambió de forma', 'sin resultados', 'no responde'];
 export const CANARIO_ROTO = ['cambió de forma', 'sin resultados'];
 /** El campo «Canario» es obligatorio desde esta entrada: la 1 es de antes de que el loop corriera el canario. */
 export const CANARIO_DESDE = 2;
