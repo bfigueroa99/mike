@@ -189,6 +189,22 @@ describe("Ley Chile norm text", () => {
     });
   });
 
+  it("finds only artículos when a título or libro carries the same name", () => {
+    // Ley 20.393 leaves its títulos and párrafos unnamed; other norms name a
+    // Libro or Título "PRIMERO" or "I", which must not answer for an article.
+    const named = {
+      ...norm,
+      parts: [
+        { kind: "Libro", name: "PRIMERO", text: "LIBRO PRIMERO De las personas", repealed: false },
+        { kind: "Título", name: "I", text: "TÍTULO I De las personas", repealed: false },
+        { kind: "Artículo", name: "PRIMERO", text: "Artículo primero.- Texto.", repealed: false },
+        { kind: "Artículo", name: "1", text: "Artículo 1°.- Texto.", repealed: false },
+      ],
+    };
+    expect(findArticle(named, "primero").map((part) => part.kind)).toEqual(["Artículo"]);
+    expect(findArticle(named, "I")).toEqual([]);
+  });
+
   it("refuses a document that is not a norm", () => {
     expect(() => parseLeyChileXml("<html><body>Error</body></html>", 1)).toThrow(ChileLegalSourceError);
   });
