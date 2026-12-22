@@ -79,3 +79,26 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #15
 - Canario: BCN: error del servidor (HTTP 404, también la raíz); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: CANARIO-CRUCE. BCN: mientras `datos.bcn.cl` no responda, la búsqueda de normas del producto falla para quien la use. Si no vuelve, hace falta otra fuente para la búsqueda, y eso lo decide el dueño.
+
+
+## Loop 6 · MUTACION-B · 2026-12-22 · fusionado (#16)
+- Qué: la puerta tiene un paso `mutacion` que corre `npm run test:mutation` en el backend cuando el diff toca alguno de estos:
+  - un módulo de `mutate`;
+  - una prueba del backend que lo importa o lo mockea, según la ruta resuelta (`tocaMutacion`);
+  - lo que hace correr a Stryker (`stryker.config.json`, `backend/package.json` y su lockfile, la configuración de vitest).
+
+  Un puntaje bajo `thresholds.break` deja la puerta roja. Con `backend/src` sin commitear, el paso sale `no-evaluado`. `check` exige que `MUTADOS` sea la lista `mutate`. `LOOP.md` §5, la skill y `docs/test-depth.md` lo dicen, y en esos casos el puntaje reemplaza la mutación a mano del autor.
+- Por qué: la mitad B de MUTACION (pedido del dueño, 2026-12-22): que el loop use la mutación mecánica que volvió en el loop 3.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol ceb7d98e01) (499 s), con el paso `mutacion` no-aplica (el diff no lo dispara) y conteo backend 7083 → 7083. La línea base salió VERDE (512 s). Hay pruebas nuevas en `tools/loop.test.mjs` para el paso, el disparo por import, el tope y el requisito, y para `mutadosDesfasados`. Cayeron primero (`does not provide an export named 'MUTADOS'`, después `'tocaMutacion'`) y hoy dan 64 pasan. Sobre el repo real, 63 de 485 pruebas del backend disparan el paso. Mutación dirigida: sacar `stryker.config.json` de lo mirado, sacar las entradas de Stryker o resolver por nombre en vez de por ruta: en cada caso cae la prueba del paso. No evaluado: el paso corriendo de punta a punta dentro de una puerta, porque ningún diff de esta iteración lo dispara. Su orden se midió sola en el loop 3: sale 0 con 75.89 y 1 con privateIp solo (65.73).
+- Rinde: loop — un cambio a las librerías de seguridad ya no se fusiona si baja el puntaje de mutación bajo el piso.
+- Revisión: subagente (opus). Encontró:
+  - `toca`, por nombres, dejaba fuera pruebas reales de los módulos (citationLimits, audit, documents.access…) y lo que hace correr a Stryker (`package.json`);
+  - un `backend/src` sucio daba ROJO mudo;
+  - faltaban pruebas del tope y del patrón `*.test.ts` (su mutación sobrevivía);
+  - la skill decía 10 minutos y no decía «en lugar de».
+
+  Todo eso se arregló: el disparo pasó a ser por import, con pruebas. Quedó sin cambiar: una importación indirecta (privateIp vía `mcp/client.ts`) no dispara el paso; un `mutate` con globs haría que `check` pida un glob en `MUTADOS`; y con el tope cumplido, la restauración de inPlace depende de que npm reenvíe la señal.
+- Skills: test-driven-development, revision-adversaria, verification-before-completion.
+- PR: #16
+- Canario: BCN: error del servidor (HTTP 404, también la raíz); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: CANARIO-CRUCE.

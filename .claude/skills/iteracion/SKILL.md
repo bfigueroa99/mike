@@ -15,7 +15,7 @@ bitácora.
 - **Ramas.** Todo sale de `origin/dev` y vuelve a `dev` por el PR de `loop/N`, que la iteración fusiona con commit de
   merge. Nada hacia `main`. Si el entorno de la sesión asigna otra rama de trabajo, igual se trabaja en `loop/N`: el
   prompt de la tarea programada lo autoriza.
-- **Comandos largos.** La puerta tarda unos 10 minutos y una llamada de shell se corta a los 10: todo lo que pase de
+- **Comandos largos.** La puerta tarda unos 10 minutos (unos 13 más si corre su paso `mutacion`) y una llamada de shell se corta a los 10: todo lo que pase de
   5 minutos va por `tools/esperar.mjs`, y se espera en primer plano. Nunca se cierra el turno con algo corriendo: en
   una tarea programada, el turno terminado es la iteración terminada.
 - **Idioma.** Código, comentarios, commits, títulos y cuerpos de PR, en inglés (como todo mike); el registro del loop
@@ -149,8 +149,10 @@ mientras corre. Antes de lanzar la puerta del cambio (paso 5), espera su final:
    `INCOMPLETA (…)`. Un paso rojo imprime su cola y la ruta de su log entero: se lee, no se corre otra vez para
    verlo. Arreglar, commitear, empujar y lanzarla de nuevo. Nada se edita mientras corre.
 3. **Mutación dirigida**: revierte el arreglo (o invierte la condición) en un worktree aparte, corre la prueba nueva,
-   mírala caer y descarta la mutación. Si la prueba pasa igual, no prueba nada. Stryker no corre con vitest 5: la
-   mutación es esta, a mano.
+   mírala caer y descarta la mutación. Si la prueba pasa igual, no prueba nada. Si el diff toca un módulo que muta
+   Stryker, una prueba que lo importa o lo que hace correr a Stryker, la puerta corre su paso `mutacion` (unos 13
+   minutos más), y su puntaje reemplaza tu mutación a mano sobre esos módulos: uno bajo el piso deja la puerta roja,
+   y su línea `Final mutation score` va a la verificación de la entrada.
 4. **Lo vivo**: si el cambio toca un flujo de la web, la e2e que lo cubre (`npm run test:e2e`, con lo que piden
    `docs/e2e-ci.md` y `docs/safe-local-testing.md`); si toca una fuente chilena, una llamada real si el proxy la deja.
    Lo que no se pudo, se dice.

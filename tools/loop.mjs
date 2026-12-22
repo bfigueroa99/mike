@@ -28,7 +28,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, posix, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -679,6 +679,63 @@ export const ARGS_IMAGENES = {
 };
 const IMAGENES = ['backend', 'frontend', 'word-addin'];
 const CONSTRUIR_IMAGENES = IMAGENES.map((d) => ['docker build -q', `-f ${d}/Dockerfile`, ...(ARGS_IMAGENES[d] || []).map((a) => `--build-arg ${a}`), '.'].join(' ')).join(' && ');
+/** Los módulos que muta Stryker (`mutate` de backend/stryker.config.json, relativos a backend/); `check` comprueba que
+    siguen siendo esos. */
+export const MUTADOS = [
+  'src/lib/access.ts',
+  'src/lib/downloadTokens.ts',
+  'src/modules/chat/engine/citations.ts',
+  'src/lib/privateIp.ts',
+  'src/modules/chat/engine/verifyCitations.ts',
+];
+/** Lo que hace correr a Stryker: su configuración, sus versiones fijadas y scripts, y la configuración de vitest con
+    que corre (una versión que dejó de leer los resultados de vitest 5 llevó el puntaje a 0.00: MUTACION). */
+const CORRE_STRYKER = ['backend/stryker.config.json', 'backend/package.json', 'backend/package-lock.json', 'backend/vitest.config.mts'];
+const MUTADOS_SIN_EXT = MUTADOS.map((m) => `backend/${m.replace(/\.ts$/, '')}`);
+
+/** Si el paso mutacion mira `ruta`: un módulo mutado, lo que hace correr a Stryker, o una prueba del backend que
+    importa (o mockea con el original) un módulo mutado, por su ruta resuelta y no por su nombre. Stryker mide con
+    `coverageAnalysis: perTest`: cualquier prueba que cubra un mutante puede matarlo. Una prueba que no se puede leer
+    (borrada en el diff) cuenta: pudo ser de las que mataban mutantes. */
+export function tocaMutacion(ruta, leer = (r) => readFileSync(join(RAIZ, r), 'utf8')) {
+  if (MUTADOS_SIN_EXT.some((m) => ruta === `${m}.ts`) || CORRE_STRYKER.includes(ruta)) return true;
+  if (!/^backend\/src\/.*\.test\.ts$/.test(ruta)) return false;
+  let texto;
+  try {
+    texto = leer(ruta);
+  } catch {
+    return true;
+  }
+  const dir = posix.dirname(ruta);
+  for (const m of texto.matchAll(/['"`](\.{1,2}\/[^'"`]+)['"`]/g)) {
+    const destino = posix.normalize(posix.join(dir, m[1])).replace(/\.(ts|js|mjs)$/, '');
+    if (MUTADOS_SIN_EXT.includes(destino)) return true;
+  }
+  return false;
+}
+
+/** El paso mutacion necesita backend/src commiteado: Stryker corre inPlace y su `pretest:mutation` se niega con
+    cambios sin commitear. Sin esto, la puerta saldría ROJA con solo «salió 1». */
+const SRC_COMMITEADO = () => {
+  const r = spawnSync('git', ['diff', '--quiet', 'HEAD', '--', 'backend/src'], { cwd: RAIZ });
+  return r.status === 0 ? null : 'backend/src tiene cambios sin commitear: Stryker corre inPlace (commitea y vuelve a lanzar la puerta)';
+};
+
+/** Lo que difiere entre `mutate` de stryker.config.json y MUTADOS. */
+export function mutadosDesfasados(config, mutados) {
+  let lista;
+  try {
+    lista = JSON.parse(config).mutate;
+  } catch {
+    return ['stryker.config.json no se lee como JSON'];
+  }
+  if (!Array.isArray(lista)) return ['stryker.config.json no tiene la lista mutate'];
+  return [
+    ...lista.filter((m) => !mutados.includes(m)).map((m) => `falta ${m}`),
+    ...mutados.filter((m) => !lista.includes(m)).map((m) => `sobra ${m}`),
+  ];
+}
+
 /** Los pasos del producto no miran el registro del loop: un diff que solo toca docs/loop/ no los cambia. Solo
     docs/loop/: otros docs sí los leen pruebas del producto (releaseVersion.test.ts lee docs/deployment.md). */
 const SOLO_LOOP = ['docs/loop/**'];
@@ -702,6 +759,10 @@ export const PASOS = [
   { id: 'canario', dir: 'backend', interno: 'canario', fuera: SOLO_LOOP },
   { id: 'backend-typecheck-test', dir: 'backend', cmd: ['npm', 'run', 'typecheck:test'], fuera: SOLO_LOOP },
   { id: 'backend-typecheck-contracts', dir: 'backend', cmd: ['npm', 'run', 'typecheck:contracts'], fuera: SOLO_LOOP },
+  // Stryker sobre los módulos de seguridad, solo si el diff los toca: un puntaje bajo thresholds.break sale 1 y la
+  // puerta queda roja (docs/loop/LOOP.md §5). Corre inPlace y restaura los archivos al terminar.
+  { id: 'mutacion', dir: 'backend', cmd: ['npm', 'run', 'test:mutation'], tocaSi: tocaMutacion,
+    tocaTexto: 'un módulo de mutate, una prueba que lo importa ni lo que hace correr a Stryker', requiere: SRC_COMMITEADO, timeoutS: 2700 },
   { id: 'backend-google-db', dir: 'backend', cmd: ['bash', 'scripts/test-google-workspace-db.sh'], toca: TOCA_DB, requiere: DOCKER, fuera: SOLO_LOOP },
   { id: 'deps-frontend', deps: 'frontend', fuera: SOLO_LOOP },
   { id: 'frontend-tests', dir: 'frontend', cmd: ['npm', 'run', 'test:coverage'], cuenta: 'frontend', fuera: SOLO_LOOP },
@@ -732,6 +793,7 @@ export function coincide(ruta, patron) {
     base no hay diff: corre todo lo que no pide `toca`. */
 export function aplica(paso, archivos, lineaBase = false) {
   if (paso.fuera && !lineaBase && !archivos.some((a) => !paso.fuera.some((p) => coincide(a, p)))) return false;
+  if (paso.tocaSi) return archivos.some((a) => paso.tocaSi(a));
   if (!paso.toca) return true;
   return archivos.some((a) => paso.toca.some((p) => coincide(a, p)));
 }
@@ -781,7 +843,8 @@ function correrPaso(paso, ctx) {
   if (ctx.lineaBase && paso.lineaBase) return { estado: 'no-aplica', motivo: `línea base: ${paso.lineaBase}` };
   if (!aplica(paso, ctx.archivos, ctx.lineaBase)) {
     if (paso.cuenta) ctx.sinContar.push(paso.cuenta);
-    return { estado: 'no-aplica', motivo: paso.toca ? `el diff no toca ${paso.toca.join(', ')}` : `el diff solo toca ${paso.fuera.join(', ')}` };
+    const mira = paso.tocaSi ? paso.tocaTexto : paso.toca && paso.toca.join(', ');
+    return { estado: 'no-aplica', motivo: mira ? `el diff no toca ${mira}` : `el diff solo toca ${paso.fuera.join(', ')}` };
   }
   if (paso.dir && ctx.sinDeps.has(paso.dir)) return { estado: 'no-evaluado', motivo: `faltan las dependencias de ${paso.dir}` };
   const falta = paso.requiere && paso.requiere();
@@ -1362,6 +1425,10 @@ function cmdCheck() {
   const primera = primeraOrden(docs[SKILL]);
   if (primera !== 'turno') p.push(`${SKILL}: su primera orden es \`node tools/loop.mjs ${primera}\`; tiene que ser \`turno\`, para que un reposo termine antes del entorno y de la puerta`);
   p.push(...citasRotas(readdirSync(join(RAIZ, 'docs', 'loop')).filter((a) => a.endsWith('.md')).map((a) => `docs/loop/${a}`)));
+  const stryker = 'backend/stryker.config.json';
+  if (existsSync(join(RAIZ, stryker))) {
+    for (const f of mutadosDesfasados(leerLocal(stryker), MUTADOS)) p.push(`el paso mutacion no mira lo que muta ${stryker}: ${f} (MUTADOS en tools/loop.mjs)`);
+  }
   const imagenes = '.github/workflows/docker-images.yml';
   if (existsSync(join(RAIZ, imagenes))) {
     for (const f of faltanBuildArgs(leerLocal(imagenes), ARGS_IMAGENES)) p.push(`el paso imagenes no pasa el build arg ${f} que pide ${imagenes} (ARGS_IMAGENES en tools/loop.mjs)`);
