@@ -5,12 +5,12 @@ import { EventBlock, ReasoningContent } from "./EventBlocks";
 import { EventChevron, EventDisclosureButton, EventLabel } from "./EventDisclosure";
 import { isRenderableEvent, toolCallLabel } from "./eventUtils";
 import { subagentDetailsText } from "./responseDetails";
+import { t } from "@/app/lib/i18n";
 
 export type DelegationEvent = Extract<AssistantEvent, { type: "delegation" }>;
 
 type RenderSteps = (steps: AssistantEvent[], connectsToNextRow: boolean) => ReactNode;
 
-const subagents = (count: number) => (count === 1 ? "subagent" : "subagents");
 
 /**
  * "Started 2 subagents", "Resumed a subagent", "Started 1 and resumed 1
@@ -20,12 +20,12 @@ function startedLabel(delegations: DelegationEvent[]): string {
     const resumed = delegations.filter((d) => d.continued_from).length;
     const started = delegations.length - resumed;
     if (started && resumed) {
-        return `Started ${started} and resumed ${resumed} ${subagents(delegations.length)}`;
+        return t("Started {started} and resumed {resumed} subagents", { started, resumed });
     }
-    const verb = resumed ? "Resumed" : "Started";
-    return delegations.length === 1
-        ? `${verb} a subagent`
-        : `${verb} ${delegations.length} subagents`;
+    if (resumed) {
+        return t.plural(delegations.length, { one: "Resumed a subagent", other: "Resumed {count} subagents" });
+    }
+    return t.plural(delegations.length, { one: "Started a subagent", other: "Started {count} subagents" });
 }
 
 function stepCount(event: DelegationEvent): number {
@@ -42,35 +42,35 @@ function subagentStatus(event: DelegationEvent): {
     stopped: boolean;
 } {
     const count = stepCount(event);
-    const steps = count > 0 ? `${count} ${count === 1 ? "step" : "steps"}` : null;
+    const steps = count > 0 ? t.plural(count, { one: "{count} step", other: "{count} steps" }) : null;
     const line = (...parts: Array<string | null | false | undefined>) => ({
         text: parts.filter(Boolean).join(" · "),
         failed: false,
         stopped: false,
     });
-    const resumed = !!event.continued_from && "Resumed";
+    const resumed = !!event.continued_from && t("Resumed");
     if (event.isStreaming) {
-        return line(resumed || "Running", toolCallLabel(event.activity ?? ""));
+        return line(resumed || t("Running"), toolCallLabel(event.activity ?? ""));
     }
     switch (event.status) {
         case "completed":
             // Worded like the timeline's own "Completed in N steps".
-            return line(resumed, steps ? `Completed in ${steps}` : "Completed");
+            return line(resumed, steps ? t("Completed in {steps}", { steps }) : t("Completed"));
         case "incomplete":
-            return line(resumed, "Stopped at its limit", !!event.brief && "partial brief", steps);
+            return line(resumed, t("Stopped at its limit"), !!event.brief && t("partial brief"), steps);
         case "needs_input":
             return line(
                 resumed,
-                event.approval_ids?.length ? "Waiting for your approval" : "Asked Mike a question",
+                event.approval_ids?.length ? t("Waiting for your approval") : t("Asked Mike a question"),
                 steps,
             );
         case "failed":
-            return { ...line(resumed, "Couldn't finish"), failed: true };
+            return { ...line(resumed, t("Couldn't finish")), failed: true };
         // Stored as `cancelled`, or, while the stopped turn is still on
         // screen, no status at all: the subagent never reported back.
         case "cancelled":
         default:
-            return { ...line(resumed, "Stopped", steps), stopped: true };
+            return { ...line(resumed, t("Stopped"), steps), stopped: true };
     }
 }
 
@@ -152,7 +152,7 @@ function SubagentPill({
                     <MikeIcon size={14} tint={tint} spin={!!event.isStreaming} error={status.failed} />
                 </span>
                 <span className="min-w-0 [overflow-wrap:anywhere]">
-                    {event.title || "Subagent"}
+                    {event.title || t("Subagent")}
                     {/* Points down while this pill's details are open. Inline
                         and one line tall, so it follows the title's last word
                         and centres on that line; the svg's own margin and
@@ -191,7 +191,7 @@ function SubagentDetails({
         <div
             id={id}
             role="region"
-            aria-label={event.title || "Subagent"}
+            aria-label={event.title || t("Subagent")}
             // Flat light grey, no border or shadow: a recessed area for the
             // subagent's work rather than another raised card.
             className="mt-2 flex flex-col gap-4 rounded-xl bg-gray-100/70 px-3 py-2"
@@ -207,7 +207,7 @@ function SubagentDetails({
                 {status.text}
             </p>
             <DetailDisclosureRow
-                label="Task from Mike"
+                label={t("Task from Mike")}
                 showConnector={streaming || hasSteps || hasBrief || hasQuestion}
             >
                 <p className="mt-2 whitespace-pre-wrap text-gray-600 [overflow-wrap:anywhere]">
@@ -218,7 +218,7 @@ function SubagentDetails({
                 <EventBlock isStreaming>
                     <EventLabel>{toolCallLabel(event.activity ?? "")}</EventLabel>
                     <p className="mt-0.5 text-xs text-gray-400">
-                        Steps appear when the subagent finishes.
+                        {t("Steps appear when the subagent finishes.")}
                     </p>
                 </EventBlock>
             ) : (
@@ -228,17 +228,17 @@ function SubagentDetails({
                 <DetailDisclosureRow
                     label={
                         event.status === "incomplete"
-                            ? "Returned a partial brief to Mike"
-                            : "Returned a brief to Mike"
+                            ? t("Returned a partial brief to Mike")
+                            : t("Returned a brief to Mike")
                     }
                     showConnector={hasQuestion}
                 >
-                    <ReasoningContent text={event.brief!} label="Brief" />
+                    <ReasoningContent text={event.brief!} label={t("Brief")} />
                 </DetailDisclosureRow>
             )}
             {hasQuestion && (
                 <EventBlock dotColor="gray">
-                    <EventLabel>Asked Mike</EventLabel>
+                    <EventLabel>{t("Asked Mike")}</EventLabel>
                     <p className="mt-0.5 whitespace-pre-wrap text-gray-800 [overflow-wrap:anywhere]">
                         {event.question}
                     </p>
@@ -289,20 +289,23 @@ export function SubagentGroup({
     const summary =
         count === 1
             ? stoppedCount
-                ? "Subagent stopped"
-                : "Subagent finished"
+                ? t("Subagent stopped")
+                : t("Subagent finished")
             : stoppedCount === 0
-              ? `${count} subagents finished`
+              ? t("{count} subagents finished", { count })
               : finishedCount === 0
-                ? `${count} subagents stopped`
-                : `${finishedCount} ${finishedCount === 1 ? "subagent" : "subagents"} finished, ${stoppedCount} stopped`;
+                ? t("{count} subagents stopped", { count })
+                : t("Subagents finished: {finished}; stopped: {stopped}", {
+                      finished: finishedCount,
+                      stopped: stoppedCount,
+                  });
     return (
         <>
             {/* The pills sit in this step's content column, so Mike's line
                 runs beside them to "finished" once every subagent is done. */}
             <EventBlock dotColor="green" showConnector={!running}>
                 <EventLabel>{startedLabel(delegations)}</EventLabel>
-                <div role="group" aria-label="Subagents" className="mt-3 flex flex-wrap gap-1.5">
+                <div role="group" aria-label={t("Subagents")} className="mt-3 flex flex-wrap gap-1.5">
                     {delegations.map((event) => (
                         <SubagentPill
                             key={event.delegation_id}

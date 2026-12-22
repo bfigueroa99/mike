@@ -27,7 +27,7 @@ describe("CitationsBlock verification states", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Citation 1. Could not verify quote",
+        name: "Cita 1. No se pudo verificar la cita",
       }),
     ).toHaveClass(
       "!bg-red-100/85",
@@ -36,14 +36,14 @@ describe("CitationsBlock verification states", () => {
       "dark:!text-white",
     );
     const verifiedButton = screen.getByRole("button", {
-      name: "Citation 2",
+      name: "Cita 2",
     });
     expect(verifiedButton).toHaveClass("bg-gray-200/80", "text-gray-800");
   });
 
   it("includes only unverified warnings in citation tooltips", () => {
     expect(citationTooltip(documentCitation(3, false))).toContain(
-      "Quote could not be matched to the source text.",
+      "La cita no coincide con el texto de la fuente.",
     );
     expect(citationTooltip(documentCitation(3, true))).not.toContain("matched");
   });
@@ -59,7 +59,7 @@ describe("CitationsBlock verification states", () => {
     };
     render(<CitationsBlock citations={[citation]} />);
 
-    const button = screen.getByRole("button", { name: "Citation 4" });
+    const button = screen.getByRole("button", { name: "Cita 4" });
     expect(button).toHaveClass("bg-gray-200/80", "text-gray-800");
   });
 
@@ -110,15 +110,15 @@ describe("CitationsBlock verification states", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "Citation 2" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Cita 2" })).toHaveAttribute(
       "data-active",
       "true",
     );
     expect(
-      screen.getByRole("button", { name: "Citation 2" }),
+      screen.getByRole("button", { name: "Cita 2" }),
     ).toHaveAttribute("aria-current", "true");
     expect(
-      screen.getByRole("button", { name: "Citation 1" }),
+      screen.getByRole("button", { name: "Cita 1" }),
     ).not.toHaveAttribute("data-active");
   });
 });

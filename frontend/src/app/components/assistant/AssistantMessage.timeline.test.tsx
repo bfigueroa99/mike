@@ -68,13 +68,13 @@ describe("AssistantMessage timeline", () => {
 
         // Nothing has been delivered yet, so there is nothing to copy.
         expect(
-            screen.queryByRole("button", { name: "Copy response" }),
+            screen.queryByRole("button", { name: "Copiar respuesta" }),
         ).toBeNull();
 
         // Once the request is settled the message is an ordinary one again.
         rerender(<AssistantMessage events={[approvalRequest]} />);
         expect(
-            screen.getByRole("button", { name: "Copy response" }),
+            screen.getByRole("button", { name: "Copiar respuesta" }),
         ).toBeInTheDocument();
     });
 
@@ -91,7 +91,7 @@ describe("AssistantMessage timeline", () => {
 
         // One block, not three stacked on the timeline.
         const toggles = screen.getAllByRole("button", {
-            name: /Thought process/,
+            name: /Razonamiento/,
         });
         expect(toggles).toHaveLength(1);
 
@@ -119,7 +119,7 @@ describe("AssistantMessage timeline", () => {
         );
 
         expect(
-            screen.getAllByRole("button", { name: /Thought process/ }),
+            screen.getAllByRole("button", { name: /Razonamiento/ }),
         ).toHaveLength(2);
     });
 
@@ -199,7 +199,7 @@ describe("AssistantMessage timeline", () => {
     it("keeps a pending connector approval open in the assistant flow", () => {
         render(<AssistantMessage events={[approvalRequest]} />);
 
-        expect(screen.getByText("Asking for approval")).toBeVisible();
+        expect(screen.getByText("Pidiendo aprobación")).toBeVisible();
         expect(screen.getByText("Gmail: Send email")).toBeVisible();
     });
 
@@ -237,8 +237,8 @@ describe("AssistantMessage timeline", () => {
         fireEvent.click(
             screen.getByRole("button", { name: "Completed in 2 steps" }),
         );
-        fireEvent.click(screen.getByText("Asked for approval"));
-        expect(screen.getByText("Approved")).toBeVisible();
+        fireEvent.click(screen.getByText("Pidió aprobación"));
+        expect(screen.getByText("Aprobado")).toBeVisible();
         expect(screen.getByText("Gmail: Gmail send")).toBeVisible();
     });
 
@@ -283,7 +283,7 @@ describe("AssistantMessage timeline", () => {
         const openTimeline = (label = "Completed in 1 step · 1 subagent") =>
             fireEvent.click(screen.getByRole("button", { name: label }));
         const pill = (title: RegExp | string) =>
-            within(screen.getByRole("group", { name: "Subagents" })).getByRole("button", {
+            within(screen.getByRole("group", { name: "Subagentes" })).getByRole("button", {
                 name: typeof title === "string" ? new RegExp(`^${title}`) : title,
             });
         const hasConnector = (text: string) =>
@@ -306,15 +306,15 @@ describe("AssistantMessage timeline", () => {
             );
             openTimeline("Completed in 3 steps · 2 subagents");
 
-            expect(screen.getByText("Started 2 subagents")).toBeVisible();
+            expect(screen.getByText("Inició 2 subagentes")).toBeVisible();
             expect(pill("Review the lease")).toHaveAttribute("aria-pressed", "false");
             expect(pill("Check the guarantee")).toBeVisible();
-            expect(screen.getByText("2 subagents finished")).toBeVisible();
+            expect(screen.getByText("2 subagentes terminados")).toBeVisible();
             // Mike's line runs through "Started", beside the card, and on from
             // "finished" to Mike's next step.
             expect(hasConnector("brief.pdf")).toBe(true);
-            expect(hasConnector("Started 2 subagents")).toBe(true);
-            expect(hasConnector("2 subagents finished")).toBe(true);
+            expect(hasConnector("Inició 2 subagentes")).toBe(true);
+            expect(hasConnector("2 subagentes terminados")).toBe(true);
             // A subagent's steps stay hidden until its pill is selected, and
             // one subagent's details show at a time.
             expect(screen.queryByText("lease.pdf")).toBeNull();
@@ -333,18 +333,18 @@ describe("AssistantMessage timeline", () => {
             openTimeline();
             fireEvent.click(pill("Review the lease"));
 
-            expect(screen.getByRole("region", { name: "Review the lease" })).toHaveTextContent("Completed in 1 step");
+            expect(screen.getByRole("region", { name: "Review the lease" })).toHaveTextContent("Terminado en 1 paso");
             // The pill names the subagent; its details don't repeat the title.
             expect(screen.getAllByText("Review the lease")).toHaveLength(1);
             // The model, reasoning and tokens stay hidden until the user asks for them.
             expect(screen.queryByText(/budget allocated/)).toBeNull();
             expect(screen.queryByText(/List every rent review clause/)).toBeNull();
-            fireEvent.click(screen.getByRole("button", { name: "Task from Mike" }));
+            fireEvent.click(screen.getByRole("button", { name: "Tarea de Mike" }));
             expect(screen.getByText(/List every rent review clause/)).toBeVisible();
             expect(screen.getByText("lease.pdf")).toBeVisible();
 
-            fireEvent.click(screen.getByRole("button", { name: "Returned a brief to Mike" }));
-            expect(screen.getByRole("region", { name: "Brief" }))
+            fireEvent.click(screen.getByRole("button", { name: "Entregó un informe a Mike" }));
+            expect(screen.getByRole("region", { name: "Informe" }))
                 .toHaveTextContent("Clause 4.2 sets an annual review.");
         });
 
@@ -365,7 +365,7 @@ describe("AssistantMessage timeline", () => {
             const region = screen.getByRole("region", { name: "Review the lease" });
             expect(region.lastElementChild).toBe(details);
             expect(
-                screen.getByText("Completed in 1 step", { selector: "p" }),
+                screen.getByText("Terminado en 1 paso", { selector: "p" }),
             ).not.toHaveTextContent("tokens");
         });
 
@@ -389,13 +389,13 @@ describe("AssistantMessage timeline", () => {
         });
 
         it.each([
-            [{}, "Completed in 1 step"],
-            [{ status: "incomplete" as const }, "Stopped at its limit · partial brief · 1 step"],
-            [{ status: "cancelled" as const }, "Stopped · 1 step"],
-            [{ status: "failed" as const }, "Couldn't finish"],
-            [{ status: "needs_input" as const, question: "Which lease?" }, "Asked Mike a question · 1 step"],
-            [{ status: "needs_input" as const, approval_ids: ["approve-1"] }, "Waiting for your approval · 1 step"],
-            [{ continued_from: "d0" }, "Resumed · Completed in 1 step"],
+            [{}, "Terminado en 1 paso"],
+            [{ status: "incomplete" as const }, "Se detuvo en su límite · informe parcial · 1 paso"],
+            [{ status: "cancelled" as const }, "Detenido · 1 paso"],
+            [{ status: "failed" as const }, "No pudo terminar"],
+            [{ status: "needs_input" as const, question: "Which lease?" }, "Le hizo una pregunta a Mike · 1 paso"],
+            [{ status: "needs_input" as const, approval_ids: ["approve-1"] }, "Esperando tu aprobación · 1 paso"],
+            [{ continued_from: "d0" }, "Retomado · Terminado en 1 paso"],
         ])("reports how the subagent ended, with its pill and in its details", (overrides, status) => {
             render(<AssistantMessage events={[delegation(overrides), { type: "content", text: "Done." }]} />);
             openTimeline();
@@ -405,8 +405,8 @@ describe("AssistantMessage timeline", () => {
         });
 
         it.each([
-            [[delegation({ continued_from: "d0" })], "Resumed a subagent"],
-            [[delegation({ continued_from: "d0" }), second], "Started 1 and resumed 1 subagents"],
+            [[delegation({ continued_from: "d0" })], "Retomó un subagente"],
+            [[delegation({ continued_from: "d0" }), second], "Inició 1 y retomó 1 subagentes"],
         ])("says when Mike resumed a subagent", (delegations, label) => {
             render(<AssistantMessage events={[...delegations, { type: "content", text: "Done." }]} />);
             openTimeline(`Completed in 1 step · ${delegations.length} subagent${delegations.length === 1 ? "" : "s"}`);
@@ -424,7 +424,7 @@ describe("AssistantMessage timeline", () => {
             );
             openTimeline();
             fireEvent.click(pill("Review the lease"));
-            expect(screen.getByText("Asked Mike")).toBeVisible();
+            expect(screen.getByText("Le preguntó a Mike")).toBeVisible();
             expect(screen.getByText("Which lease, the 2019 or the 2021 one?")).toBeVisible();
         });
 
@@ -438,11 +438,11 @@ describe("AssistantMessage timeline", () => {
                     ]}
                 />,
             );
-            expect(pill("Review the lease")).toHaveAccessibleName("Review the lease, Running · Reading document...");
-            expect(screen.queryByText("2 subagents finished")).toBeNull();
-            expect(hasConnector("Started 2 subagents")).toBe(false);
+            expect(pill("Review the lease")).toHaveAccessibleName("Review the lease, En curso · Leyendo el documento...");
+            expect(screen.queryByText("2 subagentes terminados")).toBeNull();
+            expect(hasConnector("Inició 2 subagentes")).toBe(false);
             fireEvent.click(pill("Review the lease"));
-            expect(screen.getByText("Steps appear when the subagent finishes.")).toBeVisible();
+            expect(screen.getByText("Los pasos aparecen cuando el subagente termina.")).toBeVisible();
         });
 
         const laneIcon = (title: string) => {
@@ -508,7 +508,7 @@ describe("AssistantMessage timeline", () => {
             );
             openTimeline();
             fireEvent.click(pill("Review the lease"));
-            fireEvent.click(screen.getByRole("button", { name: /Verified 1 citation/ }));
+            fireEvent.click(screen.getByRole("button", { name: /Verificadas: 1 cita/ }));
             expect(screen.getByText("Roe v. Wade, 410 U.S. 113")).toBeVisible();
         });
     });
@@ -538,17 +538,17 @@ describe("AssistantMessage stopped steps", () => {
             { type: "courtlistener_verify_citations", citation_count: 3, interrupted: true },
         ]} />);
         for (const label of [
-            "Connector call stopped",
-            "Case law search stopped",
-            "Fetch of 2 cases stopped",
-            "Case search stopped",
-            "Case read stopped case",
-            "Verification of 3 citations stopped",
+            "Llamada al conector detenida",
+            "Búsqueda de jurisprudencia detenida",
+            "Se detuvo la obtención de 2 casos",
+            "Búsqueda en el caso detenida",
+            "Lectura del caso detenida caso",
+            "Se detuvo la verificación de 3 citas",
         ]) {
             expect(screen.getByText(label)).toBeInTheDocument();
         }
-        expect(screen.queryByText(/0 results|0 matches/)).not.toBeInTheDocument();
-        expect(screen.queryByText(/^Searched case law|^Fetched|^Verified|^Read case/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/0 resultados|0 coincidencias/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/^Se buscó jurisprudencia|^Obtenidos|^Verificadas|^Se leyó el caso/)).not.toBeInTheDocument();
     });
 
     it("says a subagent the turn stopped was stopped, not finished", () => {
@@ -557,8 +557,8 @@ describe("AssistantMessage stopped steps", () => {
             { type: "delegation", delegation_id: "d1", title: "Research", task: "Find cases",
                 events: [], interrupted: true },
         ]} />);
-        expect(screen.getByText("Subagent stopped")).toBeInTheDocument();
-        expect(screen.queryByText("Subagent finished")).not.toBeInTheDocument();
+        expect(screen.getByText("Subagente detenido")).toBeInTheDocument();
+        expect(screen.queryByText("Subagente terminado")).not.toBeInTheDocument();
     });
 
     it("counts finished and stopped subagents apart in a mixed group", () => {
@@ -568,8 +568,8 @@ describe("AssistantMessage stopped steps", () => {
             { type: "delegation", delegation_id: "d2", title: "Summary", task: "Summarize",
                 events: [], interrupted: true },
         ]} />);
-        expect(screen.getByText("1 subagent finished, 1 stopped")).toBeInTheDocument();
-        expect(screen.queryByText("2 subagents finished")).not.toBeInTheDocument();
+        expect(screen.getByText("Subagentes terminados: 1; detenidos: 1")).toBeInTheDocument();
+        expect(screen.queryByText("2 subagentes terminados")).not.toBeInTheDocument();
     });
 
     // After a reload the client-only `interrupted` flag is gone; the stored
@@ -587,8 +587,8 @@ describe("AssistantMessage stopped steps", () => {
             { type: "delegation", delegation_id: "d1", title: "Research", task: "Find cases",
                 events: [], status: "cancelled" },
         ]);
-        expect(screen.getByText("Subagent stopped")).toBeInTheDocument();
-        expect(screen.queryByText("Subagent finished")).not.toBeInTheDocument();
+        expect(screen.getByText("Subagente detenido")).toBeInTheDocument();
+        expect(screen.queryByText("Subagente terminado")).not.toBeInTheDocument();
     });
 
     it("counts a stored cancelled subagent as stopped beside a finished one", () => {
@@ -598,8 +598,8 @@ describe("AssistantMessage stopped steps", () => {
             { type: "delegation", delegation_id: "d2", title: "Summary", task: "Summarize",
                 events: [], status: "cancelled" },
         ]);
-        expect(screen.getByText("1 subagent finished, 1 stopped")).toBeInTheDocument();
-        expect(screen.queryByText("2 subagents finished")).not.toBeInTheDocument();
+        expect(screen.getByText("Subagentes terminados: 1; detenidos: 1")).toBeInTheDocument();
+        expect(screen.queryByText("2 subagentes terminados")).not.toBeInTheDocument();
     });
 });
 
@@ -625,7 +625,7 @@ describe("AssistantMessage response details", () => {
         render(<AssistantMessage events={answer()} />);
         const details = screen.getByText("Gemini 3.8 Flash (Medium): 1.3K tokens");
         expect(details.parentElement).toContainElement(
-            screen.getByRole("button", { name: "Copy response" }),
+            screen.getByRole("button", { name: "Copiar respuesta" }),
         );
         // The details never open a timeline of their own.
         expect(screen.queryByRole("button", { name: /^Completed in/ })).toBeNull();
@@ -703,10 +703,10 @@ describe("AssistantMessage citations", () => {
         expect(screen.getByText("Lease.pdf")).toBeVisible();
         expect(screen.getByText("Companies Act 2006")).toBeVisible();
         expect(screen.getByText("1 quote not found in the source")).toBeVisible();
-        expect(screen.queryByRole("heading", { name: "Citations" })).toBeNull();
+        expect(screen.queryByRole("heading", { name: "Citas" })).toBeNull();
 
         rerender(<AssistantMessage events={events} citations={[citation]} />);
-        expect(screen.getByRole("heading", { name: "Citations" })).toBeVisible();
+        expect(screen.getByRole("heading", { name: "Citas" })).toBeVisible();
     });
 
     it("opens only the current recording when the same ref changes sources", () => {
@@ -772,12 +772,12 @@ describe("AssistantMessage citations", () => {
             type: "citations_recorded", refs: [], sources: [], quotes_not_found: 0, rejected: 0, ...state,
         });
         const { rerender } = render(<AssistantMessage isStreaming events={[step({ isStreaming: true })]} />);
-        expect(screen.getByText("Recording citations...")).toBeVisible();
-        expect(screen.queryByText("Could not record citations")).toBeNull();
+        expect(screen.getByText("Registrando las citas...")).toBeVisible();
+        expect(screen.queryByText("No se pudieron registrar las citas")).toBeNull();
 
         rerender(<AssistantMessage events={[step({ interrupted: true })]} />);
-        expect(screen.getByText("Citation recording stopped")).toBeVisible();
-        expect(screen.queryByText("Could not record citations")).toBeNull();
+        expect(screen.getByText("Registro de citas detenido")).toBeVisible();
+        expect(screen.queryByText("No se pudieron registrar las citas")).toBeNull();
     });
 
     it("says when a call recorded nothing", () => {
@@ -787,7 +787,7 @@ describe("AssistantMessage citations", () => {
                 events={[{ type: "citations_recorded", refs: [], sources: [], quotes_not_found: 0, rejected: 2 }]}
             />,
         );
-        expect(screen.getByText("Could not record citations")).toBeVisible();
+        expect(screen.getByText("No se pudieron registrar las citas")).toBeVisible();
         expect(screen.getByText("2 citations refused")).toBeVisible();
     });
 });

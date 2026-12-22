@@ -16,7 +16,7 @@ describe("web activity blocks", () => {
     it("lists web page results as links that open in a new tab", () => {
         render(<WebSearchBlock event={search} />);
 
-        fireEvent.click(screen.getByRole("button", { name: "Searched the web for “directors duties”" }));
+        fireEvent.click(screen.getByRole("button", { name: "Se buscó «directors duties» en la web" }));
 
         const links = screen.getAllByRole("link");
         expect(links).toHaveLength(1);
@@ -44,7 +44,7 @@ describe("web activity blocks", () => {
         }
         // The icon is decorative, so the disclosure keeps its text name.
         expect(
-            screen.getByRole("button", { name: "Searched the web for “directors duties”" }),
+            screen.getByRole("button", { name: "Se buscó «directors duties» en la web" }),
         ).toBeInTheDocument();
     });
 
@@ -58,8 +58,8 @@ describe("web activity blocks", () => {
                 />
             </>,
         );
-        expect(screen.getByText(/Web search stopped/)).toBeInTheDocument();
-        expect(screen.getByText("Read stopped")).toBeInTheDocument();
+        expect(screen.getByText(/Búsqueda web detenida/)).toBeInTheDocument();
+        expect(screen.getByText("Lectura detenida")).toBeInTheDocument();
         expect(screen.queryByRole("link")).not.toBeInTheDocument();
     });
 
@@ -75,7 +75,7 @@ describe("web activity blocks", () => {
             />,
         );
 
-        expect(screen.getByText("Web search failed for “directors duties”")).toBeInTheDocument();
+        expect(screen.getByText("No se pudo buscar «directors duties» en la web")).toBeInTheDocument();
         expect(screen.getByText(/has no API key set up/)).toBeInTheDocument();
     });
 

@@ -44,14 +44,14 @@ describe("EditCardsSection", () => {
                 .getByRole("group", { name: "Tracked change actions" })
                 .querySelectorAll("button"),
         ).toHaveLength(2);
-        expect(screen.getByRole("button", { name: "Accept all" })).toBeVisible();
-        expect(screen.getByRole("button", { name: "Reject all" })).toBeVisible();
+        expect(screen.getByRole("button", { name: "Aceptar todo" })).toBeVisible();
+        expect(screen.getByRole("button", { name: "Rechazar todo" })).toBeVisible();
         expect(screen.queryByRole("button", { name: "View" })).toBeNull();
     });
 
     it.each([
-        ["accept", "Accept all", "Accepting all..."],
-        ["reject", "Reject all", "Rejecting all..."],
+        ["accept", "Aceptar todo", "Aceptando todo..."],
+        ["reject", "Rechazar todo", "Rechazando todo..."],
     ] as const)(
         "shows the %s-all action while the bulk request is pending",
         async (verb, idleLabel, busyLabel) => {
@@ -86,7 +86,7 @@ describe("EditCardsSection", () => {
             ).toBeDisabled();
             expect(
                 screen.getByRole("button", {
-                    name: verb === "accept" ? "Reject all" : "Accept all",
+                    name: verb === "accept" ? "Rechazar todo" : "Aceptar todo",
                 }),
             ).toBeDisabled();
 
@@ -171,7 +171,7 @@ describe("EditCardsSection", () => {
                     onResolved={onResolved}
                 />,
             );
-            expect(screen.queryByRole("button", { name: "Accept all" })).toBeNull();
+            expect(screen.queryByRole("button", { name: "Aceptar todo" })).toBeNull();
 
             announceDocRevisionsResolved({ documentId: "document-1", ids: ["4"], verb: "reject" });
 

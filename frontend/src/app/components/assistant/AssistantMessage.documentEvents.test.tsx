@@ -194,7 +194,7 @@ describe("AssistantMessage document events", () => {
             screen
                 .getByRole("group", { name: "Tracked change actions" })
                 .querySelector("button"),
-        ).toHaveTextContent("Accept all");
+        ).toHaveTextContent("Aceptar todo");
 
         fireEvent.click(viewButtons[0]);
         expect(onEditViewClick).toHaveBeenCalledWith(
@@ -271,9 +271,9 @@ it("renders a saved document search in the pre-response timeline", () => {
         { type: "content", text: "I found three relevant templates." },
     ]} />);
     fireEvent.click(screen.getByRole("button", { name: "Completed in 1 step" }));
-    expect(screen.getByText(/the template library for/)).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: /Searched the template library/ }));
-    expect(screen.getByText("3 matches")).toBeVisible();
+    expect(screen.getByText(/en la biblioteca de plantillas/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /Se buscó «assignment» en la biblioteca de plantillas/ }));
+    expect(screen.getByText("3 coincidencias")).toBeVisible();
 });
 
 it("shows the specific failure reason from saved search history", () => {
@@ -283,7 +283,7 @@ it("shows the specific failure reason from saved search history", () => {
         { type: "content", text: "I could not search your documents." },
     ]} />);
     fireEvent.click(screen.getByRole("button", { name: "Completed in 1 step" }));
-    fireEvent.click(screen.getByRole("button", { name: /Search failed in/ }));
+    fireEvent.click(screen.getByRole("button", { name: /No se pudo buscar/ }));
     expect(screen.getByText(error)).toBeVisible();
-    expect(screen.queryByText("0 matches")).not.toBeInTheDocument();
+    expect(screen.queryByText("0 coincidencias")).not.toBeInTheDocument();
 });
