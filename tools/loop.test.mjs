@@ -442,6 +442,18 @@ describe('reclamos contra un remoto', () => {
     assert.equal(sh(a, 'git', ['rev-parse', '--abbrev-ref', 'HEAD']).trim(), 'loop/2');
   });
 
+  test('reclamar no toma CANARIO si el último canario que corrió ya vio la fuente bien', () => {
+    const { a } = repo();
+    const roto = entrada(1, 'A1', { canario: 'BCN: sin resultados' });
+    const sano = entrada(2, 'CANARIO', { canario: 'BCN: ok (10)' });
+    writeFileSync(join(a, 'docs', 'loop', 'BITACORA.md'), `# Bitácora\n\n${roto}\n${sano}`);
+    sh(a, 'git', ['commit', '-qam', 'BCN roto y después reparado']);
+    sh(a, 'git', ['push', '-q', 'origin', 'dev']);
+    const r = loop(a, ['reclamar', '3', 'CANARIO']);
+    assert.equal(r.codigo, SALIDA.USO, r.salida);
+    assert.match(r.salida, /CANARIO con una fuente rota/);
+  });
+
   test('un remoto que no existe sale «sin remoto», no «ocupada»', () => {
     const { a } = repo();
     sh(a, 'git', ['remote', 'set-url', '--push', 'origin', join(a, 'no-existe.git')]);
