@@ -90,3 +90,9 @@ export {
   parseChileSourceId,
   type ChileSourceId,
 } from "./documents";
+export {
+  CANARY_DEFAULT_FETCH,
+  runChileCanaryCheck,
+  type ChileCanaryCheck,
+  type ChileCanaryResult,
+} from "./canary";

@@ -7,15 +7,17 @@
 // seen before users meet it as silently missing results.
 //
 // Prints one line per source with only its outcome: ok, bloqueada (the source
-// refused this network), error del servidor (an HTTP error status, or a 200
-// whose body is an error object), cambió de forma, sin resultados or no
+// refused this network), error del servidor (a 5xx, a 4xx on the whole host, or
+// a 200 whose body is an error object), cambió de forma, sin resultados or no
 // responde; for a change of shape, the names of the missing fields, and for a
 // server error, its HTTP status. Never queries or texts. Exits 1 when any
 // source changed shape or found nothing; a blocked, failing or silent source
 // is reported but does not fail the run (Ley Chile only answers from Chile).
 //
 // Requests go through the same guarded fetch as the backend's clients
-// (guardedFetch: the SSRF address check, no redirects to private ranges).
+// (guardedFetch). An HTTP 4xx is a server error only when the host's root fails
+// too; on the endpoint alone it is a moved endpoint, read as cambió de forma.
+// The per-source logic, with its tests, is backend/src/lib/chileLegal/canary.ts.
 //
 // Needs the backend built first: npm ci && npm run build in backend/.
 //
@@ -72,60 +74,22 @@ const CHECKS = [
   },
 ];
 
-/** fetch that keeps the first answer's status and body, for the shape check. */
-function recordingFetch() {
-  const seen = { status: null, body: null };
-  const fetcher = async (url, init) => {
-    const response = await chile.guardedChileFetch(url, init);
-    if (seen.status === null) {
-      seen.status = response.status;
-      seen.body = response.ok ? await response.clone().text() : null;
-    }
-    return response;
-  };
-  return { fetcher, seen };
-}
-
-function parsed(check, body) {
-  if (body === null) return undefined;
-  if (check.text) return body;
-  try {
-    return JSON.parse(body);
-  } catch {
-    return body;
-  }
-}
-
 let failed = false;
 let checked = 0;
+const serverErrors = [];
 for (const check of CHECKS) {
-  const { fetcher, seen } = recordingFetch();
-  let error = null;
-  let results = 0;
-  try {
-    results = check.count(await check.run(fetcher));
-  } catch (caught) {
-    error = caught;
-  }
-  const payload = parsed(check, seen.body);
-  const missing = !error && payload !== undefined ? chile.missingChileSourceFields(check.kind, payload) : [];
-  const errorBody = !check.text && chile.chileErrorBody(payload);
-  const outcome = chile.chileCanaryOutcome({ status: seen.status, error, missing, results, errorBody });
-  const detail =
-    outcome === "ok"
-      ? ` (${results})`
-      : outcome === "error del servidor"
-        ? seen.status >= 400
-          ? ` (HTTP ${seen.status})`
-          : " (cuerpo de error)"
-        : missing.length > 0
-          ? ` (falta ${missing.join(", ")})`
-          : "";
-  console.log(`${check.source}: ${outcome}${detail}`);
+  // backend/src/lib/chileLegal/canary.ts: the guarded fetch, the shape check and the outcome.
+  const { outcome, detail, checked: compared } = await chile.runChileCanaryCheck(check);
+  console.log(`${check.source}: ${outcome}${detail ? ` (${detail})` : ""}`);
   if (chile.chileCanaryFails(outcome)) failed = true;
-  if (outcome !== "bloqueada" && outcome !== "no responde" && outcome !== "error del servidor") checked += 1;
+  if (compared) checked += 1;
+  if (outcome === "error del servidor") serverErrors.push(check.source);
 }
 
+// A server error does not fail the run (no change here repairs it), but the run is not "all good" either.
+if (serverErrors.length > 0) {
+  console.log(`chile-legal-canary: aviso: error del servidor en ${serverErrors.join(", ")}`);
+}
 // A run where every source was blocked, failing or silent checked nothing: say so.
 console.log(`chile-legal-canary: ${failed ? "FAILED" : "ok"} (${checked} of ${CHECKS.length} sources checked)`);
 process.exit(failed ? 1 : 0);

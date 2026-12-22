@@ -222,11 +222,16 @@ export function chileCanaryOutcome(args: {
   results: number;
   /** The 200 answer was an error object (chileErrorBody), not data. */
   errorBody?: boolean;
+  /** After a 4xx, the host's root failed too: the server is down, not the endpoint moved. */
+  hostDown?: boolean;
 }): ChileCanaryOutcome {
   if (args.status === 401 || args.status === 403 || args.status === 429) return "bloqueada";
-  // The server answered, with an error: neither an empty result nor a new shape.
-  if (args.status !== null && args.status >= 400) return "error del servidor";
-  if (args.errorBody && (args.error || args.missing.length > 0)) return "error del servidor";
+  // The server answered, with an error: neither an empty result, nor all good, nor a new shape.
+  if (args.errorBody) return "error del servidor";
+  if (args.status !== null && args.status >= 500) return "error del servidor";
+  // A 4xx on the endpoint alone is a moved or renamed endpoint, which a change here repairs;
+  // on the whole host (2026-12-22: every path of datos.bcn.cl answered nginx's 404) it is a server down.
+  if (args.status !== null && args.status >= 400) return args.hostDown ? "error del servidor" : "cambió de forma";
   if (args.error) {
     if (!(args.error instanceof ChileLegalSourceError)) return "cambió de forma";
     switch (args.error.failure) {

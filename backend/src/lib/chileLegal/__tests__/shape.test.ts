@@ -184,15 +184,23 @@ describe("chileCanaryOutcome", () => {
   // A search endpoint that answers 404 is gone or down, not empty: on 2026-12-22 every
   // path of datos.bcn.cl, its root included, answered nginx's 404 page, and the canary
   // called it "sin resultados", a repair the loop could never make.
-  it("calls an HTTP error from the server a server error, not no results or a change of shape", () => {
-    expect(chileCanaryOutcome({ status: 404, error: error("not_found"), missing: [], results: 0 })).toBe("error del servidor");
+  it("calls a 5xx a server error", () => {
     expect(chileCanaryOutcome({ status: 500, error: error("unavailable"), missing: [], results: 0 })).toBe("error del servidor");
     expect(chileCanaryOutcome({ status: 503, error: error("unavailable"), missing: [], results: 0 })).toBe("error del servidor");
   });
 
-  it("calls a 200 whose body is an error a server error, not a change of shape", () => {
+  it("calls a 4xx a server error only when the host's root fails too, and a moved endpoint otherwise", () => {
+    expect(chileCanaryOutcome({ status: 404, error: error("not_found"), missing: [], results: 0, hostDown: true })).toBe("error del servidor");
+    expect(chileCanaryOutcome({ status: 404, error: error("not_found"), missing: [], results: 0, hostDown: false })).toBe("cambió de forma");
+    expect(chileCanaryOutcome({ status: 410, error: error("unavailable"), missing: [], results: 0 })).toBe("cambió de forma");
+    expect(chileCanaryOutcome({ status: 400, error: error("unavailable"), missing: [], results: 0 })).toBe("cambió de forma");
+  });
+
+  it("calls a 200 whose body is an error a server error, never ok, no results or a change of shape", () => {
     expect(chileCanaryOutcome({ status: 200, error: null, missing: ["data[].RIT"], results: 0, errorBody: true })).toBe("error del servidor");
     expect(chileCanaryOutcome({ status: 200, error: error("bad_response"), missing: [], results: 0, errorBody: true })).toBe("error del servidor");
+    expect(chileCanaryOutcome({ status: 200, error: null, missing: [], results: 0, errorBody: true })).toBe("error del servidor");
+    expect(chileCanaryOutcome({ status: 200, error: null, missing: [], results: 4, errorBody: true })).toBe("error del servidor");
   });
 
   it("calls a source that cannot be reached not answering", () => {
