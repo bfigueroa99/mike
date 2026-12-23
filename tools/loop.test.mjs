@@ -536,6 +536,16 @@ describe('piezas sueltas', () => {
     assert.equal(cadencia([T0], T0 + 100 * 3600).alarma, false, 'con un solo rastro no hay cadencia medida');
   });
 
+  test('la salud no alarma por un hueco que el loop ya tuvo y del que volvió (la rotación lo espacia)', () => {
+    // Iteración 15: la rotación de la cuenta da turnos a mike según su prioridad, no cada hora. Tras una racha de
+    // turnos de una hora, 16.9 h sin reclamo daba ALARMA aunque el loop ya había vuelto de huecos de 15 h y de 10 días.
+    const racha = [0, 240, 255.5, 256.5, 257.5, 258.5, 259.5].map((h) => T0 + h * 3600);
+    const ultimo = racha[racha.length - 1];
+    assert.equal(cadencia(racha, ultimo + 17 * 3600).alarma, false, 'más corto que el hueco más largo ya visto');
+    assert.equal(cadencia(racha, ultimo + 241 * 3600).alarma, true, 'más largo que todo lo visto: la tarea pudo parar');
+    assert.equal(cadencia(racha, ultimo + 17 * 3600).maximo, 240);
+  });
+
   test('un push rechazado no es uno sin permiso ni uno sin red', () => {
     assert.equal(clasificarPush(' ! [rejected]        x -> loop/3 (fetch first)'), SALIDA.OCUPADA);
     assert.equal(clasificarPush('remote: Permission to x denied. 403'), SALIDA.SIN_PERMISO);

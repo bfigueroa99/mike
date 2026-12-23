@@ -15,8 +15,10 @@ aparte; la rotación lee la skill directamente.
 - **El reposo cuesta poco** porque se decide con la primera orden, antes del entorno. **El sondeo** con el backlog
   vacío tiene su propia espera (`SONDEO_DIAS` y `SONDEO_MAX_DIAS` en `tools/loop.mjs`): el reposo dice cuándo es el
   próximo.
-- **La alarma**: `salud` avisa cuando el último reclamo tiene tres veces la cadencia medida y al menos 12 horas. Solo
-  la ve quien la corre: la tarea que deja de disparar no avisa sola.
+- **La alarma**: `salud` avisa cuando el último reclamo tiene tres veces la cadencia medida, al menos 12 horas y más
+  que el hueco más largo ya visto entre dos reclamos: la rotación espacia los turnos según la prioridad, y un hueco
+  del que el loop ya volvió no muestra una tarea parada. Solo la ve quien la corre: la tarea que deja de disparar no
+  avisa sola.
 - **Cambiar la cadencia** lo decide el dueño; META puede proponerlo en el «Siguiente» de su entrada, con la medición
   (salud, y las corridas de la rotación).
 

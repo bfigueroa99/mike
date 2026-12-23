@@ -1133,14 +1133,17 @@ function cmdFusionada(args) {
 
 /** Cadencia por la mediana de los rastros (inicios de reclamo), no contra el cron supuesto. Alarma si el último
     rastro tiene tres cadencias o más y al menos 12 h: contar los disparos perdidos al lado de otros números no
-    alcanzó (un loop quedó 16 días parado sin que nadie lo viera). */
+    alcanzó (un loop quedó 16 días parado sin que nadie lo viera). Y solo si pasa del hueco más largo ya visto: la
+    rotación de la cuenta espacia los turnos según la prioridad que elige el dueño, y un hueco del que el loop ya
+    volvió no muestra una tarea parada (iteración 15: ALARMA a las 16.9 h tras una racha de turnos de una hora). */
 export function cadencia(inicios, ahoraS) {
   const s = [...inicios].sort((a, b) => a - b);
   const huecos = s.slice(1).map((t, i) => (t - s[i]) / 3600);
   const med = mediana(huecos);
+  const maximo = huecos.length ? Math.max(...huecos) : null;
   const ultimo = s.length ? (ahoraS - s[s.length - 1]) / 3600 : null;
-  const alarma = med !== null && huecos.length >= 2 && ultimo >= 3 * med && ultimo >= 12;
-  return { mediana: med, ultimo, alarma };
+  const alarma = med !== null && huecos.length >= 2 && ultimo >= 3 * med && ultimo >= 12 && ultimo > maximo;
+  return { mediana: med, maximo, ultimo, alarma };
 }
 
 function cmdSalud() {
@@ -1153,12 +1156,12 @@ function cmdSalud() {
   for (const c of e.reclamos) if (c.inicio && !inicios.includes(c.inicio)) inicios.push(c.inicio);
   const cad = cadencia(inicios, ahora());
   if (cad.alarma) {
-    console.log(`salud: ALARMA: el loop no corre desde hace ${horas(cad.ultimo)} (cadencia medida ${horas(cad.mediana)}): revisa la tarea programada (${RUTINA})`);
+    console.log(`salud: ALARMA: el loop no corre desde hace ${horas(cad.ultimo)} (cadencia medida ${horas(cad.mediana)}, más que el hueco más largo ya visto, ${horas(cad.maximo)}): revisa la tarea programada o la prioridad de mike en la rotación (${RUTINA})`);
   }
   const fus = e.entradas.filter((x) => x.resultado === 'fusionado').length;
   const ult = e.entradas[e.entradas.length - 1];
   console.log(`salud: iteraciones en la bitácora: ${e.entradas.length} (${fus} fusionadas)${ult ? `; la última, la ${ult.n} (${ult.id}, ${ult.fecha})` : ''}`);
-  console.log(`salud: cadencia: ${cad.mediana === null ? 'sin datos (menos de tres reclamos)' : `mediana ${horas(cad.mediana)}`}${cad.ultimo === null ? '' : `; último reclamo hace ${horas(cad.ultimo)}`}`);
+  console.log(`salud: cadencia: ${cad.mediana === null ? 'sin datos (menos de tres reclamos)' : `mediana ${horas(cad.mediana)}, hueco más largo ${horas(cad.maximo)}`}${cad.ultimo === null ? '' : `; último reclamo hace ${horas(cad.ultimo)}`}`);
   const grupo = (estado) => e.reclamos.filter((c) => c.estado === estado);
   const linea = (nombre, lista) => console.log(`salud: ${nombre}: ${lista.length}${lista.length ? ` (${lista.map((c) => `${c.rama} → ${c.id}`).join(', ')})` : ''}`);
   linea('reclamos vivos', [...grupo('viva-propia'), ...grupo('viva-ajena')]);
