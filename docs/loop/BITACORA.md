@@ -281,3 +281,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #24
 - Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: UI-ES-B4 (historial, memoria e IDE). Ley Chile salió `bloqueada` en esta puerta y `ok (3147)` en la línea base de minutos antes: responde a ratos (dio también 429 a otras normas).
+
+## Loop 15 · META · 2026-12-23 · fusionado (#25)
+- Qué: la alarma de `salud` ya no suena por un hueco entre reclamos que el loop ya tuvo y del que volvió: pide además pasar del hueco más largo ya visto, tolerado hasta 48 h (`ALARMA_TOPE_H` en `tools/loop.mjs`). El mensaje dice el hueco tolerado, y la línea de cadencia, el hueco más largo. `docs/loop/RUTINA.md` y «Cambios del protocolo» de `docs/loop/LECCIONES.md` lo explican.
+- Por qué: META periódica (10 entradas desde la última). `salud` daba «ALARMA: el loop no corre desde hace 16.9 h (cadencia medida 1.0 h): revisa la tarea programada» con la tarea sana: la rotación de la cuenta le da a mike un turno cada unas 16 h por su prioridad, y la cadencia medida venía de la racha de turnos de una hora del 22.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 676e7880ef) (798 s), conteo backend 7088 → 7088, frontend 5198 → 5198. La línea base salió VERDE (843 s).
+  - `node --test tools/loop.test.mjs`: 68 pasan. La prueba nueva falló primero sin el cambio (la alarma a las 17 h daba `true`).
+  - Mutación dirigida: quitar el tope (`tolerado = maximo`), usar `>=` en el borde o comparar con la mitad del hueco hacen caer, cada una, 1 prueba.
+  - `node tools/loop.mjs salud` en `loop/15`: «cadencia: mediana 1.1 h, hueco más largo 252.9 h», sin ALARMA.
+- Rinde: loop — `salud` deja de dar una alarma falsa en cada turno de la rotación, y sigue avisando a las 48 h de silencio.
+- Revisión: subagente (opus). Encontró, y se arregló: sin tope, el hueco de 10 días entre las iteraciones 1 y 2 callaba la alarma 10 días; la prueba no fijaba el borde (sus mutaciones `> maximo / 2` y `>= maximo` sobrevivían, y ahora caen); el mensaje se leía como si la cadencia fuera la que pasaba del hueco.
+- Skills: revision-adversaria (la siguió el subagente revisor).
+- PR: #25
+- Canario: BCN: no responde; Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: UI-ES-B4 (historial, memoria e IDE). BCN no respondió en esta puerta y dio `ok (10)` en la línea base de minutos antes.
