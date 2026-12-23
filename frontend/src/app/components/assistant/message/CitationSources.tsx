@@ -31,7 +31,7 @@ function citationSourceLabel(annotation: Citation): string {
         const caseName = annotation.case_name?.trim();
         const citation = annotation.citation?.trim();
         if (caseName && citation) return `${caseName}, ${citation}`;
-        return caseName || citation || `Case ${annotation.cluster_id}`;
+        return caseName || citation || t("Case {id}", { id: annotation.cluster_id });
     }
     return annotation.filename;
 }

@@ -1,6 +1,7 @@
 import { resolveDocumentEdit } from "@/app/lib/mikeApi";
 import type { EditAnnotation } from "../shared/types";
 import { docxEditElements } from "../shared/views/docxRevisionElements";
+import { t } from "@/app/lib/i18n";
 
 export interface EditResolutionHandlers {
     /**
@@ -77,8 +78,8 @@ export async function resolveEdit(
             versionId: annotation.version_id ?? null,
             message:
                 verb === "accept"
-                    ? "Couldn't save accept — reverted."
-                    : "Couldn't save reject — reverted.",
+                    ? t("Couldn't save accept — reverted.")
+                    : t("Couldn't save reject — reverted."),
         });
         return null;
     }

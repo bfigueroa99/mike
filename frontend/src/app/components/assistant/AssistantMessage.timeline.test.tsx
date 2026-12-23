@@ -699,10 +699,10 @@ describe("AssistantMessage citations", () => {
         );
         // Like every step, it folds away once the answer starts.
         fireEvent.click(screen.getByRole("button", { name: /1 step/ }));
-        expect(screen.getByText("Recorded 2 citations from")).toBeVisible();
+        expect(screen.getByText("Se registraron 2 citas de")).toBeVisible();
         expect(screen.getByText("Lease.pdf")).toBeVisible();
         expect(screen.getByText("Companies Act 2006")).toBeVisible();
-        expect(screen.getByText("1 quote not found in the source")).toBeVisible();
+        expect(screen.getByText("1 texto citado no está en la fuente")).toBeVisible();
         expect(screen.queryByRole("heading", { name: "Citas" })).toBeNull();
 
         rerender(<AssistantMessage events={events} citations={[citation]} />);
@@ -763,7 +763,7 @@ describe("AssistantMessage citations", () => {
         };
         render(<AssistantMessage isStreaming events={[events[0], removal, events[1]]} citations={[]} onOpenCitationSource={vi.fn()} />);
         fireEvent.click(screen.getByRole("button", { name: /2 steps/ }));
-        expect(screen.getByText("Removed 1 citation")).toBeVisible();
+        expect(screen.getByText("Se quitó 1 cita")).toBeVisible();
         expect(screen.queryByRole("button", { name: citation.filename })).toBeNull();
     });
 
@@ -788,6 +788,6 @@ describe("AssistantMessage citations", () => {
             />,
         );
         expect(screen.getByText("No se pudieron registrar las citas")).toBeVisible();
-        expect(screen.getByText("2 citations refused")).toBeVisible();
+        expect(screen.getByText("2 citas rechazadas")).toBeVisible();
     });
 });

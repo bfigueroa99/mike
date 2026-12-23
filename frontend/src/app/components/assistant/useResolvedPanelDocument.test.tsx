@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getPanelDocument } from "@/app/lib/mikeApi";
 import type { ReactNode } from "react";
 import { DocumentWorkspaceScope } from "@/app/contexts/WorkspaceContext";
+import { panelDocumentFromCitation, type Citation } from "../shared/types";
 import { useResolvedPanelDocument } from "./useResolvedPanelDocument";
 
 vi.mock("@/app/lib/mikeApi", () => ({
@@ -47,6 +48,21 @@ describe("useResolvedPanelDocument", () => {
         expect(result.current.document.title).toBe(summary.title);
         expect(result.current.document.quote).toEqual(summary.quote);
         expect(result.current.document.subdocuments).toHaveLength(1);
+    });
+
+    it("replaces the stand-in title of an unnamed case with the provider's", async () => {
+        getPanelDocumentMock.mockResolvedValue({ ...summary, title: "Provider title" });
+        const unnamed = panelDocumentFromCitation({
+            kind: "case",
+            cluster_id: 123,
+        } as Citation, false);
+        expect(unnamed.title).toBe("Caso");
+
+        const { result } = renderHook(() => useResolvedPanelDocument(unnamed));
+
+        await waitFor(() =>
+            expect(result.current.document.title).toBe("Provider title"),
+        );
     });
 
     it("updates the quote without refetching the same case when its summary changes", async () => {
@@ -120,7 +136,7 @@ describe("useResolvedPanelDocument", () => {
         );
         act(() => result.current.retry());
         await waitFor(() =>
-            expect(result.current.error).toBe("Could not load this document. Please try again shortly."),
+            expect(result.current.error).toBe("No se pudo cargar este documento. Inténtalo de nuevo en unos segundos."),
         );
     });
     it("reads the case in the workspace of the item it is opened from", async () => {

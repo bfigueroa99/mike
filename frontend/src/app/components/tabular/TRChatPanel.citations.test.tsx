@@ -144,7 +144,7 @@ describe("TRChatPanel citations", () => {
 
         // Like every step, it folds away once the answer is written.
         await user.click(screen.getByRole("button", { name: /1 step/ }));
-        expect(screen.getByText("Recorded 1 citation from")).toBeVisible();
+        expect(screen.getByText("Se registró 1 cita de")).toBeVisible();
         await user.click(screen.getByRole("button", { name: "Lease A.pdf" }));
         expect(onCitationClick).toHaveBeenCalledExactlyOnceWith(0, 2);
     });

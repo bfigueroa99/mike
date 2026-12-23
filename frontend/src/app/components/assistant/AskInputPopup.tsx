@@ -1020,8 +1020,11 @@ function DocumentInput({
                             </span>
                             <span className="mt-0.5 shrink-0 whitespace-nowrap font-sans text-[10px] text-gray-500">
                                 {docs.length > 0
-                                    ? `${docs.length} file${docs.length === 1 ? "" : "s"} added`
-                                    : "+ Add"}
+                                    ? t.plural(docs.length, {
+                                          one: "{count} file added",
+                                          other: "{count} files added",
+                                      })
+                                    : t("+ Add")}
                             </span>
                         </span>
                     </div>

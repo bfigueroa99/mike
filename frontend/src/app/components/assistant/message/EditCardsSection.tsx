@@ -250,11 +250,31 @@ export function EditCardsSection({
     const summary =
         pending.length > 0
             ? docCount > 1
-                ? `${pending.length} tracked changes across ${docCount} documents`
-                : `${pending.length} tracked ${pending.length === 1 ? "change" : "changes"}`
+                ? t.plural(
+                      pending.length,
+                      {
+                          one: "{count} tracked change across {documents} documents",
+                          other: "{count} tracked changes across {documents} documents",
+                      },
+                      { documents: docCount },
+                  )
+                : t.plural(pending.length, {
+                      one: "{count} tracked change",
+                      other: "{count} tracked changes",
+                  })
             : docCount > 1
-              ? `${resolvedCount} resolved tracked changes across ${docCount} documents`
-              : `${resolvedCount} resolved tracked ${resolvedCount === 1 ? "change" : "changes"}`;
+              ? t.plural(
+                    resolvedCount,
+                    {
+                        one: "{count} resolved tracked change across {documents} documents",
+                        other: "{count} resolved tracked changes across {documents} documents",
+                    },
+                    { documents: docCount },
+                )
+              : t.plural(resolvedCount, {
+                    one: "{count} resolved tracked change",
+                    other: "{count} resolved tracked changes",
+                });
 
     return (
         <EditCardsSectionUI
