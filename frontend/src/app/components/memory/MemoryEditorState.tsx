@@ -3,10 +3,11 @@
 import { NoticeCardUI, noticeActionClassName } from "@mike/ui";
 import type { MemoryAutosaveStatus } from "./useMemoryAutosave";
 import type { MemoryCurrent } from "@/app/lib/mikeApi";
+import { t } from "@/app/lib/i18n";
 
 export function memoryActivityLabel(memory: MemoryCurrent) {
-  if (memory.status === "scheduled") return "Memory review scheduled";
-  if (memory.status === "processing") return "Updating memory…";
+  if (memory.status === "scheduled") return t("Memory review scheduled");
+  if (memory.status === "processing") return t("Updating memory…");
   return null;
 }
 
@@ -24,8 +25,12 @@ export function MemoryConflictNotice({
     <NoticeCardUI
       tone="info"
       role="alert"
-      title={`${project ? "Project memory" : "Memory"} changed while you were editing`}
-      message="Reload what is saved now, or keep your draft and let it save over the change."
+      title={
+        project
+          ? t("Project memory changed while you were editing")
+          : t("Memory changed while you were editing")
+      }
+      message={t("Reload what is saved now, or keep your draft and let it save over the change.")}
       actions={
         <>
           <button
@@ -33,14 +38,14 @@ export function MemoryConflictNotice({
             className={noticeActionClassName("secondary")}
             onClick={onReload}
           >
-            Reload latest
+            {t("Reload latest")}
           </button>
           <button
             type="button"
             className={noticeActionClassName("primary")}
             onClick={onKeepDraft}
           >
-            Keep my draft
+            {t("Keep my draft")}
           </button>
         </>
       }
@@ -72,7 +77,7 @@ export function MemorySaveStatus({
           className="font-medium text-gray-700 hover:text-gray-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2"
           onClick={onRetry}
         >
-          Retry
+          {t("Retry")}
         </button>
       </span>
     );
@@ -80,7 +85,7 @@ export function MemorySaveStatus({
   if (status === "idle") return null;
   return (
     <span className="text-xs text-gray-500" role="status" aria-live="polite">
-      {status === "saving" ? "Saving…" : "Saved"}
+      {status === "saving" ? t("Saving…") : t("Saved")}
     </span>
   );
 }

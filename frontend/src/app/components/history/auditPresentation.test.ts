@@ -3,8 +3,10 @@ import type { AuditEvent } from "@/app/lib/mikeApi";
 import {
   auditAction,
   auditActor,
+  auditActorIsSystem,
   auditDestination,
   auditDetailFields,
+  auditLabel,
   auditSubject,
   auditSubjectEmail,
   auditSummary,
@@ -38,7 +40,7 @@ describe("audit event presentation", () => {
     expect(auditWorkspace({ ...event, org_id: null })).toBe("Personal");
     expect(auditWorkspace({ ...event, org_id: "org-a", org_name: " Acme LLP " })).toBe("Acme LLP");
     // A purged organization is still an organization, never Personal.
-    expect(auditWorkspace({ ...event, org_id: "org-a", org_name: null })).toBe("Organization");
+    expect(auditWorkspace({ ...event, org_id: "org-a", org_name: null })).toBe("Organización");
   });
 
   it.each(["org.member.role_changed", "org.invite.created", "org.private_content.permission_changed"])("prefers the affected person's name for %s and retains the recorded email", (action) => {
@@ -56,20 +58,21 @@ describe("audit event presentation", () => {
     expect(auditActor(event)).toBe("Alex Chen");
     expect(auditSubject(event)).toEqual({
       type: "Member",
+      typeLabel: "Miembro",
       name: "jamie@example.com",
-      context: "Organization",
+      context: "Organización",
     });
     expect(auditDetailFields(event)).toEqual([
-      { label: "Role", value: "Member → Admin" },
+      { label: "Rol", value: "Miembro → Administrador" },
     ]);
     expect(auditSummary(event, false)).toBe(
-      "Alex Chen changed the organization role for jamie@example.com.",
+      "Alex Chen cambió el rol de jamie@example.com en la organización.",
     );
-    expect(auditSummary(event, true)).toMatch(/^You changed/);
+    expect(auditSummary(event, true)).toMatch(/^Cambiaste/);
   });
   it("does not invent previous values or expose identifiers as names", () => {
     expect(auditDetailFields({ ...event, detail: { role: "admin" } })).toEqual([
-      { label: "Role", value: "Admin" },
+      { label: "Rol", value: "Administrador" },
     ]);
     expect(
       auditSubject({
@@ -91,10 +94,10 @@ describe("audit event presentation", () => {
       action: "org.invite.created",
       detail: { role: "member" },
     };
-    expect(auditAction(invite)).toBe("Invitation sent");
-    expect(auditSubject(invite).type).toBe("Recipient");
+    expect(auditAction(invite)).toBe("Invitación enviada");
+    expect(auditSubject(invite).typeLabel).toBe("Destinatario");
     expect(auditDetailFields(invite)).toEqual([
-      { label: "Invited role", value: "Member" },
+      { label: "Rol de la invitación", value: "Miembro" },
     ]);
   });
   it("uses recorded context without loading private project names", () => {
@@ -107,6 +110,7 @@ describe("audit event presentation", () => {
       }),
     ).toEqual({
       type: "Document",
+      typeLabel: "Documento",
       name: "NDA.docx",
       context: "Acme · Acquisition",
     });
@@ -119,25 +123,25 @@ describe("audit event presentation", () => {
       surface: "playbooks",
       detail: { playbook_id: "pb-1", run_id: "run-1", scope: "full" },
     };
-    expect(auditAction(run)).toBe("Playbook review run");
-    expect(auditSubject(run).type).toBe("Playbook run");
-    expect(auditSubject({ ...run, action: "playbook.replaced" }).type).toBe(
-      "Playbook",
+    expect(auditAction(run)).toBe("Revisión con manual ejecutada");
+    expect(auditSubject(run).typeLabel).toBe("Ejecución de manual");
+    expect(auditSubject({ ...run, action: "playbook.replaced" }).typeLabel).toBe(
+      "Manual",
     );
     const failed = { ...run, status: "failed" };
-    expect(auditAction(failed)).toBe("Playbook review");
-    expect(auditSummary(failed, false)).toBe("Playbook review failed.");
+    expect(auditAction(failed)).toBe("Revisión con manual");
+    expect(auditSummary(failed, false)).toBe("Falló: Revisión con manual.");
     expect(auditAction({ ...run, action: "playbook.run.deleted" })).toBe(
-      "Playbook run deleted",
+      "Ejecución de manual eliminada",
     );
   });
 
   it("keeps failed actions from reading as successful changes", () => {
     const failed = { ...event, action: "document.uploaded", status: "failed" };
-    expect(auditAction(failed)).toBe("Document upload");
-    expect(auditSummary(failed, false)).toBe("Document upload failed.");
+    expect(auditAction(failed)).toBe("Subida de documento");
+    expect(auditSummary(failed, false)).toBe("Falló: Subida de documento.");
     expect(auditSummary({ ...failed, status: "cancelled" }, false)).toBe(
-      "Document upload was cancelled.",
+      "Se canceló: Subida de documento.",
     );
   });
   it("keeps zero counts and false values but leaves unknown metadata out of primary details", () => {
@@ -147,14 +151,14 @@ describe("audit event presentation", () => {
         action: "org.router_models.updated",
         detail: { model_count: 0, secret_id: "id" },
       }),
-    ).toEqual([{ label: "Models available", value: "0" }]);
+    ).toEqual([{ label: "Modelos disponibles", value: "0" }]);
     expect(
       auditDetailFields({
         ...event,
         action: "org.api_key.disabled",
         detail: { enabled: false },
       }),
-    ).toEqual([{ label: "Enabled", value: "No" }]);
+    ).toEqual([{ label: "Activo", value: "No" }]);
   });
   it("does not send Word chat ids to web chat routes", () => {
     expect(
@@ -175,9 +179,9 @@ describe("audit event presentation", () => {
     );
     expect(
       auditActor({ ...event, user_display_name: null, user_email: null }),
-    ).toBe("Unknown user");
+    ).toBe("Usuario desconocido");
     expect(auditTimestamp(event.created_at, true)).toBe(
-      new Date(event.created_at).toLocaleString(undefined, {
+      new Date(event.created_at).toLocaleString("es-CL", {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -187,5 +191,53 @@ describe("audit event presentation", () => {
         timeZoneName: "short",
       }),
     );
+  });
+  it("shows Spanish labels while the subject type stays the stable id the icons use", () => {
+    const item = (kind: string) => ({
+      ...event,
+      action: "org.departure.item.transferred",
+      title: "Lease",
+      detail: { kind },
+    });
+    expect(auditSubject(item("tabular_review"))).toMatchObject({
+      type: "Tabular Review",
+      typeLabel: "Revisión tabular",
+    });
+    expect(auditSubject(item("project"))).toMatchObject({
+      type: "Project",
+      typeLabel: "Proyecto",
+    });
+    // An unknown kind stays readable, never empty.
+    expect(auditSubject(item("saved_search"))).toMatchObject({
+      type: "Saved Search",
+      typeLabel: "Saved Search",
+    });
+    expect(auditLabel("cancelled")).toBe("Cancelado");
+    expect(auditLabel("constructor")).toBe("Constructor");
+  });
+  it.each([
+    ["org.invite.created", "Invitaste a jamie@example.com.", "Alex Chen invitó a jamie@example.com."],
+    ["org.invite.resent", "Reenviaste una invitación a jamie@example.com.", "Alex Chen reenvió una invitación a jamie@example.com."],
+    ["document.uploaded", "Subiste jamie@example.com.", "Alex Chen subió jamie@example.com."],
+    ["document.edited", "Editaste jamie@example.com.", "Alex Chen editó jamie@example.com."],
+    ["document.generated", "Generaste jamie@example.com.", "Alex Chen generó jamie@example.com."],
+    ["org.logo.updated", "Logo actualizado por ti", "Logo actualizado por Alex Chen"],
+  ])("conjugates the summary of %s for you and for someone else", (action, mine, theirs) => {
+    expect(auditSummary({ ...event, action }, true)).toBe(mine);
+    expect(auditSummary({ ...event, action }, false)).toBe(theirs);
+  });
+  it("summarizes an unnamed document and an unfinished action", () => {
+    const upload = { ...event, action: "document.uploaded", title: null, detail: null };
+    expect(auditSummary(upload, true)).toBe("Subiste un documento.");
+    expect(auditSummary({ ...upload, status: "running" }, true)).toBe(
+      "Subida de documento: running.",
+    );
+  });
+  it("calls the actor the system only when the change ran on its own", () => {
+    const purged = { ...event, action: "org.purged", user_display_name: null, user_email: null };
+    expect(auditActorIsSystem(purged)).toBe(true);
+    expect(auditActor(purged)).toBe("Sistema");
+    expect(auditActorIsSystem({ ...purged, action: "org.deleted" })).toBe(false);
+    expect(auditActorIsSystem({ ...purged, user_display_name: "Sistema" })).toBe(false);
   });
 });

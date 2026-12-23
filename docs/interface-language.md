@@ -28,6 +28,9 @@ when a small shared helper can do the job.
   today and wraps it: `"Upload files"` becomes `t("Upload files")`. The Spanish
   lives in a catalog, `es.ts` beside the translator, a plain object from
   English to Spanish. There are no invented message ids to keep in sync.
+  When one English word needs two Spanish ones ("To" is "Para" in an email and
+  "Hasta" in a date range), the later use takes a more specific English text,
+  such as "End date", which `en` deployments then show too.
 - **Placeholders and plurals.** Values go in braces: `t("Shared with
   {name}", { name })`. A plural passes `count` and both English forms:
   `t.plural(count, { one: "{count} file", other: "{count} files" })`, chosen

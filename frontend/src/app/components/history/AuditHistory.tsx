@@ -80,6 +80,8 @@ import {
   SURFACE_LABELS,
   auditAction,
   auditActor,
+  auditActorIsSystem,
+  auditLabel,
   auditSubject,
   auditSubjectEmail,
   auditTimestamp,
@@ -98,6 +100,7 @@ import {
   DropdownSurface,
   DropdownTrigger,
 } from "@mike/ui";
+import { t } from "@/app/lib/i18n";
 
 const STATUS_DOT_STYLES: Record<string, string> = {
   completed: "bg-green-400/80",
@@ -109,9 +112,9 @@ const GLASS_DOT =
   "h-2.5 w-2.5 shrink-0 rounded-full border border-white/80 shadow-[0_1px_2px_rgba(15,23,42,0.08),inset_0_1px_1px_rgba(255,255,255,0.55)]";
 
 const STATUS_OPTIONS = [
-  { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
-  { value: "failed", label: "Failed" },
+  { value: "completed", label: t("Completed") },
+  { value: "cancelled", label: t("Cancelled") },
+  { value: "failed", label: t("Failed") },
 ];
 
 const ACTION_OPTIONS = Object.entries(ACTION_LABELS).map(([value, label]) => ({
@@ -128,12 +131,12 @@ type AuditSortKey = "created_at" | "title";
 type HistoryDateRange = { from: string; to: string };
 
 const DATE_RANGE_PRESETS = [
-  { value: "today", label: "Today" },
-  { value: "last7", label: "Last 7 days" },
-  { value: "last30", label: "Last 30 days" },
-  { value: "thisMonth", label: "This month" },
-  { value: "lastMonth", label: "Last month" },
-  { value: "custom", label: "Custom range" },
+  { value: "today", label: t("Today") },
+  { value: "last7", label: t("Last 7 days") },
+  { value: "last30", label: t("Last 30 days") },
+  { value: "thisMonth", label: t("This month") },
+  { value: "lastMonth", label: t("Last month") },
+  { value: "custom", label: t("Custom range") },
 ] as const;
 
 type HistoryDatePreset = (typeof DATE_RANGE_PRESETS)[number]["value"];
@@ -167,30 +170,24 @@ function matchingDatePreset(range: HistoryDateRange): HistoryDatePreset {
 }
 
 function dateRangeError(range: HistoryDateRange): string | null {
-  if (!range.from || !range.to) return "Choose a start and end date.";
+  if (!range.from || !range.to) return t("Choose a start and end date.");
   if (!parseHistoryDate(range.from) || !parseHistoryDate(range.to)) {
-    return "Enter a valid date in YYYY-MM-DD format.";
+    return t("Enter a valid date in YYYY-MM-DD format.");
   }
-  if (range.from > range.to) return "End date must be on or after start date.";
+  if (range.from > range.to) return t("End date must be on or after start date.");
   if (range.to > localDateValue(new Date())) {
-    return "Dates cannot be in the future.";
+    return t("Dates cannot be in the future.");
   }
   return null;
 }
 
 function formatRangeDate(value: string): string {
-  if (!value) return "Open";
-  return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
+  if (!value) return t("Any date");
+  return new Date(`${value}T00:00:00`).toLocaleDateString(t.locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
   });
-}
-
-function formatStatus(value: string): string {
-  return value
-    .replaceAll("_", " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
 export function AuditHistory({
@@ -200,7 +197,7 @@ export function AuditHistory({
   orgId?: string;
   onBack?: () => void;
 }) {
-  const title = orgId ? "Audit log" : "My Activity";
+  const title = orgId ? t("Audit log") : t("My Activity");
   const [events, setEvents] = useState<AuditEvent[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [page, setPage] = useState(1);
@@ -316,7 +313,7 @@ export function AuditHistory({
   const handleExport = async (range: HistoryDateRange, eventIds?: string[]) => {
     if (exportingRef.current) return;
     if (eventIds && eventIds.length > 2000) {
-      setActionError("Select up to 2,000 entries to export at once.");
+      setActionError(t("Select up to 2,000 entries to export at once."));
       return;
     }
     exportingRef.current = true;
@@ -351,7 +348,7 @@ export function AuditHistory({
       if (!eventIds) setExportOpen(false);
     } catch {
       if (eventIds)
-        setActionError("Your export could not be created. Please try again.");
+        setActionError(t("Your export could not be created. Please try again."));
       else setExportError(true);
     } finally {
       exportingRef.current = false;
@@ -425,7 +422,7 @@ export function AuditHistory({
             }}
           >
             <X className="h-3.5 w-3.5" />
-            Deselect rows
+            {t("Deselect rows")}
           </DropdownItem>
         )}
         {single && (
@@ -437,7 +434,7 @@ export function AuditHistory({
             }}
           >
             <Eye className="h-3.5 w-3.5" />
-            View details
+            {t("View details")}
           </DropdownItem>
         )}
         {single?.document_id && !privateAccess && (
@@ -449,7 +446,7 @@ export function AuditHistory({
             }}
           >
             <ExternalLink className="h-3.5 w-3.5" />
-            Open document
+            {t("Open document")}
           </DropdownItem>
         )}
         {destination && (
@@ -475,17 +472,17 @@ export function AuditHistory({
           ) : (
             <Download className="h-3.5 w-3.5" />
           )}
-          {selection ? "Export selected" : "Export this entry"}
+          {selection ? t("Export selected") : t("Export this entry")}
         </DropdownItem>
       </>
     );
   };
   const createdHeader = (
     <>
-      <span className="mr-1">Date &amp; time</span>
+      <span className="mr-1">{t("Date & time")}</span>
       {!initialLoading && (
         <TableSortFilter
-          label="Sort by date and time"
+          label={t("Sort by date and time")}
           value={sortValue("created_at")}
           onChange={(direction) => setSortDirection("created_at", direction)}
           widthClassName="w-52"
@@ -501,7 +498,7 @@ export function AuditHistory({
         breadcrumbs={[
           {
             // An organization's audit log is its owners' and admins' alone.
-            label: orgId ? "Organization Settings" : "Settings",
+            label: orgId ? t("Organization Settings") : t("Settings"),
             onClick: onBack,
           },
           { label: title },
@@ -511,7 +508,7 @@ export function AuditHistory({
             type: "search",
             value: search,
             onChange: setSearch,
-            placeholder: orgId ? "Search audit log…" : "Search my activity…",
+            placeholder: orgId ? t("Search audit log…") : t("Search my activity…"),
           },
           {
             type: "custom",
@@ -520,8 +517,8 @@ export function AuditHistory({
                 <DropdownTrigger asChild>
                   <HeaderButtonUI
                     iconOnly
-                    aria-label={`${title} actions`}
-                    title={`${title} actions`}
+                    aria-label={t("{title} actions", { title })}
+                    title={t("{title} actions", { title })}
                   >
                     <MoreHorizontal className="h-4 w-4" />
                   </HeaderButtonUI>
@@ -534,7 +531,7 @@ export function AuditHistory({
                     }}
                   >
                     <Download className="h-4 w-4" />
-                    Export
+                    {t("Export")}
                   </DropdownItem>
                 </DropdownContent>
               </Dropdown>
@@ -563,7 +560,7 @@ export function AuditHistory({
               <input
                 type="checkbox"
                 className={TABLE_CHECKBOX_CLASS}
-                aria-label="Select all loaded entries"
+                aria-label={t("Select all loaded entries")}
                 checked={allSelected}
                 disabled={!events.length}
                 ref={(input) => {
@@ -583,7 +580,7 @@ export function AuditHistory({
             </TableStickyCell>
             {orgId && (
               <TableHeaderCell className="w-64 pr-4">
-                <span className="mr-1">Performed by</span>
+                <span className="mr-1">{t("Performed by")}</span>
                 {!initialLoading && (
                   <HistoryActorFilter
                     key={orgId}
@@ -596,12 +593,12 @@ export function AuditHistory({
             )}
             {showWorkspace && (
               <TableHeaderCell className="w-48 pr-4">
-                <span className="mr-1">Workspace</span>
+                <span className="mr-1">{t("Workspace")}</span>
                 {!initialLoading && (
                   <TableFilters
-                    label="Filter by workspace"
+                    label={t("Filter by workspace")}
                     value={workspace}
-                    allLabel="All workspaces"
+                    allLabel={t("All workspaces")}
                     options={workspaceOptions}
                     onChange={setWorkspace}
                     widthClassName="w-64"
@@ -610,13 +607,13 @@ export function AuditHistory({
                 )}
               </TableHeaderCell>
             )}
-            <TableHeaderCell className="w-48 pr-4">
-              <span className="mr-1">Action</span>
+            <TableHeaderCell className="w-72 pr-4">
+              <span className="mr-1">{t("Action")}</span>
               {!initialLoading && (
                 <TableFilters
-                  label="Filter by action"
+                  label={t("Filter by action")}
                   value={action}
-                  allLabel="All actions"
+                  allLabel={t("All actions")}
                   options={ACTION_OPTIONS}
                   onChange={setAction}
                   contentClassName="max-h-[min(20rem,var(--radix-dropdown-menu-content-available-height))] overflow-y-auto"
@@ -624,42 +621,42 @@ export function AuditHistory({
               )}
             </TableHeaderCell>
             <TableHeaderCell className="w-64 pr-6">
-              <span className="mr-1">Affected</span>
+              <span className="mr-1">{t("Affected")}</span>
               {!initialLoading && (
                 <TableSortFilter
-                  label="Sort by affected"
+                  label={t("Sort by affected")}
                   value={sortValue("title")}
                   onChange={(direction) => setSortDirection("title", direction)}
                   widthClassName="w-52"
                 />
               )}
             </TableHeaderCell>
-            <TableHeaderCell className="w-32 pr-4">
-              <span className="mr-1">Feature</span>
+            <TableHeaderCell className="w-44 pr-4">
+              <span className="mr-1">{t("Feature")}</span>
               {!initialLoading && (
                 <TableFilters
-                  label="Filter by feature"
+                  label={t("Filter by feature")}
                   value={surface}
-                  allLabel="All features"
+                  allLabel={t("All features")}
                   options={SURFACE_OPTIONS}
                   onChange={setSurface}
                 />
               )}
             </TableHeaderCell>
             <TableHeaderCell className="ml-auto w-28">
-              <span className="mr-1">Status</span>
+              <span className="mr-1">{t("Status")}</span>
               {!initialLoading && (
                 <TableFilters
-                  label="Filter by status"
+                  label={t("Filter by status")}
                   value={status}
-                  allLabel="All statuses"
+                  allLabel={t("All statuses")}
                   options={STATUS_OPTIONS}
                   onChange={setStatus}
                 />
               )}
             </TableHeaderCell>
             <TableHeaderCell className="w-10">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("Actions")}</span>
             </TableHeaderCell>
           </TableHeaderRow>
         }
@@ -673,17 +670,17 @@ export function AuditHistory({
           <TableBody className="flex">
             <TableEmptyState>
               <p className="font-serif text-2xl font-medium text-gray-900">
-                {title} unavailable
+                {orgId ? t("Audit log unavailable") : t("My Activity unavailable")}
               </p>
               <p className="mt-1 text-xs text-gray-400">
-                {orgId ? "The audit log could not be loaded." : "Your activity could not be loaded."}
+                {orgId ? t("The audit log could not be loaded.") : t("Your activity could not be loaded.")}
               </p>
               <PillButtonUI
                 tone="white"
                 className="mt-4"
                 onClick={() => void load(1, false)}
               >
-                Try again
+                {t("Try again")}
               </PillButtonUI>
             </TableEmptyState>
           </TableBody>
@@ -695,10 +692,10 @@ export function AuditHistory({
                 className="mb-4 h-14 w-14"
               />
               <p className="font-serif text-2xl font-medium text-gray-900">
-                {orgId ? "No audit events yet" : "No activity yet"}
+                {orgId ? t("No audit events yet") : t("No activity yet")}
               </p>
               <p className="mt-1 text-xs text-gray-400">
-                {orgId ? "Actions taken in this organization appear here." : "Actions appear here as you use the app."}
+                {orgId ? t("Actions taken in this organization appear here.") : t("Actions appear here as you use the app.")}
               </p>
             </TableEmptyState>
           </TableBody>
@@ -723,7 +720,7 @@ export function AuditHistory({
                   role="button"
                   tabIndex={0}
                   aria-haspopup="dialog"
-                  aria-label={`View details for ${subject.name === "-" ? auditAction(event) : subject.name}`}
+                  aria-label={t("View details for {name}", { name: subject.name === "-" ? auditAction(event) : subject.name })}
                   className="h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500/40"
                   onClick={(click) => {
                     click.currentTarget.focus();
@@ -744,7 +741,7 @@ export function AuditHistory({
                     className="items-center"
                     selected={selected}
                     onSelectionChange={() => toggleSelection(event.id)}
-                    checkboxTitle={`Select ${event.title ?? auditAction(event)}`}
+                    checkboxTitle={t("Select {name}", { name: event.title ?? auditAction(event) })}
                   >
                     <time
                       dateTime={event.created_at}
@@ -765,7 +762,7 @@ export function AuditHistory({
                         .join(" · ")}
                     >
                       <span className="flex min-w-0 items-center gap-2">
-                        {actor !== "System" && (
+                        {!auditActorIsSystem(event) && (
                           <UserAvatar
                             size="sm"
                             photo={event.user_profile_photo}
@@ -786,14 +783,14 @@ export function AuditHistory({
                     </TableCell>
                   )}
                   <TableCell
-                    className="w-48 pr-4 text-xs text-gray-700"
+                    className="w-72 pr-4 text-xs text-gray-700"
                     title={auditAction(event)}
                   >
                     {auditAction(event)}
                   </TableCell>
                   <TableCell
                     className="w-64 pr-6 text-xs text-gray-800"
-                    title={`${subject.type}: ${subject.name}${subjectEmail && subjectEmail !== subject.name ? ` (${subjectEmail})` : ""}`}
+                    title={`${subject.typeLabel}: ${subject.name}${subjectEmail && subjectEmail !== subject.name ? ` (${subjectEmail})` : ""}`}
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       {subject.name !== "-" && (
@@ -802,11 +799,13 @@ export function AuditHistory({
                       <span className="truncate">{subject.name}</span>
                     </span>
                   </TableCell>
-                  <TableCell className="w-32 pr-4 text-xs text-gray-700">
+                  <TableCell className="w-44 pr-4 text-xs text-gray-700">
                     {event.surface ? (
                       <span className="flex min-w-0 items-center gap-2">
                         <HistoryApplicationIcon surface={event.surface} />
-                        <span className="truncate">
+                        <span className="truncate"
+                          title={SURFACE_LABELS[event.surface] ?? event.surface}
+                        >
                           {SURFACE_LABELS[event.surface] ?? event.surface}
                         </span>
                       </span>
@@ -821,12 +820,12 @@ export function AuditHistory({
                         data-testid={`status-dot-${event.id}`}
                         className={`${GLASS_DOT} ${STATUS_DOT_STYLES[event.status] ?? "bg-gray-400/80"}`}
                       />
-                      {formatStatus(event.status)}
+                      {auditLabel(event.status)}
                     </span>
                   </TableCell>
                   <TableCell className="w-10">
                     <RowActions
-                      ariaLabel={`Actions for ${event.title ?? auditAction(event)}`}
+                      ariaLabel={t("Actions for {title}", { title: event.title ?? auditAction(event) })}
                       renderItems={rowActions}
                     />
                   </TableCell>
@@ -847,7 +846,7 @@ export function AuditHistory({
       </TableScrollArea>
       <WarningPopup
         open={Boolean(actionError)}
-        title="Export unavailable"
+        title={t("Export unavailable")}
         message={actionError}
         onClose={() => setActionError(null)}
       />
@@ -908,11 +907,11 @@ function HistoryExportModal({
       className="h-auto max-h-[calc(100dvh-2rem)]"
       breadcrumbs={[
         title,
-        title === "My Activity" ? "Export My Activity" : "Export audit log",
+        organization ? t("Export audit log") : t("Export My Activity"),
       ]}
-      cancelAction={{ label: "Cancel", onClick: onClose }}
+      cancelAction={{ label: t("Cancel"), onClick: onClose }}
       primaryAction={{
-        label: exporting ? "Exporting…" : "Export CSV",
+        label: exporting ? t("Exporting…") : t("Export CSV"),
         icon: exporting ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
@@ -927,7 +926,7 @@ function HistoryExportModal({
         className="min-h-0 overflow-y-auto pb-5"
       >
         <p className="mb-4 text-sm text-gray-500">
-          Current search and filters apply. Up to 2,000 events per export.
+          {t("Current search and filters apply. Up to 2,000 events per export.")}
         </p>
         <fieldset disabled={exporting}>
           <HistoryDateRangeFields
@@ -938,8 +937,9 @@ function HistoryExportModal({
         </fieldset>
         {error && (
           <p role="alert" className="mt-3 text-sm text-red-600">
-            {organization ? "The audit log could not be exported." : "Your activity could not be exported."}{" "}
-            Please try again.
+            {organization
+              ? t("The audit log could not be exported. Please try again.")
+              : t("Your activity could not be exported. Please try again.")}
           </p>
         )}
       </div>
@@ -968,12 +968,12 @@ function HistoryDateRangeFields({
   return (
     <div className="space-y-3 [&_label]:mb-1.5 [&_label]:text-xs">
       <div>
-        <FieldLabel htmlFor={`${id}-preset`}>Date range</FieldLabel>
+        <FieldLabel htmlFor={`${id}-preset`}>{t("Date range")}</FieldLabel>
         <ModalSelect
           variant="flat"
           className="h-8 rounded-lg px-2.5 text-xs"
           id={`${id}-preset`}
-          aria-label={`Date range: ${DATE_RANGE_PRESETS.find(({ value }) => value === preset)?.label}`}
+          aria-label={t("Date range: {range}", { range: DATE_RANGE_PRESETS.find(({ value }) => value === preset)?.label ?? "" })}
           value={preset}
           options={DATE_RANGE_PRESETS}
           disabled={disabled}
@@ -995,7 +995,7 @@ function HistoryDateRangeFields({
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-3">
           <HistoryDatePicker
             id={`${id}-from`}
-            label="From"
+            label={t("Start date")}
             disabled={disabled}
             value={range.from}
             max={range.to && range.to < today ? range.to : today}
@@ -1004,7 +1004,7 @@ function HistoryDateRangeFields({
           />
           <HistoryDatePicker
             id={`${id}-to`}
-            label="To"
+            label={t("End date")}
             disabled={disabled}
             value={range.to}
             min={range.from || undefined}
@@ -1055,7 +1055,7 @@ function DateRangeDropdown({
           active
           data-icon-position="right"
           className="pl-2.5 pr-2"
-          aria-label={`Select date range: ${formatRangeDate(from)} – ${formatRangeDate(to)}`}
+          aria-label={t("Select date range: {from} – {to}", { from: formatRangeDate(from), to: formatRangeDate(to) })}
         >
           <CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />
           {formatRangeDate(from)} – {formatRangeDate(to)}
@@ -1068,7 +1068,7 @@ function DateRangeDropdown({
       <PopoverContent
         asChild
         align="start"
-        aria-label="Filter by date range"
+        aria-label={t("Filter by date range")}
         collisionPadding={16}
         className="w-80 max-w-[calc(100vw-2rem)] rounded-2xl"
       >
@@ -1087,7 +1087,7 @@ function DateRangeDropdown({
                   disabled={!hasChanges || Boolean(dateRangeError(draftRange))}
                   onClick={handleConfirm}
                 >
-                  Apply
+                  {t("Apply")}
                 </PillButtonUI>
               </div>
             }
@@ -1129,13 +1129,13 @@ function HistoryLoadingRows({
               <SkeletonLine className="w-24" />
             </TableCell>
           )}
-          <TableCell className="w-48 pr-4">
+          <TableCell className="w-72 pr-4">
             <SkeletonLine className="w-36" />
           </TableCell>
           <TableCell className="w-64 pr-6">
             <SkeletonLine className="w-44" />
           </TableCell>
-          <TableCell className="w-32 pr-4">
+          <TableCell className="w-44 pr-4">
             <span className="flex items-center gap-2">
               <SkeletonLine className="h-4 w-4 shrink-0" />
               <SkeletonLine className="w-16" />

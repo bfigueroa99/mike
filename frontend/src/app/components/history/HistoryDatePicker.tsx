@@ -10,6 +10,7 @@ import {
   type DropdownProps,
   type Matcher,
 } from "@daypicker/react";
+import { es } from "@daypicker/react/locale/es";
 import calendarStyles from "@daypicker/react/style.module.css";
 import {
   CalendarDays,
@@ -33,6 +34,7 @@ import {
   TextButtonUI,
 } from "@mike/ui";
 import { cn } from "@/app/lib/utils";
+import { t } from "@/app/lib/i18n";
 
 export function localDateValue(date: Date): string {
   const offset = date.getTimezoneOffset() * 60_000;
@@ -81,7 +83,7 @@ export function HistoryDatePicker({
             <FormTextInput
               id={id}
               type="text"
-              placeholder="YYYY-MM-DD"
+              placeholder={t("YYYY-MM-DD")}
               maxLength={10}
               className="h-8 min-w-0 rounded-lg pl-2.5 pr-9 text-xs"
               required
@@ -94,7 +96,7 @@ export function HistoryDatePicker({
             <PopoverTrigger asChild>
               <TextButtonUI
                 size="icon-xs"
-                aria-label={`${label} calendar`}
+                aria-label={t("{label} calendar", { label })}
                 disabled={disabled}
                 className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2"
               >
@@ -108,7 +110,7 @@ export function HistoryDatePicker({
           align="start"
           className="rounded-2xl"
           collisionPadding={16}
-          aria-label={`${label} calendar`}
+          aria-label={t("{label} calendar", { label })}
           onOpenAutoFocus={(event) => event.preventDefault()}
           onEscapeKeyDown={(event) => event.stopPropagation()}
         >
@@ -119,6 +121,7 @@ export function HistoryDatePicker({
               autoFocus
               selected={selected}
               defaultMonth={selected ?? latest}
+              locale={t.language === "es" ? es : undefined}
               captionLayout="dropdown"
               navLayout="after"
               reverseYears
@@ -137,8 +140,8 @@ export function HistoryDatePicker({
                 YearsDropdown: CalendarYearDropdown,
               }}
               labels={{
-                labelMonthDropdown: () => "Month",
-                labelYearDropdown: () => "Year",
+                labelMonthDropdown: () => t("Month"),
+                labelYearDropdown: () => t("Year"),
               }}
               style={CALENDAR_STYLE}
               classNames={CALENDAR_CLASSES}

@@ -170,7 +170,7 @@ describe("ProjectMemoryModal", () => {
 
     const { unmount } = renderModal();
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Memory update failed",
+      "No se pudo actualizar la memoria",
     );
 
     await user.click(screen.getByRole("button", { name: "Dismiss warning" }));
@@ -199,7 +199,7 @@ describe("ProjectMemoryModal", () => {
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
     expect(updateProjectMemory).not.toHaveBeenCalled();
-    expect(screen.getByText("Saving…")).toBeVisible();
+    expect(screen.getByText("Guardando…")).toBeVisible();
 
     await waitFor(
       () =>
@@ -210,7 +210,7 @@ describe("ProjectMemoryModal", () => {
         ),
       { timeout: 2000 },
     );
-    expect(await screen.findByText("Saved")).toBeVisible();
+    expect(await screen.findByText("Guardado")).toBeVisible();
   });
 
   it("adopts server-normalized Markdown without repeatedly saving it", async () => {
@@ -346,14 +346,14 @@ describe("ProjectMemoryModal", () => {
 
     expect(
       await screen.findByText(
-        "Project memory changed while you were editing",
+        "La memoria del proyecto cambió mientras editabas",
         {},
         { timeout: 2000 },
       ),
     ).toBeVisible();
     expect(editor).toHaveValue("# My draft");
 
-    await user.click(screen.getByRole("button", { name: "Keep my draft" }));
+    await user.click(screen.getByRole("button", { name: "Conservar mi borrador" }));
 
     await waitFor(
       () =>
@@ -495,7 +495,7 @@ describe("ProjectMemoryModal", () => {
         await Promise.resolve();
         await Promise.resolve();
       });
-      expect(screen.getByText(/Memory review scheduled/)).toBeVisible();
+      expect(screen.getByText(/Revisión de memoria programada/)).toBeVisible();
 
       await act(async () => {
         await vi.advanceTimersByTimeAsync(3000);

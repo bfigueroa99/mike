@@ -12,6 +12,7 @@ import type { Project } from "@/app/components/shared/types";
 import { useProjectPicker } from "@/app/hooks/useProjectPicker";
 import { LIQUID_GLASS_FLAT_CLASS } from "@/app/components/ui/liquid-surface";
 import { cn } from "@/app/lib/utils";
+import { t } from "@/app/lib/i18n";
 
 export default function IdePage() {
     const router = useRouter();
@@ -45,10 +46,10 @@ export default function IdePage() {
                             height={32}
                         />
                     }
-                    title="Integrated Drafting Environment"
+                    title={t("Integrated Drafting Environment")}
                     description={
                         projectPicker.error ??
-                        "Open a Project to start drafting and reviewing with the help of the Project Assistant."
+                        t("Open a Project to start drafting and reviewing with the help of the Project Assistant.")
                     }
                     tone={projectPicker.error ? "error" : "default"}
                     action={
@@ -59,14 +60,14 @@ export default function IdePage() {
                                 onClick={() => void projectPicker.openPicker()}
                                 loading={projectPicker.loading}
                             >
-                                Open project
+                                {t("Open project")}
                             </PillButtonUI>
                             <PillButtonUI
                                 tone="white"
                                 size="sm"
                                 onClick={() => setNewProjectOpen(true)}
                             >
-                                New project
+                                {t("New project")}
                             </PillButtonUI>
                         </div>
                     }
@@ -80,9 +81,9 @@ export default function IdePage() {
                 loading={projectPicker.loading}
                 selectedId={projectPicker.selectedId}
                 onSelect={projectPicker.setSelectedId}
-                breadcrumbs={["IDE", "Open project"]}
+                breadcrumbs={["IDE", t("Open project")]}
                 primaryAction={{
-                    label: "Open",
+                    label: t("Open"),
                     variant: "blue",
                     type: "button",
                     onClick: openSelectedProject,

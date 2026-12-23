@@ -46,7 +46,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `AssistantMessage` y `components/assistant/message` (pasos, búsquedas, citas, subagentes, ediciones) están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
 - [x] **UI-ES-B3** Las ventanas y paneles del asistente — #23
   - Terminada cuando: lo que queda de `components/assistant` (`AskInputPopup`, `QuickActionsModal`, `AssistantDocumentPanelHost`, `LeaveChatPopup`, `ChatAccessModal`, `AssistantWorkflowModal`, `CaseView`, `AssistantSidePanel`, `WorkflowSlashMenu`, `AssistantChatPane`, `ChatInputPrompt`, `EditCard`, `PreResponseWrapper`) y `ConnectorActionCard` de `components/shared` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
-- [ ] **UI-ES-B4** Historial, memoria e IDE
+- [x] **UI-ES-B4** Historial, memoria e IDE — #27
   - Terminada cuando: `(pages)/history`, `(pages)/ide`, `components/history` y `components/memory` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
 - [ ] **UI-ES-C** Proyectos, documentos y biblioteca
   - Terminada cuando: `(pages)/projects`, `(pages)/library`, `components/projects`, `components/documents`, `components/library` y las piezas de documentos y archivos de `components/shared` (`Document*`, `FileDirectory`, `TableLoadMoreRow`, `RowActions`, `SelectionActionsMenu`, `PersonFilter`, `AccessScopeLabel`, `CreatorLabel`, `AddUserInput`) y los visores de `components/shared/views` (Docx, PDF, planillas) están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).

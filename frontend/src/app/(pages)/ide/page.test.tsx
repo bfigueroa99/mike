@@ -110,25 +110,25 @@ describe("IDE page", () => {
         render(<IdePage />);
 
         expect(
-            screen.getByText("Integrated Drafting Environment"),
+            screen.getByText("Entorno integrado de redacción"),
         ).toBeVisible();
         expect(screen.queryByRole("heading", { name: "IDE" })).toBeNull();
         const placeholder = screen
-            .getByText("Integrated Drafting Environment")
+            .getByText("Entorno integrado de redacción")
             .closest('[data-slot="empty-state"]');
         expect(placeholder).toHaveClass("items-start", "text-left");
         expect(placeholder?.parentElement).toHaveClass("liquid-glass-flat");
-        expect(screen.getByRole("button", { name: "Open project" })).toHaveClass(
+        expect(screen.getByRole("button", { name: "Abrir proyecto" })).toHaveClass(
             "h-7",
         );
-        expect(screen.getByRole("button", { name: "New project" })).toHaveClass(
+        expect(screen.getByRole("button", { name: "Nuevo proyecto" })).toHaveClass(
             "h-7",
         );
-        await user.click(screen.getByRole("button", { name: "Open project" }));
+        await user.click(screen.getByRole("button", { name: "Abrir proyecto" }));
         await user.click(await screen.findByRole("button", { name: "Matter Alpha" }));
         const open = within(
             screen.getByRole("dialog", { name: "Open project" }),
-        ).getByRole("button", { name: "Open" });
+        ).getByRole("button", { name: "Abrir" });
         expect(open).toHaveAttribute("data-variant", "blue");
         await user.click(open);
 
@@ -143,7 +143,7 @@ describe("IDE page", () => {
         const user = userEvent.setup();
         render(<IdePage />);
 
-        await user.click(screen.getByRole("button", { name: "New project" }));
+        await user.click(screen.getByRole("button", { name: "Nuevo proyecto" }));
         await user.click(
             screen.getByRole("button", { name: "Complete project creation" }),
         );

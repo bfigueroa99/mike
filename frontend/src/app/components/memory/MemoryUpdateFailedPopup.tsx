@@ -3,6 +3,7 @@
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { WarningPopup } from "@/app/components/popups/WarningPopup";
 import type { MemoryCurrent } from "@/app/lib/mikeApi";
+import { t } from "@/app/lib/i18n";
 
 const DISMISSAL_PREFIX = "mike:memory-update-failure-dismissed:";
 const DISMISSAL_EVENT = "mike:memory-update-failure-dismissed";
@@ -75,8 +76,8 @@ export function MemoryUpdateFailedPopup({
         currentFailureId !== sessionDismissedFailureId
       }
       onClose={dismiss}
-      title="Memory update failed"
-      message="The latest automatic update didn't finish. Existing memory is unchanged."
+      title={t("Memory update failed")}
+      message={t("The latest automatic update didn't finish. Existing memory is unchanged.")}
     />
   );
 }

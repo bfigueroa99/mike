@@ -58,14 +58,14 @@ describe("CustomInstructionsSection", () => {
 
     vi.useFakeTimers();
     fireEvent.change(textbox, { target: { value: "Be concise." } });
-    expect(screen.getByRole("status")).toHaveTextContent("Saving…");
+    expect(screen.getByRole("status")).toHaveTextContent("Guardando…");
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(800);
     });
     expect(updateCustomInstructions).toHaveBeenCalledTimes(1);
     expect(updateCustomInstructions).toHaveBeenCalledWith("Be concise.");
-    expect(screen.getByRole("status")).toHaveTextContent("Saved");
+    expect(screen.getByRole("status")).toHaveTextContent("Guardado");
   });
 
   it("coalesces rapid edits into one save of the latest draft", async () => {
@@ -136,7 +136,7 @@ describe("CustomInstructionsSection", () => {
     ).toBeInTheDocument();
     expect(textbox).toHaveValue("Be concise.");
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     await waitFor(
       () => expect(updateCustomInstructions).toHaveBeenCalledTimes(2),
       { timeout: 3000 },
