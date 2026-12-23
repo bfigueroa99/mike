@@ -332,3 +332,20 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #28
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-C2. Propuesta: si se elige un proyecto y se elimina desde el menú de su fila, la selección queda con un proyecto que ya no existe y el botón «Actions» sigue a la vista (comprobado en el navegador). Un barrido con el árbol de sintaxis encontró textos en inglés en pantallas del asistente ya marcadas: entran como UI-ES-B5. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 18 · UI-ES-C2 · 2026-12-23 · fusionado (#29)
+- Qué: el espacio de trabajo de un proyecto queda en español: sus pestañas de documentos, chats y revisiones, el explorador, el panel del chat con su menú y sus consejos, y los avisos y confirmaciones de `(pages)/projects` y `components/projects`.
+  - `lib/untitledChat.ts` reúne los títulos provisorios: «Untitled chat», «Untitled Chat» (así lo guardaba la tabla de chats del proyecto) y «New Chat» se muestran en español en todas partes y se siguen guardando en inglés; esa tabla ahora guarda «Untitled chat», como las demás.
+  - Buscar un chat del proyecto compara con el título que se ve.
+  - A quien no tiene nombre se le saluda «Hola», sin el «there» del inglés.
+- Por qué: UI-ES-C2, la primera tarea abierta: la interfaz en español que pidió el dueño.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 9b76d8e09d) (567 s), conteo backend 7088 → 7088, frontend 5219 → 5229. La línea base salió VERDE (767 s).
+  - Mutación dirigida: usar el texto plural con una sola carpeta, ofrecer «Eliminar» sin chat o no desactivarlo mientras elimina hacen caer 3 pruebas nuevas. El mutante de las fechas en `en-US` que mostró la revisión no se volvió a correr.
+  - E2E con la pila local: `project-management.spec.ts` (4 de 4) en `deb0e322`; el commit siguiente solo cambia el saludo. `critical-path.spec.ts` cambió y no se corrió: necesita un modelo.
+  - Capturas a 1280 y 390 de documentos, chats, revisiones, el taller y la confirmación de borrar una carpeta: no se corta nada propio de este paso.
+- Rinde: producto — trabajar dentro de un proyecto se lee en español.
+- Revisión: subagente (opus). Seis hallazgos, arreglados: la búsqueda comparaba con el título en inglés, «New Chat» seguía en inglés al cambiar el nombre y en el encabezado, «Untitled Chat» no se reconocía, menús y confirmaciones sin prueba, «Hola, there» y un comentario de la e2e mal traducido. Al arreglarlos salió uno más, también arreglado: «New Chat» en la barra lateral, bajo el proyecto.
+- Skills: revision-adversaria (subagente revisor); de turno, auth-and-authorization: comparar cada acción oculta del menú con su permiso confirmó que quitar el filtro por texto visible no cambia quién puede qué. Saltada: prompt-caching-strategy (nada de esto llega a un modelo).
+- PR: #29
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-C3 (la tabla de documentos). Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
