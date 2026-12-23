@@ -60,7 +60,7 @@ it("reports a save failure in a warning popup that returns if a retry fails agai
     act(() => vi.advanceTimersByTime(5000));
     expect(screen.getByRole("status")).toHaveTextContent("Sin guardar");
     const popup = screen.getByRole("alert");
-    expect(popup).toHaveTextContent("Changes not saved");
+    expect(popup).toHaveTextContent("Cambios sin guardar");
     expect(popup).toHaveTextContent("Your changes could not be saved.");
 
     fireEvent.click(screen.getByRole("button", { name: "Dismiss warning" }));

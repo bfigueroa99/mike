@@ -32,6 +32,10 @@ vi.mock("@/app/hooks/useFetchDocxBytes", () => ({
 vi.mock("luckyexcel", () => ({
     default: { transformExcelToLucky: state.parse },
 }));
+// The stand-in Workbook has no texts, and the real ones are slow to load.
+vi.mock("./fortuneSheetLocale", () => ({
+    repairFortuneSheetSpanish: () => {},
+}));
 vi.mock("@fortune-sheet/react", () => ({
     Workbook: forwardRef<WorkbookInstance, { data: Sheet[] }>(function Workbook(
         { data },

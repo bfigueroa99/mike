@@ -16,6 +16,10 @@ vi.mock("@/app/lib/mikeApi", () => ({
 vi.mock("luckyexcel", () => ({
     default: { transformExcelToLucky: (_file: File, done: (value: Parsed) => void) => { state.callbacks.push(done); } },
 }));
+// The stand-in Workbook has no texts, and the real ones are slow to load.
+vi.mock("./fortuneSheetLocale", () => ({
+    repairFortuneSheetSpanish: () => {},
+}));
 vi.mock("@fortune-sheet/react", () => ({ Workbook: () => null }));
 vi.mock("./SpreadsheetWorkbook", () => ({
     SpreadsheetWorkbook: ({ sheets }: Parsed) => <div>Preview {sheets[0].name}</div>,
