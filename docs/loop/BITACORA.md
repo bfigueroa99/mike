@@ -349,3 +349,20 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #29
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-C3 (la tabla de documentos). Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 19 · UI-ES-C3 · 2026-12-23 · fusionado (#30)
+- Qué: la tabla de documentos, que usan los proyectos y la biblioteca, queda en español: columnas, orden y filtros, menús, estados vacíos, confirmaciones y fallas.
+  - Las fallas que se armaban por pedazos son frases enteras con su plural, y las confirmaciones citan los nombres entre comillas en vez de ponerlos en negrita.
+  - También salen en español la cuenta de archivos al subir una carpeta (`documentDirectoryUpload`) y el aviso de PDF escaneado (`textLayerWarning`), que la tabla muestra desde `lib/`.
+  - La prueba del catálogo ahora falla si un texto en español pierde o escribe mal un marcador (`{name}`).
+- Por qué: UI-ES-C3, la primera tarea abierta: la interfaz en español que pidió el dueño.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 6317c8d523) (577 s), conteo backend 7088 → 7088, frontend 5229 → 5239. La línea base salió VERDE (640 s).
+  - Mutación dirigida: intercambiar los documentos del diálogo «versión nueva», callar los documentos que se borran con una carpeta y vaciar el mensaje de la negativa hacen caer 5 pruebas nuevas.
+  - E2E con la pila local: `project-management.spec.ts` (4 de 4), que buscaba «Folder name».
+  - Capturas a 1280 y 390 de la tabla en un proyecto y en la biblioteca, y a 1280 del menú de orden, el de una fila y dos confirmaciones: no se corta nada.
+- Rinde: producto — ordenar, mover y borrar documentos se lee en español.
+- Revisión: subagente (opus). Hallazgos arreglados: la e2e que buscaba un texto en inglés, dos textos en inglés que venían de `lib/`, «Nueva subcarpeta aquí» por «dentro», dos pruebas en el grupo equivocado y las pruebas que faltaban de tres mensajes. De sus 13 mutantes sobrevivientes se cubrieron los de la lista de arriba y los marcadores del catálogo; siguen sin prueba «Contraer»/«Expandir», la rama de la extensión y el conflicto de nombre de carpeta.
+- Skills: revision-adversaria (subagente revisor); de turno, performance-and-scaling: pidió un número antes de decidir si la tabla debía guardar los textos traducidos; `t()` tarda 0,4 µs por llamada, así que no hace falta.
+- PR: #30
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-C4 (la biblioteca). `RowActions` arma el título de una falla con el texto visible del botón, así que un botón ya traducido daría «Couldn't eliminar carpeta»: se arregla en UI-ES-C5. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
