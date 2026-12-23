@@ -2,6 +2,7 @@ import { useState } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getProjectFilterOptions } from "@/app/lib/mikeApi";
 import { ProjectsOverview } from "./ProjectsOverview";
 
 const {
@@ -126,7 +127,7 @@ describe("ProjectsOverview tabs", () => {
             "open-page",
         );
         expect(container.firstElementChild).toContainElement(
-            screen.getByRole("heading", { name: "Projects" }),
+            screen.getByRole("heading", { name: "Proyectos" }),
         );
         const toolbarPill = screen.getAllByRole("button").find(
             (button) => button.dataset.slot === "tab-pill-button",
@@ -134,7 +135,7 @@ describe("ProjectsOverview tabs", () => {
         expect(toolbarPill).toHaveAttribute("data-surface", "plain");
         expect(
             screen
-                .getByRole("button", { name: "New project" })
+                .getByRole("button", { name: "Nuevo proyecto" })
                 .closest("[data-surface]"),
         ).toHaveAttribute("data-surface", "subtle");
     });
@@ -146,11 +147,11 @@ describe("ProjectsOverview tabs", () => {
             access_role: "owner", created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z",
         }));
         render(<ProjectsOverview />);
-        await user.click(screen.getByRole("checkbox", { name: "Select Project 1" }));
-        if (count === 2) await user.click(screen.getByRole("checkbox", { name: "Select Project 2" }));
+        await user.click(screen.getByRole("checkbox", { name: "Seleccionar Project 1" }));
+        if (count === 2) await user.click(screen.getByRole("checkbox", { name: "Seleccionar Project 2" }));
         await user.click(screen.getByRole("button", { name: "Actions" }));
         const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-        expect(items).toEqual(count === 1 ? ["Open", "Edit details", "Delete"] : ["Delete 2 projects"]);
+        expect(items).toEqual(count === 1 ? ["Abrir", "Edit details", "Delete"] : ["Eliminar 2 proyectos"]);
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("Project 1"), { clientX: 40, clientY: 40 });
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(items);
@@ -160,7 +161,7 @@ describe("ProjectsOverview tabs", () => {
         activeTab.current = "unknown";
         render(<ProjectsOverview />);
 
-        const tabs = ["All", "Private", "Public"].map((label) =>
+        const tabs = ["Todos", "Privados", "Públicos"].map((label) =>
             screen.getByRole("button", { name: label }),
         );
         expect(tabs[0].compareDocumentPosition(tabs[1])).toBe(
@@ -177,7 +178,7 @@ describe("ProjectsOverview tabs", () => {
         activeTab.current = "private";
         render(<ProjectsOverview />);
 
-        await user.click(screen.getByRole("button", { name: "All" }));
+        await user.click(screen.getByRole("button", { name: "Todos" }));
 
         expect(setActiveTab).toHaveBeenCalledWith("all");
     });
@@ -187,7 +188,7 @@ describe("ProjectsOverview tabs", () => {
         const user = userEvent.setup();
         render(<ProjectsOverview />);
 
-        const tabs = ["All", "My Projects", "Shared with Me"].map((label) =>
+        const tabs = ["Todos", "Mis proyectos", "Compartidos conmigo"].map((label) =>
             screen.getByRole("button", { name: label }),
         );
         expect(tabs[0].compareDocumentPosition(tabs[1])).toBe(
@@ -197,9 +198,9 @@ describe("ProjectsOverview tabs", () => {
             Node.DOCUMENT_POSITION_FOLLOWING,
         );
         expect(tabs[0]).toHaveAttribute("aria-pressed", "true");
-        expect(screen.queryByRole("button", { name: "Private" })).not.toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Public" })).not.toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Filter by access" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Privados" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Públicos" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Filtrar por acceso" })).not.toBeInTheDocument();
 
         await user.click(tabs[1]);
         expect(setActiveTab).toHaveBeenLastCalledWith("mine");
@@ -230,7 +231,7 @@ describe("ProjectsOverview tabs", () => {
         view.rerender(<ProjectsOverview />);
 
         expect(lastScope()).toBe("all");
-        expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByRole("button", { name: "Todos" })).toHaveAttribute("aria-pressed", "true");
     });
 
     it("explains when no projects have been shared with the user", () => {
@@ -238,8 +239,8 @@ describe("ProjectsOverview tabs", () => {
         activeTab.current = "shared";
         render(<ProjectsOverview />);
 
-        expect(screen.getByText("No projects shared with you")).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Create" })).not.toBeInTheDocument();
+        expect(screen.getByText("No hay proyectos compartidos contigo")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Crear" })).not.toBeInTheDocument();
     });
 
     it("filters Public and Private from the Access column header", async () => {
@@ -247,12 +248,12 @@ describe("ProjectsOverview tabs", () => {
         render(<ProjectsOverview />);
 
         await user.click(
-            screen.getByRole("button", { name: "Filter by access" }),
+            screen.getByRole("button", { name: "Filtrar por acceso" }),
         );
         expect(
             screen.getAllByRole("menuitem").map((item) => item.textContent),
-        ).toEqual(["All Access", "Public", "Private"]);
-        await user.click(screen.getByRole("menuitem", { name: "Public" }));
+        ).toEqual(["Todos los accesos", "Público", "Privado"]);
+        await user.click(screen.getByRole("menuitem", { name: "Público" }));
 
         expect(setActiveTab).toHaveBeenCalledWith("public");
     });
@@ -270,10 +271,43 @@ describe("ProjectsOverview tabs", () => {
         expect(lastScope()).toBe("nonpublic");
     });
 
+    it("shows a practice in Spanish and filters by its stored value", async () => {
+        const user = userEvent.setup();
+        vi.mocked(getProjectFilterOptions).mockResolvedValueOnce({
+            practices: ["Tax", "Derecho minero"],
+            owners: [],
+        });
+        projectRows.current = [
+            {
+                id: "project-1",
+                name: "Matter",
+                user_id: "user-1",
+                practice: "Tax",
+                access_role: "owner",
+                created_at: "2026-01-15T12:00:00Z",
+                updated_at: "2026-01-15T12:00:00Z",
+            },
+        ];
+        render(<ProjectsOverview />);
+
+        expect(screen.getByText("Tributario")).toBeInTheDocument();
+        expect(screen.getByText(/15 (de )?ene/)).toBeInTheDocument();
+
+        await user.click(
+            screen.getByRole("button", { name: "Filtrar por área de práctica" }),
+        );
+        await user.click(
+            await screen.findByRole("menuitem", { name: "Tributario" }),
+        );
+        expect(usePaginatedProjectsSpy).toHaveBeenLastCalledWith(
+            expect.objectContaining({ practiceFilter: "Tax" }),
+        );
+    });
+
     it("says there are no public projects, without offering to create one there", () => {
         activeTab.current = "public";
         render(<ProjectsOverview />);
-        expect(screen.getByText("No public projects")).toBeInTheDocument();
+        expect(screen.getByText("No hay proyectos públicos")).toBeInTheDocument();
     });
 
     it("falls back to All for a tab that no longer exists", () => {
@@ -287,9 +321,9 @@ describe("ProjectsOverview tabs", () => {
         render(<ProjectsOverview />);
 
         expect(
-            screen.getByRole("button", { name: "Create" }),
+            screen.getByRole("button", { name: "Crear" }),
         ).toBeInTheDocument();
-        expect(screen.queryByText(/No all projects/i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/No (hay proyectos todos|all projects)/i)).not.toBeInTheDocument();
     });
 
     it("labels each row's access Public, Private or Private (Shared)", () => {
@@ -325,22 +359,22 @@ describe("ProjectsOverview tabs", () => {
 
         render(<ProjectsOverview />);
 
-        expect(screen.getByText("Access")).toBeInTheDocument();
+        expect(screen.getByText("Acceso")).toBeInTheDocument();
         const accessOf = (name: string) =>
             within(
                 screen.getByText(name).closest(".group") as HTMLElement,
             );
         expect(
-            accessOf("Private matter").getByText("Private"),
+            accessOf("Private matter").getByText("Privado"),
         ).toBeInTheDocument();
         expect(
-            accessOf("Shared matter").getByText("Private (Shared)"),
+            accessOf("Shared matter").getByText("Privado (compartido)"),
         ).toBeInTheDocument();
-        expect(accessOf("Firm matter").getByText("Public")).toBeInTheDocument();
+        expect(accessOf("Firm matter").getByText("Público")).toBeInTheDocument();
         // How many people, and whose "everyone", are in the hover detail.
-        expect(screen.getByTitle("Shared with 3 users")).toBeVisible();
+        expect(screen.getByTitle("Compartido con 3 usuarios")).toBeVisible();
         expect(
-            screen.getByTitle("Shared with everyone in Elite Law LLP"),
+            screen.getByTitle("Compartido con todos en Elite Law LLP"),
         ).toBeVisible();
     });
 
@@ -363,7 +397,7 @@ describe("ProjectsOverview tabs", () => {
 
         render(<ProjectsOverview />);
 
-        expect(screen.getByText("Creator")).toBeInTheDocument();
+        expect(screen.getByText("Creador")).toBeInTheDocument();
         expect(screen.queryByText("Created by")).toBeNull();
         const row = within(
             screen.getByText("Colleague matter").closest(".group") as HTMLElement,
@@ -380,7 +414,7 @@ describe("ProjectsOverview tabs", () => {
         const user = userEvent.setup();
         render(<ProjectsOverview />);
 
-        await user.click(screen.getByRole("button", { name: "Create" }));
+        await user.click(screen.getByRole("button", { name: "Crear" }));
         await user.click(
             screen.getByRole("button", { name: "close after partial create" }),
         );
@@ -392,7 +426,7 @@ describe("ProjectsOverview tabs", () => {
         const user = userEvent.setup();
         render(<ProjectsOverview />);
 
-        await user.click(screen.getByRole("button", { name: "Create" }));
+        await user.click(screen.getByRole("button", { name: "Crear" }));
         await user.click(
             screen.getByRole("button", { name: "close untouched" }),
         );

@@ -75,7 +75,7 @@ async function bulkDelete() {
         screen.getByText("Actions"),
         new MouseEvent("pointerdown", { bubbles: true, cancelable: true }),
     );
-    fireEvent.click(screen.getByRole("menuitem", { name: /^Delete/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /^(Delete|Eliminar)/ }));
 }
 
 describe("ProjectsOverview bulk delete", () => {

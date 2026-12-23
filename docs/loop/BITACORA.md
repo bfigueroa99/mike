@@ -312,3 +312,23 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #27
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-C, que son unas 27.000 líneas y hay que partir. Las cinco fuentes chilenas salen «no responde» porque la red de esta sesión no permite sus hosts (el proxy da 403 a `www.bcn.cl` y `www.leychile.cl`): no dice nada de las fuentes. Los textos `action:` de `notifyError` en los hooks de memoria y del asistente no los nombra UI-ES-I: propongo sumarlos ahí.
+
+## Loop 17 · UI-ES-C1 · 2026-12-23 · fusionado (#28)
+- Qué: la lista de proyectos, la ventana que crea uno, sus detalles y su memoria quedan en español:
+  - `ProjectsOverview`, `NewProjectModal`, `ProjectDetailsModal`, `ProjectPracticeField` y `ProjectMemoryModal`;
+  - las áreas de práctica se guardan en inglés y se muestran con `practiceLabel()`; una que escribió la persona sale tal como la escribió;
+  - «Público», «Privado» y «Privado (compartido)» (`AccessScopeLabel`) salen en español en todas las tablas que lo usan;
+  - las columnas de área y de revisiones tabulares se ensancharon para que el español quepa.
+
+  UI-ES-C (unas 27.000 líneas) se partió en C1 a C6.
+- Por qué: UI-ES-C, la primera tarea abierta: la interfaz en español que pidió el dueño.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 424a88a8e8) (618 s), conteo backend 7088 → 7088, frontend 5211 → 5219. La línea base salió VERDE (764 s).
+  - Mutación dirigida: que el filtro mande el área traducida, o la fecha sin idioma, hace caer cada una la prueba nueva de `ProjectsOverview`. Los mutantes 4, 5 y 6 de la revisión no se volvieron a correr; del 4 hay prueba nueva, del 5 y el 6 no.
+  - E2E con la pila local: `project-management.spec.ts` (4 de 4) y la de accesibilidad de `/projects` pasan en español.
+  - Capturas a 1280 y 390 de la lista, los pasos de crear y las áreas, y a 1280 de los detalles y el filtro: solo se cortan los nombres largos de proyecto.
+- Rinde: producto — la entrada al trabajo por proyectos se lee en español.
+- Revisión: subagente (opus). Cinco hallazgos: ninguna prueba cubría que el filtro mande el valor guardado (arreglado), «Otro» por «Otra» en las áreas (arreglado), pestañas en singular junto a otras en plural (arreglado), textos sin prueba (arreglado en parte) y que buscar «Tributario» ya no encuentra un proyecto guardado como `Tax`, porque el servidor compara con el inglés: quedó en el criterio de UI-ES-J.
+- Skills: revision-adversaria (subagente revisor); de turno, click-path-audit: seguir los botones de la lista encontró un defecto anterior a este cambio, que está en «Siguiente».
+- PR: #28
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-C2. Propuesta: si se elige un proyecto y se elimina desde el menú de su fila, la selección queda con un proyecto que ya no existe y el botón «Actions» sigue a la vista (comprobado en el navegador). Un barrido con el árbol de sintaxis encontró textos en inglés en pantallas del asistente ya marcadas: entran como UI-ES-B5. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.

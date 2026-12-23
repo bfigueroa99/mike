@@ -75,7 +75,7 @@ test("rename a project via Edit details", async ({ page }) => {
     await renameInput.fill(newName);
 
     // REGRESSION: fails if ProjectDetailsModal's onSave (updateProject) is removed
-    await page.getByRole("button", { name: "Update", exact: true }).click();
+    await page.getByRole("button", { name: "Actualizar", exact: true }).click();
 
     /* handleRenameSubmit optimistically updates the projects list state.
        Scope to table rows in main so the sidebar's stale copy of the old

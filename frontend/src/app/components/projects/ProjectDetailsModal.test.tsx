@@ -57,7 +57,7 @@ describe("ProjectDetailsModal", () => {
             />,
         );
 
-        const organisation = await screen.findByLabelText("Organisation");
+        const organisation = await screen.findByLabelText("Organización");
         expect(organisation).toBeDisabled();
         expect(organisation).toHaveTextContent("Elite Law LLP");
     });
@@ -79,7 +79,7 @@ describe("ProjectDetailsModal", () => {
             />,
         );
 
-        const organisation = await screen.findByLabelText("Organisation");
+        const organisation = await screen.findByLabelText("Organización");
         expect(organisation).toHaveTextContent("Elite Law LLP");
         expect(organisation).not.toHaveTextContent("org-1");
     });
@@ -103,9 +103,9 @@ describe("ProjectDetailsModal", () => {
             />,
         );
 
-        await user.clear(screen.getByLabelText("Project name"));
-        await user.type(screen.getByLabelText("Project name"), "Renamed");
-        await user.click(screen.getByRole("button", { name: "Update" }));
+        await user.clear(screen.getByLabelText("Nombre del proyecto"));
+        await user.type(screen.getByLabelText("Nombre del proyecto"), "Renamed");
+        await user.click(screen.getByRole("button", { name: "Actualizar" }));
 
         expect(
             await screen.findByText("A project with that CM number exists."),
@@ -143,7 +143,7 @@ describe("ProjectDetailsModal", () => {
                 screen.getByRole("button", { name: "Private" }),
             ).toHaveAttribute("aria-pressed", "true");
             // Nothing changed yet, so nothing to save.
-            expect(screen.getByRole("button", { name: "Update" })).toBeDisabled();
+            expect(screen.getByRole("button", { name: "Actualizar" })).toBeDisabled();
 
             await user.click(toggle);
             expect(
@@ -151,7 +151,7 @@ describe("ProjectDetailsModal", () => {
                     "Everyone in Elite Law LLP can open and edit this project.",
                 ),
             ).toBeInTheDocument();
-            await user.click(screen.getByRole("button", { name: "Update" }));
+            await user.click(screen.getByRole("button", { name: "Actualizar" }));
 
             expect(onSave).toHaveBeenCalledWith({
                 name: "Matter",
@@ -178,7 +178,7 @@ describe("ProjectDetailsModal", () => {
                 screen.getByRole("button", { name: "Public" }),
             ).toHaveAttribute("aria-pressed", "true");
             await user.click(screen.getByRole("button", { name: "Private" }));
-            await user.click(screen.getByRole("button", { name: "Update" }));
+            await user.click(screen.getByRole("button", { name: "Actualizar" }));
 
             expect(onSave).toHaveBeenCalledWith(
                 expect.objectContaining({ visibility: "private" }),
@@ -198,10 +198,10 @@ describe("ProjectDetailsModal", () => {
                 />,
             );
 
-            const name = screen.getByLabelText("Project name");
+            const name = screen.getByLabelText("Nombre del proyecto");
             await user.clear(name);
             await user.type(name, "Renamed");
-            await user.click(screen.getByRole("button", { name: "Update" }));
+            await user.click(screen.getByRole("button", { name: "Actualizar" }));
 
             expect(onSave).toHaveBeenCalledTimes(1);
             expect(onSave.mock.calls[0][0]).not.toHaveProperty("visibility");

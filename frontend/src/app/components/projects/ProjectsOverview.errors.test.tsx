@@ -124,7 +124,7 @@ describe("ProjectsOverview failures", () => {
         renderOverview();
 
         await user.click(screen.getByRole("button", { name: "Open row actions" }));
-        await user.click(screen.getByRole("menuitem", { name: /^Delete/ }));
+        await user.click(screen.getByRole("menuitem", { name: /^(Delete|Eliminar)/ }));
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent(/Couldn't delete/);
@@ -147,11 +147,11 @@ describe("ProjectsOverview failures", () => {
         renderOverview();
 
         await user.click(screen.getByRole("button", { name: "Actions" }));
-        await user.click(screen.getByRole("menuitem", { name: /^Delete/ }));
+        await user.click(screen.getByRole("menuitem", { name: /^(Delete|Eliminar)/ }));
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent(
-            "1 of 2 projects couldn't be deleted (Matter B)",
+            "Proyectos que no se pudieron eliminar: 1 de 2 (Matter B).",
         );
         // The failed row is back; the deleted one is gone.
         expect(screen.getByText("Matter B")).toBeInTheDocument();
@@ -163,6 +163,27 @@ describe("ProjectsOverview failures", () => {
         // Retry re-runs only what failed.
         await waitFor(() =>
             expect(deleteProject).toHaveBeenCalledExactlyOnceWith("p2"),
+        );
+    });
+
+    it("names three of the projects a bulk delete kept and counts the rest", async () => {
+        const user = userEvent.setup();
+        const letters = ["A", "B", "C", "D", "E"];
+        rows.current = letters.map((letter) =>
+            project(letter, `Matter ${letter}`),
+        );
+        selection.current = letters;
+        vi.mocked(deleteProject).mockRejectedValue(new Error("boom"));
+
+        renderOverview();
+
+        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(
+            screen.getByRole("menuitem", { name: /^(Delete|Eliminar)/ }),
+        );
+
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+            "Proyectos que no se pudieron eliminar: 5 de 5 (Matter A, Matter B, Matter C y 2 más).",
         );
     });
 

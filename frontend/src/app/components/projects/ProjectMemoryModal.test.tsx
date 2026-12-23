@@ -107,7 +107,7 @@ describe("ProjectMemoryModal", () => {
       />,
     );
 
-    await screen.findByRole("textbox", { name: "Project memory" });
+    await screen.findByRole("textbox", { name: "Memoria del proyecto" });
     expect(getProjectMemory).toHaveBeenCalledWith(
       "project-1",
       expect.anything(),
@@ -120,7 +120,7 @@ describe("ProjectMemoryModal", () => {
     vi.mocked(getProjectMemory).mockReturnValue(new Promise(() => {}));
     renderModal();
 
-    const skeleton = screen.getByLabelText("Loading project memory");
+    const skeleton = screen.getByLabelText("Cargando la memoria del proyecto");
     expect(skeleton).toHaveClass("flex", "min-h-0", "flex-1", "flex-col");
     const block = skeleton.lastElementChild;
     expect(block).toHaveClass("min-h-0", "flex-1");
@@ -131,33 +131,33 @@ describe("ProjectMemoryModal", () => {
     renderModal();
 
     const editor = await screen.findByRole("textbox", {
-      name: "Project memory",
+      name: "Memoria del proyecto",
     });
     // A quiet, up-to-date file reports nothing: no timestamp, no source.
-    expect(screen.queryByText(/Last updated/)).toBeNull();
-    expect(screen.queryByText(/Automatic update/)).toBeNull();
+    expect(screen.queryByText(/Last updated|Última actualización/)).toBeNull();
+    expect(screen.queryByText(/Automatic update|Actualización automática/)).toBeNull();
     // The editor takes whatever height is left rather than the body scrolling.
     expect(editor.parentElement).toHaveClass("min-h-0", "flex-1");
     expect(editor).toHaveValue("# Matter facts");
     expect(editor).toHaveAttribute("readonly");
     expect(
       screen.getByText(
-        "Consists of shared project context curated from chats in this project.",
+        "Reúne el contexto compartido del proyecto, tomado de los chats de este proyecto.",
       ),
     ).toBeVisible();
-    expect(screen.queryByRole("button", { name: /Save/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: /Delete/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Save|Guardar/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Delete|Eliminar/ })).toBeNull();
     expect(
       screen.queryByRole("button", {
         name: "Download project memory.md",
       }),
     ).toBeNull();
-    expect(screen.getByRole("dialog", { name: "Project Memory" })).toHaveClass(
+    expect(screen.getByRole("dialog", { name: "Memoria del proyecto" })).toHaveClass(
       "max-w-2xl",
       "h-[min(600px,calc(100vh-2rem))]",
     );
     expect(
-      screen.getByRole("dialog", { name: "Project Memory" }),
+      screen.getByRole("dialog", { name: "Memoria del proyecto" }),
     ).not.toHaveClass("max-w-4xl");
   });
 
@@ -178,7 +178,7 @@ describe("ProjectMemoryModal", () => {
 
     unmount();
     renderModal();
-    await screen.findByRole("textbox", { name: "Project memory" });
+    await screen.findByRole("textbox", { name: "Memoria del proyecto" });
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
@@ -192,12 +192,12 @@ describe("ProjectMemoryModal", () => {
     renderModal({ canEdit: true });
 
     const editor = await screen.findByRole("textbox", {
-      name: "Project memory",
+      name: "Memoria del proyecto",
     });
     await user.clear(editor);
     await user.type(editor, "# Updated");
-    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Guardar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancelar" })).toBeNull();
     expect(updateProjectMemory).not.toHaveBeenCalled();
     expect(screen.getByText("Guardando…")).toBeVisible();
 
@@ -223,7 +223,7 @@ describe("ProjectMemoryModal", () => {
     renderModal({ canEdit: true });
 
     const editor = await screen.findByRole("textbox", {
-      name: "Project memory",
+      name: "Memoria del proyecto",
     });
     await screen.findByRole("button", { name: "Close" });
 
@@ -251,12 +251,12 @@ describe("ProjectMemoryModal", () => {
     const { onClose } = renderModal({ canEdit: true });
 
     const editor = await screen.findByRole("textbox", {
-      name: "Project memory",
+      name: "Memoria del proyecto",
     });
     fireEvent.change(editor, {
       target: { value: "# Matter facts and more" },
     });
-    await user.click(screen.getByRole("button", { name: "Done" }));
+    await user.click(screen.getByRole("button", { name: "Listo" }));
 
     await waitFor(
       () =>
@@ -275,8 +275,8 @@ describe("ProjectMemoryModal", () => {
     const user = userEvent.setup();
     const { onClose } = renderModal({ canEdit: true });
 
-    await screen.findByRole("textbox", { name: "Project memory" });
-    await user.click(screen.getByRole("button", { name: "Done" }));
+    await screen.findByRole("textbox", { name: "Memoria del proyecto" });
+    await user.click(screen.getByRole("button", { name: "Listo" }));
 
     expect(onClose).toHaveBeenCalled();
     expect(screen.queryByText("Discard unsaved memory edits?")).toBeNull();
@@ -288,14 +288,14 @@ describe("ProjectMemoryModal", () => {
     const { onClose } = renderModal({ canEdit: true });
 
     const editor = await screen.findByRole("textbox", {
-      name: "Project memory",
+      name: "Memoria del proyecto",
     });
     fireEvent.change(editor, {
       target: { value: "# Matter facts unsaved" },
     });
     expect(
       await screen.findByText(
-        "Project memory could not be saved. Your draft has been kept.",
+        "No se pudo guardar la memoria del proyecto. Tu borrador se conservó.",
         {},
         { timeout: 3000 },
       ),
@@ -303,10 +303,10 @@ describe("ProjectMemoryModal", () => {
 
     await user.click(screen.getByRole("button", { name: "Close" }));
     expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByText("Close without saving?")).toBeVisible();
+    expect(screen.getByText("¿Cerrar sin guardar?")).toBeVisible();
 
     await user.click(
-      screen.getByRole("button", { name: "Close without saving" }),
+      screen.getByRole("button", { name: "Cerrar sin guardar" }),
     );
     expect(onClose).toHaveBeenCalledOnce();
   });
@@ -339,7 +339,7 @@ describe("ProjectMemoryModal", () => {
     renderModal({ canEdit: true, canManage: true });
 
     const editor = await screen.findByRole("textbox", {
-      name: "Project memory",
+      name: "Memoria del proyecto",
     });
     await user.clear(editor);
     await user.type(editor, "# My draft");
@@ -388,13 +388,13 @@ describe("ProjectMemoryModal", () => {
     });
 
     await user.click(
-      await screen.findByRole("switch", { name: "Enable project memory" }),
+      await screen.findByRole("switch", { name: "Activar la memoria del proyecto" }),
     );
 
     await waitFor(() =>
       expect(setProjectMemoryEnabled).toHaveBeenCalledWith("project-1", true),
     );
-    expect(await screen.findByText("Project memory enabled")).toBeVisible();
+    expect(await screen.findByText("Memoria del proyecto activada")).toBeVisible();
     expect(onMemoryEnabledChange).toHaveBeenLastCalledWith(true);
   });
 
@@ -411,9 +411,9 @@ describe("ProjectMemoryModal", () => {
 
     renderModal({ canEdit: true });
 
-    expect(await screen.findByText("Project memory is off")).toBeVisible();
+    expect(await screen.findByText("La memoria del proyecto está desactivada")).toBeVisible();
     expect(
-      screen.getByRole("switch", { name: "Enable project memory" }),
+      screen.getByRole("switch", { name: "Activar la memoria del proyecto" }),
     ).toBeDisabled();
   });
 
@@ -434,21 +434,21 @@ describe("ProjectMemoryModal", () => {
     });
 
     const memorySwitch = await screen.findByRole("switch", {
-      name: "Enable project memory",
+      name: "Activar la memoria del proyecto",
     });
     expect(memorySwitch).toBeChecked();
 
     await user.click(memorySwitch);
 
     expect(setProjectMemoryEnabled).not.toHaveBeenCalled();
-    expect(screen.getByText("Turn off project memory?")).toBeVisible();
+    expect(screen.getByText("¿Desactivar la memoria del proyecto?")).toBeVisible();
     expect(
-      screen.getByText(/delete the existing project memory\.md file/),
+      screen.getByText(/Se eliminará el archivo memory\.md del proyecto/),
     ).toBeVisible();
-    expect(screen.getByText(/cancel pending memory updates/)).toBeVisible();
-    expect(screen.getByText(/stop future memory updates/)).toBeVisible();
+    expect(screen.getByText(/se cancelarán las actualizaciones pendientes/)).toBeVisible();
+    expect(screen.getByText(/la memoria no se actualizará hasta que la vuelvas a activar/)).toBeVisible();
 
-    await user.click(screen.getByRole("button", { name: "Disable" }));
+    await user.click(screen.getByRole("button", { name: "Desactivar" }));
 
     await waitFor(() =>
       expect(setProjectMemoryEnabled).toHaveBeenCalledWith("project-1", false),
@@ -457,12 +457,27 @@ describe("ProjectMemoryModal", () => {
     expect(onMemoryEnabledChange).toHaveBeenLastCalledWith(false);
   });
 
+  it("warns that turning memory off also discards an unsaved draft", async () => {
+    const user = userEvent.setup();
+    renderModal({ canEdit: true, canManage: true });
+
+    const editor = await screen.findByRole("textbox", {
+      name: "Memoria del proyecto",
+    });
+    fireEvent.change(editor, { target: { value: "# Unsaved" } });
+    await user.click(
+      screen.getByRole("switch", { name: "Activar la memoria del proyecto" }),
+    );
+
+    expect(screen.getByText(/tu borrador sin guardar/)).toBeVisible();
+  });
+
   it("clears project memory through the normal autosave path", async () => {
     const user = userEvent.setup();
     renderModal({ canEdit: true, canManage: true });
 
     const editor = await screen.findByRole("textbox", {
-      name: "Project memory",
+      name: "Memoria del proyecto",
     });
     expect(
       screen.queryByRole("button", { name: "Delete project memory" }),
@@ -502,7 +517,7 @@ describe("ProjectMemoryModal", () => {
       });
 
       expect(
-        screen.getByRole("textbox", { name: "Project memory" }),
+        screen.getByRole("textbox", { name: "Memoria del proyecto" }),
       ).toHaveValue("# Curated matter facts");
       expect(getProjectMemory).toHaveBeenCalledTimes(2);
     } finally {
