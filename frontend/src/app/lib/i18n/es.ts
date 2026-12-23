@@ -1402,4 +1402,17 @@ export const ES: Catalog = {
         other: "{count} citas rechazadas",
     },
     from: "de",
+
+    // Assistant, the rest
+    Bold: "Negrita",
+    "Not bold": "Sin negrita",
+    Italic: "Cursiva",
+    "Not italic": "Sin cursiva",
+    Underlined: "Subrayado",
+    "Not underlined": "Sin subrayado",
+    "No reasoning": "Sin razonamiento",
+    "{tokens} tokens": "{tokens} tokens",
+    "{tokens} budget allocated": "presupuesto de {tokens}",
+    "Main: {run}.": "Principal: {run}.",
+    "Subagents total: {tokens} tokens.": "Subagentes, en total: {tokens} tokens.",
 };

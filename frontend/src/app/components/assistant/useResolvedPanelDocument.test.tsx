@@ -65,6 +65,45 @@ describe("useResolvedPanelDocument", () => {
         );
     });
 
+    it("keeps the stand-in title in Spanish when neither side names the case", async () => {
+        // The backend's own stand-in is the English word.
+        let finish!: (document: typeof summary) => void;
+        getPanelDocumentMock.mockReturnValue(
+            new Promise((resolve) => {
+                finish = resolve;
+            }),
+        );
+        const { result } = renderHook(() =>
+            useResolvedPanelDocument({ ...summary, title: "Case" }),
+        );
+        expect(result.current.document.title).toBe("Caso");
+
+        await act(async () => finish({ ...summary, title: "Case" }));
+        expect(result.current.isLoading).toBe(false);
+        expect(result.current.document.title).toBe("Caso");
+    });
+
+    it("takes the loaded name over the backend's stand-in", async () => {
+        getPanelDocumentMock.mockResolvedValue({ ...summary, title: "Roe v. Doe" });
+        const { result } = renderHook(() =>
+            useResolvedPanelDocument({ ...summary, title: "Case" }),
+        );
+        await waitFor(() =>
+            expect(result.current.document.title).toBe("Roe v. Doe"),
+        );
+    });
+
+    it.each([
+        ["Request throttled. Expected available in 30 seconds.", "en unos 30 segundos."],
+        ["Request throttled. Expected available in 1 seconds.", "en 1 segundo"],
+        ["429 Too Many Requests", "en unos segundos."],
+    ])("says how long a rate limit lasts: %s", async (message, wait) => {
+        getPanelDocumentMock.mockRejectedValue(new Error(message));
+        const { result } = renderHook(() => useResolvedPanelDocument(summary));
+        await waitFor(() => expect(result.current.error).not.toBeNull());
+        expect(result.current.error).toContain(wait);
+    });
+
     it("updates the quote without refetching the same case when its summary changes", async () => {
         getPanelDocumentMock.mockResolvedValue({
             ...summary,

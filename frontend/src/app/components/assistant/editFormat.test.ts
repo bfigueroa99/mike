@@ -4,9 +4,9 @@ import { describeEditFont, editFontPreviewClass } from "./editFormat";
 describe("describeEditFont", () => {
     it("names only the properties the change sets, on or off", () => {
         expect(describeEditFont({ family: "Times New Roman", size: 14, bold: true, italic: false }))
-            .toBe("Times New Roman, 14 pt, Bold, Not italic");
-        expect(describeEditFont({ underline: true })).toBe("Underlined");
-        expect(describeEditFont({ underline: false, bold: false })).toBe("Not bold, Not underlined");
+            .toBe("Times New Roman, 14 pt, Negrita, Sin cursiva");
+        expect(describeEditFont({ underline: true })).toBe("Subrayado");
+        expect(describeEditFont({ underline: false, bold: false })).toBe("Sin negrita, Sin subrayado");
     });
 
     it("is empty without a change", () => {

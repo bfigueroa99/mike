@@ -752,7 +752,7 @@ function AssistantMessageImpl({
                     const citation = caseCitations.get(`us-case-${clusterId}`);
                     return {
                         caseName: citation?.case_name ?? null,
-                        citation: citation?.citation ?? `Cluster ${clusterId}`,
+                        citation: citation?.citation ?? t("Case {id}", { id: clusterId }),
                         url: citation?.url ?? null,
                     };
                 });
@@ -809,7 +809,7 @@ function AssistantMessageImpl({
                         citation:
                             search.citation ??
                             (search.cluster_id
-                                ? `Cluster ${search.cluster_id}`
+                                ? t("Case {id}", { id: search.cluster_id })
                                 : null),
                         url: null,
                         query: search.query,

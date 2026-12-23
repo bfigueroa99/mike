@@ -27,6 +27,12 @@ function mergePanelDocuments(
     };
 }
 
+/** The backend's stand-in title, in the interface language. */
+function withShownTitle(document: PanelDocument): PanelDocument {
+    if (!isStandInTitle(document.title)) return document;
+    return { ...document, title: t("Case") };
+}
+
 function friendlyDocumentError(reason: unknown): string {
     if (!(reason instanceof Error)) return t("Could not load this document.");
     let message = reason.message;
@@ -114,9 +120,11 @@ export function useResolvedPanelDocument(document: PanelDocument): {
         return { document, isLoading: false, error: null, retry };
     const currentRequest = request?.documentId === documentId ? request : null;
     return {
-        document: currentRequest?.loaded
-            ? mergePanelDocuments(document, currentRequest.loaded)
-            : document,
+        document: withShownTitle(
+            currentRequest?.loaded
+                ? mergePanelDocuments(document, currentRequest.loaded)
+                : document,
+        ),
         isLoading: currentRequest?.loading ?? true,
         error: currentRequest?.error ?? null,
         retry,
