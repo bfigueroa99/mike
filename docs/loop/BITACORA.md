@@ -366,3 +366,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #30
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-C4 (la biblioteca). `RowActions` arma el título de una falla con el texto visible del botón, así que un botón ya traducido daría «Couldn't eliminar carpeta»: se arregla en UI-ES-C5. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 20 · UI-ES-C4 · 2026-12-23 · fusionado (#31)
+- Qué: la biblioteca queda en español: documentos, plantillas y el catálogo de plantillas predefinidas. El buscador tiene un texto por colección en vez de una frase armada con el título; los nombres de las plantillas y de sus carpetas quedan como los publicó cada autor.
+- Por qué: UI-ES-C4, la primera tarea abierta: la interfaz en español que pidió el dueño.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 007de41970) (624 s), conteo backend 7088 → 7088, frontend 5239 → 5242. La línea base salió VERDE (518 s).
+  - Mutación dirigida: cruzar los títulos de Documentos y Plantillas hace caer 2 pruebas.
+  - Capturas a 1280 y 390 de las tres pantallas, y a 1280 de los dos menús: no se corta nada. Ninguna e2e cubre la biblioteca.
+- Rinde: producto — guardar y reutilizar documentos se lee en español.
+- Revisión: subagente (opus). Arreglado: «Importada» para varias plantillas, el botón «Predefinidas» suelto y las pruebas que faltaban del encabezado, el menú y el aviso de error. «Toolbar actions» (`TableToolbar`) sigue en inglés y entra en UI-ES-C5. Sin prueba quedó que «Atrás» pase por el traductor.
+- Skills: revision-adversaria (subagente revisor); de turno, react-patterns: confirmó que los textos se derivan al pintar o son constantes, sin estado que quede viejo; nada que cambiar. Saltadas: migration-safety (no hay migración) y validate-data (no hay datos ni citas).
+- PR: #31
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-C5, que además suma `TableToolbar`. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
