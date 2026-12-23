@@ -53,6 +53,14 @@ function renderTable(
 }
 
 describe("TRTable", () => {
+    it.each([
+        ["folder", "Seleccionar todas las carpetas y documentos"],
+        ["document", "Seleccionar todos los documentos"],
+    ] as const)("names what the header checkbox selects when grouped by %s", (grouping, name) => {
+        renderTable(grouping);
+        expect(screen.getByRole("checkbox", { name })).toBeInTheDocument();
+    });
+
     // The grid here is div-based (no table/columnheader/rowheader roles), so
     // this asserts on rendered content rather than ARIA table semantics.
     it("renders one table row for a grouped folder", () => {

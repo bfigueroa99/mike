@@ -132,7 +132,7 @@ describe("TabularReviewView columns", () => {
         expect(
             screen.getByText("Only an editor can add columns."),
         ).toBeInTheDocument();
-        expect(screen.queryByPlaceholderText("Column name")).not.toBeInTheDocument();
+        expect(screen.queryByPlaceholderText("Nombre de la columna")).not.toBeInTheDocument();
     });
 
     it("opens the modal for an editor", async () => {

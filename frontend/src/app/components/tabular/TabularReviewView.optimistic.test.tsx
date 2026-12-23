@@ -540,6 +540,31 @@ describe("TRView optimistic reverts", () => {
         );
         expect(uploadReviewDocument).toHaveBeenCalledTimes(1);
     });
+    it("names only the dropped files that were not uploaded", async () => {
+        vi.mocked(uploadReviewDocument)
+            .mockResolvedValueOnce({
+                id: "doc-new",
+                filename: "One.pdf",
+            } as unknown as Awaited<ReturnType<typeof uploadReviewDocument>>)
+            .mockRejectedValue(new Error("boom"));
+        await renderView();
+        const dropZone =
+            screen.getByTestId("col-0").parentElement!.parentElement!;
+        fireEvent.drop(dropZone, {
+            dataTransfer: {
+                types: ["Files"],
+                files: ["One.pdf", "Two.pdf", "Three.pdf"].map(
+                    (name) => new File(["x"], name),
+                ),
+            },
+        });
+        expect(
+            await screen.findByText(
+                "No se pudieron subir 2 archivos: Two.pdf, Three.pdf.",
+            ),
+        ).toBeInTheDocument();
+    });
+
     it("refreshes a saved workflow without resaving columns or clearing results again", async () => {
         const user = userEvent.setup();
         vi.mocked(getTabularReview).mockResolvedValue(detail({ rows: [makeRow("r1")] }));

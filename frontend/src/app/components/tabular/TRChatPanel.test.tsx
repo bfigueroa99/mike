@@ -148,7 +148,7 @@ describe("TRChatPanel header", () => {
         await user.click(await screen.findByRole("button", { name: "Current draft" }));
         await user.click(screen.getByRole("menuitem", { name: /Earlier advice/ }));
         await act(async () => rejectInitial(new Error("Old request failed")));
-        expect(screen.queryByText("Chat unavailable")).not.toBeInTheDocument();
+        expect(screen.queryByText("Chat no disponible")).not.toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Acciones" }));
         // An obsolete finally handler must not clear the latest loading state.
         expect(screen.getByRole("menuitem", { name: "Eliminar" })).toHaveAttribute("aria-disabled", "true");
@@ -174,7 +174,7 @@ describe("TRChatPanel header", () => {
             else rejectHistory(new Error("Retired request failed"));
         });
         expect(screen.queryByText("Retired history")).not.toBeInTheDocument();
-        expect(screen.queryByText("Chat unavailable")).not.toBeInTheDocument();
+        expect(screen.queryByText("Chat no disponible")).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Chat nuevo" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Acciones" })).not.toBeInTheDocument();
     });

@@ -320,6 +320,6 @@ describe("the workspace a review opens", () => {
             useItemWorkspace.mock.calls.every(([itemId]) => itemId == null),
         ).toBe(true);
         // No Access of its own in the header either.
-        expect(screen.queryByRole("button", { name: "Access" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Acceso" })).toBeNull();
     });
 });

@@ -76,9 +76,49 @@ describe("TRSidePanel", () => {
         expect(
             screen.getByRole("heading", { name: document.filename }),
         ).toBeInTheDocument();
-        expect(screen.queryByText("Column")).not.toBeInTheDocument();
-        expect(screen.queryByText("Results")).not.toBeInTheDocument();
-        expect(screen.queryByTitle("Regenerate")).not.toBeInTheDocument();
+        expect(screen.queryByText("Columna")).not.toBeInTheDocument();
+        expect(screen.queryByText("Resultados")).not.toBeInTheDocument();
+        expect(screen.queryByTitle("Volver a generar")).not.toBeInTheDocument();
+    });
+
+    it("names the sheet and cell a spreadsheet citation points to", () => {
+        const row = {
+            id: "row-1",
+            label: "Prices.xlsx",
+            row_type: "document",
+            document_id: "doc-1",
+            source_document_ids: ["doc-1"],
+        } as TabularReviewRow;
+        const column = { index: 0, name: "Price", prompt: "" } as ColumnConfig;
+        render(
+            <TRSidePanel
+                cell={
+                    {
+                        id: "cell-1",
+                        row_id: "row-1",
+                        column_index: 0,
+                        status: "done",
+                        content: {
+                            summary:
+                                "42 [[document:doc-1||sheet:Summary||cell:B7||quote:42]]",
+                            flag: "yellow",
+                            reasoning: "",
+                        },
+                    } as TabularCell
+                }
+                row={row}
+                rows={[row]}
+                documents={
+                    [{ id: "doc-1", filename: "Prices.xlsx", file_type: "xlsx" }] as Document[]
+                }
+                column={column}
+                columns={[column]}
+                onClose={vi.fn()}
+                onNavigate={vi.fn()}
+            />,
+        );
+        expect(screen.getByTitle('Summary, celda B7: "42"')).toBeInTheDocument();
+        expect(screen.getByText("Amarilla")).toBeInTheDocument();
     });
 
     it("opens the source document encoded in a grouped-row citation", () => {
