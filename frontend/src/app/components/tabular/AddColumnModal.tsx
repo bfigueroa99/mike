@@ -18,6 +18,7 @@ import {
     LIQUID_GLASS_FLOAT_CLASS,
     LIQUID_GLASS_SUBTLE_CLASS,
 } from "@mike/ui";
+import { t } from "@/app/lib/i18n";
 
 interface ColumnDraft {
     name: string;
@@ -210,16 +211,16 @@ export function AddColumnModal({
         <Modal
             open={open}
             onClose={handleClose}
-            breadcrumbs={["Tabular Review", "New column"]}
+            breadcrumbs={[t("Tabular Review"), t("New column")]}
             primaryAction={{
-                label: "Add columns",
+                label: t("Add columns"),
                 type: "submit",
                 form: formId,
                 disabled: columns.some(
                     (col) => !col.name.trim() || !col.prompt.trim(),
                 ),
             }}
-            cancelAction={{ label: "Cancel", onClick: handleClose }}
+            cancelAction={{ label: t("Cancel"), onClick: handleClose }}
         >
             <form
                 id={formId}
@@ -257,7 +258,7 @@ export function AddColumnModal({
                                                         className={`h-4 w-4 shrink-0 text-gray-600 transition-transform ${isCollapsed ? "-rotate-90" : ""}`}
                                                     />
                                                     <h3 className="font-serif text-2xl text-gray-950">
-                                                        Column {index + 1}
+                                                        {t("Column {number}", { number: index + 1 })}
                                                     </h3>
                                                 </button>
                                                 {columns.length > 1 && (
@@ -267,7 +268,7 @@ export function AddColumnModal({
                                                             removeColumn(index)
                                                         }
                                                         className="rounded-lg p-1.5 text-gray-300 transition-colors hover:bg-gray-100 hover:text-gray-500"
-                                                        aria-label="Remove column"
+                                                        aria-label={t("Remove column")}
                                                     >
                                                         <X className="h-4 w-4" />
                                                     </button>
@@ -276,7 +277,7 @@ export function AddColumnModal({
                                             {!isCollapsed && (
                                                 <>
                                             <FieldLabel htmlFor={nameInputId}>
-                                                Column title
+                                                {t("Column title")}
                                             </FieldLabel>
                                 {/* Name row */}
                                 <div className="flex items-start gap-2">
@@ -312,7 +313,7 @@ export function AddColumnModal({
                                                         : {}),
                                                 });
                                             }}
-                                            placeholder="Column name"
+                                            placeholder={t("Column name")}
                                             className="flex-1"
                                             autoFocus={index === 0}
                                         />
@@ -325,7 +326,7 @@ export function AddColumnModal({
                                                         : index,
                                                 )
                                             }
-                                            title="Column presets"
+                                            title={t("Column presets")}
                                             className="mt-1.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
                                         >
                                             <ChevronDown
@@ -342,7 +343,7 @@ export function AddColumnModal({
                                                     }}
                                                     className="theme-dropdown-item w-full border-b border-gray-100 px-3 py-2 text-left text-sm text-gray-400 transition-colors"
                                                 >
-                                                    No Preset
+                                                    {t("No Preset")}
                                                 </button>
                                                 {presets.map(
                                                     (preset) => (
@@ -381,7 +382,7 @@ export function AddColumnModal({
                                 {/* Format */}
                                 <div className="mt-4">
                                     <FieldLabel htmlFor={formatInputId}>
-                                        Format
+                                        {t("Format")}
                                     </FieldLabel>
                                     <ModalSelect
                                         id={formatInputId}
@@ -406,7 +407,7 @@ export function AddColumnModal({
                                 {column.format === "tag" && (
                                     <div className="mt-3">
                                         <FieldLabel htmlFor={tagInputId}>
-                                            Tags
+                                            {t("Tags")}
                                         </FieldLabel>
                                         <div
                                             className={`mt-1 flex flex-wrap gap-1.5 rounded-xl px-2 py-1.5 ${LIQUID_GLASS_SUBTLE_CLASS}`}
@@ -452,12 +453,12 @@ export function AddColumnModal({
                                                     handleTagKeyDown(e, index)
                                                 }
                                                 onBlur={() => commitTag(index)}
-                                                placeholder="Add tag…"
+                                                placeholder={t("Add tag…")}
                                                 className="min-w-[80px] flex-1 bg-transparent font-sans text-sm text-gray-700 shadow-none placeholder:text-gray-400"
                                             />
                                         </div>
                                         <p className="mt-1 text-xs text-gray-400">
-                                            Press Enter or comma to add a tag.
+                                            {t("Press Enter or comma to add a tag.")}
                                         </p>
                                     </div>
                                 )}
@@ -465,7 +466,7 @@ export function AddColumnModal({
                                 {/* Prompt */}
                                 <div className="mt-4 flex items-center justify-between">
                                     <FieldLabel htmlFor={promptInputId}>
-                                        Prompt
+                                        {t("Prompt")}
                                     </FieldLabel>
                                     <button
                                         type="button"
@@ -483,7 +484,7 @@ export function AddColumnModal({
                                         ) : (
                                             <Plus className="h-4 w-4" />
                                         )}
-                                        Auto-Generate Prompt
+                                        {t("Auto-Generate Prompt")}
                                     </button>
                                 </div>
                                 <ModalTextarea
@@ -495,7 +496,7 @@ export function AddColumnModal({
                                             prompt: e.target.value,
                                         })
                                     }
-                                    placeholder="Write the analysis prompt — describe what Mike should extract from each document for this column…"
+                                    placeholder={t("Write the analysis prompt — describe what Mike should extract from each document for this column…")}
                                     className="mt-2 min-h-36"
                                 />
                                                 </>
@@ -512,7 +513,7 @@ export function AddColumnModal({
                             className="inline-flex items-center gap-1.5 text-sm text-gray-500 transition-colors hover:text-gray-900"
                         >
                             <Plus className="h-4 w-4" />
-                            Add another column
+                            {t("Add another column")}
                         </button>
                 </div>
             </form>

@@ -10,6 +10,8 @@ import { getPillClass } from "./pillUtils";
 import { SkeletonLine } from "../shared/TablePrimitive";
 import { TRExpandedCellSurface } from "./TRExpandedCellSurface";
 import { CitationPillUI } from "@mike/ui";
+import { t } from "@/app/lib/i18n";
+import { cellFlagLabel } from "./cellFlag";
 
 interface Props {
     cell: TCell;
@@ -114,8 +116,8 @@ function CellMarkdown({
                     </a>
                 ),
                 code: ({ node, children, ...props }) => {
-                    const t = String(children);
-                    const citMatch = t.match(/^§c(\d+)§$/);
+                    const text = String(children);
+                    const citMatch = text.match(/^§c(\d+)§$/);
                     if (citMatch) {
                         const idx = parseInt(citMatch[1]);
                         const citation = citations[idx];
@@ -144,7 +146,7 @@ function CellMarkdown({
                             );
                         }
                     }
-                    const pillMatch = t.match(/^§p(\d+)§$/);
+                    const pillMatch = text.match(/^§p(\d+)§$/);
                     if (pillMatch) {
                         const content = pills[parseInt(pillMatch[1])];
                         if (content !== undefined) {
@@ -177,7 +179,7 @@ function formatCitationLocation(citation: ParsedCitation): string {
     if (citation.sheet && citation.cell) {
         return `${citation.sheet}!${citation.cell}`;
     }
-    return `Page ${citation.page ?? 1}`;
+    return t("Page {page}", { page: citation.page ?? 1 });
 }
 
 export function TabularCell({
@@ -267,7 +269,7 @@ export function TabularCell({
                 {cell.content.flag && (
                     <span
                         className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ${FLAG_STYLES[cell.content.flag]}`}
-                        title={cell.content.flag}
+                        title={cellFlagLabel(cell.content.flag)}
                     />
                 )}
                 <div className="line-clamp-1 w-full min-w-0">
@@ -290,7 +292,7 @@ export function TabularCell({
                         {cell.content.flag && (
                             <span
                                 className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ${FLAG_STYLES[cell.content.flag]}`}
-                                title={cell.content.flag}
+                                title={cellFlagLabel(cell.content.flag)}
                             />
                         )}
                         <CellMarkdown
@@ -308,7 +310,7 @@ export function TabularCell({
                             className="flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700 transition-colors"
                         >
                             <Expand className="h-3 w-3" />
-                            See details
+                            {t("See details")}
                         </button>
                     </div>
                 </TRExpandedCellSurface>

@@ -117,6 +117,7 @@ import { SUPPORTED_DOCUMENT_ACCEPT } from "@/app/lib/documentUploadValidation";
 import { useConfiguredModels } from "@/app/hooks/useConfiguredModels";
 import { useItemWorkspace } from "@/app/hooks/useItemWorkspace";
 import { notifyTabularReviewsChanged } from "@/app/lib/tabularReviewChanges";
+import { t } from "@/app/lib/i18n";
 
 interface Props {
     reviewId: string;
@@ -361,8 +362,9 @@ export function TRView({ reviewId, projectId }: Props) {
                         retryRef.current?.resume().catch((err) =>
                             notifyError(err, {
                                 action: "reconnect to the running review",
-                                fallback:
+                                fallback: t(
                                     "Mike lost contact with the run in progress. Results already saved are still here.",
+                                ),
                                 dedupeKey: `tr-resume:${reviewId}`,
                                 // Returned, so a failed retry is reported
                                 // again by notifyError's Retry wrapper.
@@ -631,8 +633,9 @@ export function TRView({ reviewId, projectId }: Props) {
         } catch (err) {
             notifyError(err, {
                 action: "add the uploaded files to this review",
-                fallback:
+                fallback: t(
                     "The files uploaded, but the review could not be refreshed. Reload to see them.",
+                ),
                 // Re-read, never re-PATCH: each upload already attached
                 // itself, and handleAddDocuments from this closure would
                 // resend the document set and column config as they were
@@ -649,8 +652,13 @@ export function TRView({ reviewId, projectId }: Props) {
             notifyError(
                 new UserVisibleError(
                     failedNames.length === 1
-                        ? `“${failedNames[0]}” could not be uploaded.`
-                        : `${failedNames.length} files could not be uploaded: ${failedNames.join(", ")}.`,
+                        ? t("“{name}” could not be uploaded.", {
+                              name: failedNames[0],
+                          })
+                        : t("{count} files could not be uploaded: {names}.", {
+                              count: failedNames.length,
+                              names: failedNames.join(", "),
+                          }),
                     { kind: "unknown", retryable: true, cause: dropUploadError },
                 ),
                 {
@@ -710,8 +718,9 @@ export function TRView({ reviewId, projectId }: Props) {
                 resumeGenerationStream().catch((err) =>
                     notifyError(err, {
                         action: "follow this cell's regeneration",
-                        fallback:
+                        fallback: t(
                             "The cell is still being generated, but Mike lost contact with the run. Reload to see the result.",
+                        ),
                         dedupeKey: `tr-resume:${reviewId}`,
                     }),
                 );
@@ -847,7 +856,9 @@ export function TRView({ reviewId, projectId }: Props) {
                             typeof data.message === "string" &&
                             data.message.trim()
                                 ? data.message.trim()
-                                : "The review could not be completed. Please try again.",
+                                : t(
+                                      "The review could not be completed. Please try again.",
+                                  ),
                         );
                     }
                 }
@@ -856,8 +867,9 @@ export function TRView({ reviewId, projectId }: Props) {
                 // leaves that cell showing stale text while the run goes on.
                 notifyError(err, {
                     action: "show a generated cell",
-                    fallback:
+                    fallback: t(
                         "A result arrived that Mike couldn't display. Reload to see it.",
+                    ),
                     dedupeKey: `tr-cell-update:${reviewId}`,
                 });
             }
@@ -1104,8 +1116,9 @@ export function TRView({ reviewId, projectId }: Props) {
                     } catch (err) {
                         notifyError(err, {
                             action: "refresh the review",
-                            fallback:
+                            fallback: t(
                                 "The table may be out of date. Reload to see the latest results.",
+                            ),
                             dedupeKey: `tr-refresh:${reviewId}`,
                             onRetry: () => {
                                 void retryRef.current?.reloadReview();
@@ -1269,7 +1282,7 @@ export function TRView({ reviewId, projectId }: Props) {
             setCells((prev) => prev.filter(removal.keepsCell));
             notifyError(err, {
                 action: "add the column",
-                fallback: "This column could not be saved. Try again.",
+                fallback: t("This column could not be saved. Try again."),
             });
         } finally {
             setSavingColumn(false);
@@ -1305,7 +1318,7 @@ export function TRView({ reviewId, projectId }: Props) {
             }
             notifyError(err, {
                 action: "save the column",
-                fallback: "This column could not be saved. Try again.",
+                fallback: t("This column could not be saved. Try again."),
                 onRetry: () => retryRef.current?.updateColumn(nextColumn),
             });
         }
@@ -1426,8 +1439,9 @@ export function TRView({ reviewId, projectId }: Props) {
                     rowIdsToDelete.length === 1
                         ? "remove the document"
                         : "remove those documents",
-                fallback:
+                fallback: t(
                     "The documents were not removed and are still selected.",
+                ),
             });
         }
     }
@@ -1567,9 +1581,10 @@ export function TRView({ reviewId, projectId }: Props) {
         // gets an explanation instead of an unexplained failed save.
         if (projectChanged && !canMoveReview()) {
             setOwnerOnlyAction({
-                title: "Review creator only",
-                message:
+                title: t("Review creator only"),
+                message: t(
                     "Only the person who created this review can move it to another project.",
+                ),
             });
             return;
         }
@@ -1653,8 +1668,9 @@ export function TRView({ reviewId, projectId }: Props) {
                     // than leaving stale answers under new questions.
                     notifyError(err, {
                         action: "clear the previous results",
-                        fallback:
+                        fallback: t(
                             "The workflow's columns were applied, but the old results could not be cleared. Clear them from the Actions menu.",
+                        ),
                     });
                 }
             }
@@ -1670,7 +1686,9 @@ export function TRView({ reviewId, projectId }: Props) {
                 } catch (err) {
                     notifyError(err, {
                         action: "refresh the applied workflow",
-                        fallback: "The workflow was applied, but the latest results could not be loaded.",
+                        fallback: t(
+                            "The workflow was applied, but the latest results could not be loaded.",
+                        ),
                         onRetry: refreshAppliedWorkflow,
                     });
                 }
@@ -1736,7 +1754,7 @@ export function TRView({ reviewId, projectId }: Props) {
                         ...(projectId
                             ? [
                                   {
-                                      label: "Projects",
+                                      label: t("Projects"),
                                       onClick: () => router.push("/projects"),
                                   },
                                   loading
@@ -1747,7 +1765,7 @@ export function TRView({ reviewId, projectId }: Props) {
                                                 router.push(
                                                     `/projects/${projectId}`,
                                                 ),
-                                            title: "Back to project",
+                                            title: t("Back to project"),
                                         }
                                       : {
                                             label: project?.name ?? "",
@@ -1755,26 +1773,26 @@ export function TRView({ reviewId, projectId }: Props) {
                                                 router.push(
                                                     `/projects/${projectId}`,
                                                 ),
-                                            title: "Back to project",
+                                            title: t("Back to project"),
                                         },
                               ]
                             : [
                                   {
-                                      label: "Tabular Reviews",
+                                      label: t("Tabular Reviews"),
                                       onClick: () =>
                                           router.push("/tabular-reviews"),
-                                      title: "Back to Tabular Reviews",
+                                      title: t("Back to Tabular Reviews"),
                                   },
                               ]),
                         ...(projectId
                             ? [
                                   {
-                                      label: "Tabular Reviews",
+                                      label: t("Tabular Reviews"),
                                       onClick: () =>
                                           router.push(
                                               `/projects/${projectId}/tabular-reviews`,
                                           ),
-                                      title: "Back to Tabular Reviews",
+                                      title: t("Back to Tabular Reviews"),
                                   },
                               ]
                             : []),
@@ -1784,7 +1802,7 @@ export function TRView({ reviewId, projectId }: Props) {
                                   skeletonClassName: "w-40",
                               }
                             : {
-                                  label: review?.title || "Untitled Review",
+                                  label: review?.title || t("Untitled Review"),
                               },
                     ]}
                     actionGroups={[
@@ -1793,7 +1811,7 @@ export function TRView({ reviewId, projectId }: Props) {
                                 type: "search",
                                 value: search,
                                 onChange: setSearch,
-                                placeholder: "Search rows…",
+                                placeholder: t("Search rows…"),
                             },
                             // Who has the review, a click away as on a
                             // playbook. A review in a project has the
@@ -1801,7 +1819,7 @@ export function TRView({ reviewId, projectId }: Props) {
                             !projectId && {
                                 onClick: () => setAccessModalOpen(true),
                                 disabled: loading,
-                                title: "Access",
+                                title: t("Access"),
                                 iconOnly: true,
                                 icon: (
                                     <Users
@@ -1816,25 +1834,25 @@ export function TRView({ reviewId, projectId }: Props) {
                                     <HeaderActionsMenu
                                         items={[
                                             {
-                                                label: "Edit details",
+                                                label: t("Edit details"),
                                                 icon: Pencil,
                                                 onSelect: requestReviewDetails,
                                                 disabled: !roleKnown,
                                             },
                                             {
-                                                label: "Apply workflow",
+                                                label: t("Apply workflow"),
                                                 icon: WandSparkles,
                                                 onSelect: requestWorkflow,
                                                 disabled: !roleKnown,
                                             },
                                             {
-                                                label: "Export",
+                                                label: t("Export"),
                                                 icon: Download,
                                                 onSelect: () =>
                                                     exportTabularReviewToExcel({
                                                         reviewTitle:
                                                             review?.title ||
-                                                            "Tabular Review",
+                                                            t("Tabular Review"),
                                                         columns,
                                                         rows,
                                                         cells: cellStore.values(),
@@ -1844,7 +1862,7 @@ export function TRView({ reviewId, projectId }: Props) {
                                                     rows.length === 0,
                                             },
                                             {
-                                                label: "Clear results",
+                                                label: t("Clear results"),
                                                 icon: X,
                                                 onSelect: handleClearAllResults,
                                                 disabled:
@@ -1853,7 +1871,7 @@ export function TRView({ reviewId, projectId }: Props) {
                                                     cellMutationsBlocked,
                                             },
                                             {
-                                                label: "Delete",
+                                                label: t("Delete"),
                                                 icon: Trash2,
                                                 onSelect: requestReviewDelete,
                                                 variant: "danger",
@@ -1877,8 +1895,8 @@ export function TRView({ reviewId, projectId }: Props) {
                                         columns.length === 0 ||
                                         rows.length === 0,
                                     title: chatOpen
-                                        ? "Close chat"
-                                        : "Open chat",
+                                        ? t("Close chat")
+                                        : t("Open chat"),
                                     icon: chatOpen ? (
                                         <MessageSquareX className="h-4 w-4" />
                                     ) : (
@@ -1886,7 +1904,7 @@ export function TRView({ reviewId, projectId }: Props) {
                                     ),
                                     label: (
                                         <span className="hidden sm:inline">
-                                            Chat
+                                            {t("Chat")}
                                         </span>
                                     ),
                                 },
@@ -1909,7 +1927,7 @@ export function TRView({ reviewId, projectId }: Props) {
                                 <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-2">
                                     <fieldset
                                         disabled={loading}
-                                        aria-label="Review generation"
+                                        aria-label={t("Review generation")}
                                         className="flex h-7 min-w-0 max-w-full items-center gap-1.5"
                                     >
                                         <ModelToggle
@@ -1941,10 +1959,10 @@ export function TRView({ reviewId, projectId }: Props) {
                                             }
                                             title={
                                                 stoppingGeneration
-                                                    ? "Stopping generation"
+                                                    ? t("Stopping generation")
                                                     : generating
-                                                      ? "Stop generation"
-                                                      : "Run review"
+                                                      ? t("Stop generation")
+                                                      : t("Run review")
                                             }
                                             className="shrink-0 whitespace-nowrap"
                                         >
@@ -1955,7 +1973,11 @@ export function TRView({ reviewId, projectId }: Props) {
                                             ) : (
                                                 <Play aria-hidden="true" className="h-3.5 w-3.5" />
                                             )}
-                                            {stoppingGeneration ? "Stopping…" : generating ? "Stop" : "Run"}
+                                            {stoppingGeneration
+                                                ? t("Stopping…")
+                                                : generating
+                                                  ? t("Stop")
+                                                  : t("Run")}
                                         </TabPillButtonUI>
                                     </fieldset>
                                     <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
@@ -2009,7 +2031,7 @@ export function TRView({ reviewId, projectId }: Props) {
                                                 className="pl-2"
                                             >
                                                 <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-                                                Add Columns
+                                                {t("Add columns")}
                                             </TabPillButtonUI>
                                         )}
                                         {!loading && selectedRowIds.length > 0 && (
@@ -2207,14 +2229,14 @@ export function TRView({ reviewId, projectId }: Props) {
                         onClose={() => setAddDocsOpen(false)}
                         onSelect={(docs: Document[]) => handleAddDocuments(docs)}
                         breadcrumb={[
-                            "Projects",
+                            t("Projects"),
                             project.name +
                                 (project.cm_number
                                     ? ` (#${project.cm_number})`
                                     : ""),
-                            "Tabular Reviews",
-                            ...(review ? [review.title || "Untitled Review"] : []),
-                            "Add Documents",
+                            t("Tabular Reviews"),
+                            ...(review ? [review.title || t("Untitled Review")] : []),
+                            t("Add Documents"),
                         ]}
                         uploadStateId={`tabular-review:${review?.id ?? "new"}:project`}
                         projectId={project.id}
@@ -2229,9 +2251,9 @@ export function TRView({ reviewId, projectId }: Props) {
                         onClose={() => setAddDocsOpen(false)}
                         onSelect={(docs: Document[]) => handleAddDocuments(docs)}
                         breadcrumb={[
-                            "Tabular Reviews",
-                            ...(review ? [review.title || "Untitled Review"] : []),
-                            "Add Documents",
+                            t("Tabular Reviews"),
+                            ...(review ? [review.title || t("Untitled Review")] : []),
+                            t("Add Documents"),
                         ]}
                         uploadStateId={`tabular-review:${review?.id ?? "new"}:library`}
                         tabs={["files", "projects"]}
@@ -2259,9 +2281,9 @@ export function TRView({ reviewId, projectId }: Props) {
                 // cannot offer the caller a Remove that locks them out.
                 currentUserId={user?.id ?? null}
                 breadcrumb={[
-                    "Tabular Reviews",
-                    review?.title || "Untitled Review",
-                    "Access",
+                    t("Tabular Reviews"),
+                    review?.title || t("Untitled Review"),
+                    t("Access"),
                 ]}
                 access={{
                     grants: grants ?? [],
@@ -2272,7 +2294,7 @@ export function TRView({ reviewId, projectId }: Props) {
                         accessOrgId === undefined
                             ? (review?.org_id ?? null)
                             : accessOrgId,
-                    ownerLabel: "Review owners",
+                    ownerLabel: t("Review owners"),
                     resourceNoun: "review",
                     inheritedFromProjectId: review?.project_id ?? null,
                     canManage: can(reviewRole, "access.manage"),
@@ -2301,25 +2323,27 @@ export function TRView({ reviewId, projectId }: Props) {
                 breadcrumbs={[
                     ...(project
                         ? [
-                              "Projects",
+                              t("Projects"),
                               project.name +
                                   (project.cm_number
                                       ? ` (#${project.cm_number})`
                                       : ""),
                           ]
                         : []),
-                    "Tabular Reviews",
-                    review?.title || "Untitled Review",
-                    "Add workflow",
+                    t("Tabular Reviews"),
+                    review?.title || t("Untitled Review"),
+                    t("Add workflow"),
                 ]}
                 applying={applyingWorkflow}
             />
 
             <ConfirmPopup
                 open={deleteReviewConfirmOpen}
-                title="Delete tabular review?"
-                message="This will permanently delete the tabular review and its generated cells."
-                confirmLabel="Delete"
+                title={t("Delete tabular review?")}
+                message={t(
+                    "This will permanently delete the tabular review and its generated cells.",
+                )}
+                confirmLabel={t("Delete")}
                 confirmVariant="danger"
                 confirmStatus={
                     deleteReviewStatus === "deleting"
@@ -2328,7 +2352,7 @@ export function TRView({ reviewId, projectId }: Props) {
                           ? "complete"
                           : "idle"
                 }
-                cancelLabel="Cancel"
+                cancelLabel={t("Cancel")}
                 onCancel={() => {
                     if (deleteReviewStatus === "deleting") return;
                     setDeleteReviewConfirmOpen(false);
@@ -2345,19 +2369,30 @@ export function TRView({ reviewId, projectId }: Props) {
             <WarningPopup
                 open={generationError !== null}
                 onClose={() => setGenerationError(null)}
-                title="Review stopped"
+                title={t("Review stopped")}
                 message={generationError}
             />
             <ApiKeyMissingPopup
                 open={apiKeyWarning !== null}
                 title={
                     apiKeyWarning?.kind === "rejected"
-                        ? "API key rejected"
+                        ? t("API key rejected")
                         : undefined
                 }
                 message={
                     apiKeyWarning?.kind === "rejected"
-                        ? `The ${apiKeyWarning.provider ? providerLabel(apiKeyWarning.provider) : "model provider"} API key was rejected. If you added your own key, check it in Settings → API Keys; otherwise contact your administrator.`
+                        ? apiKeyWarning.provider
+                            ? t(
+                                  "The {provider} API key was rejected. If it is your own key, check it in Settings → API Keys; otherwise contact your administrator.",
+                                  {
+                                      provider: providerLabel(
+                                          apiKeyWarning.provider,
+                                      ),
+                                  },
+                              )
+                            : t(
+                                  "That API key was rejected. If it is your own key, check it in Settings → API Keys; otherwise contact your administrator.",
+                              )
                         : undefined
                 }
                 onClose={() => setApiKeyWarning(null)}
@@ -2370,20 +2405,26 @@ export function TRView({ reviewId, projectId }: Props) {
 
             <WarningPopup
                 open={modelRequiredWarning}
-                title="Select a model"
-                message="Select a model for this tabular review before running it."
+                title={t("Select a model")}
+                message={t(
+                    "Select a model for this tabular review before running it.",
+                )}
                 onClose={() => setModelRequiredWarning(false)}
             />
 
             <WarningPopup
                 open={generationGuard === "running"}
-                title="Tabular review is already running"
-                message="This review is being run in another tab or by another collaborator. Wait for that run to finish or be stopped before trying again."
+                title={t("Tabular review is already running")}
+                message={t(
+                    "This review is being run in another tab or by another collaborator. Wait for that run to finish or be stopped before trying again.",
+                )}
                 onClose={() => {
                     if (!reloadingLatestReview) setGenerationGuard(null);
                 }}
                 primaryAction={{
-                    label: reloadingLatestReview ? "Checking…" : "Check again",
+                    label: reloadingLatestReview
+                        ? t("Checking…")
+                        : t("Check again"),
                     disabled: reloadingLatestReview,
                     onClick: () => void loadLatestReview(),
                 }}
@@ -2391,13 +2432,17 @@ export function TRView({ reviewId, projectId }: Props) {
 
             <WarningPopup
                 open={generationGuard === "stale"}
-                title="A newer version is available"
-                message="Load the latest version of this tabular review before running it."
+                title={t("A newer version is available")}
+                message={t(
+                    "Load the latest version of this tabular review before running it.",
+                )}
                 onClose={() => {
                     if (!reloadingLatestReview) setGenerationGuard(null);
                 }}
                 primaryAction={{
-                    label: reloadingLatestReview ? "Loading…" : "Load latest",
+                    label: reloadingLatestReview
+                        ? t("Loading…")
+                        : t("Load latest"),
                     disabled: reloadingLatestReview,
                     onClick: () => void loadLatestReview(),
                 }}

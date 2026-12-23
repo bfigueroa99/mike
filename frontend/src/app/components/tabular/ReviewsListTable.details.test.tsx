@@ -83,13 +83,13 @@ describe("ReviewsListTable details gate", () => {
         });
         await user.click(screen.getByRole("button", { name: "Acciones" }));
         const toolbarItems = screen.getAllByRole("menuitem").map((item) => item.textContent);
-        expect(toolbarItems).toEqual(count === 1 ? ["Open", "Editar detalles", "Eliminar"] : ["Delete 2 reviews"]);
+        expect(toolbarItems).toEqual(count === 1 ? ["Abrir", "Editar detalles", "Eliminar"] : ["Eliminar 2 revisiones"]);
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("Gating TR"));
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(toolbarItems);
         await user.keyboard("{Escape}");
         await user.click(screen.getByRole("button", { name: "Acciones" }));
-        await user.click(screen.getByRole("menuitem", { name: count === 1 ? "Eliminar" : "Delete 2 reviews" }));
+        await user.click(screen.getByRole("menuitem", { name: count === 1 ? "Eliminar" : "Eliminar 2 revisiones" }));
         expect(count === 1 ? onDeleteReview : onDeleteSelectedReviews).toHaveBeenCalledOnce();
         expect(count === 1 ? onDeleteSelectedReviews : onDeleteReview).not.toHaveBeenCalled();
     });
@@ -125,11 +125,11 @@ describe("ReviewsListTable creator column", () => {
         const handlers = { onOpenDetails: vi.fn(), onOwnerOnlyAction: vi.fn() };
         const row = { ...review("viewer"), owner_display_name: "Ada Lovelace" };
         const { unmount } = renderTable(row, handlers, { showCreator: true });
-        expect(screen.getByText("Creator")).toBeVisible();
+        expect(screen.getByText("Creador")).toBeVisible();
         expect(screen.getByRole("img", { name: "Ada Lovelace" })).toHaveTextContent("AL");
         unmount();
         renderTable(row, handlers);
-        expect(screen.queryByText("Creator")).toBeNull();
+        expect(screen.queryByText("Creador")).toBeNull();
         expect(screen.queryByRole("img", { name: "Ada Lovelace" })).toBeNull();
     });
 });
@@ -145,10 +145,10 @@ describe("ReviewsListTable updated column", () => {
             },
             { onOpenDetails: vi.fn(), onOwnerOnlyAction: vi.fn() },
         );
-        expect(screen.getByText("Updated")).toBeVisible();
+        expect(screen.getByText("Actualizado")).toBeVisible();
         expect(screen.getByText(formatDate(updated))).toBeVisible();
         expect(
-            screen.getByRole("button", { name: "Sort by updated date" }),
+            screen.getByRole("button", { name: "Ordenar por fecha de actualización" }),
         ).toBeInTheDocument();
     });
 });
@@ -168,7 +168,7 @@ describe("ReviewsListTable creator filter", () => {
                 }),
             },
         });
-        await user.click(screen.getByRole("button", { name: "Filter by creator" }));
+        await user.click(screen.getByRole("button", { name: "Filtrar por creador" }));
         await user.click(await screen.findByRole("button", { name: /Ada Lovelace/ }));
         expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ user_id: "u2" }));
     });

@@ -37,6 +37,7 @@ import {
     LIQUID_GLASS_HOVER_CLASS,
 } from "@/app/components/ui/liquid-surface";
 import { useIdSet } from "@/app/hooks/useIdSet";
+import { t } from "@/app/lib/i18n";
 
 const SKELETON_COLS = 4;
 const SKELETON_ROWS = 5;
@@ -133,7 +134,9 @@ export const TRTable = forwardRef<TRTableHandle, Props>(function TRTable(
     const cellsByRow = useMemo(() => indexReviewCells(cells), [cells]);
     const selectedRows = useIdSet(selectedRowIds);
     const firstColumnLabel =
-        documentGrouping === "folder" ? "Folder / Document" : "Document";
+        documentGrouping === "folder"
+            ? t("Folder / document")
+            : t("Document");
     const totalContentWidth =
         DOC_COL_W_PX + sortedColumns.length * DATA_COL_W_PX + 32;
     const skeletonContentWidth =
@@ -265,8 +268,8 @@ export const TRTable = forwardRef<TRTableHandle, Props>(function TRTable(
                     <EmptyState
                         className="mx-auto w-full max-w-xs flex-1 justify-center"
                         icon={<TabularReviewSkeuoIcon />}
-                        title="Tabular Review"
-                        description="Add columns and documents to get started."
+                        title={t("Tabular Review")}
+                        description={t("Add columns and documents to get started.")}
                         action={
                             <div className="flex items-center gap-2">
                                 <PillButtonUI
@@ -275,7 +278,7 @@ export const TRTable = forwardRef<TRTableHandle, Props>(function TRTable(
                                     onClick={onAddColumn}
                                 >
                                     <Plus className="h-3.5 w-3.5" />
-                                    Add Columns
+                                    {t("Add columns")}
                                 </PillButtonUI>
                                 <PillButtonUI
                                     tone="white"
@@ -283,7 +286,7 @@ export const TRTable = forwardRef<TRTableHandle, Props>(function TRTable(
                                     onClick={onAddDocuments}
                                 >
                                     <Upload className="h-3.5 w-3.5" />
-                                    Add Documents
+                                    {t("Add Documents")}
                                 </PillButtonUI>
                             </div>
                         }
@@ -314,7 +317,11 @@ export const TRTable = forwardRef<TRTableHandle, Props>(function TRTable(
                             }}
                             onChange={toggleAll}
                             className={TABLE_CHECKBOX_CLASS}
-                            aria-label={`Select all ${firstColumnLabel.toLowerCase()}`}
+                            aria-label={
+                                documentGrouping === "folder"
+                                    ? t("Select all folders and documents")
+                                    : t("Select all documents")
+                            }
                         />
                         <span>{firstColumnLabel}</span>
                     </div>
@@ -365,7 +372,7 @@ export const TRTable = forwardRef<TRTableHandle, Props>(function TRTable(
                                 type="checkbox"
                                 disabled
                                 className="mr-3 h-2.5 w-2.5 shrink-0 rounded border-gray-200 cursor-default accent-black disabled:opacity-100"
-                                aria-label={`Select ${filename}`}
+                                aria-label={t("Select {name}", { name: filename })}
                             />
                             <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin shrink-0" />
                             <span className="line-clamp-1" title={filename}>

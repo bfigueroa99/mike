@@ -1,4 +1,5 @@
 import { BACKEND_REPORTING_OWNER, CODE_KINDS } from "@mike/client";
+import { t } from "@/app/lib/i18n";
 import { UserVisibleError, describeError } from "@/app/lib/userFacingError";
 
 // What a chat surface says, and offers, when a turn fails. The assistant chat
@@ -10,7 +11,9 @@ import { UserVisibleError, describeError } from "@/app/lib/userFacingError";
 export const TURN_FAILED_MESSAGE = "Mike couldn't finish this answer. Try again.";
 
 /** The bubble line for an answer whose stream broke part-way. */
-export const TURN_INTERRUPTED_MESSAGE = "The answer stopped before it finished.";
+export const TURN_INTERRUPTED_MESSAGE = t(
+    "The answer stopped before it finished.",
+);
 
 /** The request may have reached the server; re-sending could ask twice. */
 export const TURN_MAY_BE_RUNNING_MESSAGE =

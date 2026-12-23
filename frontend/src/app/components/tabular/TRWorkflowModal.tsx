@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import type { Workflow } from "../shared/types";
 import { WorkflowPickerModal } from "../workflows/WorkflowPickerModal";
+import { t } from "@/app/lib/i18n";
 
 interface TRWorkflowModalProps {
     open: boolean;
@@ -26,8 +27,8 @@ export function TRWorkflowModal({
             onSelect={onApply}
             workflowType="tabular"
             breadcrumbs={breadcrumbs}
-            primaryLabel="Apply"
-            selectingLabel="Applying..."
+            primaryLabel={t("Apply")}
+            selectingLabel={t("Applying...")}
             selecting={applying}
             closeOnSelect={false}
             disabledWorkflow={(workflow) => !workflow.columns_config?.length}

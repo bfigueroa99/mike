@@ -102,7 +102,7 @@ describe("TRChatPanel terminal error frame", () => {
 
         await user.click(await screen.findByRole("button", { name: "Ask" }));
 
-        expect(await screen.findByText("API key rejected")).toBeVisible();
+        expect(await screen.findByText("Clave de API rechazada")).toBeVisible();
         expect(screen.getAllByRole("alert")).toHaveLength(1);
         expect(
             screen.queryByText("Couldn't get a response"),
@@ -283,7 +283,7 @@ describe("TRChatPanel dropped connection", () => {
         const alert = await screen.findByRole("alert", {}, { timeout: 5000 });
         // The partial answer says it is unfinished, not just the toast.
         expect(
-            await screen.findByText("The answer stopped before it finished."),
+            await screen.findByText("La respuesta se detuvo antes de terminar."),
         ).toBeVisible();
 
         // By the time the user clicks, the run has finished (the replay
@@ -325,7 +325,7 @@ describe("TRChatPanel dropped connection", () => {
         expect(streamTabularChat).toHaveBeenCalledTimes(1);
         expect(screen.getAllByText("What does clause 4 say?")).toHaveLength(1);
         expect(
-            screen.queryByText("The answer stopped before it finished."),
+            screen.queryByText("La respuesta se detuvo antes de terminar."),
         ).not.toBeInTheDocument();
     }, 10_000);
 

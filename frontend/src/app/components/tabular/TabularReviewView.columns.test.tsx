@@ -113,8 +113,8 @@ describe("TabularReviewView columns", () => {
         const rows = docs.map((doc, index) => ({ id: `row-${index}`, label: doc.filename, row_type: "document", document_id: doc.id, source_document_ids: [doc.id] })) as TabularReviewRow[];
         vi.mocked(getTabularReview).mockResolvedValue({ review: review({ access_role: "editor", document_ids: docs.map((doc) => doc.id) }), documents: docs, rows, cells: [] });
         render(<TRView reviewId="r1" />);
-        await user.click(await screen.findByRole("checkbox", { name: "Select Document 1" }));
-        if (count === 2) await user.click(screen.getByRole("checkbox", { name: "Select Document 2" }));
+        await user.click(await screen.findByRole("checkbox", { name: "Seleccionar Document 1" }));
+        if (count === 2) await user.click(screen.getByRole("checkbox", { name: "Seleccionar Document 2" }));
         await user.click(screen.getByText("Acciones"));
         const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
         expect(items).toEqual(["Borrar resultados", "Eliminar"]);
@@ -126,21 +126,21 @@ describe("TabularReviewView columns", () => {
     it("refuses a viewer at the button instead of at the submit", async () => {
         renderAs("viewer");
 
-        fireEvent.click((await screen.findAllByText("Add Columns"))[0]);
+        fireEvent.click((await screen.findAllByText("Agregar columnas"))[0]);
 
         expect(await screen.findByText("Editors only")).toBeInTheDocument();
         expect(
             screen.getByText("Only an editor can add columns."),
         ).toBeInTheDocument();
-        expect(screen.queryByPlaceholderText("Column name")).not.toBeInTheDocument();
+        expect(screen.queryByPlaceholderText("Nombre de la columna")).not.toBeInTheDocument();
     });
 
     it("opens the modal for an editor", async () => {
         renderAs("editor");
 
-        fireEvent.click((await screen.findAllByText("Add Columns"))[0]);
+        fireEvent.click((await screen.findAllByText("Agregar columnas"))[0]);
 
-        expect(screen.getByPlaceholderText("Column name")).toBeInTheDocument();
+        expect(screen.getByPlaceholderText("Nombre de la columna")).toBeInTheDocument();
         expect(screen.queryByText("Editors only")).not.toBeInTheDocument();
     });
 
@@ -152,14 +152,14 @@ describe("TabularReviewView columns", () => {
             columns_config: [{ index: 0, name: "Term", prompt: "Extract the term" }],
         });
         if (action === "add") {
-            await user.click((await screen.findAllByText("Add Columns"))[0]);
-            await user.type(screen.getByPlaceholderText("Column name"), "Term");
-            await user.click(screen.getByText("Auto-Generate Prompt"));
+            await user.click((await screen.findAllByText("Agregar columnas"))[0]);
+            await user.type(screen.getByPlaceholderText("Nombre de la columna"), "Term");
+            await user.click(screen.getByText("Generar instrucción"));
         } else {
             const label = await screen.findByText("Term");
             const header = label.closest<HTMLElement>("[data-tr-col-header]")!;
             await user.click(within(header).getByRole("button"));
-            await user.click(screen.getByText("Auto-generate"));
+            await user.click(screen.getByText("Generar"));
         }
         expect(generateTabularColumnPrompt).toHaveBeenCalledWith(
             "Term", expect.objectContaining({ workspace: orgId }),

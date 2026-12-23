@@ -50,6 +50,7 @@ import {
 } from "../modals/CreateAccessStep";
 import { useConfiguredModels } from "@/app/hooks/useConfiguredModels";
 import { appendMissingById } from "@/app/lib/idCollections";
+import { t } from "@/app/lib/i18n";
 
 const isDev = process.env.NODE_ENV !== "production";
 const devLog = (...args: Parameters<typeof console.log>) => {
@@ -360,7 +361,7 @@ function NewTRModalForWorkspace({
             handleClose();
         } catch (error) {
             setUploadError(
-                userFacingApiError(error, "Could not create the review."),
+                userFacingApiError(error, t("Could not create the review.")),
             );
         } finally {
             creatingRef.current = false;
@@ -467,7 +468,7 @@ function NewTRModalForWorkspace({
                         ? failedUploadMessage(err.outcomes)
                         : userFacingApiError(
                               err,
-                              "The selected files could not be uploaded. Please try again.",
+                              t("The selected files could not be uploaded. Please try again."),
                           ),
                 ),
             );
@@ -481,8 +482,8 @@ function NewTRModalForWorkspace({
         {
             value: "",
             label: loadingWorkflows
-                ? "Loading templates..."
-                : "No template - start from scratch",
+                ? t("Loading templates...")
+                : t("No template - start from scratch"),
         },
         ...workflows.map((workflow) => ({
             value: workflow.id,
@@ -496,7 +497,7 @@ function NewTRModalForWorkspace({
                   project.name +
                   (project.cm_number ? ` (#${project.cm_number})` : ""),
           }))
-        : [{ value: "", label: "No projects found" }];
+        : [{ value: "", label: t("No projects found") }];
 
     // What to show in the directory depends on mode and toggle state
     const directoryDocuments = isProjectMode
@@ -518,11 +519,11 @@ function NewTRModalForWorkspace({
     const breadcrumbs =
         isProjectMode && projectName
             ? [
-                  "Projects",
+                  t("Projects"),
                   `${projectName}${projectCmNumber ? ` (#${projectCmNumber})` : ""}`,
-                  "New Tabular Review",
+                  t("New Tabular Review"),
               ]
-            : ["Tabular Reviews", "New Tabular Review"];
+            : [t("Tabular Reviews"), t("New Tabular Review")];
 
     return (
         <Modal
@@ -531,15 +532,15 @@ function NewTRModalForWorkspace({
             breadcrumbs={[
                 ...breadcrumbs,
                 step === "details"
-                    ? "Details"
+                    ? t("Details")
                     : step === "access"
-                      ? "Access"
-                      : "Add Documents",
+                      ? t("Access")
+                      : t("Add Documents"),
             ]}
             secondaryAction={
                 step === "documents"
                     ? {
-                          label: uploading ? "Uploading..." : "Upload",
+                          label: uploading ? t("Uploading...") : t("Upload"),
                           icon: uploading ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           ) : (
@@ -552,12 +553,12 @@ function NewTRModalForWorkspace({
                           // dropped without a word. Freeze both.
                           disabled: uploading || reviewExists,
                           title: reviewExists
-                              ? "The review has been created — add documents from the review itself."
+                              ? t("The review has been created — add documents from the review itself.")
                               : undefined,
                       }
                     : step === "access"
                       ? {
-                            label: "Back",
+                            label: t("Back"),
                             type: "button",
                             onClick: () => setStep("details"),
                             disabled: uploading,
@@ -567,16 +568,16 @@ function NewTRModalForWorkspace({
             cancelAction={
                 step === "documents"
                     ? {
-                          label: "Back",
+                          label: t("Back"),
                           onClick: () => setStep("access"),
                           disabled: uploading || reviewExists,
                           title: reviewExists
-                              ? "The review has been created — its details and access can be changed from the review itself."
+                              ? t("The review has been created — its details and access can be changed from the review itself.")
                               : undefined,
                       }
                     : step === "access"
                       ? {
-                            label: "Skip",
+                            label: t("Skip"),
                             type: "button",
                             onClick: () => {
                                 setDirectGrants([]);
@@ -590,7 +591,7 @@ function NewTRModalForWorkspace({
             primaryAction={
                 step === "details"
                     ? {
-                          label: "Next",
+                          label: t("Next"),
                           type: "button",
                           onClick: () => setStep("access"),
                           disabled:
@@ -600,7 +601,7 @@ function NewTRModalForWorkspace({
                       }
                     : step === "access"
                       ? {
-                            label: "Next",
+                            label: t("Next"),
                             type: "button",
                             onClick: (event) => {
                                 // The same footer node becomes the submit button
@@ -612,7 +613,7 @@ function NewTRModalForWorkspace({
                             disabled: uploading,
                         }
                       : {
-                          label: creating ? "Creating..." : "Create",
+                          label: creating ? t("Creating...") : t("Create"),
                           type: "submit",
                           form: formId,
                           name: "modalAction",
@@ -642,14 +643,14 @@ function NewTRModalForWorkspace({
                     <div className="space-y-6">
                         <div>
                             <FieldLabel htmlFor="new-tr-title">
-                                Review name
+                                {t("Review name")}
                             </FieldLabel>
                             <FormTextInput
                                 id="new-tr-title"
                                 type="text"
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
-                                placeholder="Review name"
+                                placeholder={t("Review name")}
                                 variant="minimal"
                                 className="placeholder:text-gray-400"
                                 autoFocus
@@ -657,7 +658,7 @@ function NewTRModalForWorkspace({
                         </div>
 
                         <div>
-                            <FieldLabel as="p">Model</FieldLabel>
+                            <FieldLabel as="p">{t("Model")}</FieldLabel>
                             <ModelToggle
                                 value={selectedModel}
                                 onChange={setSelectedModel}
@@ -671,7 +672,7 @@ function NewTRModalForWorkspace({
 
                         {/* Workflow template */}
                         <div>
-                            <FieldLabel as="p">Workflow template</FieldLabel>
+                            <FieldLabel as="p">{t("Workflow template")}</FieldLabel>
                             <ModalSelect
                                 id="new-tr-workflow-template"
                                 value={selectedWorkflowId ?? ""}
@@ -686,7 +687,7 @@ function NewTRModalForWorkspace({
                         {/* Create under a project toggle */}
                         {!isProjectMode && (
                             <div className="space-y-3">
-                                <FieldLabel as="p">Project</FieldLabel>
+                                <FieldLabel as="p">{t("Project")}</FieldLabel>
                                 <ToggleSwitchUI
                                     checked={underProject}
                                     onCheckedChange={(next) => {
@@ -694,7 +695,7 @@ function NewTRModalForWorkspace({
                                         if (!next) clearProjectSelection();
                                     }}
                                 >
-                                    Create under a project
+                                    {t("Create under a project")}
                                 </ToggleSwitchUI>
 
                                 {underProject && (
@@ -707,7 +708,7 @@ function NewTRModalForWorkspace({
                                                 void handleSelectProject(value);
                                             }
                                         }}
-                                        placeholder="Select project..."
+                                        placeholder={t("Select project...")}
                                         disabled={projects.length === 0}
                                     />
                                 )}
@@ -715,13 +716,14 @@ function NewTRModalForWorkspace({
                         )}
 
                         <div>
-                            <FieldLabel as="p">Document grouping</FieldLabel>
+                            <FieldLabel as="p">{t("Document grouping")}</FieldLabel>
                             <ToggleSwitchUI
                                 checked={groupBySubfolder}
                                 onCheckedChange={setGroupBySubfolder}
                             >
-                                Treat documents in the same folder as one review
-                                row
+                                {t(
+                                    "Treat documents in the same folder as one review row",
+                                )}
                             </ToggleSwitchUI>
                         </div>
                     </div>
@@ -744,16 +746,16 @@ function NewTRModalForWorkspace({
                                   ? selectedProjectId || null
                                   : null
                         }
-                        ownerLabel="Review owners"
+                        ownerLabel={t("Review owners")}
                         resourceNoun="review"
                     />
                 ) : (
                     <div className="flex min-h-0 flex-1 flex-col">
                         {reviewExists && (
                             <p className="mb-3 text-sm text-gray-500">
-                                The review has been created, so its documents
-                                can no longer be changed here. Add documents
-                                from the review once access has been granted.
+                                {t(
+                                    "The review has been created, so its documents can no longer be changed here. Add documents from the review once access has been granted.",
+                                )}
                             </p>
                         )}
                         {showDirectory && (

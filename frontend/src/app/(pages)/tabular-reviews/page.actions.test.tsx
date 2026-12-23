@@ -86,7 +86,7 @@ describe("review overview selection actions", () => {
         render(<TabularReviewsPage />);
         await user.click(screen.getByRole("button", { name: "Acciones" }));
         const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-        expect(items).toEqual(count === 1 ? ["Open", "Editar detalles", "Eliminar"] : ["Delete 2 reviews"]);
+        expect(items).toEqual(count === 1 ? ["Abrir", "Editar detalles", "Eliminar"] : ["Eliminar 2 revisiones"]);
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("Review r1"));
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(items);
@@ -96,7 +96,7 @@ describe("review overview selection actions", () => {
         const user = userEvent.setup();
         render(<TabularReviewsPage />);
         await user.click(screen.getByRole("button", { name: "Acciones" }));
-        await user.click(screen.getByRole("menuitem", { name: "Open" }));
+        await user.click(screen.getByRole("menuitem", { name: "Abrir" }));
         expect(push).toHaveBeenCalledWith("/projects/p1/tabular-reviews/r1");
     });
 
@@ -113,7 +113,7 @@ describe("review overview selection actions", () => {
         data.selectedIds = ["not-loaded", "r1", "r2"];
         render(<TabularReviewsPage />);
         await user.click(screen.getByRole("button", { name: "Acciones" }));
-        await user.click(screen.getByRole("menuitem", { name: "Delete 3 reviews" }));
+        await user.click(screen.getByRole("menuitem", { name: "Eliminar 3 revisiones" }));
         await waitFor(() => expect(deleteReview).toHaveBeenCalledTimes(3));
         for (const id of data.selectedIds) expect(deleteReview).toHaveBeenCalledWith(id);
     });
@@ -131,8 +131,8 @@ describe("review overview selection actions", () => {
             </>,
         );
         await user.click(screen.getByRole("button", { name: "Acciones" }));
-        await user.click(screen.getByRole("menuitem", { name: "Delete 2 reviews" }));
-        expect(await screen.findByRole("alert")).toHaveTextContent("1 review was not deleted");
+        await user.click(screen.getByRole("menuitem", { name: "Eliminar 2 revisiones" }));
+        expect(await screen.findByRole("alert")).toHaveTextContent("1 revisión no se eliminó");
 
         // The selection the page reads now is no longer the failed batch.
         deleteReview.mockClear();

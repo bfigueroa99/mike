@@ -25,7 +25,7 @@ describe("TabularCell", () => {
             />,
         );
 
-        fireEvent.click(screen.getByTitle('Page 4: "Exact language"'));
+        fireEvent.click(screen.getByTitle('Página 4: "Exact language"'));
 
         expect(onCitationClick).toHaveBeenCalledWith(
             4,
