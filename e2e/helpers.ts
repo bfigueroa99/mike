@@ -48,7 +48,7 @@ export async function expectSavedAnswer(page: Page, expectedText: string) {
 }
 
 /**
- * Creates a new project via the "New project" modal and waits until
+ * Creates a new project via the "Nuevo proyecto" modal and waits until
  * NewProjectModal's onCreated handler redirects to /projects/<id>.
  *
  * Pass `filePath` to also upload a document during creation.
@@ -79,32 +79,32 @@ export async function createProject(
     await page.goto("/projects");
     await expect(page).toHaveURL(/\/projects/, { timeout: 10_000 });
 
-    /* The Plus icon button in the header has aria-label="New project" */
-    const createBtn = page.getByRole("button", { name: "New project" });
+    /* The Plus icon button in the header has aria-label="Nuevo proyecto" */
+    const createBtn = page.getByRole("button", { name: "Nuevo proyecto" });
     await expect(createBtn).toBeVisible({ timeout: 10_000 });
     await createBtn.click();
 
-    const nameInput = page.getByPlaceholder("Project name");
+    const nameInput = page.getByPlaceholder("Agrega el nombre del proyecto");
     await expect(nameInput).toBeVisible({ timeout: 5_000 });
     await nameInput.fill(projectName);
 
     /* NewProjectModal is a three-step wizard: Details, Access, then Add
        Documents. Project creation happens only from the final step. */
-    await page.getByRole("button", { name: "Next", exact: true }).click();
-    await expect(page.getByRole("dialog", { name: "Access" })).toBeVisible();
-    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await page.getByRole("button", { name: "Siguiente", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Acceso" })).toBeVisible();
+    await page.getByRole("button", { name: "Siguiente", exact: true }).click();
     await expect(
-        page.getByRole("dialog", { name: "Add Documents" }),
+        page.getByRole("dialog", { name: "Agregar documentos" }),
     ).toBeVisible();
 
     if (filePath) {
-        /* On the documents step the footer "Upload" button opens a hidden file
+        /* On the documents step the footer "Subir" button opens a hidden file
            input, and its label gains a "(n)" count once files are attached. */
         const fileChooserPromise = page.waitForEvent("filechooser");
-        await page.getByRole("button", { name: /^Upload/ }).click();
+        await page.getByRole("button", { name: /^Subir/ }).click();
         (await fileChooserPromise).setFiles(filePath);
         await expect(
-            page.getByRole("button", { name: /^Upload \(1\)/ }),
+            page.getByRole("button", { name: /^Subir \(1\)/ }),
         ).toBeVisible({ timeout: 5_000 });
     }
 
@@ -119,8 +119,8 @@ export async function createProject(
        request, so a single submit is reliable.)
 
        The documents step's primary action is a button whose label flips to
-       "Creating…" while in flight. */
+       "Creando…" while in flight. */
     const navTimeout = filePath ? 30_000 : 15_000;
-    await page.getByRole("button", { name: "Create project" }).click();
+    await page.getByRole("button", { name: "Crear proyecto" }).click();
     await page.waitForURL(/\/projects\/.+/, { timeout: navTimeout });
 }

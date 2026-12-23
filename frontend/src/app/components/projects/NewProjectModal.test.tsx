@@ -99,11 +99,11 @@ async function fillAndAdd(
     email: string,
     role: string,
 ) {
-    await user.type(screen.getByPlaceholderText("Add project name"), "Matter");
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "Matter");
     expect(
         screen.queryByPlaceholderText("Add by email..."),
     ).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
     if (role !== "editor") {
         await user.click(
             screen.getByRole("button", { name: /Role for the new recipient/ }),
@@ -119,20 +119,20 @@ async function fillAndAdd(
 }
 
 async function submit(user: ReturnType<typeof userEvent.setup>) {
-    if (!screen.queryByRole("button", { name: "Create project" })) {
-        const detailsNext = screen.getByRole("button", { name: "Next" });
+    if (!screen.queryByRole("button", { name: "Crear proyecto" })) {
+        const detailsNext = screen.getByRole("button", { name: "Siguiente" });
         await waitFor(() => expect(detailsNext).toBeEnabled());
         await user.click(detailsNext);
     }
-    if (!screen.queryByRole("button", { name: "Create project" })) {
+    if (!screen.queryByRole("button", { name: "Crear proyecto" })) {
         await waitFor(() =>
-      expect(screen.getByRole("dialog", { name: "Access" })).toBeVisible(),
+      expect(screen.getByRole("dialog", { name: "Acceso" })).toBeVisible(),
         );
         expect(screen.getByText("Share Access")).toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
     }
     await user.click(
-        await screen.findByRole("button", { name: "Create project" }),
+        await screen.findByRole("button", { name: "Crear proyecto" }),
     );
 }
 
@@ -179,7 +179,7 @@ describe("NewProjectModal sharing", () => {
         });
         renderModal();
 
-        expect(await screen.findByLabelText("Practice")).toHaveTextContent(
+        expect(await screen.findByLabelText("Área de práctica")).toHaveTextContent(
             "Corporate and M&A",
         );
     });
@@ -207,13 +207,13 @@ describe("NewProjectModal sharing", () => {
       ),
     ).toBeInTheDocument();
 
-    await user.type(screen.getByPlaceholderText("Add project name"), "P");
-    while (!screen.queryByRole("button", { name: "Create project" })) {
-      const next = screen.getByRole("button", { name: "Next" });
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "P");
+    while (!screen.queryByRole("button", { name: "Crear proyecto" })) {
+      const next = screen.getByRole("button", { name: "Siguiente" });
       await waitFor(() => expect(next).toBeEnabled());
       await user.click(next);
     }
-    await user.click(screen.getByRole("button", { name: "Create project" }));
+    await user.click(screen.getByRole("button", { name: "Crear proyecto" }));
 
     await waitFor(() =>
       expect(createProject).toHaveBeenCalledWith(
@@ -240,7 +240,7 @@ describe("NewProjectModal sharing", () => {
     const user = userEvent.setup({ delay: null });
     renderModal();
 
-    await user.type(screen.getByPlaceholderText("Add project name"), "P");
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "P");
     await submit(user);
 
     await waitFor(() =>
@@ -258,16 +258,16 @@ describe("NewProjectModal sharing", () => {
     const user = userEvent.setup({ delay: null });
     renderModal();
 
-    expect(screen.getByText("Project memory")).toBeInTheDocument();
+    expect(screen.getByText("Memoria del proyecto")).toBeInTheDocument();
     // The label says what it is; no second line explaining it.
     expect(
       screen.queryByText("Let Mike remember shared project context"),
     ).not.toBeInTheDocument();
 
-    const memory = screen.getByRole("switch", { name: "Enable project memory" });
-    expect(memory).toHaveTextContent("On");
+    const memory = screen.getByRole("switch", { name: "Activar la memoria del proyecto" });
+    expect(memory).toHaveTextContent("Activada");
     await user.click(memory);
-    expect(memory).toHaveTextContent("Off");
+    expect(memory).toHaveTextContent("Desactivada");
     expect(memory).toHaveAttribute("aria-checked", "false");
   });
 
@@ -276,9 +276,9 @@ describe("NewProjectModal sharing", () => {
     renderModal();
 
     expect(
-      screen.getByRole("switch", { name: "Enable project memory" }),
+      screen.getByRole("switch", { name: "Activar la memoria del proyecto" }),
     ).toBeChecked();
-    await user.type(screen.getByPlaceholderText("Add project name"), "P");
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "P");
     await submit(user);
 
     await waitFor(() =>
@@ -300,9 +300,9 @@ describe("NewProjectModal sharing", () => {
     renderModal();
 
     expect(
-      screen.getByRole("switch", { name: "Enable project memory" }),
+      screen.getByRole("switch", { name: "Activar la memoria del proyecto" }),
     ).not.toBeChecked();
-    await user.type(screen.getByPlaceholderText("Add project name"), "P");
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "P");
     await submit(user);
 
     await waitFor(() =>
@@ -324,9 +324,9 @@ describe("NewProjectModal sharing", () => {
     renderModal();
 
     await user.click(
-      screen.getByRole("switch", { name: "Enable project memory" }),
+      screen.getByRole("switch", { name: "Activar la memoria del proyecto" }),
     );
-    await user.type(screen.getByPlaceholderText("Add project name"), "P");
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "P");
     await submit(user);
 
     await waitFor(() =>
@@ -350,13 +350,13 @@ describe("NewProjectModal sharing", () => {
     const user = userEvent.setup({ delay: null });
     renderModal();
 
-    await user.type(screen.getByPlaceholderText("Add project name"), "P");
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "P");
     await submit(user);
     await waitFor(() => expect(createProject).toHaveBeenCalled());
 
     await waitFor(() =>
       expect(
-        screen.getByRole("switch", { name: "Enable project memory" }),
+        screen.getByRole("switch", { name: "Activar la memoria del proyecto" }),
       ).not.toBeChecked(),
     );
   });
@@ -366,9 +366,9 @@ describe("NewProjectModal sharing", () => {
     renderModal();
 
     await user.click(
-      screen.getByRole("switch", { name: "Enable project memory" }),
+      screen.getByRole("switch", { name: "Activar la memoria del proyecto" }),
     );
-    await user.type(screen.getByPlaceholderText("Add project name"), "P");
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "P");
     await submit(user);
 
     await waitFor(() =>
@@ -430,7 +430,7 @@ describe("NewProjectModal sharing", () => {
         // say what the server will serve for it on every future load.
         const user = userEvent.setup({ delay: null });
         const onCreated = renderModal();
-        await user.type(screen.getByPlaceholderText("Add project name"), "P");
+        await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "P");
         await submit(user);
 
         await waitFor(() => expect(onCreated).toHaveBeenCalled());
@@ -447,16 +447,16 @@ describe("NewProjectModal sharing", () => {
         const user = userEvent.setup({ delay: null });
         const onCreated = renderModal();
 
-    await user.type(screen.getByPlaceholderText("Add project name"), "Matter");
-        await user.click(screen.getByRole("button", { name: "Next" }));
-        expect(screen.getByRole("dialog", { name: "Access" })).toBeVisible();
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "Matter");
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
+        expect(screen.getByRole("dialog", { name: "Acceso" })).toBeVisible();
         expect(createProject).not.toHaveBeenCalled();
         expect(onCreated).not.toHaveBeenCalled();
 
-        const accessNext = screen.getByRole("button", { name: "Next" });
+        const accessNext = screen.getByRole("button", { name: "Siguiente" });
         expect(accessNext).toHaveAttribute("type", "button");
         await user.click(accessNext);
-    expect(screen.getByRole("dialog", { name: "Add Documents" })).toBeVisible();
+    expect(screen.getByRole("dialog", { name: "Agregar documentos" })).toBeVisible();
         expect(createProject).not.toHaveBeenCalled();
         expect(onCreated).not.toHaveBeenCalled();
 
@@ -465,7 +465,7 @@ describe("NewProjectModal sharing", () => {
         fireEvent.submit(form!);
         expect(createProject).not.toHaveBeenCalled();
 
-        const create = screen.getByRole("button", { name: "Create project" });
+        const create = screen.getByRole("button", { name: "Crear proyecto" });
         expect(create).toHaveAttribute("type", "button");
         await user.click(create);
         await waitFor(() => expect(createProject).toHaveBeenCalledTimes(1));
@@ -550,14 +550,14 @@ describe("NewProjectModal sharing", () => {
 
         expect(
             await screen.findByText(
-                /Project created, but access was not granted to counsel@firm.test: The project creator already has owner access/,
+                /El proyecto se creó, pero no se pudo dar acceso a counsel@firm.test: The project creator already has owner access/,
             ),
         ).toBeInTheDocument();
         // The dialog stays open on the only screen that knows sharing failed.
         expect(onCreated).not.toHaveBeenCalled();
 
         // Retry: the project already exists, so it must not be created twice.
-    await user.click(screen.getByRole("button", { name: "Create project" }));
+    await user.click(screen.getByRole("button", { name: "Crear proyecto" }));
         await waitFor(() => expect(onCreated).toHaveBeenCalled());
         expect(createProject).toHaveBeenCalledTimes(1);
         expect(grantProjectAccess).toHaveBeenCalledTimes(2);
@@ -575,16 +575,16 @@ describe("NewProjectModal sharing", () => {
 
     await fillAndAdd(user, "counsel@firm.test", "editor");
     await submit(user);
-    await screen.findByText(/Project created, but access was not granted/);
+    await screen.findByText(/El proyecto se creó, pero no se pudo dar acceso/);
 
-    await user.click(screen.getByRole("button", { name: "Back" }));
-    await user.click(screen.getByRole("button", { name: "Back" }));
+    await user.click(screen.getByRole("button", { name: "Atrás" }));
+    await user.click(screen.getByRole("button", { name: "Atrás" }));
     await user.click(
-      screen.getByRole("switch", { name: "Enable project memory" }),
+      screen.getByRole("switch", { name: "Activar la memoria del proyecto" }),
     );
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Create project" }));
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    await user.click(screen.getByRole("button", { name: "Crear proyecto" }));
 
     await waitFor(() =>
       expect(setProjectMemoryEnabled).toHaveBeenCalledWith("p1", false),
@@ -621,7 +621,7 @@ describe("NewProjectModal sharing", () => {
       ),
     );
 
-    await user.type(screen.getByPlaceholderText("Add project name"), "P");
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "P");
     const fileInput =
       document.querySelector<HTMLInputElement>('input[type="file"]');
     expect(fileInput).not.toBeNull();
@@ -634,16 +634,16 @@ describe("NewProjectModal sharing", () => {
       },
     });
     await submit(user);
-    await screen.findByRole("button", { name: "Continue" });
+    await screen.findByRole("button", { name: "Continuar" });
 
-    await user.click(screen.getByRole("button", { name: "Back" }));
-    await user.click(screen.getByRole("button", { name: "Back" }));
+    await user.click(screen.getByRole("button", { name: "Atrás" }));
+    await user.click(screen.getByRole("button", { name: "Atrás" }));
     await user.click(
-      screen.getByRole("switch", { name: "Enable project memory" }),
+      screen.getByRole("switch", { name: "Activar la memoria del proyecto" }),
     );
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
 
     await waitFor(() =>
       expect(setProjectMemoryEnabled).toHaveBeenCalledWith("p1", false),
@@ -656,18 +656,18 @@ describe("NewProjectModal sharing", () => {
     it("shows direct sharing only on step two with Owner, Editor and Viewer", async () => {
         const user = userEvent.setup({ delay: null });
         renderModal();
-    await user.type(screen.getByPlaceholderText("Add project name"), "Matter");
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "Matter");
         expect(
             screen.queryByPlaceholderText("Add by email..."),
         ).not.toBeInTheDocument();
-        const next = screen.getByRole("button", { name: "Next" });
+        const next = screen.getByRole("button", { name: "Siguiente" });
         await waitFor(() => expect(next).toBeEnabled());
         await user.click(next);
-        const skip = screen.getByRole("button", { name: "Skip" });
-        const accessNext = screen.getByRole("button", { name: "Next" });
+        const skip = screen.getByRole("button", { name: "Omitir" });
+        const accessNext = screen.getByRole("button", { name: "Siguiente" });
         expect(skip.parentElement).toBe(accessNext.parentElement);
         expect(skip).toHaveClass("text-gray-500");
-        expect(screen.getByRole("button", { name: "Back" })).toHaveClass(
+        expect(screen.getByRole("button", { name: "Atrás" })).toHaveClass(
             "bg-blue-600/90",
         );
         const trigger = await screen.findByRole("button", {
@@ -724,11 +724,11 @@ describe("NewProjectModal sharing", () => {
         activeWorkspace.name = "Elite Law LLP";
         vi.mocked(listOrgMembers).mockResolvedValue(ORG_MEMBERS as never);
         renderModal();
-    await user.type(screen.getByPlaceholderText("Add project name"), "Matter");
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "Matter");
         // Left private on the details step.
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         expect(
-            screen.getByRole("dialog", { name: "People" }),
+            screen.getByRole("dialog", { name: "Personas" }),
         ).toBeVisible();
         // The setting was made on the details step, not here.
         expect(
@@ -797,7 +797,7 @@ describe("NewProjectModal sharing", () => {
         activeWorkspace.name = "Elite Law LLP";
         vi.mocked(listOrgMembers).mockResolvedValue(ORG_MEMBERS as never);
         renderModal();
-    await user.type(screen.getByPlaceholderText("Add project name"), "Matter");
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "Matter");
         const publicToggle = screen.getByRole("button", { name: "Public" });
         await user.click(publicToggle);
         expect(publicToggle).toHaveAttribute("aria-pressed", "true");
@@ -807,9 +807,9 @@ describe("NewProjectModal sharing", () => {
             ),
         ).toBeInTheDocument();
 
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         expect(
-            screen.getByRole("dialog", { name: "People" }),
+            screen.getByRole("dialog", { name: "Personas" }),
         ).toBeVisible();
         // Everybody can already open and edit it, so what is offered is
         // adding owners — not a general people picker.
@@ -817,13 +817,13 @@ describe("NewProjectModal sharing", () => {
             screen.queryByRole("searchbox", { name: "People" }),
         ).not.toBeInTheDocument();
         const ownerPicker = await screen.findByRole("searchbox", {
-            name: "Project owners",
+            name: "Propietarios del proyecto",
         });
         await user.type(ownerPicker, "lead");
         await user.click(
             await screen.findByRole("option", { name: /Project Lead/ }),
         );
-        const owners = screen.getByRole("list", { name: "Project owners list" });
+        const owners = screen.getByRole("list", { name: "Propietarios del proyecto list" });
         expect(within(owners).getByText("Project Lead")).toBeInTheDocument();
     expect(within(owners).getByText("Project Creator")).toBeInTheDocument();
 
@@ -872,8 +872,8 @@ describe("NewProjectModal sharing", () => {
         activeWorkspace.name = "Elite Law LLP";
         vi.mocked(listOrgMembers).mockResolvedValue(ORG_MEMBERS as never);
         renderModal();
-    await user.type(screen.getByPlaceholderText("Add project name"), "Matter");
-        await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "Matter");
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         const peoplePicker = await screen.findByRole("searchbox", {
             name: "People",
         });
@@ -882,13 +882,13 @@ describe("NewProjectModal sharing", () => {
             await screen.findByRole("option", { name: /Project Lead/ }),
         );
 
-        await user.click(screen.getByRole("button", { name: "Back" }));
+        await user.click(screen.getByRole("button", { name: "Atrás" }));
         await user.click(screen.getByRole("button", { name: "Public" }));
-        while (!screen.queryByRole("button", { name: "Create project" })) {
-            await user.click(screen.getByRole("button", { name: "Next" }));
+        while (!screen.queryByRole("button", { name: "Crear proyecto" })) {
+            await user.click(screen.getByRole("button", { name: "Siguiente" }));
         }
         await user.click(
-            screen.getByRole("button", { name: "Create project" }),
+            screen.getByRole("button", { name: "Crear proyecto" }),
         );
 
         await waitFor(() => expect(createProject).toHaveBeenCalled());
@@ -908,8 +908,8 @@ describe("NewProjectModal sharing", () => {
             new MikeApiError({ status: 403, message: "Not allowed" }),
         );
         renderModal();
-    await user.type(screen.getByPlaceholderText("Add project name"), "Matter");
-        await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "Matter");
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         const peoplePicker = await screen.findByRole("searchbox", {
             name: "People",
         });
@@ -917,22 +917,22 @@ describe("NewProjectModal sharing", () => {
         await user.click(
             await screen.findByRole("option", { name: /Project Lead/ }),
         );
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         await user.click(
-            screen.getByRole("button", { name: "Create project" }),
+            screen.getByRole("button", { name: "Crear proyecto" }),
         );
-        await screen.findByText(/Project created, but access was not granted/);
+        await screen.findByText(/El proyecto se creó, pero no se pudo dar acceso/);
         // Created private; nothing to re-save on the first attempt.
         expect(updateProject).not.toHaveBeenCalled();
 
-        await user.click(screen.getByRole("button", { name: "Back" }));
-        await user.click(screen.getByRole("button", { name: "Back" }));
+        await user.click(screen.getByRole("button", { name: "Atrás" }));
+        await user.click(screen.getByRole("button", { name: "Atrás" }));
         await user.click(screen.getByRole("button", { name: "Public" }));
-        while (!screen.queryByRole("button", { name: "Create project" })) {
-            await user.click(screen.getByRole("button", { name: "Next" }));
+        while (!screen.queryByRole("button", { name: "Crear proyecto" })) {
+            await user.click(screen.getByRole("button", { name: "Siguiente" }));
         }
         await user.click(
-            screen.getByRole("button", { name: "Create project" }),
+            screen.getByRole("button", { name: "Crear proyecto" }),
         );
 
         await waitFor(() =>
@@ -951,7 +951,7 @@ describe("NewProjectModal sharing", () => {
         fireEvent.change(fileInput, {
             target: { files: [new File(["contents"], filename)] },
         });
-        await screen.findByRole("button", { name: /Upload \(1\)/ });
+        await screen.findByRole("button", { name: /Subir \(1\)/ });
     }
 
     it("uploads an attached file once when a refused grant is retried", async () => {
@@ -977,22 +977,22 @@ describe("NewProjectModal sharing", () => {
         ]);
 
         await fillAndAdd(user, "counsel@firm.test", "editor");
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         await attachPendingFile("brief.pdf");
 
         await user.click(
-            screen.getByRole("button", { name: "Create project" }),
+            screen.getByRole("button", { name: "Crear proyecto" }),
         );
         expect(
             await screen.findByText(
-                /Project created, but access was not granted to counsel@firm\.test/,
+                /El proyecto se creó, pero no se pudo dar acceso a counsel@firm\.test/,
             ),
         ).toBeInTheDocument();
         // Grants run first, so a refusal leaves no upload to redo.
         expect(uploadProjectDocuments).not.toHaveBeenCalled();
 
         await user.click(
-            screen.getByRole("button", { name: "Create project" }),
+            screen.getByRole("button", { name: "Crear proyecto" }),
         );
         await waitFor(() => expect(onCreated).toHaveBeenCalled());
         expect(createProject).toHaveBeenCalledTimes(1);
@@ -1010,7 +1010,7 @@ describe("NewProjectModal sharing", () => {
 
         await fillAndAdd(user, "counsel@firm.test", "editor");
         await submit(user);
-        await screen.findByText(/Project created, but access was not granted/);
+        await screen.findByText(/El proyecto se creó, pero no se pudo dar acceso/);
 
         await user.click(screen.getByRole("button", { name: "Close" }));
         expect(onCreated).not.toHaveBeenCalled();
@@ -1025,7 +1025,7 @@ describe("NewProjectModal sharing", () => {
         vi.mocked(createProject).mockReturnValue(new Promise(() => {}) as never);
         render(<NewProjectModal open onClose={onClose} onCreated={vi.fn()} />);
 
-        await user.type(screen.getByPlaceholderText("Add project name"), "P");
+        await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "P");
         await submit(user);
         await waitFor(() => expect(createProject).toHaveBeenCalled());
 
@@ -1041,9 +1041,9 @@ describe("NewProjectModal sharing", () => {
         const user = userEvent.setup({ delay: null });
         renderModal();
 
-        await user.type(screen.getByPlaceholderText("Add project name"), "P");
-        await user.click(screen.getByRole("button", { name: "Next" }));
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "P");
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
 
         const input = document.querySelector(
             'input[type="file"]',
@@ -1059,11 +1059,11 @@ describe("NewProjectModal sharing", () => {
         });
 
         expect(
-            await screen.findByRole("button", { name: /Upload \(2\)/ }),
+            await screen.findByRole("button", { name: /Subir \(2\)/ }),
         ).toBeInTheDocument();
 
         await user.click(
-            screen.getByRole("button", { name: "Create project" }),
+            screen.getByRole("button", { name: "Crear proyecto" }),
         );
 
         await waitFor(() => expect(uploadProjectDocuments).toHaveBeenCalled());
@@ -1086,7 +1086,7 @@ describe("NewProjectModal sharing", () => {
         );
 
         await fillAndAdd(user, "counsel@firm.test", "editor");
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         const input = document.querySelector(
             'input[type="file"]',
         ) as HTMLInputElement;
@@ -1094,12 +1094,12 @@ describe("NewProjectModal sharing", () => {
             target: { files: [new File(["a"], "a.pdf"), new File(["b"], "b.pdf")] },
         });
         await user.click(
-            await screen.findByRole("button", { name: "Create project" }),
+            await screen.findByRole("button", { name: "Crear proyecto" }),
         );
 
         expect(
             await screen.findByText(
-                /The 2 selected files are still pending and will be attached when you try again\./,
+                /Quedan pendientes 2 archivos seleccionados, que se adjuntarán cuando lo intentes de nuevo\./,
             ),
         ).toBeInTheDocument();
         expect(uploadProjectDocuments).not.toHaveBeenCalled();
@@ -1115,19 +1115,19 @@ describe("NewProjectModal sharing", () => {
         );
 
         await fillAndAdd(user, "counsel@firm.test", "editor");
-        await user.click(screen.getByRole("button", { name: "Next" }));
-        expect(screen.getByRole("button", { name: "Back" })).toBeEnabled();
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
+        expect(screen.getByRole("button", { name: "Atrás" })).toBeEnabled();
 
         await user.click(
-            await screen.findByRole("button", { name: "Create project" }),
+            await screen.findByRole("button", { name: "Crear proyecto" }),
         );
-        await screen.findByText(/Project created, but access was not granted/);
+        await screen.findByText(/El proyecto se creó, pero no se pudo dar acceso/);
 
-        expect(screen.getByRole("button", { name: "Back" })).toBeEnabled();
-        await user.click(screen.getByRole("button", { name: "Back" }));
-        await user.click(screen.getByRole("button", { name: "Back" }));
+        expect(screen.getByRole("button", { name: "Atrás" })).toBeEnabled();
+        await user.click(screen.getByRole("button", { name: "Atrás" }));
+        await user.click(screen.getByRole("button", { name: "Atrás" }));
         expect(
-            screen.getByText(/can no longer be changed here/),
+            screen.getByText(/El proyecto ya se creó, así que aquí no se pueden cambiar/),
         ).toBeInTheDocument();
     });
 
@@ -1143,25 +1143,25 @@ describe("NewProjectModal sharing", () => {
 
         await fillAndAdd(user, "counsel@firm.test", "editor");
         await submit(user);
-        await screen.findByText(/Project created, but access was not granted/);
+        await screen.findByText(/El proyecto se creó, pero no se pudo dar acceso/);
 
-        await user.click(screen.getByRole("button", { name: "Back" }));
-        await user.click(screen.getByRole("button", { name: "Back" }));
+        await user.click(screen.getByRole("button", { name: "Atrás" }));
+        await user.click(screen.getByRole("button", { name: "Atrás" }));
 
-        expect(screen.getByLabelText("Project name")).toBeDisabled();
-        expect(screen.getByLabelText("CM number")).toBeDisabled();
-        expect(screen.getByLabelText("Practice")).toBeDisabled();
+        expect(screen.getByLabelText("Nombre del proyecto")).toBeDisabled();
+        expect(screen.getByLabelText("N.º de cliente/asunto")).toBeDisabled();
+        expect(screen.getByLabelText("Área de práctica")).toBeDisabled();
         expect(
             screen.getByText(
-                /name, CM\s+number and practice can no longer be changed\s+here/,
+                /su nombre, su n\.º de cliente\/asunto ni su área de práctica/,
             ),
         ).toBeInTheDocument();
 
         // The step is still a retry, not a dead end.
-        await user.click(screen.getByRole("button", { name: "Next" }));
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         await user.click(
-            screen.getByRole("button", { name: "Create project" }),
+            screen.getByRole("button", { name: "Crear proyecto" }),
         );
 
         await waitFor(() =>

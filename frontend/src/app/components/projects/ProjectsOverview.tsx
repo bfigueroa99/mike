@@ -84,9 +84,11 @@ import { useQueryParamTab } from "@/app/hooks/useQueryParamTab";
 import { AccessScopeLabel } from "@/app/components/shared/AccessScopeLabel";
 import { useIdSet } from "@/app/hooks/useIdSet";
 import { indexById } from "@/app/lib/idCollections";
+import { practiceLabel } from "@/app/components/workflows/practices";
+import { t } from "@/app/lib/i18n";
 
 function formatDate(iso: string) {
-    return new Date(iso).toLocaleDateString(undefined, {
+    return new Date(iso).toLocaleDateString(t.locale, {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -101,11 +103,11 @@ function getProjectCreatorLabel(
     project: Project,
     currentUserId?: string | null,
 ) {
-    if (project.is_owner ?? project.user_id === currentUserId) return "Me";
+    if (project.is_owner ?? project.user_id === currentUserId) return t("Me");
     return (
         project.owner_display_name?.trim() ||
         project.owner_email?.trim() ||
-        "Shared"
+        t("Shared")
     );
 }
 
@@ -115,14 +117,14 @@ type ProjectFilter = "all" | "private" | "public" | "mine" | "shared";
 type ProjectSortKey = "name" | "cm" | "files" | "chats" | "reviews" | "created";
 
 const ORGANIZATION_PROJECT_FILTERS: { id: ProjectFilter; label: string }[] = [
-    { id: "all", label: "All" },
-    { id: "private", label: "Private" },
-    { id: "public", label: "Public" },
+    { id: "all", label: t("All") },
+    { id: "private", label: t("Private") },
+    { id: "public", label: t("Public") },
 ];
 const PERSONAL_PROJECT_FILTERS: { id: ProjectFilter; label: string }[] = [
-    { id: "all", label: "All" },
-    { id: "mine", label: "My Projects" },
-    { id: "shared", label: "Shared with Me" },
+    { id: "all", label: t("All") },
+    { id: "mine", label: t("My Projects") },
+    { id: "shared", label: t("Shared with Me") },
 ];
 const PROJECT_FILTER_SCOPES: Record<ProjectFilter, ProjectScope> = {
     all: "all",
@@ -132,8 +134,8 @@ const PROJECT_FILTER_SCOPES: Record<ProjectFilter, ProjectScope> = {
     shared: "shared",
 };
 const ACCESS_FILTER_OPTIONS: TableFilterOption<"public" | "private">[] = [
-    { value: "public", label: "Public" },
-    { value: "private", label: "Private" },
+    { value: "public", label: t("Public") },
+    { value: "private", label: t("Private") },
 ];
 
 export function ProjectsOverview() {
@@ -204,7 +206,7 @@ export function ProjectsOverview() {
         sort,
     });
     const selectedIdSet = useIdSet(selectedIds);
-    const loadError = loadErrorObj ? "Could not load projects." : null;
+    const loadError = loadErrorObj ? t("Could not load projects.") : null;
     const effectiveLoading = loading && !previewEmptyStates;
     const visibleProjects = useMemo(
         () => (previewEmptyStates ? [] : projects),
@@ -308,7 +310,7 @@ export function ProjectsOverview() {
         sort?.key === "created" ? sort.direction : null;
     const nameFilterButton = (
         <TableSortFilter
-            label="Sort by project name"
+            label={t("Sort by project name")}
             value={nameSortDirection}
             align="right"
             onChange={(direction) => handleSortChange("name", direction)}
@@ -316,13 +318,13 @@ export function ProjectsOverview() {
     );
     const accessFilterButton = !isPersonalWorkspace && (
         <TableFilters
-            label="Filter by access"
+            label={t("Filter by access")}
             value={
                 activeFilter === "public" || activeFilter === "private"
                     ? activeFilter
                     : null
             }
-            allLabel="All Access"
+            allLabel={t("All Access")}
             widthClassName="w-40"
             options={ACCESS_FILTER_OPTIONS}
             onChange={(value) => {
@@ -333,27 +335,27 @@ export function ProjectsOverview() {
     );
     const cmFilterButton = (
         <TableSortFilter
-            label="Sort by CM"
+            label={t("Sort by CM")}
             value={cmSortDirection}
             onChange={(direction) => handleSortChange("cm", direction)}
         />
     );
     const practiceFilterButton = (
         <TableFilters
-            label="Filter by practice"
+            label={t("Filter by practice")}
             value={practiceFilter}
-            allLabel="All Practices"
+            allLabel={t("All Practices")}
             options={practices.map((practice) => ({
                 value: practice,
-                label: practice,
+                label: practiceLabel(practice),
             }))}
             onChange={handlePracticeFilterChange}
         />
     );
     const ownerFilterButton = (
         <PersonFilter
-            label="Filter by creator"
-            selectedTitle={(name) => `Created by ${name}`}
+            label={t("Filter by creator")}
+            selectedTitle={(name) => t("Created by {name}", { name })}
             value={
                 ownerPeople.find((person) => person.user_id === ownerFilter) ??
                 null
@@ -366,28 +368,28 @@ export function ProjectsOverview() {
     );
     const filesFilterButton = (
         <TableSortFilter
-            label="Sort by files"
+            label={t("Sort by files")}
             value={filesSortDirection}
             onChange={(direction) => handleSortChange("files", direction)}
         />
     );
     const chatsFilterButton = (
         <TableSortFilter
-            label="Sort by chats"
+            label={t("Sort by chats")}
             value={chatsSortDirection}
             onChange={(direction) => handleSortChange("chats", direction)}
         />
     );
     const reviewsFilterButton = (
         <TableSortFilter
-            label="Sort by tabular reviews"
+            label={t("Sort by tabular reviews")}
             value={reviewsSortDirection}
             onChange={(direction) => handleSortChange("reviews", direction)}
         />
     );
     const createdFilterButton = (
         <TableSortFilter
-            label="Sort by created date"
+            label={t("Sort by created date")}
             value={createdSortDirection}
             onChange={(direction) => handleSortChange("created", direction)}
         />
@@ -457,14 +459,27 @@ export function ProjectsOverview() {
             .filter((project) => failedIdSet.has(project.id))
             .map((project) => project.name);
         const named = failedNames.length
-            ? ` (${failedNames.slice(0, 3).join(", ")}${
-                  failedNames.length > 3
-                      ? ` and ${failedNames.length - 3} more`
-                      : ""
-              })`
+            ? failedNames.length > 3
+                ? t("{names} and {count} more", {
+                      names: failedNames.slice(0, 3).join(", "),
+                      count: failedNames.length - 3,
+                  })
+                : failedNames.join(", ")
             : "";
         notifyPartialFailure(
-            `${failedIds.length} of ${ids.length} projects couldn't be deleted${named}. They are back in the list and still selected.`,
+            named
+                ? t(
+                      "{failed} of {total} projects couldn't be deleted ({names}). They are back in the list and still selected.",
+                      {
+                          failed: failedIds.length,
+                          total: ids.length,
+                          names: named,
+                      },
+                  )
+                : t(
+                      "{failed} of {total} projects couldn't be deleted. They are back in the list and still selected.",
+                      { failed: failedIds.length, total: ids.length },
+                  ),
             {
                 action: `delete ${failedIds.length} project${
                     failedIds.length === 1 ? "" : "s"
@@ -577,7 +592,7 @@ export function ProjectsOverview() {
                         ? undefined
                         : () => router.push(`/projects/${project!.id}`)
                 }
-                viewLabel="Open"
+                viewLabel={t("Open")}
                 onEditDetails={
                     appliesToSelection || !canManage
                         ? undefined
@@ -594,7 +609,9 @@ export function ProjectsOverview() {
                 }
                 deleteLabel={
                     appliesToSelection
-                        ? `Delete ${actionIds.length} projects`
+                        ? t("Delete {count} projects", {
+                              count: actionIds.length,
+                          })
                         : undefined
                 }
             />
@@ -620,17 +637,17 @@ export function ProjectsOverview() {
                         type: "search",
                         value: search,
                         onChange: setSearch,
-                        placeholder: "Search projects…",
+                        placeholder: t("Search projects…"),
                     },
                     {
                         type: "new",
                         onClick: () => setModalOpen(true),
-                        title: "New project",
+                        title: t("New project"),
                     },
                 ]}
             >
                 <h1 className={`${PAGE_HEADER_TITLE_CLASS} text-gray-900`}>
-                    Projects
+                    {t("Projects")}
                 </h1>
             </PageHeader>
 
@@ -667,55 +684,55 @@ export function ProjectsOverview() {
                                     }}
                                     onChange={toggleAll}
                                     className={TABLE_CHECKBOX_CLASS}
-                                    aria-label="Select all projects"
+                                    aria-label={t("Select all projects")}
                                 />
                             )}
-                            <span className="mr-1">Name</span>
+                            <span className="mr-1">{t("Name")}</span>
                             {!loading && nameFilterButton}
                         </TableStickyCell>
                         <TableHeaderCell className="ml-auto w-32">
-                            <span className="mr-1">Access</span>
+                            <span className="mr-1">{t("Access")}</span>
                             {!loading && accessFilterButton}
                         </TableHeaderCell>
                         <TableHeaderCell className="w-32">
                             <div className="flex items-center gap-1">
-                                <span>CM</span>
+                                <span>{t("CM")}</span>
                                 {!loading && cmFilterButton}
                             </div>
                         </TableHeaderCell>
                         <TableHeaderCell className="w-36">
                             <div className="flex items-center gap-1">
-                                <span>Practice</span>
+                                <span>{t("Practice")}</span>
                                 {!loading && practiceFilterButton}
                             </div>
                         </TableHeaderCell>
                         <TableHeaderCell className="w-32">
                             <div className="flex items-center gap-1">
-                                <span>Creator</span>
+                                <span>{t("Creator")}</span>
                                 {!loading && ownerFilterButton}
                             </div>
                         </TableHeaderCell>
                         <TableHeaderCell className="w-24">
                             <div className="flex items-center gap-1">
-                                <span>Files</span>
+                                <span>{t("Files")}</span>
                                 {!loading && filesFilterButton}
                             </div>
                         </TableHeaderCell>
                         <TableHeaderCell className="w-24">
                             <div className="flex items-center gap-1">
-                                <span>Chats</span>
+                                <span>{t("Chats")}</span>
                                 {!loading && chatsFilterButton}
                             </div>
                         </TableHeaderCell>
                         <TableHeaderCell className="w-36">
                             <div className="flex items-center gap-1">
-                                <span>Tabular Reviews</span>
+                                <span>{t("Tabular Reviews")}</span>
                                 {!loading && reviewsFilterButton}
                             </div>
                         </TableHeaderCell>
                         <TableHeaderCell className="w-32">
                             <div className="flex items-center gap-1">
-                                <span>Created</span>
+                                <span>{t("Created")}</span>
                                 {!loading && createdFilterButton}
                             </div>
                         </TableHeaderCell>
@@ -767,7 +784,7 @@ export function ProjectsOverview() {
                     <TableEmptyState>
                         <EmptyState
                             icon={<OpenProjectSvgIcon />}
-                            title="Projects"
+                            title={t("Projects")}
                             description={loadError}
                             tone="error"
                             action={
@@ -776,7 +793,7 @@ export function ProjectsOverview() {
                                     size="sm"
                                     onClick={retry}
                                 >
-                                    Try again
+                                    {t("Try again")}
                                 </PillButtonUI>
                             }
                         />
@@ -786,21 +803,21 @@ export function ProjectsOverview() {
                         {activeFilter === "public" || activeFilter === "shared" ? (
                             <p className="text-sm text-gray-400">
                                 {activeFilter === "public"
-                                    ? "No public projects"
-                                    : "No projects shared with you"}
+                                    ? t("No public projects")
+                                    : t("No projects shared with you")}
                             </p>
                         ) : (
                             <EmptyState
                                 icon={<OpenProjectSvgIcon />}
-                                title="Projects"
-                                description="Upload documents into projects and to commence chats and tabular reviews with them."
+                                title={t("Projects")}
+                                description={t("Upload documents into projects and to commence chats and tabular reviews with them.")}
                                 action={
                                     <PillButtonUI
                                         tone="black"
                                         size="sm"
                                         onClick={() => setModalOpen(true)}
                                     >
-                                        Create
+                                        {t("Create")}
                                     </PillButtonUI>
                                 }
                             />
@@ -869,7 +886,9 @@ export function ProjectsOverview() {
                                         onSelectionChange={() =>
                                             toggleOne(project.id)
                                         }
-                                        checkboxTitle={`Select ${project.name}`}
+                                        checkboxTitle={t("Select {name}", {
+                                            name: project.name,
+                                        })}
                                     >
                                         <ClosedProjectSvgIcon className="mr-2 h-4 w-4 shrink-0" />
                                         <span className="min-w-0 flex-1 truncate text-xs text-gray-800">
@@ -903,7 +922,7 @@ export function ProjectsOverview() {
                                         )}
                                     </TableCell>
                                     <TableCell className="w-36">
-                                        {project.practice ?? (
+                                        {practiceLabel(project.practice) ?? (
                                             <span className="text-gray-300">
                                                 —
                                             </span>
@@ -943,7 +962,7 @@ export function ProjectsOverview() {
                                                     `/projects/${project.id}`,
                                                 )
                                             }
-                                            viewLabel="Open"
+                                            viewLabel={t("Open")}
                                             onEditDetails={
                                                 canManage
                                                     ? () => {
@@ -1012,9 +1031,12 @@ export function ProjectsOverview() {
             />
             <ConfirmPopup
                 open={confirmDeleteAllOpen && selectedIds.length > 0}
-                title="Delete all selected projects?"
-                message={`This will permanently delete every selected project you administer, including selected projects not currently shown. Every file within those projects will also be deleted. Projects you cannot delete will be skipped. ${selectedIds.length} projects are selected.`}
-                confirmLabel="Delete"
+                title={t("Delete all selected projects?")}
+                message={t(
+                    "This will permanently delete every selected project you administer, including selected projects not currently shown. Every file within those projects will also be deleted. Projects you cannot delete will be skipped. Selected projects: {count}.",
+                    { count: selectedIds.length },
+                )}
+                confirmLabel={t("Delete")}
                 confirmVariant="danger"
                 onCancel={() => setConfirmDeleteAllOpen(false)}
                 onConfirm={() => void handleDeleteSelected()}

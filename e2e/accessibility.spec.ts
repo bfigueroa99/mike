@@ -123,9 +123,9 @@ test("projects page has no critical accessibility violations", async ({
 }) => {
     await page.goto("/projects");
     await expect(page).toHaveURL(/\/projects/);
-    /* The Plus icon button (aria-label="New project") renders with the list. */
+    /* The Plus icon button (aria-label="Nuevo proyecto") renders with the list. */
     await expect(
-        page.getByRole("button", { name: "New project" }),
+        page.getByRole("button", { name: "Nuevo proyecto" }),
     ).toBeVisible({ timeout: 10_000 });
 
     await expectNoBlockingViolations(page, "/projects");

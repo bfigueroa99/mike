@@ -431,13 +431,13 @@ describe("WorkflowList pack toolbar", () => {
 
     expect(screen.getByText("Access")).toBeInTheDocument();
     // One of three: Public, Private, or Private (Shared).
-    expect(screen.getByText("Private")).toBeInTheDocument();
-    expect(screen.getByText("Private (Shared)")).toBeInTheDocument();
-    expect(screen.getByText("Public")).toBeInTheDocument();
+    expect(screen.getByText("Privado")).toBeInTheDocument();
+    expect(screen.getByText("Privado (compartido)")).toBeInTheDocument();
+    expect(screen.getByText("Público")).toBeInTheDocument();
     // How many people, and whose "everyone", are in the hover detail.
-    expect(screen.getByTitle("Shared with 2 users")).toBeVisible();
+    expect(screen.getByTitle("Compartido con 2 usuarios")).toBeVisible();
     expect(
-      screen.getByTitle("Shared with everyone in Elite Law LLP"),
+      screen.getByTitle("Compartido con todos en Elite Law LLP"),
     ).toBeVisible();
   });
 
