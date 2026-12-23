@@ -13,23 +13,23 @@ describe("ProjectWorkspaceTips", () => {
 
         await waitFor(() =>
             expect(
-                screen.getByText(/Ask the Chat to edit a project document/),
+                screen.getByText(/Pídele al chat que edite un documento del proyecto/),
             ).toBeVisible(),
         );
-        expect(screen.getByText("Tip:").tagName).toBe("STRONG");
+        expect(screen.getByText("Consejo:").tagName).toBe("STRONG");
         expect(screen.getByText("3/5")).toBeVisible();
 
-        fireEvent.click(screen.getByRole("button", { name: "Next tip" }));
+        fireEvent.click(screen.getByRole("button", { name: "Consejo siguiente" }));
         expect(
-            screen.getByText(/The Chat can create a new project document/),
+            screen.getByText(/El chat puede crear un documento nuevo del proyecto/),
         ).toBeVisible();
         expect(screen.getByText("4/5")).toBeVisible();
 
         fireEvent.click(
-            screen.getByRole("button", { name: "Previous tip" }),
+            screen.getByRole("button", { name: "Consejo anterior" }),
         );
         expect(
-            screen.getByText(/Ask the Chat to edit a project document/),
+            screen.getByText(/Pídele al chat que edite un documento del proyecto/),
         ).toBeVisible();
     });
 });

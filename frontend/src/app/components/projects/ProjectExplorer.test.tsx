@@ -34,7 +34,7 @@ describe("ProjectExplorer uploads", () => {
         );
 
         const uploadRow = screen.getByRole("status", {
-            name: "Uploading evidence.pdf",
+            name: "Subiendo evidence.pdf",
         });
         expect(uploadRow).toBeVisible();
         expect(uploadRow.lastElementChild).toHaveClass("animate-spin");
@@ -42,7 +42,7 @@ describe("ProjectExplorer uploads", () => {
         expect(uploadRow).not.toHaveTextContent("Uploading…");
         expect(uploadRow).toHaveStyle({ paddingLeft: "8px" });
         expect(screen.getByText("Matter files")).toHaveClass("font-semibold");
-        expect(screen.queryByText("No documents in this project.")).toBeNull();
+        expect(screen.queryByText("Este proyecto no tiene documentos.")).toBeNull();
         expect(screen.getByRole("list")).toHaveClass(
             "rounded-bl-2xl",
             "rounded-br-lg",
@@ -60,7 +60,7 @@ describe("ProjectExplorer actions", () => {
         fireEvent.click(screen.getByRole("menuitem", { name: "Download" }));
         expect(onDownloadDoc).toHaveBeenCalledWith(document);
         expect(onDocClick).not.toHaveBeenCalled();
-        expect(screen.queryByRole("menuitem", { name: "Download" })).toBeNull();
+        expect(screen.queryByRole("menuitem", { name: "Descargar" })).toBeNull();
     });
 
     it("offers a folder download and disables it while another download starts", () => {
@@ -68,9 +68,9 @@ describe("ProjectExplorer actions", () => {
         const onDownloadFolder = vi.fn().mockResolvedValue(undefined);
         const { rerender } = render(<ProjectExplorer documents={[]} folders={[folder]} onDocClick={vi.fn()} onDownloadFolder={onDownloadFolder} downloading />);
         fireEvent.contextMenu(screen.getByText("Drafts"));
-        expect(screen.getByRole("menuitem", { name: "Download" })).toHaveAttribute("aria-disabled", "true");
+        expect(screen.getByRole("menuitem", { name: "Descargar" })).toHaveAttribute("aria-disabled", "true");
         rerender(<ProjectExplorer documents={[]} folders={[folder]} onDocClick={vi.fn()} onDownloadFolder={onDownloadFolder} />);
-        fireEvent.click(screen.getByRole("menuitem", { name: "Download" }));
+        fireEvent.click(screen.getByRole("menuitem", { name: "Descargar" }));
         expect(onDownloadFolder).toHaveBeenCalledWith(folder);
     });
 
@@ -140,7 +140,7 @@ describe("ProjectExplorer actions", () => {
 
         act(() => ref.current?.createRootFolder());
 
-        expect(screen.getByPlaceholderText("Folder name")).toBeVisible();
+        expect(screen.getByPlaceholderText("Nombre de la carpeta")).toBeVisible();
     });
 
     it("shows rename and creates a subfolder inside the selected folder", async () => {
@@ -163,9 +163,9 @@ describe("ProjectExplorer actions", () => {
 
         fireEvent.contextMenu(screen.getByText("Drafts"));
 
-        expect(screen.getByRole("menuitem", { name: "Rename" })).toBeVisible();
-        fireEvent.click(screen.getByRole("menuitem", { name: "New subfolder" }));
-        const input = screen.getByPlaceholderText("Folder name");
+        expect(screen.getByRole("menuitem", { name: "Cambiar nombre" })).toBeVisible();
+        fireEvent.click(screen.getByRole("menuitem", { name: "Nueva subcarpeta" }));
+        const input = screen.getByPlaceholderText("Nombre de la carpeta");
         fireEvent.change(input, { target: { value: "Revisions" } });
         fireEvent.keyDown(input, { key: "Enter" });
         await waitFor(() =>
@@ -245,7 +245,7 @@ describe("ProjectExplorer actions", () => {
 
         fireEvent.contextMenu(screen.getByText("Draft.docx"));
         expect(
-            screen.queryByRole("menuitem", { name: "New subfolder" }),
+            screen.queryByRole("menuitem", { name: "Nueva subcarpeta" }),
         ).toBeNull();
         fireEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
 

@@ -97,7 +97,15 @@ vi.mock("@/app/components/assistant/AssistantMessage", () => ({
     AssistantMessage: () => null,
 }));
 vi.mock("@/app/components/projects/ProjectExplorer", () => ({
-    ProjectExplorer: () => null,
+    ProjectExplorer: ({
+        onDeleteFolder,
+    }: {
+        onDeleteFolder?: (id: string) => void;
+    }) => (
+        <button type="button" onClick={() => onDeleteFolder?.("f1")}>
+            delete f1
+        </button>
+    ),
 }));
 vi.mock("@/app/components/shared/views/PdfView", () => ({ PdfView: () => null }));
 vi.mock("@/app/components/shared/views/SpreadsheetView", () => ({
@@ -182,8 +190,8 @@ function chatDetail(userId = "creator") {
 
 // The page reads its route params with React's `use()`, which suspends until
 // the promise settles — so it needs a boundary and a first await.
-async function renderPage() {
-    window.history.replaceState(null, "", "/projects/p1/assistant/chat/c1");
+async function renderPage(path = "/projects/p1/assistant/chat/c1") {
+    window.history.replaceState(null, "", path);
     await act(async () => {
         render(
             <Suspense fallback={null}>
@@ -193,7 +201,7 @@ async function renderPage() {
             </Suspense>,
         );
     });
-    await screen.findByText("Memory");
+    await screen.findByText("Memoria");
 }
 
 beforeEach(() => {
@@ -208,7 +216,7 @@ describe("project chat page — the project ladder, not the creator", () => {
         getProject.mockResolvedValue(project("editor"));
         await renderPage();
         await screen.findByTestId("can-send");
-        for (const name of ["Rename", "Delete", "Leave"]) expect(screen.queryByRole("button", { name })).toBeNull();
+        for (const name of ["Cambiar nombre", "Eliminar", "Leave"]) expect(screen.queryByRole("button", { name })).toBeNull();
         expect(deleteChat).not.toHaveBeenCalled();
     });
 
@@ -220,7 +228,7 @@ describe("project chat page — the project ladder, not the creator", () => {
         getChat.mockResolvedValue(chatDetail("someone-else"));
         await renderPage();
 
-        fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+        fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
 
         await waitFor(() => expect(deleteChat).toHaveBeenCalledWith("c1"));
         expect(screen.queryByText("Owner-only action")).not.toBeInTheDocument();
@@ -240,15 +248,15 @@ describe("project chat page — the project ladder, not the creator", () => {
         getProject.mockResolvedValue(project("viewer"));
         await renderPage();
         await screen.findByTestId("can-send");
-        for (const name of ["Rename", "Delete", "Leave"]) expect(screen.queryByRole("button", { name })).toBeNull();
+        for (const name of ["Cambiar nombre", "Eliminar", "Leave"]) expect(screen.queryByRole("button", { name })).toBeNull();
         expect(renameChatInHistory).not.toHaveBeenCalled();
     });
 
     it("hides management actions while the project role is unknown", async () => {
         getProject.mockReturnValue(new Promise(() => {}));
         await renderPage();
-        expect(screen.queryByRole("button", { name: "Rename" })).toBeNull();
-        expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Cambiar nombre" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Eliminar" })).toBeNull();
         expect(screen.queryByText("Owner-only action")).toBeNull();
     });
 
@@ -258,10 +266,10 @@ describe("project chat page — the project ladder, not the creator", () => {
 
         await waitFor(() =>
             expect(
-                screen.getByRole("button", { name: "Rename" }),
+                screen.getByRole("button", { name: "Cambiar nombre" }),
             ).toBeEnabled(),
         );
-        expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Eliminar" })).toBeEnabled();
     });
 
     it("says nothing about sending until the project role is known", async () => {
@@ -288,9 +296,9 @@ describe("project chat page — refused mutations are surfaced", () => {
         );
         await renderPage();
 
-        fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+        fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
 
-        expect(await screen.findByText("Chat not deleted")).toBeInTheDocument();
+        expect(await screen.findByText("No se eliminó el chat")).toBeInTheDocument();
         // The server's own 4xx wording, not a generic fallback.
         expect(
             screen.getByText("You do not have permission to delete this chat"),
@@ -310,15 +318,116 @@ describe("project chat page — refused mutations are surfaced", () => {
 
         // Rename is a two-step inline edit on this header: the menu item opens
         // the title field, and committing it is what calls the server.
-        fireEvent.click(screen.getByRole("button", { name: "Rename" }));
+        fireEvent.click(screen.getByRole("button", { name: "Cambiar nombre" }));
         const field = await screen.findByLabelText("Título del chat");
         fireEvent.change(field, { target: { value: "Renamed thread" } });
         fireEvent.keyDown(field, { key: "Enter" });
 
-        expect(await screen.findByText("Chat not renamed")).toBeInTheDocument();
+        expect(await screen.findByText("No se cambió el nombre del chat")).toBeInTheDocument();
         expect(
             screen.getByText("You do not have permission to rename this chat"),
         ).toBeInTheDocument();
+    });
+
+    it("shows a stored placeholder title in Spanish and leaves it as stored", async () => {
+        getProject.mockResolvedValue(project("owner"));
+        const detail = chatDetail();
+        getChat.mockResolvedValue({
+            ...detail,
+            chat: { ...detail.chat, title: "New Chat" },
+        });
+        await renderPage();
+
+        fireEvent.click(screen.getByRole("button", { name: "Cambiar nombre" }));
+        const field = await screen.findByLabelText("Título del chat");
+        expect(field).toHaveValue("Chat nuevo");
+        fireEvent.keyDown(field, { key: "Enter" });
+
+        await waitFor(() =>
+            expect(screen.queryByLabelText("Título del chat")).toBeNull(),
+        );
+        expect(renameChatInHistory).not.toHaveBeenCalled();
+    });
+
+    it("saves the English placeholder when an untitled chat keeps the suggested name", async () => {
+        getProject.mockResolvedValue(project("owner"));
+        const detail = chatDetail();
+        getChat.mockResolvedValue({
+            ...detail,
+            chat: { ...detail.chat, title: null },
+        });
+        await renderPage();
+
+        fireEvent.click(screen.getByRole("button", { name: "Cambiar nombre" }));
+        fireEvent.keyDown(await screen.findByLabelText("Título del chat"), {
+            key: "Enter",
+        });
+
+        await waitFor(() =>
+            expect(renameChatInHistory).toHaveBeenCalledWith("c1", "New Chat"),
+        );
+    });
+
+    it("disables Delete while the chat is being deleted", async () => {
+        getProject.mockResolvedValue(project("owner"));
+        deleteChat.mockReturnValue(new Promise(() => {}));
+        await renderPage();
+
+        fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
+
+        expect(
+            await screen.findByRole("button", { name: "Eliminando..." }),
+        ).toBeDisabled();
+    });
+
+    it("offers only Memory, and nothing to rename or delete, before a chat exists", async () => {
+        getProject.mockResolvedValue(project("owner"));
+        await renderPage("/projects/p1/assistant/chat");
+
+        expect(screen.getByRole("button", { name: "Memoria" })).toBeEnabled();
+        for (const name of ["Cambiar nombre", "Eliminar"])
+            expect(screen.queryByRole("button", { name })).toBeNull();
+    });
+
+    it("names the only folder being deleted", async () => {
+        getProject.mockResolvedValue({
+            ...project("owner"),
+            folders: [{ id: "f1", name: "Drafts", parent_folder_id: null }],
+        });
+        await renderPage();
+
+        fireEvent.click(screen.getByRole("button", { name: "delete f1" }));
+
+        expect(
+            await screen.findByText(
+                "Se eliminará para siempre la carpeta «Drafts».",
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it("says what deleting a folder takes with it", async () => {
+        const drafts = { id: "f1", name: "Drafts", parent_folder_id: null };
+        getProject.mockResolvedValue({
+            ...project("owner"),
+            folders: [drafts, { id: "f2", name: "Old", parent_folder_id: "f1" }],
+            documents: [
+                { id: "d1", filename: "a.docx", folder_id: "f1" },
+                { id: "d2", filename: "b.docx", folder_id: "f2" },
+            ],
+        });
+        await renderPage();
+
+        fireEvent.click(screen.getByRole("button", { name: "delete f1" }));
+
+        const dialog = await screen.findByRole("dialog", {
+            name: "¿Eliminar la carpeta?",
+        });
+        expect(dialog).toHaveTextContent(
+            "Se eliminarán para siempre «Drafts» y las carpetas que contiene. Carpetas en total: 2.",
+        );
+        expect(dialog).toHaveTextContent(
+            "También se eliminarán para siempre 2 documentos que están adentro.",
+        );
     });
 
     it("falls back to generic wording for a non-4xx delete failure", async () => {
@@ -326,11 +435,11 @@ describe("project chat page — refused mutations are surfaced", () => {
         deleteChat.mockRejectedValue(new Error("network"));
         await renderPage();
 
-        fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+        fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
 
         expect(
             await screen.findByText(
-                "The chat could not be deleted. Please try again.",
+                "No se pudo eliminar el chat. Inténtalo de nuevo.",
             ),
         ).toBeInTheDocument();
     });

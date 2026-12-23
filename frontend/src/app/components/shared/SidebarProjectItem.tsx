@@ -21,6 +21,7 @@ import {
 } from "@/app/components/ui/liquid-surface";
 import { sortByNewest } from "@/app/lib/sortByNewest";
 import { t } from "@/app/lib/i18n";
+import { chatTitleForDisplay } from "@/app/lib/untitledChat";
 
 /** How many more of a project's chats and reviews each "See more" shows. */
 export const PROJECT_RECENT_ITEM_PAGE_SIZE = 5;
@@ -51,7 +52,7 @@ export function mergeProjectRecentItems(
             (chat): ProjectRecentItem => ({
                 kind: "chat",
                 id: chat.id,
-                title: chat.title?.trim() || t("Untitled chat"),
+                title: chatTitleForDisplay(chat.title?.trim() || null),
                 href: `/projects/${projectId}/assistant/chat/${chat.id}`,
                 activityAt: chat.updated_at ?? chat.created_at,
             }),

@@ -50,7 +50,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `(pages)/history`, `(pages)/ide`, `components/history` y `components/memory` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
 - [x] **UI-ES-C1** Proyectos: la lista, crear, detalles y memoria — #28
   - Terminada cuando: `ProjectsOverview`, `NewProjectModal`, `ProjectDetailsModal`, `ProjectPracticeField` y `ProjectMemoryModal` de `components/projects`, los nombres de las áreas de práctica que se muestran ahí y `AccessScopeLabel` de `components/shared` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-C (loop 17).
-- [ ] **UI-ES-C2** El espacio de trabajo de un proyecto
+- [x] **UI-ES-C2** El espacio de trabajo de un proyecto — #29
   - Terminada cuando: `(pages)/projects` y lo que queda de `components/projects` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
 - [ ] **UI-ES-C3** La tabla de documentos
   - Terminada cuando: `components/documents` está en español con la regla común de `docs/interface-language.md` («The rule every step meets»).

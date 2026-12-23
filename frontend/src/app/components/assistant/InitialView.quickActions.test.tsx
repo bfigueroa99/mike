@@ -70,3 +70,12 @@ describe("InitialView quick actions", () => {
         expect(configure()).toBeInTheDocument();
     });
 });
+
+describe("InitialView greeting", () => {
+    it("greets someone whose name is unknown without a made-up one", () => {
+        renderView();
+        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+            /^Hola$/,
+        );
+    });
+});

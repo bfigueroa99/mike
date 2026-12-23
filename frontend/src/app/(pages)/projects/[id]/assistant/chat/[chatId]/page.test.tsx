@@ -282,19 +282,19 @@ describe("project side chat menu", () => {
         };
 
         openActions();
-        fireEvent.click(await screen.findByRole("menuitem", { name: "Open side chat" }));
+        fireEvent.click(await screen.findByRole("menuitem", { name: "Abrir chat lateral" }));
         expect(await screen.findAllByRole("button", { name: "Send question" })).toHaveLength(2);
         expect(window.location.search).toBe("?side=new");
 
         openActions();
-        expect(screen.queryByRole("menuitem", { name: "Open side chat" })).toBeNull();
-        fireEvent.click(await screen.findByRole("menuitem", { name: "Close side chat" }));
+        expect(screen.queryByRole("menuitem", { name: "Abrir chat lateral" })).toBeNull();
+        fireEvent.click(await screen.findByRole("menuitem", { name: "Cerrar chat lateral" }));
         expect(screen.getAllByRole("button", { name: "Send question" })).toHaveLength(1);
         expect(window.location.search).toBe("");
         expect(window.location.pathname).toBe("/projects/p1/assistant/chat");
 
         openActions();
-        expect(await screen.findByRole("menuitem", { name: "Open side chat" })).toBeInTheDocument();
+        expect(await screen.findByRole("menuitem", { name: "Abrir chat lateral" })).toBeInTheDocument();
     });
 });
 
@@ -312,12 +312,12 @@ describe("project document deletion", () => {
         fireEvent.click(await screen.findByRole("menuitem", { name: "Delete file" }));
         expect(state.deleteDocument).not.toHaveBeenCalled();
         expect(state.discardDraft).not.toHaveBeenCalled();
-        fireEvent.click(within(await screen.findByRole("dialog", { name: "Delete file?" })).getByRole("button", { name: "Cancel" }));
+        fireEvent.click(within(await screen.findByRole("dialog", { name: "¿Eliminar el archivo?" })).getByRole("button", { name: "Cancel" }));
         expect(screen.getByTestId("draft-viewer")).toBeVisible();
         expect(state.discardDraft).not.toHaveBeenCalled();
         fireEvent.contextMenu(screen.getByRole("tab", { name: /Draft.docx/ }));
         fireEvent.click(await screen.findByRole("menuitem", { name: "Delete file" }));
-        fireEvent.click(within(await screen.findByRole("dialog", { name: "Delete file?" })).getByRole("button", { name: "Delete file" }));
+        fireEvent.click(within(await screen.findByRole("dialog", { name: "¿Eliminar el archivo?" })).getByRole("button", { name: "Eliminar archivo" }));
         await waitFor(() => expect(state.deleteDocument).toHaveBeenCalledWith("doc1"));
         await waitFor(() => expect(screen.queryByTestId("draft-viewer")).toBeNull());
         expect(state.discardDraft).toHaveBeenCalledOnce();
@@ -329,8 +329,8 @@ describe("project document deletion", () => {
         await renderWorkspace();
         await openMenu();
         fireEvent.click(await screen.findByRole("menuitem", { name: "Delete file" }));
-        fireEvent.click(within(screen.getByRole("dialog", { name: "Delete file?" })).getByRole("button", { name: "Delete file" }));
-        await screen.findByText("You do not have permission to delete this file.");
+        fireEvent.click(within(screen.getByRole("dialog", { name: "¿Eliminar el archivo?" })).getByRole("button", { name: "Eliminar archivo" }));
+        await screen.findByText("No tienes permiso para eliminar este archivo.");
         expect(state.deleteDocument).not.toHaveBeenCalled();
         expect(state.discardDraft).not.toHaveBeenCalled();
         expect(screen.getByTestId("draft-viewer")).toBeVisible();
@@ -342,8 +342,8 @@ describe("project document deletion", () => {
         await renderWorkspace();
         await openMenu();
         fireEvent.click(await screen.findByRole("menuitem", { name: "Delete file" }));
-        fireEvent.click(within(screen.getByRole("dialog", { name: "Delete file?" })).getByRole("button", { name: "Delete file" }));
-        await screen.findByText("This file could not be deleted. Please try again.");
+        fireEvent.click(within(screen.getByRole("dialog", { name: "¿Eliminar el archivo?" })).getByRole("button", { name: "Eliminar archivo" }));
+        await screen.findByText("No se pudo eliminar este archivo. Inténtalo de nuevo.");
         expect(screen.queryByText("internal database stack")).toBeNull();
         expect(screen.getByTestId("draft-viewer")).toBeVisible();
         expect(state.discardDraft).not.toHaveBeenCalled();
@@ -372,7 +372,7 @@ describe("closing document tabs", () => {
             file_type: "docx",
         });
         fireEvent.drop(
-            screen.getByRole("region", { name: "Document viewer" }),
+            screen.getByRole("region", { name: "Visor de documentos" }),
             {
                 dataTransfer: {
                     types: ["application/mike-doc"],
@@ -422,7 +422,7 @@ describe("closing document tabs", () => {
 describe("document viewer drops", () => {
     it("opens project documents from a drop and reuses their tabs", async () => {
         await renderWorkspace();
-        const viewer = screen.getByRole("region", { name: "Document viewer" });
+        const viewer = screen.getByRole("region", { name: "Visor de documentos" });
         const dataTransfer = {
             types: ["application/mike-doc"],
             getData: vi.fn((type) =>
@@ -430,7 +430,7 @@ describe("document viewer drops", () => {
             ),
         };
         fireEvent.dragOver(viewer, { dataTransfer });
-        expect(screen.getByText("Drop files here to open")).toBeVisible();
+        expect(screen.getByText("Suelta archivos aquí para abrirlos")).toBeVisible();
         fireEvent.drop(viewer, { dataTransfer });
         const original = await screen.findByText("Draft viewer");
         fireEvent.drop(viewer, { dataTransfer });
@@ -438,7 +438,7 @@ describe("document viewer drops", () => {
             expect(screen.getAllByText("Draft viewer")).toHaveLength(1),
         );
         expect(screen.getByText("Draft viewer")).toBe(original);
-        expect(screen.queryByText("Drop files here to open")).toBeNull();
+        expect(screen.queryByText("Suelta archivos aquí para abrirlos")).toBeNull();
         // The mounted viewer resolves its document-specific editing rights.
         expect(state.getDocument).toHaveBeenCalledWith("doc1");
         expect(state.uploadProjectDocuments).not.toHaveBeenCalled();
@@ -452,7 +452,7 @@ describe("document viewer drops", () => {
         });
         await renderWorkspace();
         fireEvent.drop(
-            screen.getByRole("region", { name: "Document viewer" }),
+            screen.getByRole("region", { name: "Visor de documentos" }),
             {
                 dataTransfer: {
                     types: ["application/mike-docs"],
@@ -487,7 +487,7 @@ describe("document viewer drops", () => {
         await renderWorkspace();
         const file = new File(["data"], "Budget.xlsx");
         fireEvent.drop(
-            screen.getByRole("region", { name: "Document viewer" }),
+            screen.getByRole("region", { name: "Visor de documentos" }),
             {
                 dataTransfer: {
                     types: ["Files"],
@@ -524,7 +524,7 @@ describe("document viewer drops", () => {
         });
         await renderWorkspace(false);
         fireEvent.drop(
-            screen.getByRole("region", { name: "Document viewer" }),
+            screen.getByRole("region", { name: "Visor de documentos" }),
             {
                 dataTransfer: {
                     types: ["Files"],
@@ -544,7 +544,7 @@ describe("document viewer drops", () => {
         );
         await renderWorkspace();
         fireEvent.drop(
-            screen.getByRole("region", { name: "Document viewer" }),
+            screen.getByRole("region", { name: "Visor de documentos" }),
             {
                 dataTransfer: {
                     types: ["application/mike-doc"],
@@ -555,7 +555,7 @@ describe("document viewer drops", () => {
         );
         expect(
             await screen.findByText(
-                "These files could not be opened. Please try again.",
+                "No se pudieron abrir estos archivos. Inténtalo de nuevo.",
             ),
         ).toBeVisible();
         expect(screen.queryByText("internal database stack")).toBeNull();
@@ -563,7 +563,7 @@ describe("document viewer drops", () => {
 
     it("ignores folder and tab-reorder drags", async () => {
         await renderWorkspace();
-        const viewer = screen.getByRole("region", { name: "Document viewer" });
+        const viewer = screen.getByRole("region", { name: "Visor de documentos" });
         for (const type of [
             "application/mike-folder",
             "application/mike-project-tab",
@@ -573,7 +573,7 @@ describe("document viewer drops", () => {
             fireEvent.drop(viewer, { dataTransfer });
             expect(dataTransfer.getData).not.toHaveBeenCalled();
         }
-        expect(screen.queryByText("Drop files here to open")).toBeNull();
+        expect(screen.queryByText("Suelta archivos aquí para abrirlos")).toBeNull();
         expect(state.uploadProjectDocuments).not.toHaveBeenCalled();
     });
 });
@@ -605,7 +605,7 @@ describe("explorer uploads", () => {
     }
 
     async function findUploadWarning() {
-        const title = await screen.findByText("Some files were not uploaded");
+        const title = await screen.findByText("Algunos archivos no se subieron");
         return title.closest<HTMLElement>('[role="alert"]')!;
     }
 
@@ -693,14 +693,14 @@ describe("explorer uploads", () => {
         dropOnExplorer([new File(["a"], "Alpha.pdf")]);
         const dialog = await findUploadWarning();
         expect(dialog).toHaveTextContent(
-            "Files could not be uploaded. Please try again.",
+            "No se pudieron subir los archivos. Inténtalo de nuevo.",
         );
         expect(dialog).not.toHaveTextContent("ECONNREFUSED");
         fireEvent.click(
             within(dialog).getByRole("button", { name: "Dismiss warning" }),
         );
         await waitFor(() =>
-            expect(screen.queryByText("Some files were not uploaded")).toBeNull(),
+            expect(screen.queryByText("Algunos archivos no se subieron")).toBeNull(),
         );
     });
 
@@ -726,7 +726,7 @@ describe("explorer uploads", () => {
         // Give any stray async work a turn before asserting nothing happened.
         await act(async () => {});
         expect(state.uploadProjectDocuments).not.toHaveBeenCalled();
-        expect(screen.queryByText("Some files were not uploaded")).toBeNull();
+        expect(screen.queryByText("Algunos archivos no se subieron")).toBeNull();
     });
 
     it("sends both copies of a duplicate filename instead of collapsing them", async () => {
@@ -750,7 +750,7 @@ describe("explorer uploads", () => {
                 expect.any(Object),
             ),
         );
-        expect(screen.queryByText("Some files were not uploaded")).toBeNull();
+        expect(screen.queryByText("Algunos archivos no se subieron")).toBeNull();
     });
 
     // Counterexample for the type guard: the filter ends the flow for a
@@ -793,7 +793,7 @@ describe("explorer uploads", () => {
             expect(state.uploadProjectDocuments).toHaveBeenCalledTimes(2),
         );
         await waitFor(() =>
-            expect(screen.queryByText("Some files were not uploaded")).toBeNull(),
+            expect(screen.queryByText("Algunos archivos no se subieron")).toBeNull(),
         );
     });
 });
@@ -955,7 +955,7 @@ describe("project chat workspace lifecycle", () => {
         fireEvent.click(screen.getByRole("button", { name: "Open draft" }));
         const panel = screen.getByRole("tabpanel", { name: "Draft.docx" });
         const viewer = screen.getByText("Draft viewer");
-        fireEvent.click(screen.getByTitle("Collapse explorer"));
+        fireEvent.click(screen.getByTitle("Contraer explorador"));
         fireEvent.click(screen.getByRole("button", { name: "Send question" }));
         await waitFor(() => expect(state.streamProjectChat).toHaveBeenCalled());
         act(() => {
@@ -987,7 +987,7 @@ describe("project chat workspace lifecycle", () => {
             panel,
         );
         expect(screen.getByText("Draft viewer")).toBe(viewer);
-        expect(screen.getByTitle("Expand explorer")).toBeVisible();
+        expect(screen.getByTitle("Expandir explorador")).toBeVisible();
         expect(state.getChat).not.toHaveBeenCalled();
         expect(state.replace).not.toHaveBeenCalled();
         expect(window.location.pathname).toBe(

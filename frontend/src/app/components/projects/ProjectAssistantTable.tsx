@@ -50,10 +50,15 @@ import { can, roleFrom } from "@/app/lib/permissions";
 import type { OwnerGate } from "./ProjectWorkspace";
 import { formatDate } from "./ProjectPageParts";
 import { useIdSet } from "@/app/hooks/useIdSet";
+import {
+    chatTitleForDisplay,
+    chatTitleForEditing,
+} from "@/app/lib/untitledChat";
+import { t } from "@/app/lib/i18n";
 
 function creatorLabel(chat: Chat, currentUserId?: string | null) {
-    if (currentUserId && chat.user_id === currentUserId) return "Me";
-    return chat.creator_display_name?.trim() || "Shared";
+    if (currentUserId && chat.user_id === currentUserId) return t("Me");
+    return chat.creator_display_name?.trim() || t("Shared");
 }
 
 type ProjectChatSortKey = "name" | "created";
@@ -133,7 +138,7 @@ export function ProjectAssistantTable({
             onOwnerOnlyAction({ action: "rename this chat", requiredRole: "owner" });
             return;
         }
-        setRenameChatValue(chat.title ?? "Untitled Chat");
+        setRenameChatValue(chatTitleForEditing(chat.title));
         setRenamingChatId(chat.id);
     }
 
@@ -157,7 +162,7 @@ export function ProjectAssistantTable({
                         : requestDeleteChat(chat)
                     : undefined
                 }
-                deleteLabel={appliesToSelection ? `Delete ${actionIds.length} chats` : undefined}
+                deleteLabel={appliesToSelection ? t("Delete {count} chats", { count: actionIds.length }) : undefined}
             />
         );
     }
@@ -182,7 +187,7 @@ export function ProjectAssistantTable({
                     user_id: chat.user_id,
                     display_name:
                         chat.creator_display_name ||
-                        (chat.user_id === currentUserId ? "Me" : null),
+                        (chat.user_id === currentUserId ? t("Me") : null),
                     profile_photo: chat.creator_profile_photo,
                 })),
             ),
@@ -207,8 +212,8 @@ export function ProjectAssistantTable({
             }
 
             return (
-                (a.title ?? "Untitled Chat").localeCompare(
-                    b.title ?? "Untitled Chat",
+                chatTitleForDisplay(a.title).localeCompare(
+                    chatTitleForDisplay(b.title),
                 ) * multiplier
             );
         });
@@ -225,7 +230,7 @@ export function ProjectAssistantTable({
         sort?.key === "created" ? sort.direction : null;
     const nameFilterButton = (
         <TableSortFilter
-            label="Sort by chat name"
+            label={t("Sort by chat name")}
             value={nameSortDirection}
             align="right"
             onChange={(direction) => handleSortChange("name", direction)}
@@ -233,8 +238,8 @@ export function ProjectAssistantTable({
     );
     const creatorFilterButton = (
         <PersonFilter
-            label="Filter by creator"
-            selectedTitle={(name) => `Created by ${name}`}
+            label={t("Filter by creator")}
+            selectedTitle={(name) => t("Created by {name}", { name })}
             value={
                 creatorPeople.find(
                     (person) => person.user_id === creatorFilter,
@@ -248,7 +253,7 @@ export function ProjectAssistantTable({
     );
     const createdFilterButton = (
         <TableSortFilter
-            label="Sort by created date"
+            label={t("Sort by created date")}
             value={createdSortDirection}
             onChange={(direction) => handleSortChange("created", direction)}
         />
@@ -288,18 +293,18 @@ export function ProjectAssistantTable({
                                 className={TABLE_CHECKBOX_CLASS}
                             />
                         )}
-                        <span className="mr-1">Chats</span>
+                        <span className="mr-1">{t("Chats")}</span>
                         {!loading && nameFilterButton}
                     </TableStickyCell>
                     <TableHeaderCell className="ml-auto w-32">
                         <div className="flex items-center gap-1">
-                            <span>Creator</span>
+                            <span>{t("Creator")}</span>
                             {!loading && creatorFilterButton}
                         </div>
                     </TableHeaderCell>
                     <TableHeaderCell className="w-32">
                         <div className="flex items-center gap-1">
-                            <span>Created</span>
+                            <span>{t("Created")}</span>
                             {!loading && createdFilterButton}
                         </div>
                     </TableHeaderCell>
@@ -313,8 +318,8 @@ export function ProjectAssistantTable({
                 <TableEmptyState>
                     <EmptyState
                         icon={<ChatSkeuoIcon />}
-                        title="Assistant"
-                        description="Ask questions and get answers grounded in the documents in this project."
+                        title={t("Assistant")}
+                        description={t("Ask questions and get answers grounded in the documents in this project.")}
                         action={
                             <PillButtonUI
                                 tone="black"
@@ -322,7 +327,7 @@ export function ProjectAssistantTable({
                                 onClick={onCreateChat}
                                 disabled={!canCreateChat}
                             >
-                                Create
+                                {t("Create")}
                             </PillButtonUI>
                         }
                     />
@@ -380,7 +385,7 @@ export function ProjectAssistantTable({
                                             : [...prev, chat.id];
                                     })
                                 }
-                                label={chat.title ?? "Untitled Chat"}
+                                label={chatTitleForDisplay(chat.title)}
                                 editing={renamingChatId === chat.id}
                                 editValue={renameChatValue}
                                 onEditValueChange={setRenameChatValue}
@@ -417,9 +422,9 @@ export function ProjectAssistantTable({
         </TableScrollArea>
         <ConfirmPopup
             open={chatPendingDelete !== null}
-            title="Delete chat?"
-            message="This cannot be undone."
-            confirmLabel="Delete"
+            title={t("Delete chat?")}
+            message={t("This cannot be undone.")}
+            confirmLabel={t("Delete")}
             confirmVariant="danger"
             onCancel={() => setChatPendingDelete(null)}
             onConfirm={() => {

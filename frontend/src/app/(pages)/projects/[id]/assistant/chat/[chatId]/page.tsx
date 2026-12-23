@@ -135,6 +135,7 @@ import {
 } from "@/app/lib/documentUploadValidation";
 import { appendMissingById } from "@/app/lib/idCollections";
 import { createFrameBatcher } from "@/app/lib/frameBatcher";
+import { t } from "@/app/lib/i18n";
 
 interface Props {
     params: Promise<{ id: string; chatId?: string }>;
@@ -261,7 +262,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const folderInputRef = useRef<HTMLInputElement>(null);
     const documentViewers = useDocumentViewers();
-    const [deleteTarget, setDeleteTarget] = useState<{ id: string; filename: string } | null>(null);
+    const [deleteTarget, setDeleteTarget] = useState<{ id: string; filename: string | null } | null>(null);
     const [deletingDocument, setDeletingDocument] = useState(false);
     const projectExplorerRef = useRef<ProjectExplorerHandle>(null);
     const [addDocumentsOpen, setAddDocumentsOpen] = useState(false);
@@ -528,8 +529,8 @@ export default function ProjectAssistantChatPage({ params }: Props) {
         if (result.status !== "resolved") {
             setDocumentDropError(
                 result.status === "denied"
-                    ? "This document is no longer available."
-                    : "This document could not be opened. Please try again.",
+                    ? t("This document is no longer available.")
+                    : t("This document could not be opened. Please try again."),
             );
             return;
         }
@@ -874,7 +875,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
                         ? failedUploadMessage(err.outcomes)
                         : userFacingApiError(
                               err,
-                              "Files could not be uploaded. Please try again.",
+                              t("Files could not be uploaded. Please try again."),
                           ),
                 ),
             );
@@ -934,7 +935,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
             setDocumentDropError(
                 userFacingApiError(
                     error,
-                    "These files could not be opened. Please try again.",
+                    t("These files could not be opened. Please try again."),
                 ),
             );
         }
@@ -1156,7 +1157,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
             id: docId,
             filename: tabs.find((tab) => tab.documentId === docId)?.filename
                 ?? project?.documents?.find((document) => document.id === docId)?.filename
-                ?? "this file",
+                ?? null,
         });
     };
 
@@ -1166,7 +1167,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
         try {
             const document = await getDocument(docId);
             if (document.can_delete !== true) {
-                setDocumentDropError("You do not have permission to delete this file.");
+                setDocumentDropError(t("You do not have permission to delete this file."));
                 return;
             }
             await deleteDocument(docId);
@@ -1176,7 +1177,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
             setDocumentDropError(
                 userFacingApiError(
                     err,
-                    "This file could not be deleted. Please try again.",
+                    t("This file could not be deleted. Please try again."),
                 ),
             );
             return;
@@ -1393,7 +1394,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
                         {/* Explorer header */}
                         <div className="flex h-10 shrink-0 items-center justify-between px-3">
                             <span className="text-xs text-gray-700">
-                                Explorer
+                                {t("Explorer")}
                             </span>
                             <div className="flex items-center gap-1">
                                 <input
@@ -1442,24 +1443,24 @@ export default function ProjectAssistantChatPage({ params }: Props) {
                                     disabled={!canEditContent}
                                 />
                                 <HeaderActionsMenu
-                                    title="Explorer actions"
+                                    title={t("Explorer actions")}
                                     triggerClassName="h-6 w-6 text-gray-500 hover:text-gray-900"
                                     items={[
                                         {
-                                            label: "Select project",
+                                            label: t("Select project"),
                                             icon: FolderOpen,
                                             onSelect: () =>
                                                 void projectPicker.openPicker(),
                                         },
                                         {
-                                            label: "New subfolder",
+                                            label: t("New subfolder"),
                                             icon: FolderPlus,
                                             onSelect: () =>
                                                 projectExplorerRef.current?.createRootFolder(),
                                             disabled: !canEditContent,
                                         },
                                         {
-                                            label: "Go to project page",
+                                            label: t("Go to project page"),
                                             icon: ArrowUpRight,
                                             onSelect: () =>
                                                 router.push(
@@ -1470,7 +1471,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
                                 />
                                 <button
                                     onClick={() => setExplorerCollapsed(true)}
-                                    title="Collapse explorer"
+                                    title={t("Collapse explorer")}
                                     className="rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
                                 >
                                     <ChevronLeft className="h-3.5 w-3.5" />
@@ -1509,7 +1510,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
                             {explorerDragOver && (
                                 <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
                                     <p className="text-xs text-blue-500 font-medium">
-                                        Drop to upload
+                                        {t("Drop to upload")}
                                     </p>
                                 </div>
                             )}
@@ -1561,7 +1562,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
                     <div className="flex h-10 shrink-0 items-center justify-center px-1">
                         <button
                             onClick={() => setExplorerCollapsed(false)}
-                            title="Expand explorer"
+                            title={t("Expand explorer")}
                             className="p-1 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
                         >
                             <ChevronRight className="h-3.5 w-3.5" />
@@ -1576,7 +1577,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
             {/* CENTER: Document Panel */}
             <div
                 role="region"
-                aria-label="Document viewer"
+                aria-label={t("Document viewer")}
                 style={{ minWidth: DOCUMENT_MIN }}
                 className={cn(
                     "relative flex flex-1 flex-col overflow-hidden rounded-lg",
@@ -1603,7 +1604,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
                 {documentDragOver && (
                     <div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center rounded-lg bg-white/50 backdrop-blur-md">
                         <p className="font-serif text-xl text-gray-900">
-                            Drop files here to open
+                            {t("Drop files here to open")}
                         </p>
                     </div>
                 )}
@@ -1704,9 +1705,18 @@ export default function ProjectAssistantChatPage({ params }: Props) {
             {documentViewers.confirmation}
             <ConfirmPopup
                 open={!!deleteTarget}
-                title="Delete file?"
-                message={`Delete “${deleteTarget?.filename ?? "this file"}” and its versions, including any unsaved edits? This cannot be undone.`}
-                confirmLabel="Delete file"
+                title={t("Delete file?")}
+                message={
+                    deleteTarget?.filename
+                        ? t(
+                              "Delete “{name}” and its versions, including any unsaved edits? This cannot be undone.",
+                              { name: deleteTarget.filename },
+                          )
+                        : t(
+                              "Delete this file and its versions, including any unsaved edits? This cannot be undone.",
+                          )
+                }
+                confirmLabel={t("Delete file")}
                 confirmVariant="danger"
                 confirmStatus={deletingDocument ? "loading" : "idle"}
                 confirmDisabled={!canEditContent}
@@ -1758,12 +1768,12 @@ export default function ProjectAssistantChatPage({ params }: Props) {
                     onClose={() => setAddDocumentsOpen(false)}
                     onSelect={(documents) => addUploadedDocuments(documents)}
                     breadcrumb={[
-                        "Projects",
+                        t("Projects"),
                         project.name +
                             (project.cm_number
                                 ? ` (${project.cm_number})`
                                 : ""),
-                        "Add Documents",
+                        t("Add Documents"),
                     ]}
                     projectId={projectId}
                     uploadStateId={`project-chat:${projectId}`}
@@ -1772,19 +1782,19 @@ export default function ProjectAssistantChatPage({ params }: Props) {
             <WarningPopup
                 open={!!projectPicker.error}
                 onClose={projectPicker.clearError}
-                title="Projects could not be loaded"
+                title={t("Projects could not be loaded")}
                 message={projectPicker.error ?? ""}
             />
             <WarningPopup
                 open={!!uploadWarning}
                 onClose={() => setUploadWarning(null)}
-                title="Some files were not uploaded"
+                title={t("Some files were not uploaded")}
                 message={uploadWarning ?? ""}
             />
             <WarningPopup
                 open={!!documentDropError}
                 onClose={() => setDocumentDropError(null)}
-                title="Files could not be opened"
+                title={t("Files could not be opened")}
                 message={documentDropError ?? ""}
             />
             <ProjectPickerModal
@@ -1794,9 +1804,9 @@ export default function ProjectAssistantChatPage({ params }: Props) {
                 loading={projectPicker.loading}
                 selectedId={projectPicker.selectedId}
                 onSelect={projectPicker.setSelectedId}
-                breadcrumbs={["IDE", "Select project"]}
+                breadcrumbs={["IDE", t("Select project")]}
                 primaryAction={{
-                    label: "Select project",
+                    label: t("Select project"),
                     type: "button",
                     onClick: selectProject,
                     disabled: !projectPicker.selectedId,
@@ -1821,7 +1831,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
             />
             <WarningPopup
                 open={!!explorerDownload.error}
-                title="Download failed"
+                title={t("Download failed")}
                 message={explorerDownload.error}
                 onClose={explorerDownload.clearError}
             />
@@ -1846,44 +1856,44 @@ export default function ProjectAssistantChatPage({ params }: Props) {
             />
             <ConfirmPopup
                 open={!!pendingDeleteFolder}
-                title="Delete folder?"
+                title={t("Delete folder?")}
                 message={
                     pendingDeleteFolder ? (
                         <div className="space-y-2">
                             <p>
-                                This will permanently delete{" "}
-                                <span className="font-medium text-gray-950">
-                                    {pendingDeleteFolder.folderIds.length}{" "}
-                                    {pendingDeleteFolder.folderIds.length === 1
-                                        ? "folder"
-                                        : "folders"}
-                                </span>
-                                , including{" "}
-                                <span className="font-medium text-gray-950">
-                                    {pendingDeleteFolder.folder.name}
-                                </span>
                                 {pendingDeleteFolder.folderIds.length > 1
-                                    ? " and its nested subfolders"
-                                    : ""}
-                                .
+                                    ? t(
+                                          "This will permanently delete “{name}” and the folders inside it. Total folders: {count}.",
+                                          {
+                                              name: pendingDeleteFolder.folder
+                                                  .name,
+                                              count: pendingDeleteFolder
+                                                  .folderIds.length,
+                                          },
+                                      )
+                                    : t(
+                                          "This will permanently delete the folder “{name}”.",
+                                          {
+                                              name: pendingDeleteFolder.folder
+                                                  .name,
+                                          },
+                                      )}
                             </p>
                             {pendingDeleteFolder.documentCount > 0 && (
                                 <p>
-                                    {pendingDeleteFolder.documentCount}{" "}
-                                    {pendingDeleteFolder.documentCount === 1
-                                        ? "document"
-                                        : "documents"}{" "}
-                                    in the deleted{" "}
-                                    {pendingDeleteFolder.folderIds.length === 1
-                                        ? "folder"
-                                        : "folders"}{" "}
-                                    will also be permanently deleted.
+                                    {t.plural(
+                                        pendingDeleteFolder.documentCount,
+                                        {
+                                            one: "{count} document inside will also be permanently deleted.",
+                                            other: "{count} documents inside will also be permanently deleted.",
+                                        },
+                                    )}
                                 </p>
                             )}
                         </div>
                     ) : undefined
                 }
-                confirmLabel="Delete"
+                confirmLabel={t("Delete")}
                 confirmVariant="danger"
                 confirmStatus={
                     pendingDeleteFolderStatus === "deleting"
@@ -1892,7 +1902,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
                           ? "complete"
                           : "idle"
                 }
-                cancelLabel="Cancel"
+                cancelLabel={t("Cancel")}
                 onCancel={() => {
                     if (pendingDeleteFolderStatus === "deleting") return;
                     clearFolderDeleteDismissTimer();

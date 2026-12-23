@@ -221,7 +221,7 @@ export function ChatPanelHeader({
                                     )}
                                 >
                                     <span className="min-w-0 truncate text-xs font-medium">
-                                        {currentTitle ?? t("New Chat")}
+                                        {chatTitleForDisplay(currentTitle, "new")}
                                     </span>
                                     <ChevronDown
                                         className={cn(

@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { t } from "@/app/lib/i18n";
 
 const PROJECT_WORKSPACE_TIPS = [
-    "You can drag and drop a document from the Explorer to the Chat.",
-    "Ask the Chat to explain a difficult passage or summarise a project document.",
-    "Ask the Chat to edit a project document and save the changes as a new version.",
-    "The Chat can create a new project document using your instructions and project context.",
-    "Ask the Chat to replicate an existing document when you want a new draft based on it.",
+    t("You can drag and drop a document from the Explorer to the Chat."),
+    t("Ask the Chat to explain a difficult passage or summarise a project document."),
+    t("Ask the Chat to edit a project document and save the changes as a new version."),
+    t("The Chat can create a new project document using your instructions and project context."),
+    t("Ask the Chat to replicate an existing document when you want a new draft based on it."),
 ];
 
 export function ProjectWorkspaceTips() {
@@ -33,26 +34,29 @@ export function ProjectWorkspaceTips() {
                 aria-live="polite"
                 className="min-w-0 rounded-full bg-app-surface px-4 py-2 text-xs"
             >
-                <strong>Tip:</strong> {PROJECT_WORKSPACE_TIPS[tipIndex]}
+                <strong>{t("Tip:")}</strong> {PROJECT_WORKSPACE_TIPS[tipIndex]}
             </p>
             <div className="flex items-center gap-1">
                 <button
                     type="button"
-                    aria-label="Previous tip"
+                    aria-label={t("Previous tip")}
                     onClick={() => rotateTip(-1)}
                     className="flex h-6 w-5 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-app-surface-active/50 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
                 >
                     <ChevronLeft aria-hidden="true" className="h-3.5 w-3.5" />
                 </button>
                 <span
-                    aria-label={`Tip ${tipIndex + 1} of ${PROJECT_WORKSPACE_TIPS.length}`}
+                    aria-label={t("Tip {number} of {total}", {
+                        number: tipIndex + 1,
+                        total: PROJECT_WORKSPACE_TIPS.length,
+                    })}
                     className="min-w-8 text-center text-[10px] tabular-nums text-gray-500"
                 >
                     {tipIndex + 1}/{PROJECT_WORKSPACE_TIPS.length}
                 </span>
                 <button
                     type="button"
-                    aria-label="Next tip"
+                    aria-label={t("Next tip")}
                     onClick={() => rotateTip(1)}
                     className="flex h-6 w-5 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-app-surface-active/50 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
                 >

@@ -9,6 +9,7 @@ import {
 import type { Document, PanelDocument } from "@/app/components/shared/types";
 import type { TabDropPosition } from "@/app/lib/reorderTabs";
 import type { DocumentPermissions } from "@/app/hooks/useDocumentPermissions";
+import { t } from "@/app/lib/i18n";
 
 interface Props {
     tabs: ReadonlyArray<{
@@ -51,7 +52,7 @@ export function ProjectDocumentTabs({
 }: Props) {
     return (
         <DocumentTabBar
-            label="Project documents"
+            label={t("Project documents")}
             idPrefix="project-document"
             className="project-document-tabs"
             tabs={tabs.map((tab) => {

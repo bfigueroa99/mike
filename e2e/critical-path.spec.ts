@@ -27,7 +27,7 @@ test("project document: read uploaded PDF and reload the saved answer", async ({
     test.setTimeout(120_000);
     await createProject(page, `E2E document ${Date.now()}`, PDF_FIXTURE);
     await page.goto(`${page.url().split("?")[0]}/assistant`);
-    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await page.getByRole("button", { name: "Crear", exact: true }).click();
     // Opening the composer must not persist an empty chat; first send creates it.
     // This dynamic composer route is compiled on first use in the development
     // stress job; navigation must settle before we interact with its controls.

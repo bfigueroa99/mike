@@ -95,10 +95,10 @@ describe("ProjectAssistantTable delete confirmation", () => {
         clickDelete();
 
         expect(onDeleteChat).not.toHaveBeenCalled();
-        expect(screen.getByText("Delete chat?")).toBeInTheDocument();
-        expect(screen.getByText("This cannot be undone.")).toBeInTheDocument();
+        expect(screen.getByText("¿Eliminar el chat?")).toBeInTheDocument();
+        expect(screen.getByText("Esto no se puede deshacer.")).toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+        fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
 
         expect(onDeleteChat).toHaveBeenCalledTimes(1);
         expect(onDeleteChat.mock.calls[0][0]).toMatchObject({ id: "c1" });
@@ -110,7 +110,7 @@ describe("ProjectAssistantTable delete confirmation", () => {
         clickDelete();
         fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
-        expect(screen.queryByText("Delete chat?")).not.toBeInTheDocument();
+        expect(screen.queryByText("¿Eliminar el chat?")).not.toBeInTheDocument();
         expect(onDeleteChat).not.toHaveBeenCalled();
     });
 

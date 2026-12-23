@@ -84,7 +84,7 @@ describe("ProjectAssistantTable row context actions", () => {
         const user = userEvent.setup();
         renderTable(["chat-1", "chat-2"], true, [chats[0], { ...chats[1], access_role: "editor" }]);
         await user.click(screen.getByRole("button", { name: "Actions" }));
-        expect(screen.queryByRole("menuitem", { name: /Delete/ })).toBeNull();
+        expect(screen.queryByRole("menuitem", { name: /Delete|Eliminar/ })).toBeNull();
     });
 
     it.each([1, 2])("matches toolbar and right-click actions for %i selected chats", async (count) => {
@@ -92,7 +92,7 @@ describe("ProjectAssistantTable row context actions", () => {
         renderTable(chats.slice(0, count).map((chat) => chat.id));
         await user.click(screen.getByRole("button", { name: "Actions" }));
         const toolbarItems = screen.getAllByRole("menuitem").map((item) => item.textContent);
-        expect(toolbarItems).toEqual(count === 1 ? ["View", "Rename", "Delete"] : ["Delete 2 chats"]);
+        expect(toolbarItems).toEqual(count === 1 ? ["View", "Rename", "Delete"] : ["Eliminar 2 chats"]);
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("First chat"));
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(toolbarItems);
@@ -115,14 +115,14 @@ describe("ProjectAssistantTable row context actions", () => {
         await user.click(screen.getByRole("button", { name: "Actions" }));
         await user.click(screen.getByRole("menuitem", { name: "Delete" }));
         expect(onDeleteChat).not.toHaveBeenCalled();
-        await user.click(screen.getByRole("button", { name: "Delete" }));
+        await user.click(screen.getByRole("button", { name: "Eliminar" }));
         expect(onDeleteChat).toHaveBeenCalledWith(chats[0]);
         expect(onDeleteSelectedChats).not.toHaveBeenCalled();
     });
 
     it.each([false, true])("gates empty-state Create on resolved edit permission (%s)", (allowed) => {
         const { onCreateChat } = renderTable([], allowed, []);
-        const button = screen.getByRole("button", { name: "Create" });
+        const button = screen.getByRole("button", { name: "Crear" });
         if (allowed) expect(button).toBeEnabled();
         else expect(button).toBeDisabled();
         fireEvent.click(button);
@@ -140,7 +140,7 @@ describe("ProjectAssistantTable row context actions", () => {
         else fireEvent.contextMenu(screen.getByText("First chat"));
         expect(screen.queryByRole("menuitem", { name: "Rename" })).toBeNull();
         expect(screen.queryByRole("menuitem", { name: "View" })).toBeNull();
-        await user.click(screen.getByRole("menuitem", { name: "Delete 2 chats" }));
+        await user.click(screen.getByRole("menuitem", { name: "Eliminar 2 chats" }));
 
         expect(onDeleteSelectedChats).toHaveBeenCalledOnce();
         expect(onDeleteChat).not.toHaveBeenCalled();
@@ -154,7 +154,7 @@ describe("ProjectAssistantTable row context actions", () => {
         await user.click(screen.getByRole("menuitem", { name: "Delete" }));
         // The single-row delete is confirmed first; the bulk one is confirmed
         // by the page that owns the selection.
-        await user.click(screen.getByRole("button", { name: "Delete" }));
+        await user.click(screen.getByRole("button", { name: "Eliminar" }));
 
         expect(onDeleteChat).toHaveBeenCalledWith(chats[0]);
         expect(onDeleteSelectedChats).not.toHaveBeenCalled();
@@ -212,12 +212,27 @@ describe("ProjectAssistantTable row context actions", () => {
 });
 
 describe("ProjectAssistantTable creator column", () => {
+    it("shows and pre-fills placeholder titles in Spanish", async () => {
+        const user = userEvent.setup();
+        renderTable([], true, [
+            { ...chats[0], title: null },
+            { ...chats[1], title: "New Chat" },
+        ]);
+
+        expect(screen.getByText("Chat sin título")).toBeVisible();
+        expect(screen.getByText("Chat nuevo")).toBeVisible();
+
+        fireEvent.contextMenu(screen.getByText("Chat nuevo"));
+        await user.click(screen.getByRole("menuitem", { name: "Rename" }));
+        expect(screen.getByDisplayValue("Chat nuevo")).toBeVisible();
+    });
+
     it("shows the creator's avatar beside their label", () => {
         renderTable([], true, [
             chats[0],
             { ...chats[1], user_id: "user-2", creator_display_name: "Ada Lovelace" },
         ]);
-        expect(screen.getByText("Me")).toBeVisible();
+        expect(screen.getByText("Yo")).toBeVisible();
         expect(screen.getAllByRole("img", { name: /User|Ada Lovelace/ })).toHaveLength(2);
         expect(screen.getByRole("img", { name: "Ada Lovelace" })).toHaveTextContent("AL");
     });
@@ -230,7 +245,7 @@ describe("ProjectAssistantTable creator filter", () => {
             chats[0],
             { ...chats[1], user_id: "user-2", creator_display_name: "Ada Lovelace" },
         ]);
-        await user.click(screen.getByRole("button", { name: "Filter by creator" }));
+        await user.click(screen.getByRole("button", { name: "Filtrar por creador" }));
         await user.click(await screen.findByRole("button", { name: /Ada Lovelace/ }));
         expect(screen.getByText("Second chat")).toBeVisible();
         expect(screen.queryByText("First chat")).toBeNull();

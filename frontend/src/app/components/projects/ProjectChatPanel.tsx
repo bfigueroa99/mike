@@ -59,6 +59,8 @@ import { LIQUID_GLASS_FLAT_CLASS } from "@/app/components/ui/liquid-surface";
 import { cn } from "@/app/lib/utils";
 import { userFacingApiError } from "@/app/lib/userFacingError";
 import type { MessageExcerpt } from "@mike/client";
+import { t } from "@/app/lib/i18n";
+import { NEW_CHAT, chatTitleForDisplay } from "@/app/lib/untitledChat";
 
 const ICON_SIZE = 28;
 const GAP = 14;
@@ -81,8 +83,8 @@ function AssistantGreeting({ username }: { username: string }) {
 
     useEffect(() => {
         if (!iconOffset) return;
-        const t = setTimeout(() => setLoaded(true), 100);
-        return () => clearTimeout(t);
+        const timer = setTimeout(() => setLoaded(true), 100);
+        return () => clearTimeout(timer);
     }, [iconOffset]);
 
     return (
@@ -114,7 +116,7 @@ function AssistantGreeting({ username }: { username: string }) {
                             "transform 900ms cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 800ms ease-in-out 300ms",
                     }}
                 >
-                    Hi, {username}
+                    {username ? t("Hi, {name}", { name: username }) : t("Hi")}
                 </h1>
             </div>
         </div>
@@ -248,7 +250,7 @@ export function ProjectChatPanel({
     const { user, authLoading } = useAuth();
     const { profile } = useUserProfile();
     const username =
-        profile?.displayName?.trim() || user?.email?.split("@")[0] || "there";
+        profile?.displayName?.trim() || user?.email?.split("@")[0] || "";
 
     const activeChatIdRef = useRef(activeChatId);
     useLayoutEffect(() => {
@@ -572,10 +574,10 @@ export function ProjectChatPanel({
             // Without this the refusal was an unhandled rejection and the
             // panel just sat there, indistinguishable from a slow delete.
             onActionError({
-                title: "Chat not deleted",
+                title: t("Chat not deleted"),
                 message: userFacingApiError(
                     error,
-                    "The chat could not be deleted. Please try again.",
+                    t("The chat could not be deleted. Please try again."),
                 ),
             });
         } finally {
@@ -592,12 +594,18 @@ export function ProjectChatPanel({
         if (nextTitle === undefined) {
             setChatTitleEdit({
                 chatId: activeChatId,
-                title: chatTitle ?? "New Chat",
+                title: chatTitleForDisplay(chatTitle, "new"),
             });
             return;
         }
         setChatTitleEdit(null);
-        const trimmed = nextTitle.trim();
+        const entered = nextTitle.trim();
+        // The placeholder is shown translated: left as it was, it saves as it
+        // is stored.
+        const trimmed =
+            entered === chatTitleForDisplay(chatTitle, "new")
+                ? (chatTitle ?? NEW_CHAT)
+                : entered;
         if (!trimmed || trimmed === chatTitle) return;
         const previousTitle = chatTitle;
         const previousUpdatedAt = chats.find(
@@ -640,10 +648,10 @@ export function ProjectChatPanel({
                 ),
             );
             onActionError({
-                title: "Chat not renamed",
+                title: t("Chat not renamed"),
                 message: userFacingApiError(
                     error,
-                    "The chat could not be renamed. Please try again.",
+                    t("The chat could not be renamed. Please try again."),
                 ),
             });
         }
@@ -695,7 +703,7 @@ export function ProjectChatPanel({
                 {chatDragOver && (
                     <div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center bg-white/50 backdrop-blur-md">
                         <p className="font-serif text-xl text-gray-900">
-                            Drop files here to add to chat
+                            {t("Drop files here to add to chat")}
                         </p>
                     </div>
                 )}
@@ -742,7 +750,7 @@ export function ProjectChatPanel({
                                     ...(onOpenSideChat
                                         ? [
                                               {
-                                                  label: "Open side chat",
+                                                  label: t("Open side chat"),
                                                   icon: MessageSquare,
                                                   onSelect: onOpenSideChat,
                                               },
@@ -751,46 +759,49 @@ export function ProjectChatPanel({
                                     ...(onCloseSideChat
                                         ? [
                                               {
-                                                  label: "Close side chat",
+                                                  label: t("Close side chat"),
                                                   icon: X,
                                                   onSelect: onCloseSideChat,
                                               },
                                           ]
                                         : []),
+                                    ...(activeChatId && canRenameChat
+                                        ? [
+                                              {
+                                                  label: t("Rename"),
+                                                  icon: Pencil,
+                                                  onSelect: () => void handleRenameChat(),
+                                                  disabled:
+                                                      !chatLoaded ||
+                                                      !activeChatId ||
+                                                      !canRenameChat,
+                                              },
+                                          ]
+                                        : []),
                                     {
-                                        label: "Rename",
-                                        icon: Pencil,
-                                        onSelect: () => void handleRenameChat(),
-                                        disabled:
-                                            !chatLoaded ||
-                                            !activeChatId ||
-                                            !canRenameChat,
-                                    },
-                                    {
-                                        label: "Memory",
+                                        label: t("Memory"),
                                         icon: Brain,
                                         onSelect: onOpenMemory,
                                         disabled: !project,
                                     },
-                                    {
-                                        label: deletingChat
-                                            ? "Deleting..."
-                                            : "Delete",
-                                        icon: Trash2,
-                                        onSelect: () => void handleDeleteChat(),
-                                        disabled:
-                                            deletingChat ||
-                                            !chatLoaded ||
-                                            !activeChatId ||
-                                            !canDeleteChat,
-                                        variant: "danger" as const,
-                                    },
-                                ].filter((item) => {
-                                    if (item.label === "Rename") return !!activeChatId && canRenameChat;
-                                    if (item.label === "Delete" || item.label === "Deleting...") return !!activeChatId && canDeleteChat;
-                                    return !!activeChatId || item.label === "Memory" ||
-                                        item.label === "Open side chat" || item.label === "Close side chat";
-                                })}
+                                    ...(activeChatId && canDeleteChat
+                                        ? [
+                                              {
+                                                  label: deletingChat
+                                                      ? t("Deleting...")
+                                                      : t("Delete"),
+                                                  icon: Trash2,
+                                                  onSelect: () => void handleDeleteChat(),
+                                                  disabled:
+                                                      deletingChat ||
+                                                      !chatLoaded ||
+                                                      !activeChatId ||
+                                                      !canDeleteChat,
+                                                  variant: "danger" as const,
+                                              },
+                                          ]
+                                        : []),
+                                ]}
                             />
                         }
                     />
@@ -968,12 +979,17 @@ export function ProjectChatPanel({
             </div>
             <ApiKeyMissingPopup
                 open={rejectedApiKey !== null}
-                title="API key rejected"
-                message={`${
+                title={t("API key rejected")}
+                message={
                     rejectedKeyProvider
-                        ? `The ${providerLabel(rejectedKeyProvider)} API key`
-                        : "That API key"
-                } was rejected. If it is your own key, check it in Settings; otherwise contact your administrator.`}
+                        ? t(
+                              "The {provider} API key was rejected. If it is your own key, check it in Settings; otherwise contact your administrator.",
+                              { provider: providerLabel(rejectedKeyProvider) },
+                          )
+                        : t(
+                              "That API key was rejected. If it is your own key, check it in Settings; otherwise contact your administrator.",
+                          )
+                }
                 onClose={dismissInvalidApiKey}
             />
         </>
