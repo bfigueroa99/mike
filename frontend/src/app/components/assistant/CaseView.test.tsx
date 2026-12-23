@@ -190,7 +190,7 @@ describe("CaseView", () => {
                 screen.getByRole("status", { name: "Cargando documento" }),
             ).toBeInTheDocument();
             expect(
-                screen.queryByText("No document text returned."),
+                screen.queryByText("No llegó texto del documento."),
             ).not.toBeInTheDocument();
         });
 
@@ -209,7 +209,7 @@ describe("CaseView", () => {
                 ),
             ).toBeInTheDocument();
             expect(
-                screen.queryByText("No document text returned."),
+                screen.queryByText("No llegó texto del documento."),
             ).not.toBeInTheDocument();
             fireEvent.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
             expect(onRetry).toHaveBeenCalledOnce();

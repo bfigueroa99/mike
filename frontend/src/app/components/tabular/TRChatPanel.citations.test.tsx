@@ -104,7 +104,7 @@ describe("TRChatPanel citations", () => {
             const toggle = await screen.findByRole("button", { name: /step/i });
             if (!screen.queryByText("Registro de citas detenido")) await user.click(toggle);
             expect(await screen.findByText("Registro de citas detenido")).toBeVisible();
-            expect(screen.queryByText("Recording citations...")).toBeNull();
+            expect(screen.queryByText("Registrando las citas...")).toBeNull();
         },
     );
 
