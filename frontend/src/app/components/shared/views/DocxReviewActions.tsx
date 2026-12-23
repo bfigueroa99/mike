@@ -21,6 +21,7 @@ import {
     docxHighlightedComment,
     docxReviewTarget,
 } from "./docxReviewTarget";
+import { t } from "@/app/lib/i18n";
 
 /**
  * Runs an action with a locked viewer's read-only mode lifted. Resolves null,
@@ -157,7 +158,7 @@ export function DocxReviewActions({
     // change can be decided is asked again once the lock is lifted.
     const decisionDisabled = editing ? disabled : !item || !unlock;
     const failed = () =>
-        setError("This action could not be applied. Please try again.");
+        setError(t("This action could not be applied. Please try again."));
     const remove = () => {
         if (!item || disabled) return;
         try {
@@ -244,7 +245,7 @@ export function DocxReviewActions({
                                 }}
                             >
                                 <MessageSquare className="h-3.5 w-3.5" />
-                                View comment
+                                {t("View comment")}
                             </DropdownItem>
                             <DropdownItem
                                 disabled={disabled}
@@ -252,7 +253,7 @@ export function DocxReviewActions({
                                 onSelect={remove}
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
-                                Delete comment
+                                {t("Delete comment")}
                             </DropdownItem>
                         </>
                     ) : item?.kind === "comment" ? (
@@ -268,7 +269,7 @@ export function DocxReviewActions({
                                 }}
                             >
                                 <Reply className="h-3.5 w-3.5" />
-                                Reply to comment
+                                {t("Reply to comment")}
                             </DropdownItem>
                             {onEdit && (
                                 <DropdownItem
@@ -289,7 +290,7 @@ export function DocxReviewActions({
                                     }}
                                 >
                                     <Pencil className="h-3.5 w-3.5" />
-                                    Edit comment
+                                    {t("Edit comment")}
                                 </DropdownItem>
                             )}
                             <DropdownItem
@@ -298,7 +299,7 @@ export function DocxReviewActions({
                                 onSelect={remove}
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
-                                Delete comment
+                                {t("Delete comment")}
                             </DropdownItem>
                         </>
                     ) : (
@@ -308,14 +309,14 @@ export function DocxReviewActions({
                                 onSelect={() => void decide("accept")}
                             >
                                 <Check className="h-3.5 w-3.5" />
-                                Accept tracked change
+                                {t("Accept tracked change")}
                             </DropdownItem>
                             <DropdownItem
                                 disabled={decisionDisabled}
                                 onSelect={() => void decide("reject")}
                             >
                                 <X className="h-3.5 w-3.5" />
-                                Reject tracked change
+                                {t("Reject tracked change")}
                             </DropdownItem>
                         </>
                     )}
@@ -323,7 +324,7 @@ export function DocxReviewActions({
             </Dropdown>
             <WarningPopup
                 open={!!error}
-                title="Unable to update document"
+                title={t("Unable to update document")}
                 message={error}
                 onClose={() => setError(null)}
             />

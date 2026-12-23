@@ -63,7 +63,7 @@ it("retains dirty state on conflict and does not retry automatically", async () 
     const { result } = renderHook(() => useDocxAutosave(options()));
     act(() => result.current.markChanged());
     await act(() => result.current.save());
-    expect(result.current.error).toMatch(/changed elsewhere/);
+    expect(result.current.error).toMatch(/cambió en otro lugar/);
     expect(result.current.dirty).toBe(true);
     act(() => result.current.markChanged());
     await act(() => vi.advanceTimersByTimeAsync(10_000));
@@ -77,7 +77,7 @@ it("keeps a failed save retryable and resolves an unpinned version before writin
     const { result } = renderHook(() => useDocxAutosave({ ...options(), versionId: null }));
     act(() => result.current.markChanged());
     await act(() => result.current.save());
-    expect(result.current.error).toMatch(/could not be saved/);
+    expect(result.current.error).toMatch(/No se pudieron guardar/);
     expect(result.current.error).not.toMatch(/private/);
     expect(result.current.dirty).toBe(true);
     await act(() => result.current.save());

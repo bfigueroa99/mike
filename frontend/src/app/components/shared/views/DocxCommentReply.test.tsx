@@ -20,9 +20,9 @@ it("focuses the reply field and writes an authored reply to the specified commen
             onClose={close}
         />,
     );
-    const input = screen.getByRole("textbox", { name: "Reply to comment" });
+    const input = screen.getByRole("textbox", { name: "Responder al comentario" });
     expect(input).toHaveFocus();
-    expect(screen.getByRole("button", { name: "Reply" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Responder" })).toBeDisabled();
     fireEvent.change(input, { target: { value: "  Clarification  " } });
     fireEvent.keyDown(input, { key: "Enter", ctrlKey: true });
     expect(editor.replyToReviewItem).toHaveBeenCalledExactlyOnceWith(
@@ -46,7 +46,7 @@ it("keeps a failed reply draft and cancels on Escape without editing the documen
     );
     const input = screen.getByRole("textbox");
     fireEvent.change(input, { target: { value: "Keep this reply" } });
-    fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+    fireEvent.click(screen.getByRole("button", { name: "Responder" }));
     expect(input).toHaveValue("Keep this reply");
     expect(screen.getByRole("alert")).toBeVisible();
     expect(close).not.toHaveBeenCalled();

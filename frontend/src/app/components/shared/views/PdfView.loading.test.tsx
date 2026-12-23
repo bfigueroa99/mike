@@ -87,7 +87,7 @@ describe("PdfView loading", () => {
         expect(transferred[1]).not.toBe(transferred[0]);
         expect(transferred[1].byteLength).toBe(0);
         expect(source.byteLength).toBe(4);
-        expect(screen.queryByText("Failed to load document.")).toBeNull();
+        expect(screen.queryByText("No se pudo cargar el documento.")).toBeNull();
         expect(destroy).toHaveBeenCalledTimes(1);
         unmount();
         expect(destroy).toHaveBeenCalledTimes(2);
@@ -100,12 +100,12 @@ describe("PdfView loading", () => {
         });
         const { rerender } = render(view());
         expect(
-            await screen.findByText("Failed to load document."),
+            await screen.findByText("No se pudo cargar el documento."),
         ).toBeVisible();
         expect(screen.queryByText("private worker exception")).toBeNull();
         mocks.result = null;
         rerender(<PdfView doc={{ document_id: "document-2" }} />);
-        expect(screen.queryByText("Failed to load document.")).toBeNull();
+        expect(screen.queryByText("No se pudo cargar el documento.")).toBeNull();
         mocks.getDocument.mockReturnValueOnce({
             promise: Promise.resolve(pdfDocument),
             destroy: vi.fn().mockResolvedValue(undefined),
@@ -113,7 +113,7 @@ describe("PdfView loading", () => {
         mocks.result = { type: "pdf", buffer: new ArrayBuffer(4) };
         rerender(<PdfView doc={{ document_id: "document-2" }} />);
         await waitFor(() => expect(mocks.getDocument).toHaveBeenCalledTimes(2));
-        expect(screen.queryByText("Failed to load document.")).toBeNull();
+        expect(screen.queryByText("No se pudo cargar el documento.")).toBeNull();
     });
 
     it("destroys a cancelled load and ignores its rejection after a new document has loaded", async () => {
@@ -138,6 +138,6 @@ describe("PdfView loading", () => {
         await act(async () => {
             rejectOld(new Error("Cancelled load"));
         });
-        expect(screen.queryByText("Failed to load document.")).toBeNull();
+        expect(screen.queryByText("No se pudo cargar el documento.")).toBeNull();
     });
 });

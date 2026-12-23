@@ -32,6 +32,10 @@ vi.mock("@/app/hooks/useFetchDocxBytes", () => ({
 vi.mock("luckyexcel", () => ({
     default: { transformExcelToLucky: state.parse },
 }));
+// The stand-in Workbook has no texts, and the real ones are slow to load.
+vi.mock("./fortuneSheetLocale", () => ({
+    repairFortuneSheetSpanish: () => {},
+}));
 vi.mock("@fortune-sheet/react", () => ({
     Workbook: forwardRef<WorkbookInstance, { data: Sheet[] }>(function Workbook(
         { data },
@@ -148,9 +152,9 @@ it("reports a legacy or encrypted OLE workbook without handing it to the XLSX-on
     state.bytes = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0]).buffer;
     render(<SpreadsheetView documentId="legacy-workbook" />);
 
-    expect(screen.getByRole("alert")).toHaveTextContent(/Legacy or encrypted Excel files cannot be previewed/);
-    expect(screen.getByRole("alert")).toHaveTextContent(/save an unencrypted .xlsx copy and upload it/);
-    expect(screen.getByRole("alert")).not.toHaveTextContent(/Download the original/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/Aquí no se pueden previsualizar archivos de Excel antiguos o cifrados/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/guarda una copia .xlsx sin cifrar y súbela/);
+    expect(screen.getByRole("alert")).not.toHaveTextContent(/Descarga el original/);
     expect(state.parse).not.toHaveBeenCalled();
 });
 
@@ -162,18 +166,18 @@ it.each([
     state.bytes = bytes;
     render(<SpreadsheetView documentId="not-a-zip" />);
 
-    expect(screen.getByRole("alert")).toHaveTextContent(/This spreadsheet could not be displayed/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/No se pudo mostrar esta planilla/);
     expect(state.parse).not.toHaveBeenCalled();
 });
 
 it("leaves out download and upload advice when the host offers neither", () => {
     state.bytes = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]).buffer;
     const { rerender } = render(<SpreadsheetView documentId="legacy" fileActions={false} />);
-    expect(screen.getByRole("alert")).toHaveTextContent(/^Legacy or encrypted Excel files cannot be previewed here\.$/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/^Aquí no se pueden previsualizar archivos de Excel antiguos o cifrados\.$/);
 
     state.bytes = new ArrayBuffer(0);
     rerender(<SpreadsheetView documentId="unreadable" fileActions={false} />);
-    expect(screen.getByRole("alert")).toHaveTextContent(/^This spreadsheet could not be displayed\.$/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/^No se pudo mostrar esta planilla\.$/);
 });
 
 it("ends a silent parser failure and ignores a callback arriving after the preview timed out", async () => {
@@ -184,11 +188,11 @@ it("ends a silent parser failure and ignores a callback arriving after the previ
     try {
         expect(screen.queryByRole("alert")).toBeNull();
         await act(async () => { vi.advanceTimersByTime(30_000); });
-        expect(screen.getByRole("alert")).toHaveTextContent(/could not be displayed/);
+        expect(screen.getByRole("alert")).toHaveTextContent(/No se pudo mostrar esta planilla/);
 
         await act(async () => { finish?.({ sheets: [{ id: "late", name: "Late", data: [] }] }); });
         expect(screen.queryByText("Zoom 1")).toBeNull();
-        expect(screen.getByRole("alert")).toHaveTextContent(/could not be displayed/);
+        expect(screen.getByRole("alert")).toHaveTextContent(/No se pudo mostrar esta planilla/);
     } finally {
         unmount();
         vi.useRealTimers();
@@ -216,7 +220,7 @@ it("reports malformed asynchronous parser output instead of throwing or waiting 
 
     await act(async () => { finish?.({ sheets: [null] }); });
 
-    expect(screen.getByRole("alert")).toHaveTextContent(/could not be displayed/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/No se pudo mostrar esta planilla/);
     expect(screen.queryByText("Zoom 1")).toBeNull();
 });
 

@@ -16,6 +16,10 @@ vi.mock("@/app/lib/mikeApi", () => ({
 vi.mock("luckyexcel", () => ({
     default: { transformExcelToLucky: (_file: File, done: (value: Parsed) => void) => { state.callbacks.push(done); } },
 }));
+// The stand-in Workbook has no texts, and the real ones are slow to load.
+vi.mock("./fortuneSheetLocale", () => ({
+    repairFortuneSheetSpanish: () => {},
+}));
 vi.mock("@fortune-sheet/react", () => ({ Workbook: () => null }));
 vi.mock("./SpreadsheetWorkbook", () => ({
     SpreadsheetWorkbook: ({ sheets }: Parsed) => <div>Preview {sheets[0].name}</div>,
@@ -75,7 +79,7 @@ it("cancels the old deadline during replacement fetch and starts a fresh deadlin
     act(() => { vi.advanceTimersByTime(29_999); });
     expect(screen.queryByRole("alert")).toBeNull();
     act(() => { vi.advanceTimersByTime(1); });
-    expect(screen.getByRole("alert")).toHaveTextContent(/could not be displayed/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/No se pudo mostrar esta planilla/);
 });
 
 it("clears an old OLE error while the next source fetches and reports its own failure", async () => {
@@ -84,13 +88,13 @@ it("clears an old OLE error while the next source fetches and reports its own fa
     state.fetch.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
     const { rerender } = render(<SpreadsheetView documentId="same" versionId="v1" />);
     await act(async () => { first.resolve(response(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]))); });
-    expect(screen.getByRole("alert")).toHaveTextContent(/Legacy or encrypted/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/antiguos o cifrados/);
 
     rerender(<SpreadsheetView documentId="same" versionId="v2" />);
     expect(screen.queryByRole("alert")).toBeNull();
     await act(async () => { second.reject(new Error("synthetic fetch failure")); });
-    expect(screen.getByRole("alert")).toHaveTextContent("Failed to load spreadsheet.");
-    expect(screen.getByRole("alert")).not.toHaveTextContent(/Legacy or encrypted/);
+    expect(screen.getByRole("alert")).toHaveTextContent("No se pudo cargar la planilla.");
+    expect(screen.getByRole("alert")).not.toHaveTextContent(/antiguos o cifrados/);
 });
 
 it("retains same-source parsing across visibility and citation changes", async () => {

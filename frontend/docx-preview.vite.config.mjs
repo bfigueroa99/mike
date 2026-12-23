@@ -5,7 +5,7 @@ const config = {
     build: { target: "esnext" },
     optimizeDeps: {
         // Preserve EigenPal's import.meta.url font and WASM assets.
-        exclude: ["@docx-editor.dev/fonts", "@docx-editor.dev/core", "@docx-editor.dev/react"],
+        exclude: ["@docx-editor.dev/fonts", "@docx-editor.dev/core", "@docx-editor.dev/react", "@docx-editor.dev/i18n"],
         esbuildOptions: { target: "esnext" },
     },
 };

@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { Sheet, Hooks } from "@fortune-sheet/core";
 import type { WorkbookInstance } from "@fortune-sheet/react";
+import { uiLanguage } from "@/app/lib/i18n";
 
 type WorkbookComponent = typeof import("@fortune-sheet/react").Workbook;
 export type SpreadsheetSession = {
@@ -179,6 +180,8 @@ export function SpreadsheetWorkbook({
         <div ref={containerRef} className="relative min-h-0 flex-1">
             <Workbook
                 ref={workbookRef}
+                // Otherwise the sheet follows the browser, not the deployment.
+                lang={uiLanguage}
                 data={workbookSheets}
                 onChange={setWorkbookSheets}
                 hooks={workbookHooks}

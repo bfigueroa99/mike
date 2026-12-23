@@ -8,6 +8,7 @@
         "@daypicker/react": "^10.0.2",
         "@docx-editor.dev/core": "2.37.0",
         "@docx-editor.dev/fonts": "2.37.0",
+        "@docx-editor.dev/i18n": "2.37.0",
         "@docx-editor.dev/react": "2.37.0",
         "@fortune-sheet/core": "1.0.4",
         "@fortune-sheet/react": "1.0.4",
@@ -263,7 +264,7 @@
 
     "@docx-editor.dev/fonts": ["@docx-editor.dev/fonts@2.37.0", "", {}, "sha512-jHibDpTQEFNJzMcxndqMlcR7un5tCGnJtKfnp6YZ5Cqf2rt0668QE1XsNXz7W9f4QcW22V7nXjkB1xJmIxlbBA=="],
 
-    "@docx-editor.dev/i18n": ["@docx-editor.dev/i18n@2.39.0", "", {}, "sha512-8P8UryXXAY9upicqooWhUYiB8XqF9GtXJyac+gQ7lpGhJsnFn6knHVBsg5R79XsI251oRoA7aT8ZY68+4+XgsQ=="],
+    "@docx-editor.dev/i18n": ["@docx-editor.dev/i18n@2.37.0", "", {}, "sha512-/5idwBfDeOKv8+eFixc7YIPmDT6oFbf/NX9yadmk2a3+3/QTerXAyxX9oCqemDTicFlsUjABEbLC/oTyNNBfAg=="],
 
     "@docx-editor.dev/react": ["@docx-editor.dev/react@2.37.0", "", { "dependencies": { "@docx-editor.dev/i18n": "^2.37.0", "@radix-ui/react-select": "^2.3.3", "class-variance-authority": "^0.7.1", "clsx": "^2.1.1" }, "peerDependencies": { "@docx-editor.dev/core": "~2.37.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["react", "react-dom"] }, "sha512-BkXOBCQ8mRAbXupuBW0yKQ2SsPsMZUJqueFcJdmdW2Z9fgEH6sjqOTQbjbltECPbFj3tZQ04RMz4DyQfOLN3bA=="],
 

@@ -1273,4 +1273,82 @@ export const ES: Catalog = {
 
     // Shared document types
     Case: "Caso",
+
+    // Document viewers
+    "This comment could not be shown in the document.":
+        "No se pudo mostrar este comentario en el documento.",
+    "This comment could not be deleted. Please try again.":
+        "No se pudo eliminar este comentario. Inténtalo de nuevo.",
+    "Comment by {name}": "Comentario de {name}",
+    "Unknown author": "Autor desconocido",
+    "Actions for comment by {name}": "Acciones del comentario de {name}",
+    "Actions for reply by {name}": "Acciones de la respuesta de {name}",
+    "Empty comment": "Comentario vacío",
+    Resolved: "Resuelto",
+    Reply: "Responder",
+    "This document is read-only.": "Este documento es de solo lectura.",
+    "An author name is required to add comments.": "Para comentar hace falta un nombre de autor.",
+    "Select text in the document, then choose New comment.":
+        "Selecciona texto en el documento y después elige Comentario nuevo.",
+    "Select the passage again, then choose New comment.":
+        "Vuelve a seleccionar el pasaje y después elige Comentario nuevo.",
+    "The selected passage changed. Your draft is still here; cancel and select the passage again before adding the comment.":
+        "El pasaje seleccionado cambió. Tu borrador sigue aquí: cancela y vuelve a seleccionar el pasaje antes de agregar el comentario.",
+    "This comment could not be added. Your draft is still here; try again or cancel to choose another passage.":
+        "No se pudo agregar este comentario. Tu borrador sigue aquí: inténtalo de nuevo o cancela para elegir otro pasaje.",
+    "Comment added.": "Comentario agregado.",
+    "This comment could not be added. Your draft is still here; please try again.":
+        "No se pudo agregar este comentario. Tu borrador sigue aquí: inténtalo de nuevo.",
+    "New comment": "Comentario nuevo",
+    "Write a comment…": "Escribe un comentario…",
+    "This document is read-only. Your draft is kept until you cancel.":
+        "Este documento es de solo lectura. Tu borrador se conserva hasta que canceles.",
+    "Add comment": "Agregar comentario",
+    "Your edit could not be saved. Your draft is kept; please try again.":
+        "No se pudo guardar tu edición. Tu borrador se conserva: inténtalo de nuevo.",
+    "Edit comment": "Editar comentario",
+    "Your reply could not be added. Your draft is kept; please try again.":
+        "No se pudo agregar tu respuesta. Tu borrador se conserva: inténtalo de nuevo.",
+    "Reply to comment": "Responder al comentario",
+    "Write a reply…": "Escribe una respuesta…",
+    "Navigation pane": "Panel de navegación",
+    More: "Más",
+    "Zoom in": "Acercar",
+    "Zoom out": "Alejar",
+    "This action could not be applied. Please try again.":
+        "No se pudo aplicar esta acción. Inténtalo de nuevo.",
+    "View comment": "Ver comentario",
+    "Delete comment": "Eliminar comentario",
+    "Accept tracked change": "Aceptar cambio propuesto",
+    "Reject tracked change": "Rechazar cambio propuesto",
+    "Unable to update document": "No se pudo actualizar el documento",
+    "Document comments": "Comentarios del documento",
+    Comments: "Comentarios",
+    "Close comments": "Cerrar comentarios",
+    "No comments.": "No hay comentarios.",
+    "Changes not saved": "Cambios sin guardar",
+    "This document could not be downloaded. Your edits are still open; please try again.":
+        "No se pudo descargar este documento. Tus ediciones siguen abiertas: inténtalo de nuevo.",
+    "This document could not be displayed. Please download it to view it.":
+        "No se pudo mostrar este documento. Descárgalo para verlo.",
+    "Couldn't open this document": "No se pudo abrir este documento",
+    "This document can't be displayed here. Download it to open it in Word.":
+        "Este documento no se puede mostrar aquí. Descárgalo para abrirlo en Word.",
+    "Some document fonts could not be loaded. Text may look different.":
+        "No se pudieron cargar algunas fuentes del documento. El texto puede verse distinto.",
+    "Failed to load document.": "No se pudo cargar el documento.",
+    "Legacy or encrypted Excel files cannot be previewed here.":
+        "Aquí no se pueden previsualizar archivos de Excel antiguos o cifrados.",
+    "For preview, save an unencrypted .xlsx copy and upload it.":
+        "Para previsualizarlo, guarda una copia .xlsx sin cifrar y súbela.",
+    "This spreadsheet could not be displayed.": "No se pudo mostrar esta planilla.",
+    "Download the original, or try saving a new .xlsx copy.":
+        "Descarga el original o prueba a guardar una copia .xlsx nueva.",
+    "Failed to load spreadsheet.": "No se pudo cargar la planilla.",
+    "This document changed elsewhere. Download your edits before reopening the latest version.":
+        "Este documento cambió en otro lugar. Descarga tus ediciones antes de volver a abrir la última versión.",
+    "Changes could not be saved. Your edits are still open. Press Cmd/Ctrl+S to retry, or download a copy.":
+        "No se pudieron guardar los cambios. Tus ediciones siguen abiertas. Presiona Cmd/Ctrl+S para reintentar o descarga una copia.",
+    "This document could not be loaded. Please try again.":
+        "No se pudo cargar este documento. Inténtalo de nuevo.",
 };
