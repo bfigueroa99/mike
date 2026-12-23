@@ -295,3 +295,20 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #25
 - Canario: BCN: no responde; Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: UI-ES-B4 (historial, memoria e IDE). BCN no respondió en esta puerta y dio `ok (10)` en la línea base de minutos antes.
+
+## Loop 16 · UI-ES-B4 · 2026-12-23 · fusionado (#27)
+- Qué: el historial, la memoria y la página del IDE quedan en español:
+  - `(pages)/ide`, `components/history` (lista, filtros, calendario y detalle de cada evento) y `components/memory`; con ellos salen en español «Mi actividad» y los editores de memoria de Ajustes y de Proyectos, que usan esas piezas;
+  - lo que el registro guarda en inglés (acciones, tipos, roles, estados) se traduce al mostrarlo: `auditPresentation` conserva la clave en inglés para filtrar y suma `typeLabel` para leer;
+  - el calendario usa la localización `es` de react-day-picker, y las columnas Acción y Función se ensancharon para que el español no se corte;
+  - `docs/interface-language.md` dice qué hacer cuando una palabra inglesa pide dos españolas. Cambiaron tres textos del inglés para separarlas: «Start date», «End date» y «Any date».
+- Por qué: UI-ES-B4, la tarea que seguía del pedido del dueño de tener la interfaz en español.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 1527225196) (656 s), conteo backend 7088 → 7088, frontend 5198 → 5211. La línea base salió VERDE (831 s).
+  - Mutación dirigida: quitar la comprobación del actor del sistema en sus dos usos, poner `en-US` en las fechas del rango o cambiar el texto del error de «End access» hace caer 4 pruebas.
+  - En vivo: el stack local con datos sembrados y capturas de Mi actividad, el detalle de un evento, el calendario, la memoria y el IDE a 1280 y 390 px; no se corta ningún texto salvo el nombre largo de un documento, que lleva `title`. Ninguna e2e cubre estas pantallas.
+- Rinde: producto — quien revisa su actividad o su memoria las lee en español, con las fechas a la chilena.
+- Revisión: subagente (opus). Siete hallazgos, todos arreglados: comprobaciones negativas que seguían en inglés y pasaban solas (ahora buscan los dos idiomas), columnas que cortaban el español, participios que concordaban con el sujeto equivocado, «desvinculado» por una cuenta, tres mutantes que sobrevivían (fecha del rango, actor del sistema, error de «End access»), textos del inglés cambiados sin decirlo y un filtro atado al texto visible. El mutante de los textos otra vez en inglés no se volvió a correr tras el arreglo.
+- Skills: revision-adversaria (subagente revisor); de turno, cazar-bugs: llevó a probar los bordes de `auditPresentation` (evento sin sujeto, valor desconocido, actor del sistema); no encontró ningún defecto anterior al cambio.
+- PR: #27
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-C, que son unas 27.000 líneas y hay que partir. Las cinco fuentes chilenas salen «no responde» porque la red de esta sesión no permite sus hosts (el proxy da 403 a `www.bcn.cl` y `www.leychile.cl`): no dice nada de las fuentes. Los textos `action:` de `notifyError` en los hooks de memoria y del asistente no los nombra UI-ES-I: propongo sumarlos ahí.
