@@ -212,6 +212,21 @@ describe("ProjectAssistantTable row context actions", () => {
 });
 
 describe("ProjectAssistantTable creator column", () => {
+    it("shows and pre-fills placeholder titles in Spanish", async () => {
+        const user = userEvent.setup();
+        renderTable([], true, [
+            { ...chats[0], title: null },
+            { ...chats[1], title: "New Chat" },
+        ]);
+
+        expect(screen.getByText("Chat sin título")).toBeVisible();
+        expect(screen.getByText("Chat nuevo")).toBeVisible();
+
+        fireEvent.contextMenu(screen.getByText("Chat nuevo"));
+        await user.click(screen.getByRole("menuitem", { name: "Rename" }));
+        expect(screen.getByDisplayValue("Chat nuevo")).toBeVisible();
+    });
+
     it("shows the creator's avatar beside their label", () => {
         renderTable([], true, [
             chats[0],

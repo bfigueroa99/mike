@@ -149,7 +149,7 @@ test("create a folder inside a project", async ({ page }) => {
      * once the project has loaded.
      */
     /* The olp UI renamed the documents-toolbar folder-create button from
-       "Add Subfolder" to "Carpeta" (a TabPillButton wired to the root
+       "Add Subfolder" to "Folder" (a TabPillButton wired to the root
        createFolderAction — ProjectDocumentsView). Clicking it still renders the
        autofocused "Folder name" input at root level (creatingIn === null). */
     const addSubfolderBtn = page.getByRole("button", {

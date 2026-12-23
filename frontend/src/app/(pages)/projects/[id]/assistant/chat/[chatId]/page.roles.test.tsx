@@ -190,8 +190,8 @@ function chatDetail(userId = "creator") {
 
 // The page reads its route params with React's `use()`, which suspends until
 // the promise settles — so it needs a boundary and a first await.
-async function renderPage() {
-    window.history.replaceState(null, "", "/projects/p1/assistant/chat/c1");
+async function renderPage(path = "/projects/p1/assistant/chat/c1") {
+    window.history.replaceState(null, "", path);
     await act(async () => {
         render(
             <Suspense fallback={null}>
@@ -366,6 +366,43 @@ describe("project chat page — refused mutations are surfaced", () => {
         await waitFor(() =>
             expect(renameChatInHistory).toHaveBeenCalledWith("c1", "New Chat"),
         );
+    });
+
+    it("disables Delete while the chat is being deleted", async () => {
+        getProject.mockResolvedValue(project("owner"));
+        deleteChat.mockReturnValue(new Promise(() => {}));
+        await renderPage();
+
+        fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
+
+        expect(
+            await screen.findByRole("button", { name: "Eliminando..." }),
+        ).toBeDisabled();
+    });
+
+    it("offers only Memory, and nothing to rename or delete, before a chat exists", async () => {
+        getProject.mockResolvedValue(project("owner"));
+        await renderPage("/projects/p1/assistant/chat");
+
+        expect(screen.getByRole("button", { name: "Memoria" })).toBeEnabled();
+        for (const name of ["Cambiar nombre", "Eliminar"])
+            expect(screen.queryByRole("button", { name })).toBeNull();
+    });
+
+    it("names the only folder being deleted", async () => {
+        getProject.mockResolvedValue({
+            ...project("owner"),
+            folders: [{ id: "f1", name: "Drafts", parent_folder_id: null }],
+        });
+        await renderPage();
+
+        fireEvent.click(screen.getByRole("button", { name: "delete f1" }));
+
+        expect(
+            await screen.findByText(
+                "Se eliminará para siempre la carpeta «Drafts».",
+            ),
+        ).toBeInTheDocument();
     });
 
     it("says what deleting a folder takes with it", async () => {

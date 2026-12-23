@@ -16,7 +16,7 @@ import { userFacingApiError } from "@/app/lib/userFacingError";
 import { ConfirmPopup } from "@/app/components/popups/ConfirmPopup";
 import { WarningPopup } from "@/app/components/popups/WarningPopup";
 import { t } from "@/app/lib/i18n";
-import { chatTitleToStore } from "@/app/lib/untitledChat";
+import { chatTitleForDisplay, chatTitleToStore } from "@/app/lib/untitledChat";
 
 interface Props {
     params: Promise<{ id: string }>;
@@ -59,7 +59,9 @@ export default function ProjectAssistantPage({ params }: Props) {
 
     const q = search.toLowerCase();
     const filteredChats = q
-        ? visibleChats.filter((c) => (c.title ?? "").toLowerCase().includes(q))
+        ? visibleChats.filter((c) =>
+              chatTitleForDisplay(c.title).toLowerCase().includes(q),
+          )
         : visibleChats;
 
     async function submitChatRename(chatId: string) {
