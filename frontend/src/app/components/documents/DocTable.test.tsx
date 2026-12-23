@@ -122,16 +122,16 @@ describe("DocTable remove-from-folder failures", () => {
         />);
         await user.click(screen.getByLabelText("Seleccionar One.pdf"));
         if (count === 2) await user.click(screen.getByLabelText("Seleccionar Two.pdf"));
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         const toolbarItems = screen.getAllByRole("menuitem").map((item) => item.textContent);
-        expect(toolbarItems).toContain("Deselect rows");
+        expect(toolbarItems).toContain("Quitar la selección");
         if (count === 1) expect(toolbarItems).toContain("Cambiar el nombre del documento");
         else expect(toolbarItems).toContain("Eliminar 2 elementos");
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("One.pdf"), { clientX: 40, clientY: 40 });
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(toolbarItems);
-        await user.click(screen.getByRole("menuitem", { name: "Deselect rows" }));
-        expect(screen.queryByRole("button", { name: "Actions" })).not.toBeInTheDocument();
+        await user.click(screen.getByRole("menuitem", { name: "Quitar la selección" }));
+        expect(screen.queryByRole("button", { name: "Acciones" })).not.toBeInTheDocument();
     });
 
     it.each([false, true])("matches folder right-click actions for a mixed selection: %s", async (mixed) => {
@@ -143,7 +143,7 @@ describe("DocTable remove-from-folder failures", () => {
         />);
         await user.click(screen.getByLabelText("Seleccionar los archivos de Folder"));
         if (mixed) await user.click(screen.getByLabelText("Seleccionar One.pdf"));
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         const toolbarItems = screen.getAllByRole("menuitem").map((item) => item.textContent);
         if (!mixed) {
             expect(toolbarItems).toContain("Abrir");
@@ -160,7 +160,7 @@ describe("DocTable remove-from-folder failures", () => {
         const tableOperations = operations(vi.fn());
         render(<Harness initialDocuments={[document("doc-1", "One.pdf")]} tableOperations={tableOperations} />);
         await user.click(screen.getByLabelText("Seleccionar One.pdf"));
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         await user.click(screen.getByRole("menuitem", { name: "Cambiar el nombre del documento" }));
         const input = screen.getByDisplayValue("One.pdf");
         await waitFor(() => expect(input).toHaveFocus());
@@ -178,9 +178,9 @@ describe("DocTable remove-from-folder failures", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Open row actions" }));
+        await user.click(screen.getByRole("button", { name: "Abrir las acciones de la fila" }));
         await user.click(
-            screen.getByRole("menuitem", { name: "Remove from subfolder" }),
+            screen.getByRole("menuitem", { name: "Sacar de la subcarpeta" }),
         );
 
         expect(
@@ -202,8 +202,8 @@ describe("DocTable remove-from-folder failures", () => {
         render(<Harness initialDocuments={docs} tableOperations={operations(move)} />);
         const user = userEvent.setup();
         for (const doc of docs) await user.click(screen.getByLabelText(`Seleccionar ${doc.filename}`));
-        await user.click(screen.getByRole("button", {name:"Actions"}));
-        await user.click(screen.getByRole("menuitem", {name:"Remove from subfolder"}));
+        await user.click(screen.getByRole("button", {name:"Acciones"}));
+        await user.click(screen.getByRole("menuitem", {name:"Sacar de la subcarpeta"}));
         expect(move).toHaveBeenCalledTimes(5);
         while (release.length) await act(async () => { release.shift()!(); await Promise.resolve(); });
         expect(move).toHaveBeenCalledTimes(12);
@@ -288,8 +288,8 @@ describe("DocTable remove-from-folder failures", () => {
 
         await user.click(screen.getByLabelText("Seleccionar One.pdf"));
         await user.click(screen.getByLabelText("Seleccionar Two.pdf"));
-        await user.click(screen.getByRole("button", { name: "Actions" }));
-        await user.click(screen.getByRole("menuitem", { name: "Remove from subfolder" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
+        await user.click(screen.getByRole("menuitem", { name: "Sacar de la subcarpeta" }));
 
         expect(
             await screen.findByText(
@@ -320,7 +320,7 @@ describe("DocTable empty state", () => {
                 search=""
                 operations={operations(vi.fn())}
                 emptyStateTitle="Templates"
-                emptyStateSecondaryAction={{ label: "Presets", onClick }}
+                emptyStateSecondaryAction={{ label: "Predefinidas", onClick }}
                 renderAddDocumentsModal={(open) => {
                     if (open) openUpload();
                     return null;
@@ -330,7 +330,7 @@ describe("DocTable empty state", () => {
         );
 
         expect(screen.getByRole("button", { name: "Subir" })).toBeVisible();
-        await userEvent.click(screen.getByRole("button", { name: "Presets" }));
+        await userEvent.click(screen.getByRole("button", { name: "Predefinidas" }));
 
         expect(onClick).toHaveBeenCalledTimes(1);
         expect(openUpload).not.toHaveBeenCalled();
@@ -455,7 +455,7 @@ describe("DocTable wording", () => {
         );
 
         fireEvent.contextMenu(screen.getByText("One.pdf"));
-        await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+        await user.click(screen.getByRole("menuitem", { name: "Eliminar" }));
         expect(
             await screen.findByText(
                 "«One.pdf» tiene 3 versiones. Al eliminar este documento se eliminan todas sus versiones.",

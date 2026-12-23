@@ -61,11 +61,11 @@ test("rename a project via Edit details", async ({ page }) => {
     await ellipsisBtn.click();
 
     /*
-     * The row menu (RowActions) offers "Edit details" and "Delete" — the old
+     * The row menu (RowActions) offers "Editar detalles" and "Eliminar" — the old
      * inline "Rename" affordance is gone; renaming now happens in
      * ProjectDetailsModal, which also carries the CM number and practice fields.
      */
-    await page.getByRole("menuitem", { name: "Edit details", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Editar detalles", exact: true }).click();
 
     /* ProjectDetailsModal's name field is pre-filled with the current name;
        fill() clears it first, platform-independently. */
@@ -109,20 +109,20 @@ test("delete a project", async ({ page }) => {
     await checkbox.click();
 
     /*
-     * The "Actions" button is conditionally rendered only when selectedIds.length > 0.
-     * It opens a small dropdown containing a "Delete" option.
+     * The "Acciones" button is conditionally rendered only when selectedIds.length > 0.
+     * It opens a small dropdown containing an "Eliminar" option.
      */
     /* Exact name, not a /^Actions/ prefix: the sidebar's chat rows carry
        "Actions for <title>" buttons, so the prefix matched more than one
        element and Playwright's strict mode failed the click outright. The
-       toolbar's own button is named exactly "Actions". */
-    const actionsBtn = page.getByRole("button", { name: "Actions", exact: true });
+       toolbar's own button is named exactly "Acciones". */
+    const actionsBtn = page.getByRole("button", { name: "Acciones", exact: true });
     await expect(actionsBtn).toBeVisible({ timeout: 3_000 });
     await actionsBtn.click();
 
     /* exact:true so the substring match can't pick up any other item whose
-       accessible name merely contains "Delete". */
-    const deleteBtn = page.getByRole("menuitem", { name: "Delete", exact: true });
+       accessible name merely contains "Eliminar". */
+    const deleteBtn = page.getByRole("menuitem", { name: "Eliminar", exact: true });
     await expect(deleteBtn).toBeVisible({ timeout: 3_000 });
 
     // REGRESSION: fails if `handleDeleteSelected` is removed
@@ -216,7 +216,7 @@ test("file upload type validation — .txt file is rejected", async ({ page }) =
        Its icon-only trigger contains the upload SVG, unlike the empty-state
        Upload button, which keeps this selector unambiguous. */
     const uploadMenuBtn = page
-        .getByRole("button", { name: "Upload", exact: true })
+        .getByRole("button", { name: "Subir", exact: true })
         .filter({ has: page.locator("svg.lucide-upload") })
         .first();
     await waitForProjectLoaded(page, uploadMenuBtn);
@@ -289,7 +289,7 @@ test("file upload type validation — .txt file is rejected", async ({ page }) =
 
     /* (a) UI-side filtering with a visible warning. */
     await uploadMenuBtn.click();
-    await page.getByRole("menuitem", { name: "Saved Documents" }).click();
+    await page.getByRole("menuitem", { name: "Documentos guardados" }).click();
 
     const fileChooserPromise = page.waitForEvent("filechooser");
     /* The Upload button label is "Upload" (not "Uploading…") when idle */

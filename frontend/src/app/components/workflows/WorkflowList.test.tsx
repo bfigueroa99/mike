@@ -141,9 +141,9 @@ describe("WorkflowList pack toolbar", () => {
     render(<WorkflowList />);
     await user.click(screen.getByRole("checkbox", { name: "Select Workflow 1" }));
     if (count === 2) await user.click(screen.getByRole("checkbox", { name: "Select Workflow 2" }));
-    await user.click(screen.getByRole("button", { name: "Actions" }));
+    await user.click(screen.getByRole("button", { name: "Acciones" }));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-    expect(items).toEqual(count === 1 ? ["View", "Edit", "Delete"] : ["Delete 2 workflows"]);
+    expect(items).toEqual(count === 1 ? ["Ver", "Edit", "Eliminar"] : ["Delete 2 workflows"]);
     await user.keyboard("{Escape}");
     fireEvent.contextMenu(screen.getByText("Workflow 1"), { clientX: 40, clientY: 40 });
     expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(items);

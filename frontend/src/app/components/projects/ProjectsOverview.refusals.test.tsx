@@ -72,7 +72,7 @@ function mockHook(rows: Project[], selected: string[], ownerIds: Record<string, 
 async function bulkDelete() {
     // Radix opens on pointerdown, not click.
     fireEvent.pointerDown(
-        screen.getByText("Actions"),
+        screen.getByText("Acciones"),
         new MouseEvent("pointerdown", { bubbles: true, cancelable: true }),
     );
     fireEvent.click(screen.getByRole("menuitem", { name: /^(Delete|Eliminar)/ }));

@@ -94,7 +94,7 @@ describe("ChatInput workflow slash commands", () => {
 
             act(() => ref.current?.addDoc(document));
             const openButton = screen.getByRole("button", {
-                name: `Open agreement.${extension}`,
+                name: `Abrir agreement.${extension}`,
             });
             expect(openButton.parentElement).toHaveClass("liquid-glass-flat");
             expect(openButton.parentElement).not.toHaveClass(
@@ -105,7 +105,7 @@ describe("ChatInput workflow slash commands", () => {
             expect(onDocumentClick).toHaveBeenCalledWith(document);
             expect(
                 screen.getByRole("button", {
-                    name: `Remove agreement.${extension}`,
+                    name: `Quitar agreement.${extension}`,
                 }),
             ).toBeInTheDocument();
         },
@@ -329,7 +329,7 @@ describe("composer workspace identity", () => {
         expect(screen.getByRole("combobox")).toHaveValue("");
         expect(screen.queryByText("Private workflow")).toBeNull();
         expect(screen.queryByText("Excerpt")).toBeNull();
-        expect(screen.queryByRole("button", { name: "Open private.pdf" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Quitar private.pdf" })).toBeNull();
         await user.type(screen.getByRole("combobox"), "New question{Enter}");
         expect(JSON.stringify(props.onSubmit.mock.calls)).not.toContain("Private");
         expect(JSON.stringify(props.onSubmit.mock.calls)).not.toContain("doc-a");

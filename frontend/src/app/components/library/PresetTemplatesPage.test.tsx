@@ -46,7 +46,7 @@ async function openRowMenu(name: string) {
   const row = rowLabel(name).closest("[data-collection-row-key]");
   await userEvent.click(
     within(row as HTMLElement).getByRole("button", {
-      name: "Open row actions",
+      name: "Abrir las acciones de la fila",
     }),
   );
 }
@@ -147,7 +147,7 @@ describe("preset templates page", () => {
     if (menu === "selection") {
       const row = filename.closest("[data-collection-row-key]") as HTMLElement;
       await userEvent.click(within(row).getByRole("checkbox"));
-      await userEvent.click(screen.getByRole("button", { name: "Actions" }));
+      await userEvent.click(screen.getByRole("button", { name: "Acciones" }));
     } else if (menu === "context") {
       fireEvent.contextMenu(filename, { clientX: 40, clientY: 40 });
     } else {
@@ -182,7 +182,7 @@ describe("preset templates page", () => {
     await userEvent.click(rowLabel("Common Paper"));
     await userEvent.click(await screen.findByLabelText("Seleccionar Amendment.docx"));
     await userEvent.click(screen.getByLabelText("Seleccionar Order Form.docx"));
-    await userEvent.click(screen.getByRole("button", { name: "Actions" }));
+    await userEvent.click(screen.getByRole("button", { name: "Acciones" }));
     await userEvent.click(screen.getByRole("menuitem", { name: "Importar 2" }));
 
     expect(await screen.findByRole("menuitem", { name: "Importando…" })).toHaveAttribute("aria-busy", "true");
@@ -204,13 +204,13 @@ describe("preset templates page", () => {
     await screen.findByText("delaware.md");
     await openRowMenu("delaware.md");
     expect(
-      await screen.findByRole("menuitem", { name: "Download" }),
+      await screen.findByRole("menuitem", { name: "Descargar" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("menuitem", { name: "Importar" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("menuitem", { name: "View" }),
+      screen.queryByRole("menuitem", { name: "Ver" }),
     ).not.toBeInTheDocument();
   });
 });

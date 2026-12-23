@@ -121,15 +121,15 @@ describe.each(["project", "assistant"] as const)(
                     .getAllByRole("menuitem")
                     .map((item) => item.textContent),
             ).toEqual([
-                "Add to chat",
-                "Download",
-                "Rename",
-                "Delete file",
+                "Agregar al chat",
+                "Descargar",
+                "Cambiar nombre",
+                "Eliminar archivo",
             ]);
             expect(action).not.toHaveBeenCalled();
-            fireEvent.click(within(menu).getByText("Add to chat"));
+            fireEvent.click(within(menu).getByText("Agregar al chat"));
             expect(action).toHaveBeenCalledWith("add", "second");
-            fireEvent.click(within(menuFor()).getByText("Delete file"));
+            fireEvent.click(within(menuFor()).getByText("Eliminar archivo"));
             expect(action).toHaveBeenCalledWith("delete", "second");
         });
 
@@ -138,9 +138,9 @@ describe.each(["project", "assistant"] as const)(
             render(
                 <Harness surface={surface} rename={rename} action={vi.fn()} />,
             );
-            fireEvent.click(within(menuFor()).getByText("Rename"));
+            fireEvent.click(within(menuFor()).getByText("Cambiar nombre"));
             const input = await screen.findByRole("textbox", {
-                name: "File name",
+                name: "Nombre del archivo",
             });
             expect(
                 screen.getByRole("tab", { name: "Second.docx" }),
@@ -167,7 +167,7 @@ describe.each(["project", "assistant"] as const)(
         it.each([{ isComposing: true }, { keyCode: 229 }])("does not rename while confirming an IME candidate (%j)", async (composition) => {
             const rename = vi.fn().mockResolvedValue(undefined);
             render(<Harness surface={surface} rename={rename} action={vi.fn()} />);
-            fireEvent.click(within(menuFor()).getByText("Rename"));
+            fireEvent.click(within(menuFor()).getByText("Cambiar nombre"));
             const input = await screen.findByRole("textbox");
             fireEvent.change(input, { target: { value: "合同.docx" } });
             fireEvent.keyDown(input, { key: "Enter", ...composition });
@@ -184,13 +184,13 @@ describe.each(["project", "assistant"] as const)(
             );
             const tab = screen.getByRole("tab", { name: "Second.docx" });
             fireEvent.keyDown(tab, { key: "F10", shiftKey: true });
-            fireEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
+            fireEvent.click(screen.getByRole("menuitem", { name: "Cambiar nombre" }));
             let input = await screen.findByRole("textbox");
             fireEvent.change(input, { target: { value: "Cancelled.docx" } });
             fireEvent.keyDown(input, { key: "Escape" });
             expect(rename).not.toHaveBeenCalled();
             expect(screen.queryByRole("textbox")).toBeNull();
-            fireEvent.click(within(menuFor()).getByText("Rename"));
+            fireEvent.click(within(menuFor()).getByText("Cambiar nombre"));
             input = await screen.findByRole("textbox");
             fireEvent.change(input, { target: { value: "Blur.docx" } });
             fireEvent.blur(input);
@@ -209,13 +209,13 @@ describe.each(["project", "assistant"] as const)(
             render(
                 <Harness surface={surface} rename={rename} action={vi.fn()} />,
             );
-            fireEvent.click(within(menuFor()).getByText("Rename"));
+            fireEvent.click(within(menuFor()).getByText("Cambiar nombre"));
             const input = await screen.findByRole("textbox");
             fireEvent.change(input, { target: { value: "Retry.docx" } });
             fireEvent.keyDown(input, { key: "Enter" });
             expect(
                 await screen.findByText(
-                    "This file could not be renamed. Please try again.",
+                    "No se pudo cambiar el nombre de este archivo. Inténtalo de nuevo.",
                 ),
             ).toBeVisible();
             expect(input).toHaveValue("Retry.docx");
@@ -234,10 +234,10 @@ describe.each(["project", "assistant"] as const)(
             );
             const menu = menuFor();
             expect(
-                within(menu).getByRole("menuitem", { name: "Add to chat" }),
+                within(menu).getByRole("menuitem", { name: "Agregar al chat" }),
             ).toHaveAttribute("aria-disabled", "true");
             expect(
-                within(menu).getByRole("menuitem", { name: "Download" }),
+                within(menu).getByRole("menuitem", { name: "Descargar" }),
             ).toHaveAttribute("aria-disabled", "true");
         });
     },
@@ -247,7 +247,7 @@ it("downloads the assistant tab's open editor rather than fetching an older file
     const action = vi.fn();
     localDownload.mockClear();
     render(<Harness surface="assistant" rename={vi.fn()} action={action} />);
-    fireEvent.click(within(menuFor()).getByText("Download"));
+    fireEvent.click(within(menuFor()).getByText("Descargar"));
     expect(localDownload).toHaveBeenCalledOnce();
     expect(action).not.toHaveBeenCalled();
 });

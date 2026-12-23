@@ -41,7 +41,7 @@ it("shows the picker for multiple versions and selects a preview without activat
     );
     await user.click(
         await screen.findByRole("button", {
-            name: "Choose document version, currently V2",
+            name: "Elegir la versión del documento; ahora, la V2",
         }),
     );
     expect(
@@ -68,7 +68,7 @@ it("keeps version switching unavailable during pending autosave", async () => {
         />,
     );
     const button = await screen.findByRole("button", {
-        name: /Choose document version/,
+        name: /Elegir la versión del documento/,
     });
     expect(button).toBeDisabled();
     await userEvent.setup().click(button);
@@ -102,12 +102,12 @@ it("allows retry without exposing backend errors", async () => {
         .setup()
         .click(
             await screen.findByRole("button", {
-                name: "Retry loading document versions",
+                name: "Volver a cargar las versiones del documento",
             }),
         );
     await waitFor(() =>
         expect(
-            screen.getByRole("button", { name: /Choose document version/ }),
+            screen.getByRole("button", { name: /Elegir la versión del documento/ }),
         ).toBeVisible(),
     );
     expect(screen.queryByText(/private storage/)).toBeNull();

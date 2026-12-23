@@ -18,6 +18,7 @@ import type { TabDropPosition } from "@/app/lib/reorderTabs";
 import { cn } from "@/app/lib/utils";
 import { CloseButton } from "@mike/ui";
 import { LIQUID_GLASS_HOVER_CLASS } from "@/app/components/ui/liquid-surface";
+import { t } from "@/app/lib/i18n";
 
 export interface DocumentTabItem {
     id: string;
@@ -53,13 +54,13 @@ export function DocumentTabBar({
     activeTabId,
     label,
     idPrefix,
-    emptyLabel = "Document Viewer",
+    emptyLabel = t("Document Viewer"),
     className,
     onActivate,
     onClose,
     onClosePanel,
     onAdd,
-    addLabel = "Add",
+    addLabel = t("Add"),
     onReorder,
 }: Props) {
     const dragType = `application/mike-${idPrefix}-tab`;
@@ -335,7 +336,7 @@ export function DocumentTabBar({
                                                 onClose(tab.id);
                                             }}
                                             className="shrink-0 rounded-full p-0.5 text-gray-400 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
-                                            aria-label={`Close ${tab.title}`}
+                                            aria-label={t("Close {name}", { name: tab.title })}
                                         >
                                             <X
                                                 aria-hidden="true"
@@ -378,7 +379,7 @@ export function DocumentTabBar({
             {onClosePanel && (
                 <CloseButton
                     onClick={onClosePanel}
-                    label="Close panel"
+                    label={t("Close panel")}
                     className="mt-2 ml-2 mr-2 self-start"
                 />
             )}

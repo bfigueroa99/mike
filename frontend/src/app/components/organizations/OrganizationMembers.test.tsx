@@ -267,13 +267,13 @@ describe("OrganizationMembers", () => {
       // The count is of the list, not of what is drawn.
       expect(screen.getByText("(65)")).toBeInTheDocument();
 
-      await user.click(screen.getByRole("button", { name: "Load more" }));
+      await user.click(screen.getByRole("button", { name: "Cargar más" }));
       expect(listed()).toHaveLength(60);
-      await user.click(screen.getByRole("button", { name: "Load more" }));
+      await user.click(screen.getByRole("button", { name: "Cargar más" }));
       expect(listed()).toHaveLength(65);
       // Nothing left to draw.
       expect(
-        screen.queryByRole("button", { name: "Load more" }),
+        screen.queryByRole("button", { name: "Cargar más" }),
       ).not.toBeInTheDocument();
     });
 
@@ -290,7 +290,7 @@ describe("OrganizationMembers", () => {
       );
       render(<OrganizationMembers orgId="org-1" />);
       await screen.findByText("Person00");
-      await user.click(screen.getByRole("button", { name: "Load more" }));
+      await user.click(screen.getByRole("button", { name: "Cargar más" }));
       expect(listed()).toHaveLength(60);
 
       await user.click(screen.getByRole("button", { name: "Search members…" }));
@@ -326,7 +326,7 @@ describe("OrganizationMembers", () => {
       await user.click(
         screen.getByRole("checkbox", { name: "Select all people" }),
       );
-      await user.click(screen.getByRole("button", { name: "Load more" }));
+      await user.click(screen.getByRole("button", { name: "Cargar más" }));
 
       // The ten drawn afterwards were part of the selection all along.
       expect(
@@ -547,7 +547,7 @@ describe("OrganizationMembers", () => {
     render(<OrganizationMembers orgId="org-1" />);
     await screen.findByText("Jane Lee");
     for (const name of names) await user.click(screen.getByRole("checkbox", { name: `Select ${name}` }));
-    await user.click(screen.getByRole("button", { name: "Actions" }));
+    await user.click(screen.getByRole("button", { name: "Acciones" }));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
     expect(items).toEqual([names.length > 1 ? "Remove all selected" : names[0] === "William Chen" ? "Leave organization" : "Remove member"]);
     await user.keyboard("{Escape}");
@@ -562,10 +562,10 @@ describe("OrganizationMembers", () => {
     await screen.findByText("Jane Lee");
 
     expect(
-      screen.queryByRole("button", { name: "Actions" }),
+      screen.queryByRole("button", { name: "Acciones" }),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("checkbox", { name: "Select Jane Lee" }));
-    await user.click(screen.getByRole("button", { name: "Actions" }));
+    await user.click(screen.getByRole("button", { name: "Acciones" }));
     const removeAction = screen.getByRole("menuitem", {
       name: "Remove member",
     });
@@ -602,7 +602,7 @@ describe("OrganizationMembers", () => {
       screen.getByRole("checkbox", { name: "Select William Chen" }),
     );
     await user.click(screen.getByRole("checkbox", { name: "Select Jane Lee" }));
-    await user.click(screen.getByRole("button", { name: "Actions" }));
+    await user.click(screen.getByRole("button", { name: "Acciones" }));
     await user.click(
       screen.getByRole("menuitem", { name: "Remove all selected" }),
     );
@@ -732,7 +732,7 @@ describe("OrganizationMembers", () => {
       screen.getByPlaceholderText("Invite by email…"),
       "new@firm.example",
     );
-    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("button", { name: "Agregar" }));
 
     await waitFor(() =>
       expect(mocks.createOrgInvitation).toHaveBeenCalledWith(
@@ -1023,7 +1023,7 @@ describe("OrganizationMembers", () => {
       await user.click(
         screen.getByRole("checkbox", { name: "Select Olive Owner" }),
       );
-      await user.click(screen.getByRole("button", { name: "Actions" }));
+      await user.click(screen.getByRole("button", { name: "Acciones" }));
       await user.click(
         screen.getByRole("menuitem", { name: "Remove all selected" }),
       );

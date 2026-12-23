@@ -11,9 +11,9 @@ describe("RowActions", () => {
     it("still closes ordinary add actions without progress feedback", async () => {
         const user = userEvent.setup();
         const onAdd = vi.fn();
-        render(<RowActions onAdd={onAdd} addLabel="Import" />);
-        await user.click(screen.getByRole("button", { name: "Open row actions" }));
-        await user.click(screen.getByRole("menuitem", { name: "Import" }));
+        render(<RowActions onAdd={onAdd} addLabel="Importar" />);
+        await user.click(screen.getByRole("button", { name: "Abrir las acciones de la fila" }));
+        await user.click(screen.getByRole("menuitem", { name: "Importar" }));
         expect(onAdd).toHaveBeenCalledOnce();
         expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     });
@@ -24,27 +24,27 @@ describe("RowActions", () => {
         render(<RowActions onView={onView} onDelete={vi.fn()} />);
 
         await user.click(
-            screen.getByRole("button", { name: "Open row actions" }),
+            screen.getByRole("button", { name: "Abrir las acciones de la fila" }),
         );
-        await user.click(screen.getByRole("menuitem", { name: "View" }));
+        await user.click(screen.getByRole("menuitem", { name: "Ver" }));
 
         expect(onView).toHaveBeenCalledOnce();
         expect(
-            screen.queryByRole("menuitem", { name: "View" }),
+            screen.queryByRole("menuitem", { name: "Ver" }),
         ).not.toBeInTheDocument();
     });
 
     it("supports a concise edit label", async () => {
         const user = userEvent.setup();
-        render(<RowActions onEditDetails={vi.fn()} editDetailsLabel="Edit" />);
+        render(<RowActions onEditDetails={vi.fn()} editDetailsLabel="Editar" />);
 
         await user.click(
-            screen.getByRole("button", { name: "Open row actions" }),
+            screen.getByRole("button", { name: "Abrir las acciones de la fila" }),
         );
 
-        expect(screen.getByRole("menuitem", { name: "Edit" })).toBeVisible();
+        expect(screen.getByRole("menuitem", { name: "Editar" })).toBeVisible();
         expect(
-            screen.queryByRole("menuitem", { name: "Edit details" }),
+            screen.queryByRole("menuitem", { name: "Editar detalles" }),
         ).not.toBeInTheDocument();
     });
 
@@ -54,13 +54,13 @@ describe("RowActions", () => {
         render(<RowActions onDeselect={onDeselect} />);
 
         await user.click(
-            screen.getByRole("button", { name: "Open row actions" }),
+            screen.getByRole("button", { name: "Abrir las acciones de la fila" }),
         );
-        await user.click(screen.getByRole("menuitem", { name: "Deselect rows" }));
+        await user.click(screen.getByRole("menuitem", { name: "Quitar la selección" }));
 
         expect(onDeselect).toHaveBeenCalledOnce();
         expect(
-            screen.queryByRole("menuitem", { name: "Deselect rows" }),
+            screen.queryByRole("menuitem", { name: "Quitar la selección" }),
         ).not.toBeInTheDocument();
     });
 });
@@ -90,7 +90,7 @@ describe("RowActionMenuItems New subfolder", () => {
             newSubfolderDisabled: true,
         });
 
-        const item = screen.getByRole("menuitem", { name: "New subfolder" });
+        const item = screen.getByRole("menuitem", { name: "Nueva subcarpeta" });
         expect(item).toHaveAttribute("aria-disabled", "true");
 
         fireEvent.click(item);
@@ -102,7 +102,7 @@ describe("RowActionMenuItems New subfolder", () => {
         const onClose = vi.fn();
         renderItems({ onClose, onNewSubfolder });
 
-        const item = screen.getByRole("menuitem", { name: "New subfolder" });
+        const item = screen.getByRole("menuitem", { name: "Nueva subcarpeta" });
         expect(item).not.toHaveAttribute("aria-disabled");
 
         fireEvent.click(item);
@@ -126,9 +126,9 @@ describe("RowActions delete failures", () => {
         );
 
         await user.click(
-            screen.getByRole("button", { name: "Open row actions" }),
+            screen.getByRole("button", { name: "Abrir las acciones de la fila" }),
         );
-        await user.click(screen.getByRole("menuitem", { name: /^Delete/ }));
+        await user.click(screen.getByRole("menuitem", { name: /^Eliminar/ }));
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent("Couldn't delete this item");
@@ -149,34 +149,34 @@ describe("RowActions delete failures", () => {
         );
 
         await user.click(
-            screen.getByRole("button", { name: "Open row actions" }),
+            screen.getByRole("button", { name: "Abrir las acciones de la fila" }),
         );
-        await user.click(screen.getByRole("menuitem", { name: /^Delete/ }));
+        await user.click(screen.getByRole("menuitem", { name: /^Eliminar/ }));
         await user.click(await screen.findByRole("button", { name: "Retry" }));
 
         expect(onDelete).toHaveBeenCalledTimes(2);
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 
-    it("names the row action when the caller renamed the delete label", async () => {
+    it("names the failure the same when the caller renamed the delete label", async () => {
         const user = userEvent.setup();
         render(
             <>
                 <RowActions
                     onDelete={vi.fn().mockRejectedValue(new Error("boom"))}
-                    deleteLabel="Delete review"
+                    deleteLabel="Eliminar revisión"
                 />
                 <ToastViewportUI />
             </>,
         );
 
         await user.click(
-            screen.getByRole("button", { name: "Open row actions" }),
+            screen.getByRole("button", { name: "Abrir las acciones de la fila" }),
         );
-        await user.click(screen.getByRole("menuitem", { name: "Delete review" }));
+        await user.click(screen.getByRole("menuitem", { name: "Eliminar revisión" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Couldn't delete review",
+            "Couldn't delete this item",
         );
     });
 });

@@ -17,11 +17,11 @@ describe("SelectionActionsMenu", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Actions" }));
-        expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveClass(
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
+        expect(screen.getByRole("menuitem", { name: "Eliminar" })).toHaveClass(
             "text-red-600",
         );
-        await user.click(screen.getByRole("menuitem", { name: "Download" }));
+        await user.click(screen.getByRole("menuitem", { name: "Descargar" }));
 
         expect(onDownload).toHaveBeenCalledOnce();
         expect(onDelete).not.toHaveBeenCalled();
@@ -30,8 +30,8 @@ describe("SelectionActionsMenu", () => {
 
     it("reduces padding on the chevron side", () => {
         render(<SelectionActionsMenu renderItems={() => null} />);
-        expect(screen.getByRole("button", { name: "Actions" })).toHaveClass("pl-3", "pr-2");
-        expect(screen.getByRole("button", { name: "Actions" })).toHaveAttribute("data-icon-position", "right");
+        expect(screen.getByRole("button", { name: "Acciones" })).toHaveClass("pl-3", "pr-2");
+        expect(screen.getByRole("button", { name: "Acciones" })).toHaveAttribute("data-icon-position", "right");
     });
 
     it("does not run a disabled action", async () => {
@@ -45,8 +45,8 @@ describe("SelectionActionsMenu", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Actions" }));
-        const item = screen.getByRole("menuitem", { name: "Clear results" });
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
+        const item = screen.getByRole("menuitem", { name: "Borrar resultados" });
         expect(item).toHaveAttribute("aria-disabled", "true");
         await user.click(item);
 

@@ -259,7 +259,7 @@ describe("AssistantChatColumn header", () => {
             await screen.findByRole("menuitem", { name: /Board minutes/ }),
         );
         expect(
-            screen.queryByRole("menuitem", { name: "Rename" }),
+            screen.queryByRole("menuitem", { name: "Cambiar nombre" }),
         ).not.toBeInTheDocument();
         expect(onLoadChat).toHaveBeenCalledWith("chat-3");
     });

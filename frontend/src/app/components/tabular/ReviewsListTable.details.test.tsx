@@ -58,14 +58,14 @@ function renderTable(row: TabularReview, handlers: {
 
 async function clickEditDetails(surface: "row" | "toolbar") {
     const menuButton = screen.getAllByRole("button", {
-        name: surface === "row" ? /row actions/i : "Actions",
+        name: surface === "row" ? /acciones de la fila/i : "Acciones",
     })[0];
     // Radix opens on pointerdown, not click.
     fireEvent.pointerDown(
         menuButton,
         new MouseEvent("pointerdown", { bubbles: true, cancelable: true }),
     );
-    const edit = await screen.findByText(/edit details/i);
+    const edit = await screen.findByText(/editar detalles/i);
     fireEvent.click(edit);
 }
 
@@ -81,15 +81,15 @@ describe("ReviewsListTable details gate", () => {
             onDeleteReview,
             onDeleteSelectedReviews,
         });
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         const toolbarItems = screen.getAllByRole("menuitem").map((item) => item.textContent);
-        expect(toolbarItems).toEqual(count === 1 ? ["Open", "Edit details", "Delete"] : ["Delete 2 reviews"]);
+        expect(toolbarItems).toEqual(count === 1 ? ["Open", "Editar detalles", "Eliminar"] : ["Delete 2 reviews"]);
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("Gating TR"));
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(toolbarItems);
         await user.keyboard("{Escape}");
-        await user.click(screen.getByRole("button", { name: "Actions" }));
-        await user.click(screen.getByRole("menuitem", { name: count === 1 ? "Delete" : "Delete 2 reviews" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
+        await user.click(screen.getByRole("menuitem", { name: count === 1 ? "Eliminar" : "Delete 2 reviews" }));
         expect(count === 1 ? onDeleteReview : onDeleteSelectedReviews).toHaveBeenCalledOnce();
         expect(count === 1 ? onDeleteSelectedReviews : onDeleteReview).not.toHaveBeenCalled();
     });

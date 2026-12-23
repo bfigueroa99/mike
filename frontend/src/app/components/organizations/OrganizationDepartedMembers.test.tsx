@@ -388,7 +388,7 @@ describe("reassigning", () => {
 
     await user.click(
       within(screen.getByTestId("toolbar")).getByRole("button", {
-        name: /Actions/,
+        name: /Acciones/,
       }),
     );
     await user.click(screen.getByRole("menuitem", { name: "Reassign…" }));

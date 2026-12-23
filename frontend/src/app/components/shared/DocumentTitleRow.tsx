@@ -15,6 +15,7 @@ import { documentCapabilities } from "./documentCapabilities";
 import { LegalSourceIcon } from "./LegalSourceIcon";
 import type { DocxSaveState } from "./views/DocxRenderer.types";
 import { DocxSaveErrorPopup } from "./views/DocxSaveErrorPopup";
+import { t } from "@/app/lib/i18n";
 
 function isSafeSourceUrl(value: string): boolean {
     try {
@@ -107,14 +108,14 @@ export function DocumentTitleRow({
                     {onToggleToolbar && (
                         <TextButtonUI
                             size="icon-xs"
-                            aria-label="Edit"
+                            aria-label={t("Edit")}
                             aria-expanded={toolbarVisible}
                             aria-pressed={toolbarVisible}
                             className={toolbarVisible ? "text-foreground" : undefined}
                             title={
                                 toolbarVisible
-                                    ? "Stop editing"
-                                    : "Enable editing"
+                                    ? t("Stop editing")
+                                    : t("Enable editing")
                             }
                             onClick={onToggleToolbar}
                         >
@@ -176,11 +177,11 @@ function DocxSaveStatus({ state }: { state: DocxSaveState }) {
         return () => clearTimeout(timer);
     }, [saved, state]);
     const label = state.error
-        ? "Not saved"
+        ? t("Not saved")
         : state.dirty || state.status === "saving"
-          ? "Saving…"
+          ? t("Saving…")
           : saved && expired !== state
-            ? "Saved"
+            ? t("Saved")
             : null;
     return (
         <span
@@ -204,7 +205,7 @@ function formatMetadataValue(item: PanelDocument["metadata"][number]): string {
         ? new Date(`${value}T00:00:00Z`)
         : new Date(value);
     if (Number.isNaN(date.getTime())) return value;
-    return new Intl.DateTimeFormat("en-US", {
+    return new Intl.DateTimeFormat(t.locale, {
         month: "long",
         day: "numeric",
         year: "numeric",
@@ -223,8 +224,8 @@ function UrlDownloadButton({
             target="_blank"
             rel="noopener noreferrer"
             download
-            aria-label="Download"
-            title="Download"
+            aria-label={t("Download")}
+            title={t("Download")}
             className={textButtonUIClassName({
                 size: "icon-xs",
             })}
@@ -241,8 +242,8 @@ function ExternalSourceLinkButton({ href }: { href: string }) {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Open link"
-            title="Open link"
+            aria-label={t("Open link")}
+            title={t("Open link")}
             className={textButtonUIClassName({
                 size: "icon-xs",
             })}
@@ -283,7 +284,7 @@ function DownloadButton({
             setError(
                 userFacingApiError(
                     cause,
-                    "This file could not be downloaded. Please try again.",
+                    t("This file could not be downloaded. Please try again."),
                 ),
             );
         } finally {
@@ -296,14 +297,14 @@ function DownloadButton({
         <>
             <WarningPopup
                 open={!!error}
-                title="Download failed"
+                title={t("Download failed")}
                 message={error}
                 onClose={() => setError(null)}
             />
             <TextButtonUI
                 size="icon-xs"
-                aria-label="Download"
-                title="Download"
+                aria-label={t("Download")}
+                title={t("Download")}
                 onClick={handleClick}
                 loading={!!spinning}
             >

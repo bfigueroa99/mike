@@ -115,7 +115,7 @@ async function fillAndAdd(
         );
     }
     await user.type(screen.getByPlaceholderText("Add by email..."), email);
-    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("button", { name: "Agregar" }));
 }
 
 async function submit(user: ReturnType<typeof userEvent.setup>) {
@@ -413,7 +413,7 @@ describe("NewProjectModal sharing", () => {
 
         expect(
             await screen.findByText(
-                "future@firm.test does not belong to a Mike user.",
+                "future@firm.test no es de una persona que use Mike.",
             ),
         ).toBeInTheDocument();
         expect(grantProjectAccess).not.toHaveBeenCalled();
@@ -508,7 +508,7 @@ describe("NewProjectModal sharing", () => {
             screen.getByPlaceholderText("Add by email..."),
             "two@firm.test",
         );
-        await user.click(screen.getByRole("button", { name: "Add" }));
+        await user.click(screen.getByRole("button", { name: "Agregar" }));
 
         // Each row carries its own picker, and changing one leaves the other.
         await user.click(

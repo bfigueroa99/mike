@@ -110,18 +110,18 @@ for (const type of ["case", "legislation", "legal_research"] as const) {
         });
         await page.goto("/assistant/chat/ldh-citation");
         await page.getByRole("button", { name: title, exact: true }).click();
-        await expect(page.getByRole("link", { name: "Open link", exact: true })).toHaveAttribute("href", "https://example.com/public-source");
+        await expect(page.getByRole("link", { name: "Abrir enlace", exact: true })).toHaveAttribute("href", "https://example.com/public-source");
         const article = page.getByRole("article");
         await expect(article).toBeVisible();
         await expect(article).toContainText(quote);
-        await page.getByRole("button", { name: "Citation 1", exact: true }).first().click();
+        await page.getByRole("button", { name: "Cita 1", exact: true }).first().click();
         await expect(article.locator(".case-quote-highlight")).toHaveText(quote);
         if (storage === "provider reference") {
             expect(sourceRequests).toBe(1);
             await page.reload();
             await page.getByRole("button", { name: title, exact: true }).click();
             await expect(article).toContainText(quote);
-            await page.getByRole("button", { name: "Citation 1", exact: true }).first().click();
+            await page.getByRole("button", { name: "Cita 1", exact: true }).first().click();
             await expect(article.locator(".case-quote-highlight")).toHaveText(quote);
             expect(sourceRequests).toBe(2);
         }

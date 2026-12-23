@@ -56,7 +56,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `components/documents` está en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
 - [x] **UI-ES-C4** La biblioteca — #31
   - Terminada cuando: `(pages)/library` y `components/library` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); el contenido de una plantilla del catálogo no se traduce, su marco sí.
-- [ ] **UI-ES-C5** Las piezas de documentos y archivos
+- [x] **UI-ES-C5** Las piezas de documentos y archivos — #32
   - Terminada cuando: `Document*`, `FileDirectory`, `TableLoadMoreRow`, `RowActions`, `TableToolbar`, `SelectionActionsMenu`, `PersonFilter`, `CreatorLabel` y `AddUserInput` de `components/shared` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
 - [ ] **UI-ES-C6** Los visores de documentos
   - Terminada cuando: los visores de `components/shared/views` (Docx, PDF, planillas) están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).

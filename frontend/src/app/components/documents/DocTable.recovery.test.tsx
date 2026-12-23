@@ -138,7 +138,7 @@ describe("DocTable failure reporting", () => {
         await user.click(screen.getByLabelText("Seleccionar Lease.pdf"));
         await user.click(screen.getByLabelText("Seleccionar NDA.pdf"));
         await waitFor(() => expect(actions).not.toBeNull());
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         await user.click(
             screen.getByRole("menuitem", { name: "Eliminar 2 elementos" }),
         );
@@ -174,7 +174,7 @@ describe("DocTable failure reporting", () => {
             screen.getByLabelText("Seleccionar los archivos de Contracts"),
         );
         await user.click(screen.getByLabelText("Seleccionar Lease.pdf"));
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         await user.click(
             screen.getByRole("menuitem", { name: "Eliminar 2 elementos" }),
         );
@@ -198,9 +198,9 @@ describe("DocTable failure reporting", () => {
         );
 
         await user.click(
-            screen.getAllByRole("button", { name: "Open row actions" })[0],
+            screen.getAllByRole("button", { name: "Abrir las acciones de la fila" })[0],
         );
-        await user.click(screen.getByRole("menuitem", { name: /^Delete/ }));
+        await user.click(screen.getByRole("menuitem", { name: /^Eliminar/ }));
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "Couldn't delete the document",
         );
@@ -237,8 +237,8 @@ describe("DocTable failure reporting", () => {
 
         await user.click(screen.getByLabelText("Seleccionar Lease.pdf"));
         await waitFor(() => expect(actions).not.toBeNull());
-        await user.click(screen.getByRole("button", { name: "Actions" }));
-        await user.click(screen.getByRole("menuitem", { name: "Remove from subfolder" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
+        await user.click(screen.getByRole("menuitem", { name: "Sacar de la subcarpeta" }));
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent("Couldn't remove the document from its folder");
@@ -271,8 +271,8 @@ describe("DocTable failure reporting", () => {
         await user.click(screen.getByLabelText("Seleccionar Lease.pdf"));
         await user.click(screen.getByLabelText("Seleccionar NDA.pdf"));
         await waitFor(() => expect(actions).not.toBeNull());
-        await user.click(screen.getByRole("button", { name: "Actions" }));
-        await user.click(screen.getByRole("menuitem", { name: "Remove from subfolder" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
+        await user.click(screen.getByRole("menuitem", { name: "Sacar de la subcarpeta" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "No se pudo sacar 1 documento de su carpeta: Lease.pdf.",
@@ -347,8 +347,8 @@ describe("DocTable failure reporting", () => {
         await user.click(screen.getByLabelText("Seleccionar Lease.pdf"));
         await user.click(screen.getByLabelText("Seleccionar NDA.pdf"));
         await waitFor(() => expect(actions).not.toBeNull());
-        await user.click(screen.getByRole("button", { name: "Actions" }));
-        await user.click(screen.getByRole("menuitem", { name: /^Download/ }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
+        await user.click(screen.getByRole("menuitem", { name: /^Descargar/ }));
 
         const alert = await screen.findByRole("alert");
         expect(downloadDocumentsZip).toHaveBeenCalled();
@@ -392,10 +392,10 @@ describe("DocTable remove-from-folder recovery", () => {
         );
 
         await user.click(
-            screen.getByRole("button", { name: "Open row actions" }),
+            screen.getByRole("button", { name: "Abrir las acciones de la fila" }),
         );
         await user.click(
-            screen.getByRole("menuitem", { name: "Remove from subfolder" }),
+            screen.getByRole("menuitem", { name: "Sacar de la subcarpeta" }),
         );
 
         const alert = await screen.findByRole("alert");
@@ -437,8 +437,8 @@ describe("DocTable remove-from-folder recovery", () => {
         await user.click(screen.getByLabelText("Seleccionar One.pdf"));
         await user.click(screen.getByLabelText("Seleccionar Two.pdf"));
         await waitFor(() => expect(actions).not.toBeNull());
-        await user.click(screen.getByRole("button", { name: "Actions" }));
-        await user.click(screen.getByRole("menuitem", { name: "Remove from subfolder" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
+        await user.click(screen.getByRole("menuitem", { name: "Sacar de la subcarpeta" }));
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent("Couldn't move the document");

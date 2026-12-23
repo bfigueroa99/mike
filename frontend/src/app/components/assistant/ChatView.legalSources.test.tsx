@@ -114,12 +114,12 @@ describe("Legal Data Hunter citation to document panel", () => {
         const article = within(panel).getByRole("article");
         expect(article.textContent).toBe(`Fair hearing${body}`);
         expect(article.querySelector(".case-quote-highlight")).toHaveTextContent(quote);
-        const officialSource = within(panel).getByRole("link", { name: "Open link" });
+        const officialSource = within(panel).getByRole("link", { name: "Abrir enlace" });
         expect(officialSource).toHaveAttribute("href", "https://example.org/official/source");
         expect(officialSource).toHaveAttribute("target", "_blank");
         expect(officialSource).toHaveAttribute("rel", "noopener noreferrer");
-        expect(within(panel).queryByRole("button", { name: "Edit" })).toBeNull();
-        expect(within(panel).queryByRole("button", { name: /download/i })).toBeNull();
+        expect(within(panel).queryByRole("button", { name: "Editar" })).toBeNull();
+        expect(within(panel).queryByRole("button", { name: /descargar/i })).toBeNull();
         expect(screen.queryByText("PDF canvas")).toBeNull();
         expect(listDocumentVersions).not.toHaveBeenCalled();
         expect(getDocument).not.toHaveBeenCalled();
@@ -143,7 +143,7 @@ describe("Legal Data Hunter citation to document panel", () => {
         renderView(sourceCitation("case", url));
         clickInlineCitation();
         const panel = await screen.findByRole("tabpanel");
-        expect(within(panel).queryByRole("link", { name: "Open link" })).toBeNull();
+        expect(within(panel).queryByRole("link", { name: "Abrir enlace" })).toBeNull();
     });
 
     it("renders provider text as text, never executable HTML", async () => {

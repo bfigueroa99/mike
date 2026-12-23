@@ -311,7 +311,7 @@ it("does not offer the original bytes for a document refused after it took an ed
     // The bytes it was opened from lack the edit, so there is no download.
     expect(await screen.findByRole("alert")).toHaveTextContent("This document could not be displayed.");
     expect(screen.queryByText("Couldn't open this document")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Download" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Descargar" })).toBeNull();
 });
 
 it("keeps the live editor through metadata refreshes after local editing begins", async () => {

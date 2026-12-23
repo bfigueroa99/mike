@@ -61,7 +61,7 @@ describe("FileDirectory search", () => {
 
     it("searches projects in the picker's workspace", async () => {
         picker("projects");
-        fireEvent.change(screen.getByPlaceholderText("Search..."), {
+        fireEvent.change(screen.getByPlaceholderText("Buscar..."), {
             target: { value: "lease" },
         });
 
@@ -73,7 +73,7 @@ describe("FileDirectory search", () => {
 
     it("searches the library in the picker's workspace", async () => {
         picker("files");
-        fireEvent.change(screen.getByPlaceholderText("Search..."), {
+        fireEvent.change(screen.getByPlaceholderText("Buscar..."), {
             target: { value: "lease" },
         });
 

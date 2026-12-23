@@ -84,9 +84,9 @@ describe("review overview selection actions", () => {
         const user = userEvent.setup();
         data.selectedIds = data.reviews.slice(0, count).map((review) => review.id);
         render(<TabularReviewsPage />);
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-        expect(items).toEqual(count === 1 ? ["Open", "Edit details", "Delete"] : ["Delete 2 reviews"]);
+        expect(items).toEqual(count === 1 ? ["Open", "Editar detalles", "Eliminar"] : ["Delete 2 reviews"]);
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("Review r1"));
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(items);
@@ -95,7 +95,7 @@ describe("review overview selection actions", () => {
     it("opens a selected project review from the toolbar", async () => {
         const user = userEvent.setup();
         render(<TabularReviewsPage />);
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         await user.click(screen.getByRole("menuitem", { name: "Open" }));
         expect(push).toHaveBeenCalledWith("/projects/p1/tabular-reviews/r1");
     });
@@ -103,8 +103,8 @@ describe("review overview selection actions", () => {
     it("opens details for a single selected review", async () => {
         const user = userEvent.setup();
         render(<TabularReviewsPage />);
-        await user.click(screen.getByRole("button", { name: "Actions" }));
-        await user.click(screen.getByRole("menuitem", { name: "Edit details" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
+        await user.click(screen.getByRole("menuitem", { name: "Editar detalles" }));
         expect(screen.getByRole("dialog", { name: "Review details" })).toHaveTextContent("Review r1");
     });
 
@@ -112,7 +112,7 @@ describe("review overview selection actions", () => {
         const user = userEvent.setup();
         data.selectedIds = ["not-loaded", "r1", "r2"];
         render(<TabularReviewsPage />);
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         await user.click(screen.getByRole("menuitem", { name: "Delete 3 reviews" }));
         await waitFor(() => expect(deleteReview).toHaveBeenCalledTimes(3));
         for (const id of data.selectedIds) expect(deleteReview).toHaveBeenCalledWith(id);
@@ -130,7 +130,7 @@ describe("review overview selection actions", () => {
                 <ToastViewportUI />
             </>,
         );
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         await user.click(screen.getByRole("menuitem", { name: "Delete 2 reviews" }));
         expect(await screen.findByRole("alert")).toHaveTextContent("1 review was not deleted");
 

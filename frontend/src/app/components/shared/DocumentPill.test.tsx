@@ -8,8 +8,8 @@ describe("DocumentPill", () => {
         const onOpen = vi.fn();
         const onRemove = vi.fn();
         render(<DocumentPill filename="msa.docx" onOpen={onOpen} onRemove={onRemove} />);
-        await userEvent.click(screen.getByRole("button", { name: "Open msa.docx" }));
-        await userEvent.click(screen.getByRole("button", { name: "Remove msa.docx" }));
+        await userEvent.click(screen.getByRole("button", { name: "Abrir msa.docx" }));
+        await userEvent.click(screen.getByRole("button", { name: "Quitar msa.docx" }));
         expect(onOpen).toHaveBeenCalledOnce();
         expect(onRemove).toHaveBeenCalledOnce();
     });
@@ -19,8 +19,8 @@ describe("DocumentPill", () => {
             <DocumentPill filename="nda.pdf" status="Starting…" onRemove={vi.fn()} removeDisabled />,
         );
         expect(screen.getByTitle("nda.pdf · Starting…")).toHaveTextContent("nda.pdf, Starting…");
-        expect(screen.getByRole("button", { name: "Remove nda.pdf" })).toBeDisabled();
-        expect(screen.queryByRole("button", { name: "Open nda.pdf" })).toBeNull();
+        expect(screen.getByRole("button", { name: "Quitar nda.pdf" })).toBeDisabled();
+        expect(screen.queryByRole("button", { name: "Abrir nda.pdf" })).toBeNull();
     });
 
     it("holds a spinner where the remove button goes while the document uploads", () => {
@@ -28,7 +28,7 @@ describe("DocumentPill", () => {
             <DocumentPill filename="lease.pdf" status="Uploading" loading onRemove={vi.fn()} />,
         );
         expect(screen.getByTitle("lease.pdf · Uploading")).toHaveTextContent("lease.pdf, Uploading");
-        expect(screen.queryByRole("button", { name: "Remove lease.pdf" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Quitar lease.pdf" })).toBeNull();
         const spinner = container.querySelector(".animate-spin");
         expect(spinner?.parentElement).toHaveClass("mx-1", "p-0.5");
         expect(spinner?.parentElement).toHaveAttribute("aria-hidden", "true");

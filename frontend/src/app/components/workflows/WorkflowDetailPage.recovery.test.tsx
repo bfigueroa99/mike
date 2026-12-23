@@ -100,16 +100,16 @@ async function deleteColumn(
     let row: HTMLElement | null = await screen.findByText(name);
     while (
         row &&
-        within(row).queryAllByRole("button", { name: "Open row actions" })
+        within(row).queryAllByRole("button", { name: "Abrir las acciones de la fila" })
             .length !== 1
     ) {
         row = row.parentElement;
     }
     const button = within(row!).getByRole("button", {
-        name: "Open row actions",
+        name: "Abrir las acciones de la fila",
     });
     await user.click(button);
-    await user.click(await screen.findByRole("menuitem", { name: /^Delete/ }));
+    await user.click(await screen.findByRole("menuitem", { name: /^Eliminar/ }));
 }
 
 function assistantWorkflow(): Workflow {
@@ -220,7 +220,7 @@ describe("WorkflowDetailPage failures", () => {
         expect(await screen.findByText("Party")).toBeVisible();
         // Select every column, then delete the selection.
         await user.click(screen.getAllByRole("checkbox")[0]);
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         await user.click(screen.getByRole("menuitem", { name: /^Delete/ }));
 
         // Under load the prompt autosave debounce can fire during this test
