@@ -66,7 +66,7 @@ describe("audit event presentation", () => {
       { label: "Rol", value: "Miembro → Administrador" },
     ]);
     expect(auditSummary(event, false)).toBe(
-      "Alex Chen cambió el rol en la organización para jamie@example.com.",
+      "Alex Chen cambió el rol de jamie@example.com en la organización.",
     );
     expect(auditSummary(event, true)).toMatch(/^Cambiaste/);
   });
@@ -158,7 +158,7 @@ describe("audit event presentation", () => {
         action: "org.api_key.disabled",
         detail: { enabled: false },
       }),
-    ).toEqual([{ label: "Activado", value: "No" }]);
+    ).toEqual([{ label: "Activo", value: "No" }]);
   });
   it("does not send Word chat ids to web chat routes", () => {
     expect(

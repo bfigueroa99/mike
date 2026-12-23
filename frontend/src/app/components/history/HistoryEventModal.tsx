@@ -221,7 +221,7 @@ export function HistoryEventModal({
         ),
     },
     ...auditDetailFields(event).filter(
-      (field) => !privateAccess || field.label !== t("Access"),
+      (field) => !privateAccess || field.key !== "access",
     ),
     ...(subject.context &&
     subject.context !== (SURFACE_LABELS[event.surface ?? ""] ?? event.surface)

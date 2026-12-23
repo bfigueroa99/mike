@@ -131,6 +131,15 @@ describe("MyActivitySettingsPage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo exportar el registro de auditoría. Inténtalo de nuevo.");
   });
 
+  it("shows no avatar in the audit log for a change the system made on its own", async () => {
+    vi.mocked(getAuditHistory).mockResolvedValueOnce({
+      events: [{ ...EVENT, action: "org.purged", title: "Acme LLP", user_display_name: null, user_email: null, user_profile_photo: null }],
+      total: 1, page: 1, pageSize: 50,
+    });
+    render(<AuditHistory orgId="org-a" />);
+    expect((await screen.findByText("Sistema")).previousElementSibling).toBeNull();
+  });
+
   it("shows the affected member's name and initials, keeping email in the tooltip", async () => {
     mockedGetAuditHistory.mockResolvedValue({
       events: [{ ...EVENT, action: "org.member.role_changed", title: "jamie@example.com", affected_user_display_name: "Jamie Morgan" }],
@@ -245,18 +254,18 @@ describe("MyActivitySettingsPage", () => {
       screen.getByRole("button", { name: "Acciones: Mi actividad" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /^Elegir rango de fechas:/ }),
+      screen.getByRole("button", { name: "Elegir rango de fechas: 17 may 2026 – 15 jun 2026" }),
     ).toHaveAttribute("aria-pressed", "true");
-    expect(screen.queryByRole("button", { name: "7 días" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "30 días" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^(7 days|7 días)$/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^(30 days|30 días)$/ })).toBeNull();
 
     expect(await screen.findByText(EVENT.title!)).toBeInTheDocument();
     expect(screen.getByText("Share purchase agreement")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Filtrar por estado" }),
     ).toBeInTheDocument();
-    expect(screen.queryByText("Nombre de usuario")).not.toBeInTheDocument();
-    expect(screen.queryByText("Correo")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^(Username|Nombre de usuario)$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^(Email|Correo)$/)).not.toBeInTheDocument();
     expect(
       screen.queryByText(EVENT.user_display_name!),
     ).not.toBeInTheDocument();
@@ -270,7 +279,7 @@ describe("MyActivitySettingsPage", () => {
     );
     expect(screen.queryByText("gpt-5")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Ordenar por correo" }),
+      screen.queryByRole("button", { name: /^(Sort by email|Ordenar por correo)$/ }),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Filtrar por acción" }),
@@ -283,7 +292,7 @@ describe("MyActivitySettingsPage", () => {
         name: "Filtrar por función",
       }),
     ).toBeInTheDocument();
-    expect(screen.queryByText("Aplicación")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^(Application|Aplicación)$/)).not.toBeInTheDocument();
     // Someone with only Personal has nothing to tell apart.
     expect(screen.queryByText("Espacio de trabajo")).not.toBeInTheDocument();
     expect(
@@ -345,7 +354,7 @@ describe("MyActivitySettingsPage", () => {
     );
 
     await user.click(
-      screen.getByRole("button", { name: "Ordenar por afectado" }),
+      screen.getByRole("button", { name: "Ordenar por elemento afectado" }),
     );
     await user.click(screen.getByText("Ascending"));
     await waitFor(() =>
@@ -444,7 +453,7 @@ describe("MyActivitySettingsPage", () => {
     expect(within(dialog).getByText("Espacio de trabajo")).toBeInTheDocument();
     expect(within(dialog).getByText("Función")).toBeInTheDocument();
     expect(within(dialog).getAllByText("Complemento de Word").length).toBeGreaterThan(0);
-    expect(within(dialog).queryByText("Aplicación")).not.toBeInTheDocument();
+    expect(within(dialog).queryByText(/^(Application|Aplicación)$/)).not.toBeInTheDocument();
   });
 
   it("never offers a workspace filter in an organization's audit log", async () => {
@@ -472,11 +481,11 @@ describe("MyActivitySettingsPage", () => {
     render(<AuditHistory orgId="org-a" />);
     await screen.findByText(EVENT.title!);
     expect(screen.getByText("Hecho por")).toBeInTheDocument();
-    expect(screen.queryByText("Correo")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^(Email|Correo)$/)).not.toBeInTheDocument();
     expect(screen.getByText(EVENT.user_display_name!)).toBeVisible();
     expect(screen.queryByText(EVENT.user_email!)).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Ordenar por correo" }),
+      screen.queryByRole("button", { name: /^(Sort by email|Ordenar por correo)$/ }),
     ).not.toBeInTheDocument();
     await user.click(
       screen.getByRole("checkbox", { name: `Seleccionar ${EVENT.title}` }),
@@ -556,7 +565,7 @@ describe("MyActivitySettingsPage", () => {
     expect(
       screen.getByRole("checkbox", { name: "Seleccionar Second entry" }),
     ).toBeChecked();
-    expect(screen.queryByText("2 seleccionados")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^2 (selected|seleccionados)$/)).not.toBeInTheDocument();
     await user.click(
       screen.getByRole("button", { name: "Actions" }),
     );
@@ -1118,7 +1127,7 @@ describe("MyActivitySettingsPage", () => {
       modal.getByRole("heading", { name: "Documento editado" }),
     ).toBeInTheDocument();
     expect(modal.queryByRole("link")).not.toBeInTheDocument();
-    expect(modal.queryByText("Detalles adicionales")).not.toBeInTheDocument();
+    expect(modal.queryByText(/^(Additional details|Detalles adicionales)$/)).not.toBeInTheDocument();
   });
 
   it("exports the modal's chosen period without changing the table dates or dropping filters", async () => {
@@ -1128,7 +1137,7 @@ describe("MyActivitySettingsPage", () => {
     await user.click(screen.getByRole("button", { name: "Filtrar por estado" }));
     await user.click(screen.getByRole("menuitem", { name: "Terminado" }));
     await user.click(
-      screen.getByRole("button", { name: "Ordenar por afectado" }),
+      screen.getByRole("button", { name: "Ordenar por elemento afectado" }),
     );
     await user.click(screen.getByRole("menuitem", { name: "Ascending" }));
     await user.click(

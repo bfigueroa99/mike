@@ -114,7 +114,7 @@ describe("UserMemoryPage", () => {
 
     const workspaceMentions = () =>
       screen
-        .queryAllByText(/espacio de trabajo/)
+        .queryAllByText(/workspace|espacio de trabajo/)
         .filter((node) => !/^Elige si la memoria/.test(node.textContent ?? ""));
     expect(await screen.findByText(description)).toBeInTheDocument();
     expect(workspaceMentions()).toEqual([]);
@@ -138,8 +138,8 @@ describe("UserMemoryPage", () => {
     expect(toggle).toHaveClass("focus-visible:ring-2");
     expect(editor).toHaveValue("# Preferences");
     // A quiet, up-to-date file reports nothing: no timestamp, no source.
-    expect(screen.queryByText(/Última actualización/)).toBeNull();
-    expect(screen.queryByText(/Edición manual/)).toBeNull();
+    expect(screen.queryByText(/Last updated|Última actualización/)).toBeNull();
+    expect(screen.queryByText(/Manual edit|Edición manual/)).toBeNull();
 
     expect(screen.queryByRole("button", { name: "Guardar" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Cancelar" })).toBeNull();
@@ -587,11 +587,11 @@ describe("UserMemoryPage", () => {
 
     await screen.findByRole("textbox", { name: "Memoria personal" });
     expect(
-      screen.queryByRole("button", { name: "Descargar memory.md" }),
+      screen.queryByRole("button", { name: /^(Download|Descargar) memory\.md$/ }),
     ).toBeNull();
-    expect(screen.queryByText(/Aún no hay memoria guardada/)).toBeNull();
+    expect(screen.queryByText(/No saved memory yet|Aún no hay memoria guardada/)).toBeNull();
     // The CAS token is concurrency plumbing; it must never reach the page.
-    expect(screen.queryByText(/Versión/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Version|Versión/)).not.toBeInTheDocument();
   });
 
   it("shows a failed automatic update once and remembers dismissal", async () => {
@@ -664,7 +664,7 @@ describe("UserMemoryPage", () => {
     // The toggle carries no on/off label of its own, so this stamp is the
     // only place the pending review is announced.
     expect(await screen.findByText(/Revisión de memoria programada/)).toBeVisible();
-    expect(screen.queryByText(/^Activad[ao]\b/)).toBeNull();
+    expect(screen.queryByText(/^(On|Activad[ao])\b/)).toBeNull();
   });
 });
 
@@ -740,7 +740,7 @@ describe("UserMemoryPage in an organization's workspace", () => {
     expect(
       screen.getByText("¿Desactivar y eliminar tu memoria en Acme LLP?"),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/otros espacios de trabajo/)).toBeNull();
+    expect(screen.queryByText(/other workspaces|otros espacios de trabajo/)).toBeNull();
     await user.click(screen.getByRole("button", { name: "Desactivar" }));
     await waitFor(() =>
       expect(setUserMemoryEnabled).toHaveBeenCalledWith(false, ACME.id),

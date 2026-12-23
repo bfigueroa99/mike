@@ -133,7 +133,7 @@ describe("HistoryEventModal", () => {
     );
     expect(
       screen.getByText(
-        "Cambiaste el rol en la organización para jamie@example.com.",
+        "Cambiaste el rol de jamie@example.com en la organización.",
       ),
     ).toBeVisible();
     expect(screen.queryByText("Hecho por")).toBeNull();
@@ -248,6 +248,25 @@ const privateEvent: AuditEvent = {
   },
 };
 
+it("shows no avatar for a change the system made on its own", () => {
+  render(
+    <HistoryEventModal
+      title="Registro de auditoría"
+      event={{
+        ...event,
+        action: "org.purged",
+        title: "Acme LLP",
+        user_display_name: null,
+        user_email: null,
+        user_profile_photo: null,
+      }}
+      personal={false}
+      onClose={vi.fn()}
+    />,
+  );
+  expect(screen.getByText("Sistema").previousElementSibling).toBeNull();
+});
+
 describe("private content from audit events", () => {
   it("states access once, as logged, when the event also records it", () => {
     render(
@@ -314,6 +333,34 @@ describe("private content from audit events", () => {
       expect(screen.queryByRole("button", { name: "Terminar acceso" })).toBeNull(),
     );
     expect(changed).toHaveBeenCalledWith(false);
+  });
+
+  it("says that ending access failed, not opening", async () => {
+    const user = userEvent.setup();
+    vi.mocked(closeOrgPrivateContent).mockRejectedValueOnce(
+      new MikeApiError({ status: 500, message: "private database detail" }),
+    );
+    render(
+      <HistoryEventModal
+        title="Registro de auditoría"
+        event={{
+          ...privateEvent,
+          detail: {
+            private_content_access: {
+              kind: "document",
+              item_id: "document-id",
+              has_access: true,
+            },
+          },
+        }}
+        personal={false}
+        onClose={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Terminar acceso" }));
+    expect(
+      await screen.findByText("No se pudo terminar el acceso."),
+    ).toBeVisible();
   });
 
   it("does not fetch or navigate if privileged opening is refused", async () => {

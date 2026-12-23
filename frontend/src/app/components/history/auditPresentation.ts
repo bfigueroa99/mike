@@ -284,7 +284,8 @@ export function auditTimestamp(value: string, exact = false): string {
   });
 }
 
-export type AuditDetailField = { label: string; value: string };
+/** `access` marks the row the event modal replaces with its own. */
+export type AuditDetailField = { label: string; value: string; key?: "access" };
 
 export function auditDetailFields(event: AuditEvent): AuditDetailField[] {
   const fields: AuditDetailField[] = [];
@@ -324,7 +325,7 @@ export function auditDetailFields(event: AuditEvent): AuditDetailField[] {
     event.action === "org.private_content.permission_changed"
   )
     add(t("Enabled"), detail.enabled);
-  if (event.action === "org.private_content.opened") add(t("Access"), t("Read-only"));
+  if (event.action === "org.private_content.opened") fields.push({ key: "access", label: t("Access"), value: t("Read-only") });
   const purgeAfter = detailText(event, "purge_after");
   if (purgeAfter && !Number.isNaN(new Date(purgeAfter).getTime()))
     add(t("Scheduled deletion"), auditTimestamp(purgeAfter, true));

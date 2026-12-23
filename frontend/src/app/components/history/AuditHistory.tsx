@@ -607,7 +607,7 @@ export function AuditHistory({
                 )}
               </TableHeaderCell>
             )}
-            <TableHeaderCell className="w-48 pr-4">
+            <TableHeaderCell className="w-72 pr-4">
               <span className="mr-1">{t("Action")}</span>
               {!initialLoading && (
                 <TableFilters
@@ -631,7 +631,7 @@ export function AuditHistory({
                 />
               )}
             </TableHeaderCell>
-            <TableHeaderCell className="w-32 pr-4">
+            <TableHeaderCell className="w-44 pr-4">
               <span className="mr-1">{t("Feature")}</span>
               {!initialLoading && (
                 <TableFilters
@@ -783,7 +783,7 @@ export function AuditHistory({
                     </TableCell>
                   )}
                   <TableCell
-                    className="w-48 pr-4 text-xs text-gray-700"
+                    className="w-72 pr-4 text-xs text-gray-700"
                     title={auditAction(event)}
                   >
                     {auditAction(event)}
@@ -799,11 +799,13 @@ export function AuditHistory({
                       <span className="truncate">{subject.name}</span>
                     </span>
                   </TableCell>
-                  <TableCell className="w-32 pr-4 text-xs text-gray-700">
+                  <TableCell className="w-44 pr-4 text-xs text-gray-700">
                     {event.surface ? (
                       <span className="flex min-w-0 items-center gap-2">
                         <HistoryApplicationIcon surface={event.surface} />
-                        <span className="truncate">
+                        <span className="truncate"
+                          title={SURFACE_LABELS[event.surface] ?? event.surface}
+                        >
                           {SURFACE_LABELS[event.surface] ?? event.surface}
                         </span>
                       </span>
@@ -1127,13 +1129,13 @@ function HistoryLoadingRows({
               <SkeletonLine className="w-24" />
             </TableCell>
           )}
-          <TableCell className="w-48 pr-4">
+          <TableCell className="w-72 pr-4">
             <SkeletonLine className="w-36" />
           </TableCell>
           <TableCell className="w-64 pr-6">
             <SkeletonLine className="w-44" />
           </TableCell>
-          <TableCell className="w-32 pr-4">
+          <TableCell className="w-44 pr-4">
             <span className="flex items-center gap-2">
               <SkeletonLine className="h-4 w-4 shrink-0" />
               <SkeletonLine className="w-16" />
