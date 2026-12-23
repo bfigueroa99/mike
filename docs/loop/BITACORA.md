@@ -393,3 +393,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #32
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-C6 (los visores). Los botones de zoom de `PdfView` no tienen nombre accesible en ningún idioma: se propone como arreglo aparte. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 22 · UI-ES-C6 · 2026-12-23 · fusionado (#33)
+- Qué: los visores de documentos quedan en español: el PDF, la planilla, el editor de Word con su barra, sus menús y sus comentarios, y los avisos de cuando un archivo no carga o no se guarda. El editor de Word usa el catálogo `es` de su propio paquete (`@docx-editor.dev/i18n`, que pasa a dependencia directa); a la planilla se le repara el español que trae, que dejaba en blanco los menús de enlaces y ponía «Zoom in» como nombre del zoom.
+- Por qué: UI-ES-C6, la primera tarea abierta: la interfaz en español que pidió el dueño.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol cab324ba36) (603 s), conteo backend 7088 → 7088, frontend 5242 → 5243. La línea base salió VERDE (681 s). Dos corridas antes salieron rojas: una por dos pruebas que el cambio dejó viejas, otra por la frontera, que pide declarar el toque a `frontend/package.json` (declarado en su commit: una dependencia, sin tocar scripts ni pruebas).
+  - Mutación dirigida: el revisor aplicó 6 y sobrevivieron 3 (el aviso de carga que no se quita, «aceptar» en el menú de un comentario y la fecha del comentario en inglés); las tres ya tienen prueba.
+  - Capturas a 1280 del PDF, la planilla, el editor con sus menús y el panel de comentarios, y los avisos de error; a 390, el editor: no se corta nada. Ninguna e2e cubre los visores.
+- Rinde: producto — leer y corregir un contrato dentro de mike se hace en español.
+- Revisión: subagente (opus). Arreglado: los nombres del zoom de la planilla, las secciones de enlaces que faltaban en su catálogo y las pruebas de las 3 mutaciones que sobrevivieron.
+- Skills: revision-adversaria (subagente revisor); de turno, error-handling: revisó que cada aviso de carga distinga lo que se puede reintentar; nada que cambiar. Saltada: agent-security-hardening (solo cambia texto en pantalla).
+- PR: #33
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-B5. UI-ES-E se partió en E1 (flujos de trabajo) y E2 (manuales): son unas 15.000 líneas. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
