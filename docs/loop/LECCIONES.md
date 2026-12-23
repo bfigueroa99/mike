@@ -50,4 +50,6 @@ Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace M
 - 2026-12-23 · META (iteración 15): **la alarma de `salud` pide pasar del hueco más largo ya visto** (`cadencia`).
   Falla: a las 16.9 h sin reclamo, tras una racha de turnos de una hora, `salud` daba «ALARMA: … revisa la tarea
   programada», aunque la rotación de la cuenta le da a mike un turno cada unas 16 h por su prioridad y el loop ya
-  había vuelto de huecos de 15 h y de 10 días. Una alarma que suena con la tarea sana enseña a no leerla.
+  había vuelto de huecos de 15 h y de 10 días. Una alarma que suena con la tarea sana enseña a no leerla. El hueco
+  tolerado tiene tope de 48 h (`ALARMA_TOPE_H`): sin él, el parón de 10 días del arranque la callaba 10 días (lo vio
+  la revisión).

@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, frenadasSinAviso, fuentesRotas,
+  ALARMA_TOPE_H, aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, frenadasSinAviso, fuentesRotas,
   lineaCanario, cruzarCanario, MUTADOS, mutadosDesfasados, tocaMutacion, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, primeraOrden,
   promptDeRutina, revisarPrompt, revisarTextos, sesion, sondeo, sondeoSinNovedad, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
 } from './loop.mjs';
@@ -542,8 +542,14 @@ describe('piezas sueltas', () => {
     const racha = [0, 240, 255.5, 256.5, 257.5, 258.5, 259.5].map((h) => T0 + h * 3600);
     const ultimo = racha[racha.length - 1];
     assert.equal(cadencia(racha, ultimo + 17 * 3600).alarma, false, 'más corto que el hueco más largo ya visto');
-    assert.equal(cadencia(racha, ultimo + 241 * 3600).alarma, true, 'más largo que todo lo visto: la tarea pudo parar');
     assert.equal(cadencia(racha, ultimo + 17 * 3600).maximo, 240);
+    // Un parón ya visto (240 h) no calla la alarma para siempre: se tolera hasta ALARMA_TOPE_H.
+    assert.equal(cadencia(racha, ultimo + ALARMA_TOPE_H * 3600).alarma, false, 'justo en el tope todavía no');
+    assert.equal(cadencia(racha, ultimo + (ALARMA_TOPE_H + 0.1) * 3600).alarma, true, 'pasado el tope suena');
+    // Con un hueco visto de 20 h (bajo el tope), el borde es ese hueco.
+    const con20 = [0, 1, 2, 3, 23, 24, 25].map((h) => T0 + h * 3600);
+    assert.equal(cadencia(con20, T0 + (25 + 20) * 3600).alarma, false, 'igual al hueco más largo: todavía no');
+    assert.equal(cadencia(con20, T0 + (25 + 20.1) * 3600).alarma, true, 'pasado el hueco más largo suena');
   });
 
   test('un push rechazado no es uno sin permiso ni uno sin red', () => {
