@@ -379,3 +379,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #31
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-C5, que además suma `TableToolbar`. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 21 · UI-ES-C5 · 2026-12-23 · fusionado (#32)
+- Qué: las piezas compartidas de documentos y archivos quedan en español: la ficha del documento con sus versiones, el directorio de archivos, los menús de fila y de selección, la barra de la tabla y el filtro por persona. Las fechas de la ficha siguen el idioma de la instalación. El aviso de una acción fallida de `RowActions` ya no se arma con el texto del botón, que en español daba «Couldn't eliminar…».
+- Por qué: UI-ES-C5, la primera tarea abierta: la interfaz en español que pidió el dueño.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 1162d1c81d) (597 s), conteo backend 7088 → 7088, frontend 5242 → 5242. La línea base salió VERDE (685 s).
+  - Mutación dirigida: el revisor aplicó 6; cayeron 4 (la acción de `RowActions`, contraer y expandir carpeta, la fecha del título y dos textos de carga cruzados). Las 2 que sobrevivieron (fechas de la ficha en inglés y «Contraer» de un proyecto) ya tienen prueba.
+  - E2E con la pila local: `project-management.spec.ts` (4 de 4). `legal-data-hunter.spec.ts` se corrigió a «Abrir enlace» y «Cita 1», pero no se corrió.
+  - Capturas a 1280 y 390 del proyecto, el menú de una fila y la ficha, y a 1280 del menú de subir, el directorio y el filtro por creador: no se corta nada.
+- Rinde: producto — ver, elegir y versionar documentos se lee en español en todas las pantallas que usan estas piezas.
+- Revisión: subagente (opus). Arreglado: pruebas de cinco pantallas que seguían buscando inglés, cuatro comprobaciones negativas que ya no podían fallar, la concordancia de «antes de seleccionar todo», «Date» en los datos de un caso y el aviso de reemplazar versión, que ahora la nombra entre comillas.
+- Skills: revision-adversaria (subagente revisor); de turno, accessibility: comparó cada `aria-label` con el texto visible de su control; el selector de versión y las pestañas siguen conteniendo lo que se ve.
+- PR: #32
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-C6 (los visores). Los botones de zoom de `PdfView` no tienen nombre accesible en ningún idioma: se propone como arreglo aparte. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
