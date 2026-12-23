@@ -653,7 +653,7 @@ describe("AssistantMessage response details", () => {
     it("waits for the answer to finish", () => {
         profileState.responseDetailsVisible = true;
         render(<AssistantMessage isStreaming events={answer()} />);
-        expect(screen.queryByText(/1.3K tokens/)).toBeNull();
+        expect(screen.queryByText(/1,3 K tokens/)).toBeNull();
     });
 });
 
