@@ -1351,4 +1351,68 @@ export const ES: Catalog = {
         "No se pudieron guardar los cambios. Tus ediciones siguen abiertas. Presiona Cmd/Ctrl+S para reintentar o descarga una copia.",
     "This document could not be loaded. Please try again.":
         "No se pudo cargar este documento. Inténtalo de nuevo.",
+
+    // Assistant, the rest
+    "{count} files added": { one: "{count} archivo agregado", other: "{count} archivos agregados" },
+    "+ Add": "+ Agregar",
+    "Couldn't save accept — reverted.": "No se pudo guardar la aceptación, así que se deshizo.",
+    "Couldn't save reject — reverted.": "No se pudo guardar el rechazo, así que se deshizo.",
+    "Could not load this document.": "No se pudo cargar este documento.",
+    "This source is temporarily rate limited. Please try again in about {count} seconds.": {
+        one: "Esta fuente limitó las consultas por un momento. Inténtalo de nuevo en {count} segundo.",
+        other: "Esta fuente limitó las consultas por un momento. Inténtalo de nuevo en unos {count} segundos.",
+    },
+    "This source is temporarily rate limited. Please try again shortly.":
+        "Esta fuente limitó las consultas por un momento. Inténtalo de nuevo en unos segundos.",
+    "Could not load this document. Please try again shortly.":
+        "No se pudo cargar este documento. Inténtalo de nuevo en unos segundos.",
+    "Case {id}": "Caso {id}",
+    "{count} tracked changes across {documents} documents": {
+        one: "{count} cambio propuesto en {documents} documentos",
+        other: "{count} cambios propuestos en {documents} documentos",
+    },
+    "{count} tracked changes": {
+        one: "{count} cambio propuesto",
+        other: "{count} cambios propuestos",
+    },
+    "{count} resolved tracked changes across {documents} documents": {
+        one: "{count} cambio propuesto resuelto en {documents} documentos",
+        other: "{count} cambios propuestos resueltos en {documents} documentos",
+    },
+    "{count} resolved tracked changes": {
+        one: "{count} cambio propuesto resuelto",
+        other: "{count} cambios propuestos resueltos",
+    },
+    "Removed {count} citations": {
+        one: "Se quitó {count} cita",
+        other: "Se quitaron {count} citas",
+    },
+    "{removed} and {recorded}": "{removed} y {recorded}",
+    "recorded {count} citations": { one: "se registró {count}", other: "se registraron {count}" },
+    "Recorded {count} citations": {
+        one: "Se registró {count} cita",
+        other: "Se registraron {count} citas",
+    },
+    "{count} quotes not found in the source": {
+        one: "{count} texto citado no está en la fuente",
+        other: "{count} textos citados no están en la fuente",
+    },
+    "{count} citations refused": {
+        one: "{count} cita rechazada",
+        other: "{count} citas rechazadas",
+    },
+    from: "de",
+
+    // Assistant, the rest
+    Bold: "Negrita",
+    "Not bold": "Sin negrita",
+    Italic: "Cursiva",
+    "Not italic": "Sin cursiva",
+    Underlined: "Subrayado",
+    "Not underlined": "Sin subrayado",
+    "No reasoning": "Sin razonamiento",
+    "{tokens} tokens": "{tokens} tokens",
+    "{tokens} budget allocated": "presupuesto de {tokens}",
+    "Main: {run}.": "Principal: {run}.",
+    "Subagents total: {tokens} tokens.": "Subagentes, en total: {tokens} tokens.",
 };

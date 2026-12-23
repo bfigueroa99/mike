@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getPanelDocument } from "@/app/lib/mikeApi";
 import type { ReactNode } from "react";
 import { DocumentWorkspaceScope } from "@/app/contexts/WorkspaceContext";
+import { panelDocumentFromCitation, type Citation } from "../shared/types";
 import { useResolvedPanelDocument } from "./useResolvedPanelDocument";
 
 vi.mock("@/app/lib/mikeApi", () => ({
@@ -47,6 +48,60 @@ describe("useResolvedPanelDocument", () => {
         expect(result.current.document.title).toBe(summary.title);
         expect(result.current.document.quote).toEqual(summary.quote);
         expect(result.current.document.subdocuments).toHaveLength(1);
+    });
+
+    it("replaces the stand-in title of an unnamed case with the provider's", async () => {
+        getPanelDocumentMock.mockResolvedValue({ ...summary, title: "Provider title" });
+        const unnamed = panelDocumentFromCitation({
+            kind: "case",
+            cluster_id: 123,
+        } as Citation, false);
+        expect(unnamed.title).toBe("Caso");
+
+        const { result } = renderHook(() => useResolvedPanelDocument(unnamed));
+
+        await waitFor(() =>
+            expect(result.current.document.title).toBe("Provider title"),
+        );
+    });
+
+    it("keeps the stand-in title in Spanish when neither side names the case", async () => {
+        // The backend's own stand-in is the English word.
+        let finish!: (document: typeof summary) => void;
+        getPanelDocumentMock.mockReturnValue(
+            new Promise((resolve) => {
+                finish = resolve;
+            }),
+        );
+        const { result } = renderHook(() =>
+            useResolvedPanelDocument({ ...summary, title: "Case" }),
+        );
+        expect(result.current.document.title).toBe("Caso");
+
+        await act(async () => finish({ ...summary, title: "Case" }));
+        expect(result.current.isLoading).toBe(false);
+        expect(result.current.document.title).toBe("Caso");
+    });
+
+    it("takes the loaded name over the backend's stand-in", async () => {
+        getPanelDocumentMock.mockResolvedValue({ ...summary, title: "Roe v. Doe" });
+        const { result } = renderHook(() =>
+            useResolvedPanelDocument({ ...summary, title: "Case" }),
+        );
+        await waitFor(() =>
+            expect(result.current.document.title).toBe("Roe v. Doe"),
+        );
+    });
+
+    it.each([
+        ["Request throttled. Expected available in 30 seconds.", "en unos 30 segundos."],
+        ["Request throttled. Expected available in 1 seconds.", "en 1 segundo"],
+        ["429 Too Many Requests", "en unos segundos."],
+    ])("says how long a rate limit lasts: %s", async (message, wait) => {
+        getPanelDocumentMock.mockRejectedValue(new Error(message));
+        const { result } = renderHook(() => useResolvedPanelDocument(summary));
+        await waitFor(() => expect(result.current.error).not.toBeNull());
+        expect(result.current.error).toContain(wait);
     });
 
     it("updates the quote without refetching the same case when its summary changes", async () => {
@@ -120,7 +175,7 @@ describe("useResolvedPanelDocument", () => {
         );
         act(() => result.current.retry());
         await waitFor(() =>
-            expect(result.current.error).toBe("Could not load this document. Please try again shortly."),
+            expect(result.current.error).toBe("No se pudo cargar este documento. Inténtalo de nuevo en unos segundos."),
         );
     });
     it("reads the case in the workspace of the item it is opened from", async () => {

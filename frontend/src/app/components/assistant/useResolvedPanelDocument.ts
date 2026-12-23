@@ -5,6 +5,11 @@ import { getPanelDocument } from "@/app/lib/mikeApi";
 import { useDocumentWorkspace } from "@/app/contexts/WorkspaceContext";
 import type { PanelDocument } from "../shared/types";
 import { documentCapabilities } from "../shared/documentCapabilities";
+import { t } from "@/app/lib/i18n";
+
+/** The stand-in title of an unnamed case: this app's, or the backend's. */
+const isStandInTitle = (title: string) =>
+    title === t("Case") || title === "Case";
 
 function mergePanelDocuments(
     summary: PanelDocument,
@@ -13,7 +18,7 @@ function mergePanelDocuments(
     return {
         ...loaded,
         title:
-            summary.title && summary.title !== "Case"
+            summary.title && !isStandInTitle(summary.title)
                 ? summary.title
                 : loaded.title,
         metadata: summary.metadata.length ? summary.metadata : loaded.metadata,
@@ -22,8 +27,14 @@ function mergePanelDocuments(
     };
 }
 
+/** The backend's stand-in title, in the interface language. */
+function withShownTitle(document: PanelDocument): PanelDocument {
+    if (!isStandInTitle(document.title)) return document;
+    return { ...document, title: t("Case") };
+}
+
 function friendlyDocumentError(reason: unknown): string {
-    if (!(reason instanceof Error)) return "Could not load this document.";
+    if (!(reason instanceof Error)) return t("Could not load this document.");
     let message = reason.message;
     try {
         const parsed = JSON.parse(message) as { detail?: unknown };
@@ -38,10 +49,15 @@ function friendlyDocumentError(reason: unknown): string {
     if (message.includes("429") || /rate limit|throttled/i.test(message)) {
         const wait = message.match(/available in\s+(\d+)\s+seconds/i)?.[1];
         return wait
-            ? `This source is temporarily rate limited. Please try again in about ${wait} seconds.`
-            : "This source is temporarily rate limited. Please try again shortly.";
+            ? t.plural(Number(wait), {
+                  one: "This source is temporarily rate limited. Please try again in about {count} second.",
+                  other: "This source is temporarily rate limited. Please try again in about {count} seconds.",
+              })
+            : t(
+                  "This source is temporarily rate limited. Please try again shortly.",
+              );
     }
-    return "Could not load this document. Please try again shortly.";
+    return t("Could not load this document. Please try again shortly.");
 }
 
 export function useResolvedPanelDocument(document: PanelDocument): {
@@ -104,9 +120,11 @@ export function useResolvedPanelDocument(document: PanelDocument): {
         return { document, isLoading: false, error: null, retry };
     const currentRequest = request?.documentId === documentId ? request : null;
     return {
-        document: currentRequest?.loaded
-            ? mergePanelDocuments(document, currentRequest.loaded)
-            : document,
+        document: withShownTitle(
+            currentRequest?.loaded
+                ? mergePanelDocuments(document, currentRequest.loaded)
+                : document,
+        ),
         isLoading: currentRequest?.loading ?? true,
         error: currentRequest?.error ?? null,
         retry,

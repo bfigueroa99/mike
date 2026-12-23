@@ -1,6 +1,30 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import type { Document } from "../shared/types";
 import { AskInputPopup } from "./AskInputPopup";
+
+vi.mock("../modals/AddDocumentsModal", () => ({
+    AddDocumentsModal: ({
+        open,
+        onSelect,
+    }: {
+        open: boolean;
+        onSelect: (documents: Document[]) => void;
+    }) =>
+        open ? (
+            <button
+                type="button"
+                onClick={() =>
+                    onSelect([
+                        { id: "lease", filename: "lease.pdf" } as Document,
+                        { id: "annex", filename: "annex.pdf" } as Document,
+                    ])
+                }
+            >
+                Pick two files
+            </button>
+        ) : null,
+}));
 
 describe("AskInputPopup", () => {
     it("submits an open-ended answer entered in a textarea", async () => {
@@ -214,6 +238,27 @@ describe("AskInputPopup", () => {
             tool_id: "t1",
         },
     };
+
+    it("counts the files attached to a request for documents", () => {
+        render(
+            <AskInputPopup
+                assistantMessageId="assistant-1"
+                event={{
+                    type: "ask_inputs",
+                    event_id: "ask-1",
+                    items: [{ id: "docs", kind: "documents", document_types: ["Lease"] }],
+                }}
+                onSubmit={vi.fn()}
+            />,
+        );
+        fireEvent.click(screen.getByText("+ Agregar"));
+        fireEvent.click(screen.getByRole("button", { name: "Pick two files" }));
+        expect(screen.getByText("2 archivos agregados")).toBeVisible();
+
+        const row = screen.getByText("annex.pdf").parentElement!;
+        fireEvent.click(within(row).getByRole("button"));
+        expect(screen.getByText("1 archivo agregado")).toBeVisible();
+    });
 
     it("shows the exact connector action and submits an approval decision", async () => {
         const onSubmit = vi.fn();

@@ -45,7 +45,7 @@ describe("CitationsBlock verification states", () => {
     expect(citationTooltip(documentCitation(3, false))).toContain(
       "La cita no coincide con el texto de la fuente.",
     );
-    expect(citationTooltip(documentCitation(3, true))).not.toContain("matched");
+    expect(citationTooltip(documentCitation(3, true))).not.toContain("no coincide");
   });
 
   it("leaves case citations outside document verification styling", () => {

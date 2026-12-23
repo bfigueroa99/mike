@@ -50,6 +50,30 @@ describe("EditCardsSection", () => {
     });
 
     it.each([
+        [3, 0, 2, "3 cambios propuestos en 2 documentos"],
+        [1, 0, 2, "1 cambio propuesto en 2 documentos"],
+        [3, 0, 1, "3 cambios propuestos"],
+        [0, 4, 2, "4 cambios propuestos resueltos en 2 documentos"],
+        [0, 1, 2, "1 cambio propuesto resuelto en 2 documentos"],
+        [0, 4, 1, "4 cambios propuestos resueltos"],
+    ])("sums up %i pending and %i resolved changes in %i documents", (pending, resolved, documents, text) => {
+        render(
+            <EditCardsSection
+                pending={Array.from({ length: pending }, (_, i) => ({
+                    annotation: { ...annotation, edit_id: `edit-${i}` },
+                    filename: "agreement.docx",
+                }))}
+                filenameByDocId={
+                    new Map(Array.from({ length: documents }, (_, i) => [`document-${i}`, `${i}.docx`]))
+                }
+                cards={[<div key="one">First change</div>, <div key="two">Second change</div>]}
+                resolvedCount={resolved}
+            />,
+        );
+        expect(screen.getByText(text)).toBeVisible();
+    });
+
+    it.each([
         ["accept", "Aceptar todo", "Aceptando todo..."],
         ["reject", "Rechazar todo", "Rechazando todo..."],
     ] as const)(

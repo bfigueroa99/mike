@@ -337,7 +337,7 @@ describe("AssistantMessage timeline", () => {
             // The pill names the subagent; its details don't repeat the title.
             expect(screen.getAllByText("Review the lease")).toHaveLength(1);
             // The model, reasoning and tokens stay hidden until the user asks for them.
-            expect(screen.queryByText(/budget allocated/)).toBeNull();
+            expect(screen.queryByText(/presupuesto de/)).toBeNull();
             expect(screen.queryByText(/List every rent review clause/)).toBeNull();
             fireEvent.click(screen.getByRole("button", { name: "Tarea de Mike" }));
             expect(screen.getByText(/List every rent review clause/)).toBeVisible();
@@ -361,7 +361,7 @@ describe("AssistantMessage timeline", () => {
             openTimeline();
             fireEvent.click(pill("Review the lease"));
 
-            const details = screen.getByText(/ \(Low\): 1.2K tokens \(2.5M budget allocated\)$/);
+            const details = screen.getByText(/ \(Low\): 1,2 K tokens \(presupuesto de 2,5 M\)$/);
             const region = screen.getByRole("region", { name: "Review the lease" });
             expect(region.lastElementChild).toBe(details);
             expect(
@@ -374,7 +374,7 @@ describe("AssistantMessage timeline", () => {
             render(<AssistantMessage events={[delegation(), { type: "content", text: "Done." }]} />);
             openTimeline();
             fireEvent.click(pill("Review the lease"));
-            const details = screen.getByText(/: 1.2K tokens$/);
+            const details = screen.getByText(/: 1,2 K tokens$/);
             expect(details).not.toHaveTextContent("(");
         });
 
@@ -623,7 +623,7 @@ describe("AssistantMessage response details", () => {
     it("shows the model, reasoning and tokens beside the copy button when asked to", () => {
         profileState.responseDetailsVisible = true;
         render(<AssistantMessage events={answer()} />);
-        const details = screen.getByText("Gemini 3.8 Flash (Medium): 1.3K tokens");
+        const details = screen.getByText("Gemini 3.8 Flash (Medium): 1,3 K tokens");
         expect(details.parentElement).toContainElement(
             screen.getByRole("button", { name: "Copiar respuesta" }),
         );
@@ -646,14 +646,14 @@ describe("AssistantMessage response details", () => {
         });
         render(<AssistantMessage events={[subagent("d1", 400_000), subagent("d2", 208_000), ...answer()]} />);
         expect(
-            screen.getByText("Main: Gemini 3.8 Flash (Medium): 1.3K tokens. Subagents total: 608K tokens."),
+            screen.getByText("Principal: Gemini 3.8 Flash (Medium): 1,3 K tokens. Subagentes, en total: 608 k tokens."),
         ).toBeVisible();
     });
 
     it("waits for the answer to finish", () => {
         profileState.responseDetailsVisible = true;
         render(<AssistantMessage isStreaming events={answer()} />);
-        expect(screen.queryByText(/1.3K tokens/)).toBeNull();
+        expect(screen.queryByText(/1,3 K tokens/)).toBeNull();
     });
 });
 
@@ -699,10 +699,10 @@ describe("AssistantMessage citations", () => {
         );
         // Like every step, it folds away once the answer starts.
         fireEvent.click(screen.getByRole("button", { name: /1 step/ }));
-        expect(screen.getByText("Recorded 2 citations from")).toBeVisible();
+        expect(screen.getByText("Se registraron 2 citas de")).toBeVisible();
         expect(screen.getByText("Lease.pdf")).toBeVisible();
         expect(screen.getByText("Companies Act 2006")).toBeVisible();
-        expect(screen.getByText("1 quote not found in the source")).toBeVisible();
+        expect(screen.getByText("1 texto citado no está en la fuente")).toBeVisible();
         expect(screen.queryByRole("heading", { name: "Citas" })).toBeNull();
 
         rerender(<AssistantMessage events={events} citations={[citation]} />);
@@ -763,8 +763,15 @@ describe("AssistantMessage citations", () => {
         };
         render(<AssistantMessage isStreaming events={[events[0], removal, events[1]]} citations={[]} onOpenCitationSource={vi.fn()} />);
         fireEvent.click(screen.getByRole("button", { name: /2 steps/ }));
-        expect(screen.getByText("Removed 1 citation")).toBeVisible();
+        expect(screen.getByText("Se quitó 1 cita")).toBeVisible();
         expect(screen.queryByRole("button", { name: citation.filename })).toBeNull();
+    });
+
+    it("says in one step what a recording withdrew and what it recorded", () => {
+        const mixed = { ...events[0], removed_refs: [3] } as AssistantEvent;
+        render(<AssistantMessage isStreaming events={[mixed, events[1]]} citations={[citation]} />);
+        fireEvent.click(screen.getByRole("button", { name: /1 step/ }));
+        expect(screen.getByText("Se quitó 1 cita y se registraron 2 de")).toBeVisible();
     });
 
     it("shows a citations step in progress, and one the turn stopped", () => {
@@ -788,6 +795,6 @@ describe("AssistantMessage citations", () => {
             />,
         );
         expect(screen.getByText("No se pudieron registrar las citas")).toBeVisible();
-        expect(screen.getByText("2 citations refused")).toBeVisible();
+        expect(screen.getByText("2 citas rechazadas")).toBeVisible();
     });
 });

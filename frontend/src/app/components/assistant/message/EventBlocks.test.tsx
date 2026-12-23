@@ -165,7 +165,7 @@ describe("document step labels", () => {
         render(<DocReplicatedBlock filename="lease.docx" count={3} hasError />);
         expect(screen.getByText("No se pudo copiar")).toBeInTheDocument();
         expect(screen.queryByText("Copiado")).not.toBeInTheDocument();
-        expect(screen.queryByText("3 times")).not.toBeInTheDocument();
+        expect(screen.queryByText("3 veces")).not.toBeInTheDocument();
     });
 
     it("keeps the copy count on a replication that succeeded", () => {
@@ -228,7 +228,7 @@ describe("CourtListenerBlock searches", () => {
         render(<CourtListenerBlock label="Stopped 1 search in 1 case" interrupted items={items} />);
         fireEvent.click(screen.getByRole("button", { name: /Stopped 1 search in 1 case/ }));
         expect(screen.getByText(/Búsqueda de «damages» en Roe v\. Doe/)).toBeInTheDocument();
-        expect(screen.queryByText(/Searched for/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Se buscó/)).not.toBeInTheDocument();
     });
 
     it("keeps the completed wording for searches that reported", () => {

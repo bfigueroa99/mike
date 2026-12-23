@@ -510,7 +510,7 @@ export function DocDownloadBlock({
         <button
             type="button"
             onClick={handleDownload}
-            aria-label={`Download ${filename}`}
+            aria-label={t("Download {name}", { name: filename })}
             className="shrink-0 flex items-center bg-white/25 px-4 text-gray-500 transition-colors hover:bg-white/55 hover:text-gray-700 cursor-pointer @md:px-6"
         >
             <Download className="size-3 @md:size-[13px]" />
@@ -595,9 +595,6 @@ export function WorkflowAppliedBlock({
     );
 }
 
-const plural = (count: number, one: string, many: string) =>
-    `${count} ${count === 1 ? one : many}`;
-
 type CitedSource = Extract<
     AssistantEvent,
     { type: "citations_recorded" }
@@ -628,10 +625,27 @@ export function CitationsRecordedBlock({
     openSource?: (source: CitedSource) => (() => void) | undefined;
 }) {
     const recorded = refs.length > 0;
-    const changes = [
-        removedRefs.length > 0 && `Removed ${plural(removedRefs.length, "citation", "citations")}`,
-        recorded && `${removedRefs.length ? "recorded" : "Recorded"} ${plural(refs.length, "citation", "citations")}`,
-    ].filter(Boolean).join(" and ");
+    const removed =
+        removedRefs.length > 0
+            ? t.plural(removedRefs.length, {
+                  one: "Removed {count} citation",
+                  other: "Removed {count} citations",
+              })
+            : "";
+    const changes = !recorded
+        ? removed
+        : removed
+          ? t("{removed} and {recorded}", {
+                removed,
+                recorded: t.plural(refs.length, {
+                    one: "recorded {count} citation",
+                    other: "recorded {count} citations",
+                }),
+            })
+          : t.plural(refs.length, {
+                one: "Recorded {count} citation",
+                other: "Recorded {count} citations",
+            });
     const failed = !isStreaming && !interrupted && !changes;
     const showsSources = recorded && !isStreaming && sources.length > 0;
     const label = isStreaming
@@ -644,9 +658,15 @@ export function CitationsRecordedBlock({
             ? []
             : [
                   quotesNotFound > 0 &&
-                      `${plural(quotesNotFound, "quote", "quotes")} not found in the source`,
+                      t.plural(quotesNotFound, {
+                          one: "{count} quote not found in the source",
+                          other: "{count} quotes not found in the source",
+                      }),
                   rejected > 0 &&
-                      `${plural(rejected, "citation", "citations")} refused`,
+                      t.plural(rejected, {
+                          one: "{count} citation refused",
+                          other: "{count} citations refused",
+                      }),
               ].filter((problem): problem is string => !!problem);
     return (
         <EventBlock
@@ -660,7 +680,7 @@ export function CitationsRecordedBlock({
                 <EventLabel className="shrink-0">
                     {label}
                     {isStreaming ? "..." : null}
-                    {showsSources ? " from" : null}
+                    {showsSources ? ` ${t("from")}` : null}
                 </EventLabel>
                 {showsSources ? (
                     <>

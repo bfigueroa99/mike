@@ -58,7 +58,7 @@ describe("EditCard", () => {
         }} />);
 
         expect(screen.getByText("Governing law")).toHaveClass("font-bold");
-        expect(screen.getByText("Times New Roman, 14 pt, Bold")).toBeInTheDocument();
+        expect(screen.getByText("Times New Roman, 14 pt, Negrita")).toBeInTheDocument();
     });
     it("leaves the page alone when a font change is resolved: it has no words to show or hide", () => {
         const { container } = render(

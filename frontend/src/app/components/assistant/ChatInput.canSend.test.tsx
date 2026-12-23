@@ -534,7 +534,7 @@ describe("ChatInput canSend gating", () => {
             failUpload(new Error("old chat upload failed"));
         });
 
-        expect(screen.queryByText(/could not be uploaded/i)).toBeNull();
+        expect(screen.queryByText(/no se pud\w+ subir/i)).toBeNull();
     });
 
     it("keeps picker attachments separate from the project just like dropped files", () => {

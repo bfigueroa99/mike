@@ -1,3 +1,4 @@
+import { t } from "@/app/lib/i18n";
 import type { EditAnnotation } from "../shared/types";
 
 type EditFont = NonNullable<EditAnnotation["font"]>;
@@ -8,9 +9,9 @@ export function describeEditFont(font: EditFont | undefined): string {
     const parts: string[] = [];
     if (font.family) parts.push(font.family);
     if (font.size !== undefined) parts.push(`${font.size} pt`);
-    if (font.bold !== undefined) parts.push(font.bold ? "Bold" : "Not bold");
-    if (font.italic !== undefined) parts.push(font.italic ? "Italic" : "Not italic");
-    if (font.underline !== undefined) parts.push(font.underline ? "Underlined" : "Not underlined");
+    if (font.bold !== undefined) parts.push(font.bold ? t("Bold") : t("Not bold"));
+    if (font.italic !== undefined) parts.push(font.italic ? t("Italic") : t("Not italic"));
+    if (font.underline !== undefined) parts.push(font.underline ? t("Underlined") : t("Not underlined"));
     return parts.join(", ");
 }
 

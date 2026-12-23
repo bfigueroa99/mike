@@ -257,10 +257,10 @@ describe("AssistantMessage document events", () => {
 
         expect(screen.getByText("Tenant")).toBeInTheDocument();
         expect(
-            screen.getByRole("button", { name: "Download lease.docx" }),
+            screen.getByRole("button", { name: "Descargar lease.docx" }),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole("button", { name: "Download summary.docx" }),
+            screen.getByRole("button", { name: "Descargar summary.docx" }),
         ).toBeInTheDocument();
     });
 });

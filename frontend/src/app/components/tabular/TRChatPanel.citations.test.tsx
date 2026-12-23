@@ -104,7 +104,7 @@ describe("TRChatPanel citations", () => {
             const toggle = await screen.findByRole("button", { name: /step/i });
             if (!screen.queryByText("Registro de citas detenido")) await user.click(toggle);
             expect(await screen.findByText("Registro de citas detenido")).toBeVisible();
-            expect(screen.queryByText("Recording citations...")).toBeNull();
+            expect(screen.queryByText("Registrando las citas...")).toBeNull();
         },
     );
 
@@ -144,7 +144,7 @@ describe("TRChatPanel citations", () => {
 
         // Like every step, it folds away once the answer is written.
         await user.click(screen.getByRole("button", { name: /1 step/ }));
-        expect(screen.getByText("Recorded 1 citation from")).toBeVisible();
+        expect(screen.getByText("Se registró 1 cita de")).toBeVisible();
         await user.click(screen.getByRole("button", { name: "Lease A.pdf" }));
         expect(onCitationClick).toHaveBeenCalledExactlyOnceWith(0, 2);
     });
