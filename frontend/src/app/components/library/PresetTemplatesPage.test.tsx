@@ -180,8 +180,8 @@ describe("preset templates page", () => {
       .mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
     render(<PresetTemplatesPage />);
     await userEvent.click(rowLabel("Common Paper"));
-    await userEvent.click(await screen.findByLabelText("Select Amendment.docx"));
-    await userEvent.click(screen.getByLabelText("Select Order Form.docx"));
+    await userEvent.click(await screen.findByLabelText("Seleccionar Amendment.docx"));
+    await userEvent.click(screen.getByLabelText("Seleccionar Order Form.docx"));
     await userEvent.click(screen.getByRole("button", { name: "Actions" }));
     await userEvent.click(screen.getByRole("menuitem", { name: "Import 2" }));
 

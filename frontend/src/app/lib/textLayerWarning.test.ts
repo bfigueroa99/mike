@@ -10,19 +10,25 @@ describe("textLayerWarning", () => {
     });
 
     it("flags a fully scanned PDF", () => {
-        expect(textLayerWarning(3, 3)).toMatch(/^No text layer: this PDF looks scanned/);
+        expect(textLayerWarning(3, 3)).toMatch(/^Sin capa de texto: este PDF parece escaneado/);
     });
 
     it("names the share of pages for a partly scanned PDF", () => {
         expect(textLayerWarning(12, 5)).toBe(
-            "5 of 12 pages have no text layer (likely scanned), so the assistant cannot read them.",
+            "5 de 12 páginas no tienen capa de texto (parecen escaneadas), así que el asistente no puede leerlas.",
         );
     });
 
     it("uses the singular for one page", () => {
         expect(textLayerWarning(12, 1)).toBe(
-            "1 of 12 pages has no text layer (likely scanned), so the assistant cannot read it.",
+            "1 de 12 páginas no tiene capa de texto (parece escaneada), así que el asistente no puede leerla.",
         );
+    });
+
+    it("counts the pages alone when the total is unknown", () => {
+        expect(textLayerWarning(null, 1)).toMatch(/^1 página no tiene /);
+        expect(textLayerWarning(null, 2)).toMatch(/^2 páginas no tienen /);
+        expect(textLayerNotice(null, 2)?.message).toMatch(/^2 páginas parecen /);
     });
 });
 
@@ -34,20 +40,20 @@ describe("textLayerNotice", () => {
 
     it("gives a short title and the reason for a fully scanned PDF", () => {
         expect(textLayerNotice(3, 3)).toEqual({
-            title: "No text layer",
+            title: "Sin capa de texto",
             message:
-                "This PDF looks scanned, so the assistant cannot read it. Run OCR on it and upload it again.",
+                "Este PDF parece escaneado, así que el asistente no puede leerlo. Pásale OCR y súbelo de nuevo.",
         });
     });
 
     it("names the share of pages for a partly scanned PDF", () => {
         expect(textLayerNotice(12, 5)).toEqual({
-            title: "Some pages have no text layer",
-            message: "5 of 12 pages look scanned, so the assistant cannot read them.",
+            title: "Algunas páginas no tienen capa de texto",
+            message: "5 de 12 páginas parecen escaneadas, así que el asistente no puede leerlas.",
         });
         expect(textLayerNotice(12, 1)).toEqual({
-            title: "A page has no text layer",
-            message: "1 of 12 pages looks scanned, so the assistant cannot read it.",
+            title: "Una página no tiene capa de texto",
+            message: "1 de 12 páginas parece escaneada, así que el asistente no puede leerla.",
         });
     });
 });

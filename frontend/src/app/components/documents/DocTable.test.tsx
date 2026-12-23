@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastViewportUI, clearToasts } from "@mike/ui";
 import { SelectionActionsMenu } from "@/app/components/shared/SelectionActionsMenu";
 import type { Document } from "@/app/components/shared/types";
+import { SINGLE_DOCUMENT_DRAG_TYPE } from "@/app/lib/docTableSelection";
 import {
     DocTable,
     type DocTableFolder,
@@ -119,13 +120,13 @@ describe("DocTable remove-from-folder failures", () => {
             initialDocuments={[document("doc-1", "One.pdf"), document("doc-2", "Two.pdf")]}
             tableOperations={operations(vi.fn())}
         />);
-        await user.click(screen.getByLabelText("Select One.pdf"));
-        if (count === 2) await user.click(screen.getByLabelText("Select Two.pdf"));
+        await user.click(screen.getByLabelText("Seleccionar One.pdf"));
+        if (count === 2) await user.click(screen.getByLabelText("Seleccionar Two.pdf"));
         await user.click(screen.getByRole("button", { name: "Actions" }));
         const toolbarItems = screen.getAllByRole("menuitem").map((item) => item.textContent);
         expect(toolbarItems).toContain("Deselect rows");
-        if (count === 1) expect(toolbarItems).toContain("Rename document");
-        else expect(toolbarItems).toContain("Delete 2 items");
+        if (count === 1) expect(toolbarItems).toContain("Cambiar el nombre del documento");
+        else expect(toolbarItems).toContain("Eliminar 2 elementos");
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("One.pdf"), { clientX: 40, clientY: 40 });
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(toolbarItems);
@@ -140,15 +141,15 @@ describe("DocTable remove-from-folder failures", () => {
             tableOperations={operations(vi.fn())}
             folderViewId={null}
         />);
-        await user.click(screen.getByLabelText("Select files in Folder"));
-        if (mixed) await user.click(screen.getByLabelText("Select One.pdf"));
+        await user.click(screen.getByLabelText("Seleccionar los archivos de Folder"));
+        if (mixed) await user.click(screen.getByLabelText("Seleccionar One.pdf"));
         await user.click(screen.getByRole("button", { name: "Actions" }));
         const toolbarItems = screen.getAllByRole("menuitem").map((item) => item.textContent);
         if (!mixed) {
-            expect(toolbarItems).toContain("Open");
-            expect(toolbarItems).toContain("Rename folder");
-            expect(toolbarItems).toContain("New subfolder inside");
-        } else expect(toolbarItems).toContain("Delete 2 items");
+            expect(toolbarItems).toContain("Abrir");
+            expect(toolbarItems).toContain("Cambiar el nombre de la carpeta");
+            expect(toolbarItems).toContain("Nueva subcarpeta dentro");
+        } else expect(toolbarItems).toContain("Eliminar 2 elementos");
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("Folder"), { clientX: 40, clientY: 40 });
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(toolbarItems);
@@ -158,9 +159,9 @@ describe("DocTable remove-from-folder failures", () => {
         const user = userEvent.setup();
         const tableOperations = operations(vi.fn());
         render(<Harness initialDocuments={[document("doc-1", "One.pdf")]} tableOperations={tableOperations} />);
-        await user.click(screen.getByLabelText("Select One.pdf"));
+        await user.click(screen.getByLabelText("Seleccionar One.pdf"));
         await user.click(screen.getByRole("button", { name: "Actions" }));
-        await user.click(screen.getByRole("menuitem", { name: "Rename document" }));
+        await user.click(screen.getByRole("menuitem", { name: "Cambiar el nombre del documento" }));
         const input = screen.getByDisplayValue("One.pdf");
         await waitFor(() => expect(input).toHaveFocus());
         expect(tableOperations.renameDocument).not.toHaveBeenCalled();
@@ -200,7 +201,7 @@ describe("DocTable remove-from-folder failures", () => {
         const docs = Array.from({length: 12}, (_, i) => document(String(i), `${i}.pdf`));
         render(<Harness initialDocuments={docs} tableOperations={operations(move)} />);
         const user = userEvent.setup();
-        for (const doc of docs) await user.click(screen.getByLabelText(`Select ${doc.filename}`));
+        for (const doc of docs) await user.click(screen.getByLabelText(`Seleccionar ${doc.filename}`));
         await user.click(screen.getByRole("button", {name:"Actions"}));
         await user.click(screen.getByRole("menuitem", {name:"Remove from subfolder"}));
         expect(move).toHaveBeenCalledTimes(5);
@@ -285,8 +286,8 @@ describe("DocTable remove-from-folder failures", () => {
             />,
         );
 
-        await user.click(screen.getByLabelText("Select One.pdf"));
-        await user.click(screen.getByLabelText("Select Two.pdf"));
+        await user.click(screen.getByLabelText("Seleccionar One.pdf"));
+        await user.click(screen.getByLabelText("Seleccionar Two.pdf"));
         await user.click(screen.getByRole("button", { name: "Actions" }));
         await user.click(screen.getByRole("menuitem", { name: "Remove from subfolder" }));
 
@@ -328,7 +329,7 @@ describe("DocTable empty state", () => {
             />,
         );
 
-        expect(screen.getByRole("button", { name: "Upload" })).toBeVisible();
+        expect(screen.getByRole("button", { name: "Subir" })).toBeVisible();
         await userEvent.click(screen.getByRole("button", { name: "Presets" }));
 
         expect(onClick).toHaveBeenCalledTimes(1);
@@ -369,8 +370,8 @@ describe("DocTable creator column", () => {
                 canDo={allowAll}
             />,
         );
-        expect(screen.getByText("Creator")).toBeInTheDocument();
-        expect(screen.getByText("Me")).toBeInTheDocument();
+        expect(screen.getByText("Creador")).toBeInTheDocument();
+        expect(screen.getByText("Yo")).toBeInTheDocument();
         const avatars = screen.getAllByRole("img", { name: "Ada Lovelace" });
         expect(avatars).toHaveLength(2);
         expect(avatars.some((avatar) => avatar.querySelector("img")?.getAttribute("src") === "data:image/png;base64,AAAA")).toBe(true);
@@ -399,7 +400,7 @@ describe("DocTable creator filter", () => {
                 canDo={allowAll}
             />,
         );
-        await user.click(screen.getByRole("button", { name: "Filter by creator" }));
+        await user.click(screen.getByRole("button", { name: "Filtrar por creador" }));
         await user.click(await screen.findByRole("button", { name: /Ada Lovelace/ }));
         expect(screen.getByText("Two.pdf")).toBeInTheDocument();
         expect(screen.queryByText("One.pdf")).toBeNull();
@@ -425,7 +426,7 @@ describe("DocTable creator filter", () => {
             canDo: allowAll,
         };
         const { rerender } = render(<DocTable {...props} />);
-        await user.click(screen.getByRole("button", { name: "Filter by creator" }));
+        await user.click(screen.getByRole("button", { name: "Filtrar por creador" }));
         await user.click(await screen.findByRole("button", { name: /Ada Lovelace/ }));
 
         rerender(<DocTable {...props} documents={[...props.documents]} />);
@@ -436,6 +437,132 @@ describe("DocTable creator filter", () => {
             { ...document("doc-3", "Three.pdf"), project_id: "project-2", folder_id: null },
         ]} />);
         expect(screen.getByText("Three.pdf")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Filter by creator" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Filtrar por creador" })).toBeInTheDocument();
     });
+});
+
+describe("DocTable wording", () => {
+    it("confirms in Spanish what deleting a document or a folder takes with it", async () => {
+        const user = userEvent.setup();
+        render(
+            <Harness
+                initialDocuments={[
+                    { ...document("doc-1", "One.pdf"), folder_id: null, active_version_number: 3 },
+                ]}
+                tableOperations={operations(vi.fn())}
+                folderViewId={null}
+            />,
+        );
+
+        fireEvent.contextMenu(screen.getByText("One.pdf"));
+        await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+        expect(
+            await screen.findByText(
+                "«One.pdf» tiene 3 versiones. Al eliminar este documento se eliminan todas sus versiones.",
+            ),
+        ).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Cancelar" }));
+
+        fireEvent.contextMenu(screen.getByText("Folder"));
+        await user.click(
+            screen.getByRole("menuitem", { name: "Eliminar carpeta" }),
+        );
+        expect(
+            await screen.findByText(
+                "Se eliminará para siempre la carpeta «Folder».",
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it("names the default order of a sort menu by its column", async () => {
+        const user = userEvent.setup();
+        render(
+            <DocTable
+                enableHeaderFilters
+                defaultSort={{ key: "updated", direction: "desc" }}
+                scopeKey="project-1"
+                documents={[document("doc-1", "One.pdf")]}
+                setDocuments={vi.fn()}
+                folders={[]}
+                setFolders={vi.fn()}
+                loading={false}
+                search=""
+                operations={operations(vi.fn())}
+                emptyStateTitle="Documents"
+                canDo={allowAll}
+            />,
+        );
+
+        await user.click(screen.getByRole("button", { name: "Ordenar por tamaño" }));
+
+        expect(
+            await screen.findByText("Predeterminado (Actualizado)"),
+        ).toBeInTheDocument();
+    });
+
+    it("counts the documents that go with a deleted folder", async () => {
+        const user = userEvent.setup();
+        render(
+            <Harness
+                initialDocuments={[document("doc-1", "One.pdf")]}
+                tableOperations={operations(vi.fn())}
+                folderViewId={null}
+            />,
+        );
+
+        fireEvent.contextMenu(screen.getByText("Folder"));
+        await user.click(
+            screen.getByRole("menuitem", { name: "Eliminar carpeta" }),
+        );
+
+        expect(
+            await screen.findByText(
+                "También se eliminará para siempre 1 documento que está adentro.",
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it.each([
+        [1, "«Draft.pdf» dejará de existir como documento aparte."],
+        [
+            2,
+            "«Draft.pdf» dejará de existir como documento aparte y se eliminarán sus versiones anteriores.",
+        ],
+    ])(
+        "says which document stops existing when saved as a version (%i versions)",
+        async (active_version_number, consequence) => {
+            render(
+                <Harness
+                    initialDocuments={[
+                        { ...document("doc-1", "Lease.pdf"), folder_id: null },
+                        { ...document("doc-2", "Draft.pdf"), folder_id: null, active_version_number },
+                    ]}
+                    tableOperations={operations(vi.fn())}
+                    folderViewId={null}
+                />,
+            );
+            const payload: Record<string, string> = {
+                [SINGLE_DOCUMENT_DRAG_TYPE]: "doc-2",
+            };
+
+            fireEvent.drop(
+                window.document.querySelector('[data-document-id="doc-1"]')!,
+                {
+                    dataTransfer: {
+                        types: Object.keys(payload),
+                        files: [],
+                        items: [],
+                        getData: (type: string) => payload[type] ?? "",
+                    },
+                },
+            );
+
+            expect(
+                await screen.findByText(
+                    "Vas a guardar «Draft.pdf» como una versión nueva de «Lease.pdf».",
+                ),
+            ).toBeInTheDocument();
+            expect(screen.getByText(consequence)).toBeInTheDocument();
+        },
+    );
 });

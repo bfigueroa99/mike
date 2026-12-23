@@ -52,7 +52,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `ProjectsOverview`, `NewProjectModal`, `ProjectDetailsModal`, `ProjectPracticeField` y `ProjectMemoryModal` de `components/projects`, los nombres de las áreas de práctica que se muestran ahí y `AccessScopeLabel` de `components/shared` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-C (loop 17).
 - [x] **UI-ES-C2** El espacio de trabajo de un proyecto — #29
   - Terminada cuando: `(pages)/projects` y lo que queda de `components/projects` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
-- [ ] **UI-ES-C3** La tabla de documentos
+- [x] **UI-ES-C3** La tabla de documentos — #30
   - Terminada cuando: `components/documents` está en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
 - [ ] **UI-ES-C4** La biblioteca
   - Terminada cuando: `(pages)/library` y `components/library` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); el contenido de una plantilla del catálogo no se traduce, su marco sí.

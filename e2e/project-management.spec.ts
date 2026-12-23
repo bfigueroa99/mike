@@ -151,7 +151,7 @@ test("create a folder inside a project", async ({ page }) => {
     /* The olp UI renamed the documents-toolbar folder-create button from
        "Add Subfolder" to "Folder" (a TabPillButton wired to the root
        createFolderAction — ProjectDocumentsView). Clicking it still renders the
-       autofocused "Folder name" input at root level (creatingIn === null). */
+       autofocused "Nombre de la carpeta" input at root level (creatingIn === null). */
     const addSubfolderBtn = page.getByRole("button", {
         name: "Carpeta",
         exact: true,
@@ -162,11 +162,11 @@ test("create a folder inside a project", async ({ page }) => {
     await addSubfolderBtn.click();
 
     /*
-     * renderFolderInput renders an <input> with placeholder "Folder name"
+     * renderFolderInput renders an <input> with placeholder "Nombre de la carpeta"
      * that is autoFocused. Pressing Enter calls handleCreateFolder(null)
      * which creates a folder at the root level.
      */
-    const folderInput = page.getByPlaceholder("Folder name");
+    const folderInput = page.getByPlaceholder("Nombre de la carpeta");
     await expect(folderInput).toBeVisible({ timeout: 3_000 });
 
     const folderName = `Test Folder ${Date.now()}`;

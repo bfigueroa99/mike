@@ -62,7 +62,7 @@ describe("DocTable empty-state upload", () => {
     it("refuses a viewer at the button", () => {
         renderAs("viewer");
 
-        const upload = screen.getByRole("button", { name: "Upload" });
+        const upload = screen.getByRole("button", { name: "Subir" });
         expect(upload).toBeDisabled();
         expect(upload).toHaveAttribute("aria-disabled", "true");
     });
@@ -70,7 +70,7 @@ describe("DocTable empty-state upload", () => {
     it("leaves it live for an editor", () => {
         renderAs("editor");
 
-        const upload = screen.getByRole("button", { name: "Upload" });
+        const upload = screen.getByRole("button", { name: "Subir" });
         expect(upload).toBeEnabled();
         expect(upload).not.toHaveAttribute("aria-disabled");
     });

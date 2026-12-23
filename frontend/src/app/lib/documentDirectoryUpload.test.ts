@@ -32,7 +32,7 @@ describe("document directory upload paths", () => {
                 "uploading",
                 "pending",
             ]),
-        ).toBe("2 of 4 uploaded");
+        ).toBe("2 de 4 subidos");
     });
     it("returns immediately when there is no concurrent work", async () => {
         const worker = vi.fn(async (value: number) => value);

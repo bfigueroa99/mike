@@ -1,3 +1,5 @@
+import { t } from "@/app/lib/i18n";
+
 /**
  * Warning for a PDF whose pages carry no text layer (scanned without OCR). The
  * assistant reads PDFs through their text layer only, so those pages are
@@ -10,15 +12,24 @@ export function textLayerWarning(
 ): string | null {
     if (!textlessPageCount || textlessPageCount < 1) return null;
     if (pageCount != null && textlessPageCount >= pageCount) {
-        return "No text layer: this PDF looks scanned, so the assistant cannot read it. Run OCR on it and upload it again.";
+        return t(
+            "No text layer: this PDF looks scanned, so the assistant cannot read it. Run OCR on it and upload it again.",
+        );
     }
-    const pages =
-        pageCount != null
-            ? `${textlessPageCount} of ${pageCount} pages`
-            : `${textlessPageCount} ${textlessPageCount === 1 ? "page" : "pages"}`;
-    const verb = textlessPageCount === 1 ? "has" : "have";
-    const pronoun = textlessPageCount === 1 ? "it" : "them";
-    return `${pages} ${verb} no text layer (likely scanned), so the assistant cannot read ${pronoun}.`;
+    if (pageCount != null) {
+        return t.plural(
+            textlessPageCount,
+            {
+                one: "{count} of {total} pages has no text layer (likely scanned), so the assistant cannot read it.",
+                other: "{count} of {total} pages have no text layer (likely scanned), so the assistant cannot read them.",
+            },
+            { total: pageCount },
+        );
+    }
+    return t.plural(textlessPageCount, {
+        one: "{count} page has no text layer (likely scanned), so the assistant cannot read it.",
+        other: "{count} pages have no text layer (likely scanned), so the assistant cannot read them.",
+    });
 }
 
 /**
@@ -32,22 +43,30 @@ export function textLayerNotice(
     if (!textlessPageCount || textlessPageCount < 1) return null;
     if (pageCount != null && textlessPageCount >= pageCount) {
         return {
-            title: "No text layer",
-            message:
+            title: t("No text layer"),
+            message: t(
                 "This PDF looks scanned, so the assistant cannot read it. Run OCR on it and upload it again.",
+            ),
         };
     }
-    const pages =
-        pageCount != null
-            ? `${textlessPageCount} of ${pageCount} pages`
-            : `${textlessPageCount} ${textlessPageCount === 1 ? "page" : "pages"}`;
-    const verb = textlessPageCount === 1 ? "looks" : "look";
-    const pronoun = textlessPageCount === 1 ? "it" : "them";
     return {
         title:
             textlessPageCount === 1
-                ? "A page has no text layer"
-                : "Some pages have no text layer",
-        message: `${pages} ${verb} scanned, so the assistant cannot read ${pronoun}.`,
+                ? t("A page has no text layer")
+                : t("Some pages have no text layer"),
+        message:
+            pageCount != null
+                ? t.plural(
+                      textlessPageCount,
+                      {
+                          one: "{count} of {total} pages looks scanned, so the assistant cannot read it.",
+                          other: "{count} of {total} pages look scanned, so the assistant cannot read them.",
+                      },
+                      { total: pageCount },
+                  )
+                : t.plural(textlessPageCount, {
+                      one: "{count} page looks scanned, so the assistant cannot read it.",
+                      other: "{count} pages look scanned, so the assistant cannot read them.",
+                  }),
     };
 }
