@@ -25,6 +25,7 @@ import { knownErrorCodeMessage } from "@/app/lib/userFacingError";
 import {
   auditAction,
   auditActor,
+  auditActorIsSystem,
   auditDestination,
   auditDetailFields,
   auditLabel,
@@ -36,6 +37,7 @@ import {
   auditWorkspace,
   SURFACE_LABELS,
 } from "./auditPresentation";
+import { t } from "@/app/lib/i18n";
 
 const DocumentContent = lazy(() =>
   import("@/app/components/shared/DocumentContent").then((module) => ({
@@ -104,13 +106,13 @@ export function HistoryEventModal({
         if (!current) return;
         setError(
           cause instanceof MikeApiError && cause.status === 403
-            ? "You do not have access to this document."
+            ? t("You do not have access to this document.")
             : cause instanceof MikeApiError && cause.status === 404
-              ? "This document is no longer available."
+              ? t("This document is no longer available.")
               : knownErrorCodeMessage(
                   cause,
                   {},
-                  "This document could not be opened. Please try again.",
+                  t("This document could not be opened. Please try again."),
                 ),
         );
       });
@@ -138,7 +140,7 @@ export function HistoryEventModal({
       if (mounted.current) await action();
     } catch (cause) {
       if (mounted.current)
-        setActionError(privateAccessError(cause, "Could not open this item."));
+        setActionError(privateAccessError(cause, t("Could not open this item.")));
     } finally {
       pending.current = false;
       if (mounted.current) setBusy(false);
@@ -167,7 +169,7 @@ export function HistoryEventModal({
       onAccessChange?.(false);
     } catch (cause) {
       if (mounted.current)
-        setActionError(privateAccessError(cause, "Could not end access."));
+        setActionError(privateAccessError(cause, t("Could not end access.")));
     } finally {
       pending.current = false;
       if (mounted.current) setBusy(false);
@@ -181,14 +183,14 @@ export function HistoryEventModal({
   const subjectEmail = auditSubjectEmail(event);
   const destination = auditDestination(event);
   const fields = [
-    { label: "Description", value: auditSummary(event, personal) },
+    { label: t("Description"), value: auditSummary(event, personal) },
     ...(!personal
       ? [
           {
-            label: "Performed by",
+            label: t("Performed by"),
             value: (
               <span className="flex max-w-full items-center justify-end gap-2">
-                {auditActor(event) !== "System" && (
+                {!auditActorIsSystem(event) && (
                   <UserAvatar
                     photo={event.user_profile_photo}
                     name={event.user_display_name}
@@ -204,7 +206,7 @@ export function HistoryEventModal({
         ]
       : []),
     {
-      label: subject.type,
+      label: subject.typeLabel,
       value:
         ["Member", "Recipient"].includes(subject.type) &&
         subject.name !== "-" ? (
@@ -219,27 +221,27 @@ export function HistoryEventModal({
         ),
     },
     ...auditDetailFields(event).filter(
-      (field) => !privateAccess || field.label !== "Access",
+      (field) => !privateAccess || field.label !== t("Access"),
     ),
     ...(subject.context &&
     subject.context !== (SURFACE_LABELS[event.surface ?? ""] ?? event.surface)
-      ? [{ label: "Location", value: subject.context }]
+      ? [{ label: t("Location"), value: subject.context }]
       : []),
-    ...(personal ? [{ label: "Workspace", value: auditWorkspace(event) }] : []),
-    { label: "When", value: auditTimestamp(event.created_at, true) },
-    { label: "Status", value: auditLabel(event.status) },
+    ...(personal ? [{ label: t("Workspace"), value: auditWorkspace(event) }] : []),
+    { label: t("When"), value: auditTimestamp(event.created_at, true) },
+    { label: t("Status"), value: auditLabel(event.status) },
     ...(privateAccess
-      ? [{ label: "Access", value: "Read-only · access is logged" }]
+      ? [{ label: t("Access"), value: t("Read-only · access is logged") }]
       : []),
     ...(event.surface
       ? [
           {
-            label: "Feature",
+            label: t("Feature"),
             value: SURFACE_LABELS[event.surface] ?? auditLabel(event.surface),
           },
         ]
       : []),
-    ...(event.model ? [{ label: "Model", value: event.model }] : []),
+    ...(event.model ? [{ label: t("Model"), value: event.model }] : []),
   ];
 
   return (
@@ -253,15 +255,15 @@ export function HistoryEventModal({
             ? "h-[min(800px,calc(100dvh-2rem))]"
             : "h-auto max-h-[calc(100dvh-2rem)]"
         }`}
-        breadcrumbs={[title, preview ? "Document" : "Event details"]}
+        breadcrumbs={[title, preview ? t("Document") : t("Event details")]}
         primaryAction={
           preview
             ? error
-              ? { label: "Try again", onClick: retryPreview }
+              ? { label: t("Try again"), onClick: retryPreview }
               : undefined
             : documentId
               ? {
-                  label: busy ? "Opening…" : "Open document",
+                  label: busy ? t("Opening…") : t("Open document"),
                   onClick: openPreview,
                   disabled: busy,
                 }
@@ -269,10 +271,10 @@ export function HistoryEventModal({
         }
         secondaryAction={
           preview
-            ? { label: "Back", onClick: () => setPreview(false) }
+            ? { label: t("Back"), onClick: () => setPreview(false) }
             : privateAccess && hasAccess
               ? {
-                  label: "End access",
+                  label: t("End access"),
                   onClick: () => void endAccess(),
                   disabled: busy,
                   variant: "secondary",
@@ -296,7 +298,7 @@ export function HistoryEventModal({
                   })
                 }
               >
-                {busy ? "Opening…" : (destination?.label ?? "Open workflow")}
+                {busy ? t("Opening…") : (destination?.label ?? t("Open workflow"))}
               </PillButtonUI>
             ) : destination ? (
               <Link
@@ -325,7 +327,7 @@ export function HistoryEventModal({
             <div className="mt-4 rounded-xl bg-gray-100 p-4">
               <table
                 className="w-full table-fixed text-left"
-                aria-label="Event details"
+                aria-label={t("Event details")}
               >
                 <tbody className="divide-y divide-border">
                   {fields.map(({ label, value }) => (
@@ -350,27 +352,27 @@ export function HistoryEventModal({
                   aria-hidden="true"
                   className="h-3.5 w-3.5 transition-transform group-open:rotate-180"
                 />
-                Technical details
+                {t("Technical details")}
               </summary>
               <div className="mt-3 rounded-xl bg-gray-100 p-4">
                 <table
                   className="w-full table-fixed text-left"
-                  aria-label="Technical details"
+                  aria-label={t("Technical details")}
                 >
                   <tbody className="divide-y divide-border">
-                    {Object.entries({
-                      "Event ID": event.id,
-                      "Event code": event.action,
-                      "Recorded title": event.title,
-                      "Organization ID": event.org_id,
-                      "Project ID": event.project_id,
-                      "Document ID": event.document_id,
-                      "Chat ID": event.chat_id,
-                      "Review ID": event.review_id,
+                    {([
+                      [t("Event ID"), event.id],
+                      [t("Event code"), event.action],
+                      [t("Recorded title"), event.title],
+                      [t("Organization ID"), event.org_id],
+                      [t("Project ID"), event.project_id],
+                      [t("Document ID"), event.document_id],
+                      [t("Chat ID"), event.chat_id],
+                      [t("Review ID"), event.review_id],
                       ...(event.detail && Object.keys(event.detail).length
-                        ? { Metadata: event.detail }
-                        : {}),
-                    })
+                        ? [[t("Metadata"), event.detail] as const]
+                        : []),
+                    ] as const)
                       .filter(([, value]) => value != null)
                       .map(([label, value]) => (
                         <tr key={label}>
@@ -396,7 +398,7 @@ export function HistoryEventModal({
       </Modal>
       <WarningPopup
         open={Boolean(actionError)}
-        title="Access unavailable"
+        title={t("Access unavailable")}
         message={actionError}
         onClose={() => setActionError(null)}
       />
@@ -408,7 +410,7 @@ function DocumentLoading() {
   return (
     <div
       role="status"
-      aria-label="Loading document"
+      aria-label={t("Loading document")}
       className="flex-1 space-y-4 p-4"
     >
       <SkeletonLine className="w-48" />
@@ -451,8 +453,8 @@ function HistoryDocumentPreview({
 function privateAccessError(cause: unknown, fallback: string): string {
   if (cause instanceof MikeApiError) {
     if (cause.status === 403)
-      return "You no longer have permission to access this item.";
-    if (cause.status === 404) return "This item is no longer available.";
+      return t("You no longer have permission to access this item.");
+    if (cause.status === 404) return t("This item is no longer available.");
   }
   return knownErrorCodeMessage(cause, {}, fallback);
 }

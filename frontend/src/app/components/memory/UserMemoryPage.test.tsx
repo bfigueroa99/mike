@@ -110,12 +110,12 @@ describe("UserMemoryPage", () => {
   it("says nothing about other workspaces, with one workspace or several", async () => {
     const { unmount } = render(<UserMemoryPage />);
     const description =
-      "Let Mike curate useful details after your saved conversations and use them in future answers.";
+      "Deja que Mike guarde detalles útiles después de tus conversaciones guardadas y los use en respuestas futuras.";
 
     const workspaceMentions = () =>
       screen
-        .queryAllByText(/workspace/)
-        .filter((node) => !/^Choose whether memory/.test(node.textContent ?? ""));
+        .queryAllByText(/espacio de trabajo/)
+        .filter((node) => !/^Elige si la memoria/.test(node.textContent ?? ""));
     expect(await screen.findByText(description)).toBeInTheDocument();
     expect(workspaceMentions()).toEqual([]);
     unmount();
@@ -131,35 +131,35 @@ describe("UserMemoryPage", () => {
     render(<UserMemoryPage />);
 
     const editor = await screen.findByRole("textbox", {
-      name: "Personal memory",
+      name: "Memoria personal",
     });
-    const toggle = screen.getByRole("switch", { name: "Personal memory" });
+    const toggle = screen.getByRole("switch", { name: "Memoria personal" });
     expect(toggle).toHaveAttribute("aria-checked", "true");
     expect(toggle).toHaveClass("focus-visible:ring-2");
     expect(editor).toHaveValue("# Preferences");
     // A quiet, up-to-date file reports nothing: no timestamp, no source.
-    expect(screen.queryByText(/Last updated/)).toBeNull();
-    expect(screen.queryByText(/Manual edit/)).toBeNull();
+    expect(screen.queryByText(/Última actualización/)).toBeNull();
+    expect(screen.queryByText(/Edición manual/)).toBeNull();
 
-    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Guardar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancelar" })).toBeNull();
 
     await user.clear(editor);
     await user.type(editor, "# Saved");
     expect(updateUserMemory).not.toHaveBeenCalled();
-    expect(screen.getByText("Saving…")).toBeVisible();
+    expect(screen.getByText("Guardando…")).toBeVisible();
 
     await waitFor(
       () => expect(updateUserMemory).toHaveBeenCalledWith("# Saved", 2, "personal"),
       { timeout: 2000 },
     );
-    expect(await screen.findByText("Saved")).toBeVisible();
+    expect(await screen.findByText("Guardado")).toBeVisible();
   });
 
   it("pauses curator polling while the tab is hidden and backs off while nothing changes", async () => {
     vi.mocked(getUserMemory).mockResolvedValue(current({ status: "processing" }));
     render(<UserMemoryPage />);
-    await screen.findByRole("textbox", { name: "Personal memory" });
+    await screen.findByRole("textbox", { name: "Memoria personal" });
     expect(getUserMemory).toHaveBeenCalledTimes(1);
 
     const visibility = Object.getOwnPropertyDescriptor(
@@ -235,7 +235,7 @@ describe("UserMemoryPage", () => {
     const user = userEvent.setup();
     render(<UserMemoryPage />);
     const editor = await screen.findByRole("textbox", {
-      name: "Personal memory",
+      name: "Memoria personal",
     });
     // The refetch after the refusal reports the file as disabled.
     vi.mocked(getUserMemory).mockResolvedValue(
@@ -246,14 +246,14 @@ describe("UserMemoryPage", () => {
 
     expect(
       await screen.findByText(
-        "Memory was turned off while you were editing, so your changes were not saved.",
+        "La memoria se desactivó mientras editabas, así que tus cambios no se guardaron.",
         {},
         { timeout: 2000 },
       ),
     ).toBeVisible();
     // The toggle stops claiming memory is on, and nothing is retried.
     expect(
-      screen.getByRole("switch", { name: "Personal memory" }),
+      screen.getByRole("switch", { name: "Memoria personal" }),
     ).toHaveAttribute("aria-checked", "false");
     expect(updateUserMemory).toHaveBeenCalledTimes(1);
   });
@@ -272,7 +272,7 @@ describe("UserMemoryPage", () => {
     const user = userEvent.setup();
     render(<UserMemoryPage />);
     const editor = await screen.findByRole("textbox", {
-      name: "Personal memory",
+      name: "Memoria personal",
     });
     vi.mocked(getUserMemory).mockResolvedValue(
       current({ enabled: false, content: "", hash: null, revision: 5 }),
@@ -280,7 +280,7 @@ describe("UserMemoryPage", () => {
     await user.clear(editor);
     await user.type(editor, "# Lost");
     const notice = await screen.findByText(
-      "Memory was turned off while you were editing, so your changes were not saved.",
+      "La memoria se desactivó mientras editabas, así que tus cambios no se guardaron.",
       {},
       { timeout: 2000 },
     );
@@ -289,12 +289,12 @@ describe("UserMemoryPage", () => {
     vi.mocked(setUserMemoryEnabled).mockResolvedValue(
       current({ enabled: true, content: "", hash: null, revision: 5 }),
     );
-    await user.click(screen.getByRole("switch", { name: "Personal memory" }));
+    await user.click(screen.getByRole("switch", { name: "Memoria personal" }));
 
     await waitFor(() =>
       expect(
         screen.queryByText(
-          "Memory was turned off while you were editing, so your changes were not saved.",
+          "La memoria se desactivó mientras editabas, así que tus cambios no se guardaron.",
         ),
       ).toBeNull(),
     );
@@ -314,7 +314,7 @@ describe("UserMemoryPage", () => {
     const user = userEvent.setup();
     const { unmount } = render(<UserMemoryPage />);
     const editor = await screen.findByRole("textbox", {
-      name: "Personal memory",
+      name: "Memoria personal",
     });
     vi.mocked(getUserMemory).mockResolvedValue(
       current({ enabled: false, content: "", hash: null, revision: 5 }),
@@ -322,7 +322,7 @@ describe("UserMemoryPage", () => {
     await user.clear(editor);
     await user.type(editor, "# Lost");
     await screen.findByText(
-      "Memory was turned off while you were editing, so your changes were not saved.",
+      "La memoria se desactivó mientras editabas, así que tus cambios no se guardaron.",
       {},
       { timeout: 2000 },
     );
@@ -341,9 +341,9 @@ describe("UserMemoryPage", () => {
     render(<UserMemoryPage />);
 
     const editor = await screen.findByRole("textbox", {
-      name: "Personal memory",
+      name: "Memoria personal",
     });
-    await screen.findByRole("switch", { name: "Personal memory" });
+    await screen.findByRole("switch", { name: "Memoria personal" });
 
     vi.useFakeTimers();
     try {
@@ -375,7 +375,7 @@ describe("UserMemoryPage", () => {
     render(<UserMemoryPage />);
 
     const editor = await screen.findByRole("textbox", {
-      name: "Personal memory",
+      name: "Memoria personal",
     });
     await user.clear(editor);
     await user.type(editor, "# Pending");
@@ -386,9 +386,9 @@ describe("UserMemoryPage", () => {
     );
     expect(editor).not.toHaveAttribute("readonly");
     expect(
-      screen.getByRole("switch", { name: "Personal memory" }),
+      screen.getByRole("switch", { name: "Memoria personal" }),
     ).toBeDisabled();
-    expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Eliminar" })).toBeNull();
 
     await user.type(editor, " and newer");
     expect(editor).toHaveValue("# Pending and newer");
@@ -434,14 +434,14 @@ describe("UserMemoryPage", () => {
     render(<UserMemoryPage />);
 
     const editor = await screen.findByRole("textbox", {
-      name: "Personal memory",
+      name: "Memoria personal",
     });
     await user.clear(editor);
     await user.type(editor, "# My draft");
 
     expect(
       await screen.findByText(
-        "Memory changed while you were editing",
+        "La memoria cambió mientras editabas",
         {},
         {
           timeout: 2000,
@@ -450,7 +450,7 @@ describe("UserMemoryPage", () => {
     ).toBeVisible();
     expect(editor).toHaveValue("# My draft");
 
-    await user.click(screen.getByRole("button", { name: "Keep my draft" }));
+    await user.click(screen.getByRole("button", { name: "Conservar mi borrador" }));
 
     await waitFor(
       () => expect(updateUserMemory).toHaveBeenLastCalledWith("# My draft", 3, "personal"),
@@ -464,27 +464,27 @@ describe("UserMemoryPage", () => {
     render(<UserMemoryPage />);
 
     const editor = await screen.findByRole("textbox", {
-      name: "Personal memory",
+      name: "Memoria personal",
     });
     await user.clear(editor);
     await user.type(editor, "# Still here");
 
     expect(
       await screen.findByText(
-        "Memory could not be saved. Your draft has been kept.",
+        "No se pudo guardar la memoria. Tu borrador se conservó.",
         {},
         { timeout: 2000 },
       ),
     ).toBeVisible();
     expect(editor).toHaveValue("# Still here");
 
-    await user.click(screen.getByRole("button", { name: "Retry" }));
+    await user.click(screen.getByRole("button", { name: "Reintentar" }));
     await waitFor(
       () =>
         expect(updateUserMemory).toHaveBeenLastCalledWith("# Still here", 2, "personal"),
       { timeout: 2000 },
     );
-    expect(await screen.findByText("Saved")).toBeVisible();
+    expect(await screen.findByText("Guardado")).toBeVisible();
   });
 
   it("flushes a pending autosave when the settings page unmounts", async () => {
@@ -492,7 +492,7 @@ describe("UserMemoryPage", () => {
     const { unmount } = render(<UserMemoryPage />);
 
     const editor = await screen.findByRole("textbox", {
-      name: "Personal memory",
+      name: "Memoria personal",
     });
     await user.clear(editor);
     await user.type(editor, "# Save on leave");
@@ -520,11 +520,11 @@ describe("UserMemoryPage", () => {
     render(<UserMemoryPage />);
 
     const toggle = await screen.findByRole("switch", {
-      name: "Personal memory",
+      name: "Memoria personal",
     });
     expect(toggle).toHaveAttribute("aria-checked", "false");
     expect(
-      screen.queryByRole("textbox", { name: "Personal memory" }),
+      screen.queryByRole("textbox", { name: "Memoria personal" }),
     ).not.toBeInTheDocument();
 
     await user.click(toggle);
@@ -533,7 +533,7 @@ describe("UserMemoryPage", () => {
       expect(setUserMemoryEnabled).toHaveBeenCalledWith(true, "personal"),
     );
     expect(
-      await screen.findByRole("textbox", { name: "Personal memory" }),
+      await screen.findByRole("textbox", { name: "Memoria personal" }),
     ).toHaveValue("");
   });
 
@@ -542,33 +542,33 @@ describe("UserMemoryPage", () => {
     render(<UserMemoryPage />);
 
     const editor = await screen.findByRole("textbox", {
-      name: "Personal memory",
+      name: "Memoria personal",
     });
     await user.clear(editor);
     await user.type(editor, "# Unsaved");
-    await user.click(screen.getByRole("switch", { name: "Personal memory" }));
+    await user.click(screen.getByRole("switch", { name: "Memoria personal" }));
 
     expect(setUserMemoryEnabled).not.toHaveBeenCalled();
     expect(
-      screen.getByText("Turn off and delete your Personal memory?"),
+      screen.getByText("¿Desactivar y eliminar tu memoria personal?"),
     ).toBeVisible();
     expect(
-      screen.getByText(/delete the existing memory\.md file and your unsaved draft/i),
+      screen.getByText(/Se eliminarán el archivo memory\.md y tu borrador sin guardar/i),
     ).toBeVisible();
-    expect(screen.getByText(/and your unsaved draft/i)).toBeVisible();
-    expect(screen.getByText(/cancel pending memory updates/i)).toBeVisible();
-    expect(screen.getByText(/stop future memory updates/i)).toBeVisible();
+    expect(screen.getByText(/y tu borrador sin guardar/i)).toBeVisible();
+    expect(screen.getByText(/se cancelarán las actualizaciones pendientes/i)).toBeVisible();
+    expect(screen.getByText(/la memoria no se actualizará aquí/i)).toBeVisible();
     expect(editor).toHaveAttribute("readonly");
-    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Guardar" })).toBeNull();
     expect(updateUserMemory).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Disable" }));
+    await user.click(screen.getByRole("button", { name: "Desactivar" }));
 
     await waitFor(() =>
       expect(setUserMemoryEnabled).toHaveBeenCalledWith(false, "personal"),
     );
     expect(
-      screen.queryByRole("textbox", { name: "Personal memory" }),
+      screen.queryByRole("textbox", { name: "Memoria personal" }),
     ).not.toBeInTheDocument();
   });
 
@@ -585,13 +585,13 @@ describe("UserMemoryPage", () => {
 
     render(<UserMemoryPage />);
 
-    await screen.findByRole("textbox", { name: "Personal memory" });
+    await screen.findByRole("textbox", { name: "Memoria personal" });
     expect(
-      screen.queryByRole("button", { name: "Download memory.md" }),
+      screen.queryByRole("button", { name: "Descargar memory.md" }),
     ).toBeNull();
-    expect(screen.queryByText(/No saved memory yet/)).toBeNull();
+    expect(screen.queryByText(/Aún no hay memoria guardada/)).toBeNull();
     // The CAS token is concurrency plumbing; it must never reach the page.
-    expect(screen.queryByText(/Version/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Versión/)).not.toBeInTheDocument();
   });
 
   it("shows a failed automatic update once and remembers dismissal", async () => {
@@ -604,14 +604,14 @@ describe("UserMemoryPage", () => {
       await screen.findByRole("alert", {
         name: undefined,
       }),
-    ).toHaveTextContent("Memory update failed");
+    ).toHaveTextContent("No se pudo actualizar la memoria");
 
     await user.click(screen.getByRole("button", { name: "Dismiss warning" }));
     expect(screen.queryByRole("alert")).toBeNull();
 
     unmount();
     render(<UserMemoryPage />);
-    await screen.findByRole("textbox", { name: "Personal memory" });
+    await screen.findByRole("textbox", { name: "Memoria personal" });
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
@@ -620,12 +620,12 @@ describe("UserMemoryPage", () => {
     render(<UserMemoryPage />);
 
     const toggle = await screen.findByRole("switch", {
-      name: "Project memory for new projects",
+      name: "Memoria en los proyectos nuevos",
     });
     expect(toggle).toHaveAttribute("aria-checked", "true");
     // One account-wide default, shown on a Workspace page: it says so.
     expect(
-      screen.getByText(/for projects you create\s+in any workspace/),
+      screen.getByText(/en los proyectos que crees en cualquier espacio de trabajo/),
     ).toBeInTheDocument();
 
     await user.click(toggle);
@@ -647,10 +647,10 @@ describe("UserMemoryPage", () => {
     render(<UserMemoryPage />);
 
     expect(
-      await screen.findByText("Memory settings are unavailable"),
+      await screen.findByText("Los ajustes de memoria no están disponibles"),
     ).toBeVisible();
     expect(
-      screen.getByRole("switch", { name: "Project memory for new projects" }),
+      screen.getByRole("switch", { name: "Memoria en los proyectos nuevos" }),
     ).toHaveAttribute("aria-checked", "false");
   });
 
@@ -663,8 +663,8 @@ describe("UserMemoryPage", () => {
 
     // The toggle carries no on/off label of its own, so this stamp is the
     // only place the pending review is announced.
-    expect(await screen.findByText(/Memory review scheduled/)).toBeVisible();
-    expect(screen.queryByText(/^On\b/)).toBeNull();
+    expect(await screen.findByText(/Revisión de memoria programada/)).toBeVisible();
+    expect(screen.queryByText(/^Activad[ao]\b/)).toBeNull();
   });
 });
 
@@ -695,17 +695,17 @@ describe("UserMemoryPage in an organization's workspace", () => {
     render(<UserMemoryPage />);
 
     const editor = await screen.findByRole("textbox", {
-      name: "Memory in Acme LLP",
+      name: "Memoria en Acme LLP",
     });
     expect(editor).toHaveValue("# Learned at Acme");
     expect(getUserMemory).toHaveBeenCalledWith(expect.anything(), ACME.id);
     expect(
-      screen.getByRole("switch", { name: "Memory in Acme LLP" }),
+      screen.getByRole("switch", { name: "Memoria en Acme LLP" }),
     ).toBeInTheDocument();
     // It says whose eyes it is for.
     expect(
       screen.getByText(
-        "Let Mike curate useful details after your own conversations and use them in future answers. Only you can see it.",
+        "Deja que Mike guarde detalles útiles después de tus propias conversaciones y los use en respuestas futuras. Solo tú puedes verla.",
       ),
     ).toBeInTheDocument();
   });
@@ -714,7 +714,7 @@ describe("UserMemoryPage in an organization's workspace", () => {
     const user = userEvent.setup();
     render(<UserMemoryPage />);
     const editor = await screen.findByRole("textbox", {
-      name: "Memory in Acme LLP",
+      name: "Memoria en Acme LLP",
     });
 
     await user.clear(editor);
@@ -734,14 +734,14 @@ describe("UserMemoryPage in an organization's workspace", () => {
     const user = userEvent.setup();
     render(<UserMemoryPage />);
     await user.click(
-      await screen.findByRole("switch", { name: "Memory in Acme LLP" }),
+      await screen.findByRole("switch", { name: "Memoria en Acme LLP" }),
     );
 
     expect(
-      screen.getByText("Turn off and delete your memory in Acme LLP?"),
+      screen.getByText("¿Desactivar y eliminar tu memoria en Acme LLP?"),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/other workspaces/)).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Disable" }));
+    expect(screen.queryByText(/otros espacios de trabajo/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Desactivar" }));
     await waitFor(() =>
       expect(setUserMemoryEnabled).toHaveBeenCalledWith(false, ACME.id),
     );
@@ -755,7 +755,7 @@ describe("UserMemoryPage in an organization's workspace", () => {
     );
     const { rerender } = render(<UserMemoryPage />);
     expect(
-      await screen.findByRole("textbox", { name: "Memory in Acme LLP" }),
+      await screen.findByRole("textbox", { name: "Memoria en Acme LLP" }),
     ).toHaveValue("# Learned at Acme");
 
     workspaceState.workspaceId = "personal";
@@ -763,12 +763,12 @@ describe("UserMemoryPage in an organization's workspace", () => {
     rerender(<UserMemoryPage />);
 
     const personal = await screen.findByRole("textbox", {
-      name: "Personal memory",
+      name: "Memoria personal",
     });
     expect(personal).toHaveValue("# Personal");
     // Nothing of the organization's is left on screen.
     expect(
-      screen.queryByRole("textbox", { name: "Memory in Acme LLP" }),
+      screen.queryByRole("textbox", { name: "Memoria en Acme LLP" }),
     ).not.toBeInTheDocument();
     expect(getUserMemory).toHaveBeenLastCalledWith(
       expect.anything(),

@@ -91,17 +91,17 @@ describe("HistoryEventModal", () => {
     const user = userEvent.setup();
     render(
       <HistoryEventModal
-        title="Audit log"
+        title="Registro de auditoría"
         event={event}
         personal={false}
         onClose={vi.fn()}
       />,
     );
     expect(
-      screen.getByRole("heading", { name: "Member role changed" }),
+      screen.getByRole("heading", { name: "Rol de miembro cambiado" }),
     ).toBeVisible();
-    expect(screen.getByText("Member → Admin")).toBeVisible();
-    expect(screen.getByText("Performed by")).toBeVisible();
+    expect(screen.getByText("Miembro → Administrador")).toBeVisible();
+    expect(screen.getByText("Hecho por")).toBeVisible();
     expect(screen.getByText("Alex Chen (alex@example.com)")).toBeVisible();
     const modal = within(screen.getByRole("dialog"));
     expect(
@@ -115,17 +115,17 @@ describe("HistoryEventModal", () => {
         .getAllByText("jamie@example.com")
         .some((el) => el.closest("td") && !el.closest("details")),
     ).toBe(true);
-    expect(screen.queryByText("Model", { exact: true })).toBeNull();
+    expect(screen.queryByText("Modelo", { exact: true })).toBeNull();
     const metadata = screen.getByText(/"target_user_id": "target-id"/);
     expect(metadata).not.toBeVisible();
-    await user.click(screen.getByText("Technical details"));
+    await user.click(screen.getByText("Detalles técnicos"));
     expect(metadata).toBeVisible();
     expect(metadata).toHaveTextContent('"enabled": false');
   });
   it("uses You in personal details without repeating account identity", () => {
     render(
       <HistoryEventModal
-        title="My Activity"
+        title="Mi actividad"
         event={event}
         personal
         onClose={vi.fn()}
@@ -133,10 +133,10 @@ describe("HistoryEventModal", () => {
     );
     expect(
       screen.getByText(
-        "You changed the organization role for jamie@example.com.",
+        "Cambiaste el rol en la organización para jamie@example.com.",
       ),
     ).toBeVisible();
-    expect(screen.queryByText("Performed by")).toBeNull();
+    expect(screen.queryByText("Hecho por")).toBeNull();
     expect(
       screen.queryByRole("img", { name: "Alex Chen" }),
     ).not.toBeInTheDocument();
@@ -145,7 +145,7 @@ describe("HistoryEventModal", () => {
   it("does not offer links for an event whose content was redacted", () => {
     render(
       <HistoryEventModal
-        title="Audit log"
+        title="Registro de auditoría"
         event={{
           ...documentEvent,
           title: null,
@@ -157,7 +157,7 @@ describe("HistoryEventModal", () => {
       />,
     );
     expect(screen.getByText("-", { exact: true })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Open document" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Abrir documento" })).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
   });
   it("loads documents only on demand, uses the shared read-only viewer, and returns to details", async () => {
@@ -168,15 +168,15 @@ describe("HistoryEventModal", () => {
     });
     render(
       <HistoryEventModal
-        title="My Activity"
+        title="Mi actividad"
         event={{ ...documentEvent, project_id: "project-id" }}
         personal
         onClose={vi.fn()}
       />,
     );
     expect(getDocument).not.toHaveBeenCalled();
-    const openDocument = screen.getByRole("button", { name: "Open document" });
-    const openProject = screen.getByRole("link", { name: "Open project" });
+    const openDocument = screen.getByRole("button", { name: "Abrir documento" });
+    const openProject = screen.getByRole("link", { name: "Abrir proyecto" });
     expect(openDocument.closest("footer")).not.toBeNull();
     expect(openProject.closest("footer")).not.toBeNull();
     expect(openDocument).toHaveClass("rounded-full");
@@ -188,12 +188,12 @@ describe("HistoryEventModal", () => {
       "false",
     );
     expect(getDocument).toHaveBeenCalledWith("document-id");
-    const back = screen.getByRole("button", { name: "Back" });
+    const back = screen.getByRole("button", { name: "Atrás" });
     expect(back.closest("footer")).not.toBeNull();
     expect(back).toHaveClass("rounded-full");
     await user.click(back);
     expect(
-      screen.getByRole("heading", { name: "Document edited" }),
+      screen.getByRole("heading", { name: "Documento editado" }),
     ).toBeVisible();
   });
   it.each([403, 404, 500])(
@@ -210,7 +210,7 @@ describe("HistoryEventModal", () => {
         });
       render(
         <HistoryEventModal
-          title="My Activity"
+          title="Mi actividad"
           event={documentEvent}
           personal
           initialPreview
@@ -220,14 +220,14 @@ describe("HistoryEventModal", () => {
       await waitFor(() =>
         expect(screen.getByRole("alert")).toHaveTextContent(
           status === 500
-            ? "This document could not be opened"
+            ? "No se pudo abrir este documento"
             : status === 403
-              ? "You do not have access to this document."
-              : "This document is no longer available.",
+              ? "No tienes acceso a este documento."
+              : "Este documento ya no está disponible.",
         ),
       );
       expect(screen.queryByText(/database secret/)).toBeNull();
-      const retry = screen.getByRole("button", { name: "Try again" });
+      const retry = screen.getByRole("button", { name: "Intentar de nuevo" });
       expect(retry.closest("footer")).not.toBeNull();
       expect(retry).toHaveClass("rounded-full");
       await user.click(retry);
@@ -249,6 +249,21 @@ const privateEvent: AuditEvent = {
 };
 
 describe("private content from audit events", () => {
+  it("states access once, as logged, when the event also records it", () => {
+    render(
+      <HistoryEventModal
+        title="Registro de auditoría"
+        event={{ ...privateEvent, action: "org.private_content.opened" }}
+        personal={false}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getAllByRole("rowheader", { name: "Acceso" })).toHaveLength(1);
+    expect(
+      screen.getByText("Solo lectura · el acceso queda registrado"),
+    ).toBeVisible();
+  });
+
   it("opens only on demand, logs before fetching, and lets the owner end access", async () => {
     const user = userEvent.setup();
     const changed = vi.fn();
@@ -265,7 +280,7 @@ describe("private content from audit events", () => {
     });
     render(
       <HistoryEventModal
-        title="Audit log"
+        title="Registro de auditoría"
         event={privateEvent}
         personal={false}
         onClose={vi.fn()}
@@ -274,29 +289,29 @@ describe("private content from audit events", () => {
     );
     expect(openOrgPrivateContent).not.toHaveBeenCalled();
     expect(getDocument).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "Open document" }));
+    await user.click(screen.getByRole("button", { name: "Abrir documento" }));
     expect(openOrgPrivateContent).toHaveBeenCalledWith(
       "org-id",
       "document",
       "document-id",
     );
     expect(getDocument).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Opening…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Abriendo…" })).toBeDisabled();
     grant();
     expect(await screen.findByTestId("document-preview")).toHaveAttribute(
       "data-editable",
       "false",
     );
     expect(changed).toHaveBeenCalledWith(true);
-    await user.click(screen.getByRole("button", { name: "Back" }));
-    await user.click(screen.getByRole("button", { name: "End access" }));
+    await user.click(screen.getByRole("button", { name: "Atrás" }));
+    await user.click(screen.getByRole("button", { name: "Terminar acceso" }));
     expect(closeOrgPrivateContent).toHaveBeenCalledWith(
       "org-id",
       "document",
       "document-id",
     );
     await waitFor(() =>
-      expect(screen.queryByRole("button", { name: "End access" })).toBeNull(),
+      expect(screen.queryByRole("button", { name: "Terminar acceso" })).toBeNull(),
     );
     expect(changed).toHaveBeenCalledWith(false);
   });
@@ -308,24 +323,24 @@ describe("private content from audit events", () => {
     );
     render(
       <HistoryEventModal
-        title="Audit log"
+        title="Registro de auditoría"
         event={privateEvent}
         personal={false}
         onClose={vi.fn()}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Open document" }));
-    expect(await screen.findByText("Access unavailable")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Abrir documento" }));
+    expect(await screen.findByText("Acceso no disponible")).toBeVisible();
     expect(screen.queryByText(/private database detail/)).toBeNull();
     expect(getDocument).not.toHaveBeenCalled();
     expect(navigation.push).not.toHaveBeenCalled();
   });
 
   it.each([
-    ["project", "Open project", "/projects/private-id"],
-    ["chat", "Open chat", "/assistant/chat/private-id"],
-    ["tabular_review", "Open review", "/tabular-reviews/private-id"],
-    ["workflow", "Open workflow", "/workflows/assistant/private-id"],
+    ["project", "Abrir proyecto", "/projects/private-id"],
+    ["chat", "Abrir chat", "/assistant/chat/private-id"],
+    ["tabular_review", "Abrir revisión", "/tabular-reviews/private-id"],
+    ["workflow", "Abrir flujo de trabajo", "/workflows/assistant/private-id"],
   ])(
     "opens a private %s from an access event using a logged footer button",
     async (kind, label, href) => {
@@ -336,7 +351,7 @@ describe("private content from audit events", () => {
       } as never);
       render(
         <HistoryEventModal
-          title="Audit log"
+          title="Registro de auditoría"
           personal={false}
           onClose={vi.fn()}
           event={{
@@ -384,7 +399,7 @@ describe("private content from audit events", () => {
     );
     const { unmount } = render(
       <HistoryEventModal
-        title="Audit log"
+        title="Registro de auditoría"
         personal={false}
         onClose={vi.fn()}
         event={{
@@ -401,7 +416,7 @@ describe("private content from audit events", () => {
         }}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Open project" }));
+    await user.click(screen.getByRole("button", { name: "Abrir proyecto" }));
     unmount();
     grant();
     await Promise.resolve();
@@ -412,13 +427,13 @@ describe("private content from audit events", () => {
     const user = userEvent.setup();
     render(
       <HistoryEventModal
-        title="My Activity"
+        title="Mi actividad"
         event={privateEvent}
         personal
         onClose={vi.fn()}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Open document" }));
+    await user.click(screen.getByRole("button", { name: "Abrir documento" }));
     await screen.findByTestId("document-preview");
     expect(openOrgPrivateContent).not.toHaveBeenCalled();
   });
