@@ -1,3 +1,5 @@
+import { t } from "@/app/lib/i18n";
+
 export type DocumentUploadEntry = {
     file: File;
     relativePath: string;
@@ -22,7 +24,10 @@ export function folderUploadProgressLabel(
     const uploadedCount = statuses.filter((status) =>
         ["uploaded", "processing", "completed"].includes(status),
     ).length;
-    return `${uploadedCount} of ${statuses.length} uploaded`;
+    return t("{count} of {total} uploaded", {
+        count: uploadedCount,
+        total: statuses.length,
+    });
 }
 
 export type DocumentUploadFolderPathResolution<TFolder> =

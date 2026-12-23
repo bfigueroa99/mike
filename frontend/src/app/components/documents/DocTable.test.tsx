@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastViewportUI, clearToasts } from "@mike/ui";
 import { SelectionActionsMenu } from "@/app/components/shared/SelectionActionsMenu";
 import type { Document } from "@/app/components/shared/types";
+import { SINGLE_DOCUMENT_DRAG_TYPE } from "@/app/lib/docTableSelection";
 import {
     DocTable,
     type DocTableFolder,
@@ -147,7 +148,7 @@ describe("DocTable remove-from-folder failures", () => {
         if (!mixed) {
             expect(toolbarItems).toContain("Abrir");
             expect(toolbarItems).toContain("Cambiar el nombre de la carpeta");
-            expect(toolbarItems).toContain("Nueva subcarpeta aquí");
+            expect(toolbarItems).toContain("Nueva subcarpeta dentro");
         } else expect(toolbarItems).toContain("Eliminar 2 elementos");
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("Folder"), { clientX: 40, clientY: 40 });
@@ -378,64 +379,6 @@ describe("DocTable creator column", () => {
 });
 
 describe("DocTable creator filter", () => {
-    it("confirms in Spanish what deleting a document or a folder takes with it", async () => {
-        const user = userEvent.setup();
-        render(
-            <Harness
-                initialDocuments={[
-                    { ...document("doc-1", "One.pdf"), folder_id: null, active_version_number: 3 },
-                ]}
-                tableOperations={operations(vi.fn())}
-                folderViewId={null}
-            />,
-        );
-
-        fireEvent.contextMenu(screen.getByText("One.pdf"));
-        await user.click(screen.getByRole("menuitem", { name: "Delete" }));
-        expect(
-            await screen.findByText(
-                "«One.pdf» tiene 3 versiones. Al eliminar este documento se eliminan todas sus versiones.",
-            ),
-        ).toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: "Cancelar" }));
-
-        fireEvent.contextMenu(screen.getByText("Folder"));
-        await user.click(
-            screen.getByRole("menuitem", { name: "Eliminar carpeta" }),
-        );
-        expect(
-            await screen.findByText(
-                "Se eliminará para siempre la carpeta «Folder».",
-            ),
-        ).toBeInTheDocument();
-    });
-
-    it("names the default order of a sort menu by its column", async () => {
-        const user = userEvent.setup();
-        render(
-            <DocTable
-                enableHeaderFilters
-                defaultSort={{ key: "updated", direction: "desc" }}
-                scopeKey="project-1"
-                documents={[document("doc-1", "One.pdf")]}
-                setDocuments={vi.fn()}
-                folders={[]}
-                setFolders={vi.fn()}
-                loading={false}
-                search=""
-                operations={operations(vi.fn())}
-                emptyStateTitle="Documents"
-                canDo={allowAll}
-            />,
-        );
-
-        await user.click(screen.getByRole("button", { name: "Ordenar por tamaño" }));
-
-        expect(
-            await screen.findByText("Predeterminado (Actualizado)"),
-        ).toBeInTheDocument();
-    });
-
     it("narrows documents to the chosen creator", async () => {
         const user = userEvent.setup();
         render(
@@ -496,4 +439,130 @@ describe("DocTable creator filter", () => {
         expect(screen.getByText("Three.pdf")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Filtrar por creador" })).toBeInTheDocument();
     });
+});
+
+describe("DocTable wording", () => {
+    it("confirms in Spanish what deleting a document or a folder takes with it", async () => {
+        const user = userEvent.setup();
+        render(
+            <Harness
+                initialDocuments={[
+                    { ...document("doc-1", "One.pdf"), folder_id: null, active_version_number: 3 },
+                ]}
+                tableOperations={operations(vi.fn())}
+                folderViewId={null}
+            />,
+        );
+
+        fireEvent.contextMenu(screen.getByText("One.pdf"));
+        await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+        expect(
+            await screen.findByText(
+                "«One.pdf» tiene 3 versiones. Al eliminar este documento se eliminan todas sus versiones.",
+            ),
+        ).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Cancelar" }));
+
+        fireEvent.contextMenu(screen.getByText("Folder"));
+        await user.click(
+            screen.getByRole("menuitem", { name: "Eliminar carpeta" }),
+        );
+        expect(
+            await screen.findByText(
+                "Se eliminará para siempre la carpeta «Folder».",
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it("names the default order of a sort menu by its column", async () => {
+        const user = userEvent.setup();
+        render(
+            <DocTable
+                enableHeaderFilters
+                defaultSort={{ key: "updated", direction: "desc" }}
+                scopeKey="project-1"
+                documents={[document("doc-1", "One.pdf")]}
+                setDocuments={vi.fn()}
+                folders={[]}
+                setFolders={vi.fn()}
+                loading={false}
+                search=""
+                operations={operations(vi.fn())}
+                emptyStateTitle="Documents"
+                canDo={allowAll}
+            />,
+        );
+
+        await user.click(screen.getByRole("button", { name: "Ordenar por tamaño" }));
+
+        expect(
+            await screen.findByText("Predeterminado (Actualizado)"),
+        ).toBeInTheDocument();
+    });
+
+    it("counts the documents that go with a deleted folder", async () => {
+        const user = userEvent.setup();
+        render(
+            <Harness
+                initialDocuments={[document("doc-1", "One.pdf")]}
+                tableOperations={operations(vi.fn())}
+                folderViewId={null}
+            />,
+        );
+
+        fireEvent.contextMenu(screen.getByText("Folder"));
+        await user.click(
+            screen.getByRole("menuitem", { name: "Eliminar carpeta" }),
+        );
+
+        expect(
+            await screen.findByText(
+                "También se eliminará para siempre 1 documento que está adentro.",
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it.each([
+        [1, "«Draft.pdf» dejará de existir como documento aparte."],
+        [
+            2,
+            "«Draft.pdf» dejará de existir como documento aparte y se eliminarán sus versiones anteriores.",
+        ],
+    ])(
+        "says which document stops existing when saved as a version (%i versions)",
+        async (active_version_number, consequence) => {
+            render(
+                <Harness
+                    initialDocuments={[
+                        { ...document("doc-1", "Lease.pdf"), folder_id: null },
+                        { ...document("doc-2", "Draft.pdf"), folder_id: null, active_version_number },
+                    ]}
+                    tableOperations={operations(vi.fn())}
+                    folderViewId={null}
+                />,
+            );
+            const payload: Record<string, string> = {
+                [SINGLE_DOCUMENT_DRAG_TYPE]: "doc-2",
+            };
+
+            fireEvent.drop(
+                window.document.querySelector('[data-document-id="doc-1"]')!,
+                {
+                    dataTransfer: {
+                        types: Object.keys(payload),
+                        files: [],
+                        items: [],
+                        getData: (type: string) => payload[type] ?? "",
+                    },
+                },
+            );
+
+            expect(
+                await screen.findByText(
+                    "Vas a guardar «Draft.pdf» como una versión nueva de «Lease.pdf».",
+                ),
+            ).toBeInTheDocument();
+            expect(screen.getByText(consequence)).toBeInTheDocument();
+        },
+    );
 });

@@ -179,6 +179,24 @@ describe("the Spanish catalog", () => {
         expect([...new Set(missing)]).toEqual([]);
     });
 
+    it("keeps the placeholders of the English text, and adds none", () => {
+        const names = (text: string) =>
+            [...new Set(text.match(/\{\w+\}/g) ?? [])].sort().join(" ");
+        const broken: string[] = [];
+        for (const [source, target] of Object.entries(ES)) {
+            const forms = typeof target === "string" ? { other: target } : target;
+            for (const [form, text] of Object.entries(forms)) {
+                // The singular may say "un archivo" instead of the number.
+                const kept =
+                    form === "one" && !text.includes("{count}")
+                        ? `{count} ${text}`
+                        : text;
+                if (names(kept) !== names(source)) broken.push(`${source} -> ${text}`);
+            }
+        }
+        expect(broken).toEqual([]);
+    });
+
     it("has no entry the interface no longer uses", () => {
         const used = new Set([...found.plain, ...found.plural]);
         expect(Object.keys(ES).filter((key) => !used.has(key))).toEqual([]);

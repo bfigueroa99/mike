@@ -1058,7 +1058,7 @@ export const ES: Catalog = {
     "Sort by updated date": "Ordenar por fecha de actualización",
     "All matching files could not be selected. Please try again.":
         "No se pudieron seleccionar todos los archivos que coinciden. Inténtalo de nuevo.",
-    "New subfolder inside": "Nueva subcarpeta aquí",
+    "New subfolder inside": "Nueva subcarpeta dentro",
     "Rename folder": "Cambiar el nombre de la carpeta",
     "You are about to save “{source}” as a new version of “{target}”.":
         "Vas a guardar «{source}» como una versión nueva de «{target}».",
@@ -1116,4 +1116,30 @@ export const ES: Catalog = {
     },
     "{count} folders": { one: "{count} carpeta", other: "{count} carpetas" },
     "{count} files": { one: "{count} archivo", other: "{count} archivos" },
+
+    // Upload progress and scanned PDFs
+    "{count} of {total} uploaded": "{count} de {total} subidos",
+    "No text layer: this PDF looks scanned, so the assistant cannot read it. Run OCR on it and upload it again.":
+        "Sin capa de texto: este PDF parece escaneado, así que el asistente no puede leerlo. Pásale OCR y súbelo de nuevo.",
+    "{count} of {total} pages have no text layer (likely scanned), so the assistant cannot read them.": {
+        one: "{count} de {total} páginas no tiene capa de texto (parece escaneada), así que el asistente no puede leerla.",
+        other: "{count} de {total} páginas no tienen capa de texto (parecen escaneadas), así que el asistente no puede leerlas.",
+    },
+    "{count} pages have no text layer (likely scanned), so the assistant cannot read them.": {
+        one: "{count} página no tiene capa de texto (parece escaneada), así que el asistente no puede leerla.",
+        other: "{count} páginas no tienen capa de texto (parecen escaneadas), así que el asistente no puede leerlas.",
+    },
+    "No text layer": "Sin capa de texto",
+    "This PDF looks scanned, so the assistant cannot read it. Run OCR on it and upload it again.":
+        "Este PDF parece escaneado, así que el asistente no puede leerlo. Pásale OCR y súbelo de nuevo.",
+    "A page has no text layer": "Una página no tiene capa de texto",
+    "Some pages have no text layer": "Algunas páginas no tienen capa de texto",
+    "{count} of {total} pages look scanned, so the assistant cannot read them.": {
+        one: "{count} de {total} páginas parece escaneada, así que el asistente no puede leerla.",
+        other: "{count} de {total} páginas parecen escaneadas, así que el asistente no puede leerlas.",
+    },
+    "{count} pages look scanned, so the assistant cannot read them.": {
+        one: "{count} página parece escaneada, así que el asistente no puede leerla.",
+        other: "{count} páginas parecen escaneadas, así que el asistente no puede leerlas.",
+    },
 };
