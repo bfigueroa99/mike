@@ -64,8 +64,10 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: están en español los textos que B1 a B3 dejaron sin envolver: «Download {archivo}», «n files added» y «+ Add» de `AskInputPopup`, los resúmenes de `EditCardsSection` («n tracked changes across…»), los de citas de `EventBlocks` («Recorded», «Removed», «quotes not found in the source», «refused», «from»), `editResolution` («Couldn't save accept — reverted.»), `useResolvedPanelDocument` («Could not load this document.») y «Case n» de `CitationSources`; lo que lee el modelo (las respuestas que arma `AskInputPopup`) sigue en inglés. Lo encontró el barrido del loop 17.
 - [ ] **UI-ES-D** Revisión tabular
   - Terminada cuando: `(pages)/tabular-reviews` y `components/tabular` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); los nombres de columnas que el usuario creó no se traducen, los preajustes que trae mike sí.
-- [ ] **UI-ES-E** Workflows y playbooks
-  - Terminada cuando: `(pages)/workflows`, `(pages)/playbooks`, `components/workflows` y `components/playbooks` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); el contenido de un workflow o playbook del catálogo no se traduce, su marco sí.
+- [ ] **UI-ES-E1** Workflows
+  - Terminada cuando: `(pages)/workflows` y `components/workflows` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); el contenido de un workflow del catálogo no se traduce, su marco sí.
+- [ ] **UI-ES-E2** Playbooks
+  - Terminada cuando: `(pages)/playbooks` y `components/playbooks` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); el contenido de un playbook del catálogo no se traduce, su marco sí.
 - [ ] **UI-ES-F** Ajustes
   - Terminada cuando: `(pages)/settings`, `components/settings` y `components/usage` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), incluida la búsqueda de ajustes (`e2e/settings-search.spec.ts`).
 - [ ] **UI-ES-G** Acceso y primeros pasos
