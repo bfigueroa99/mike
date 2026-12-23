@@ -87,7 +87,7 @@ afterEach(async () => {
 async function editorReady(text?: string) {
     if (text) await screen.findByText(text);
     const editor = await screen.findByTestId("renderer-scroll");
-    await waitFor(() => expect(screen.queryByRole("status", { name: "Loading document" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("status", { name: "Cargando documento" })).toBeNull());
     await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
     return editor;
 }

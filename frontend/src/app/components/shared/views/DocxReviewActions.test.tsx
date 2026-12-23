@@ -55,7 +55,7 @@ it("offers reply and delete for the clicked comment, and passes its identity to 
     expect(
         screen.getByRole("menuitem", { name: "Eliminar comentario" }),
     ).toBeVisible();
-    expect(screen.queryByText("Accept tracked change")).toBeNull();
+    expect(screen.queryByText("Aceptar cambio propuesto")).toBeNull();
     fireEvent.click(screen.getByRole("menuitem", { name: "Responder al comentario" }));
     await waitFor(() => expect(onReply).toHaveBeenCalledWith("comment-1"));
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());

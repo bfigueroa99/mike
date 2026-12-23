@@ -139,6 +139,7 @@ it("docks comment bubbles in a column beside the viewport, in document order, wi
         ["Comentario de Comment author", "Comentario de Later author"],
     );
     expect(bubbles[0]).not.toHaveAttribute("style");
+    expect(bubbles[0].querySelector("time")).toHaveTextContent(/^1 sept 2026, /);
     expect(screen.queryByText("sixty")).toBeNull();
 });
 

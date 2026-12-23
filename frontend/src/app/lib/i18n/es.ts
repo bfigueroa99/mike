@@ -1313,6 +1313,8 @@ export const ES: Catalog = {
     "Write a reply…": "Escribe una respuesta…",
     "Navigation pane": "Panel de navegación",
     More: "Más",
+    "Zoom in": "Acercar",
+    "Zoom out": "Alejar",
     "This action could not be applied. Please try again.":
         "No se pudo aplicar esta acción. Inténtalo de nuevo.",
     "View comment": "Ver comentario",

@@ -3,9 +3,11 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Workbook, type WorkbookInstance } from "@fortune-sheet/react";
 import type { Sheet } from "@fortune-sheet/core";
+import { repairFortuneSheetSpanish } from "./fortuneSheetLocale";
 import { SpreadsheetWorkbook } from "./SpreadsheetWorkbook";
 
 beforeEach(() => {
+    repairFortuneSheetSpanish();
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(
         function (this: HTMLElement) {
             return this.classList.contains("fortune-sheet-canvas-placeholder")
@@ -132,7 +134,7 @@ it("scales row-number and column-letter headers with zoom buttons and keyboard z
         expect(Number.parseFloat(spacer.style.height)).toBe(220),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Dar un golpe de zoom" }));
+    fireEvent.click(screen.getByRole("button", { name: "Acercar" }));
     await screen.findByText("110%");
     await waitFor(() => {
         expect(Number.parseFloat(corner.style.width) + 1.5).toBeCloseTo(
@@ -144,7 +146,7 @@ it("scales row-number and column-letter headers with zoom buttons and keyboard z
         expect(Number.parseFloat(spacer.style.height)).toBe(242);
         expect(Number.parseFloat(horizontalSpacer.style.width)).toBe(405);
     });
-    fireEvent.click(screen.getByRole("button", { name: "alejar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Alejar" }));
     await screen.findByText("100%");
     await waitFor(() => {
         expect(Number.parseFloat(corner.style.width) + 1.5).toBeCloseTo(

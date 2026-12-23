@@ -341,7 +341,11 @@ function SpreadsheetSourceView({
     // inside the client component even though this file also owns the view.
     useEffect(() => {
         let cancelled = false;
-        import("@fortune-sheet/react").then((mod) => {
+        Promise.all([
+            import("@fortune-sheet/react"),
+            import("./fortuneSheetLocale"),
+        ]).then(([mod, { repairFortuneSheetSpanish }]) => {
+            repairFortuneSheetSpanish();
             if (!cancelled) setWorkbookComponent(() => mod.Workbook);
         });
         return () => {
