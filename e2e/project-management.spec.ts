@@ -149,11 +149,11 @@ test("create a folder inside a project", async ({ page }) => {
      * once the project has loaded.
      */
     /* The olp UI renamed the documents-toolbar folder-create button from
-       "Add Subfolder" to "Folder" (a TabPillButton wired to the root
+       "Add Subfolder" to "Carpeta" (a TabPillButton wired to the root
        createFolderAction — ProjectDocumentsView). Clicking it still renders the
        autofocused "Folder name" input at root level (creatingIn === null). */
     const addSubfolderBtn = page.getByRole("button", {
-        name: "Folder",
+        name: "Carpeta",
         exact: true,
     });
     await waitForProjectLoaded(page, addSubfolderBtn);
@@ -294,7 +294,7 @@ test("file upload type validation — .txt file is rejected", async ({ page }) =
     const fileChooserPromise = page.waitForEvent("filechooser");
     /* The Upload button label is "Upload" (not "Uploading…") when idle */
     await page
-        .getByRole("dialog", { name: "Add Documents" })
+        .getByRole("dialog", { name: "Agregar documentos" })
         .getByRole("button", { name: "Upload" })
         .click();
     const fileChooser = await fileChooserPromise;

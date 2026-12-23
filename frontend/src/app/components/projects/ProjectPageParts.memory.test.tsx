@@ -79,7 +79,7 @@ describe("ProjectPageHeader memory action", () => {
         const user = userEvent.setup();
         const { onOpenMemory } = renderHeader();
 
-        await user.click(screen.getByRole("button", { name: "Memory" }));
+        await user.click(screen.getByRole("button", { name: "Memoria" }));
 
         expect(onOpenMemory).toHaveBeenCalledTimes(1);
     });
@@ -87,6 +87,6 @@ describe("ProjectPageHeader memory action", () => {
     it("waits for the caller's role before offering memory", () => {
         renderHeader({ roleKnown: false });
 
-        expect(screen.getByRole("button", { name: "Memory" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Memoria" })).toBeDisabled();
     });
 });

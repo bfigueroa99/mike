@@ -163,7 +163,7 @@ describe("project assistant chat deletion gating", () => {
         // The user is told. Previously the row disappeared locally and came
         // back on reload with no explanation at all.
         expect(
-            await screen.findByText("The chat was not deleted"),
+            await screen.findByText("No se eliminó el chat"),
         ).toBeInTheDocument();
         // The server's own 4xx wording is shown, not a generic fallback.
         expect(
@@ -188,16 +188,16 @@ describe("project assistant chat deletion gating", () => {
         fireEvent.click(screen.getByRole("button", { name: "Delete selected chats" }));
 
         // The bulk path asks first — nothing is sent until it is confirmed.
-        expect(await screen.findByText("Delete 3 chats?")).toBeInTheDocument();
+        expect(await screen.findByText("¿Eliminar 3 chats?")).toBeInTheDocument();
         expect(deleteChat).not.toHaveBeenCalled();
-        fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+        fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
 
-        const notice = await screen.findByText(/skipped because only a project owner/);
+        const notice = await screen.findByText(/porque solo un propietario del proyecto puede/);
         expect(notice.textContent).toContain(
-            "1 selected chat was skipped because only a project owner can delete them.",
+            "Se omitió 1 chat seleccionado porque solo un propietario del proyecto puede eliminarlo.",
         );
         expect(notice.textContent).toContain(
-            "1 chat was not deleted because the request failed.",
+            "No se eliminó 1 chat porque la solicitud falló.",
         );
         // The member-tier row was never sent — the deletable two were.
         expect(deleteChat).toHaveBeenCalledTimes(2);

@@ -921,4 +921,93 @@ export const ES: Catalog = {
     Tax: "Tributario",
     "Other practice": "Otra",
     "Technology and Telecommunications": "Tecnología y telecomunicaciones",
+
+    // A project's workspace
+    "Files could not be uploaded. Please try again.":
+        "No se pudieron subir los archivos. Inténtalo de nuevo.",
+    "These files could not be opened. Please try again.":
+        "No se pudieron abrir estos archivos. Inténtalo de nuevo.",
+    Explorer: "Explorador",
+    "Explorer actions": "Acciones del explorador",
+    "Select project": "Elegir proyecto",
+    "New subfolder": "Nueva subcarpeta",
+    "Go to project page": "Ir a la página del proyecto",
+    "Collapse explorer": "Contraer explorador",
+    "Expand explorer": "Expandir explorador",
+    "Drop to upload": "Suelta para subir",
+    "Document viewer": "Visor de documentos",
+    "Drop files here to open": "Suelta archivos aquí para abrirlos",
+    "Delete “{name}” and its versions, including any unsaved edits? This cannot be undone.":
+        "¿Eliminar «{name}» y sus versiones, incluidos los cambios sin guardar? Esto no se puede deshacer.",
+    "Delete this file and its versions, including any unsaved edits? This cannot be undone.":
+        "¿Eliminar este archivo y sus versiones, incluidos los cambios sin guardar? Esto no se puede deshacer.",
+    "Projects could not be loaded": "No se pudieron cargar los proyectos",
+    "Some files were not uploaded": "Algunos archivos no se subieron",
+    "Files could not be opened": "No se pudieron abrir los archivos",
+    "Download failed": "No se pudo descargar",
+    "Delete folder?": "¿Eliminar la carpeta?",
+    "This will permanently delete “{name}” and the folders inside it. Total folders: {count}.":
+        "Se eliminarán para siempre «{name}» y las carpetas que contiene. Carpetas en total: {count}.",
+    "This will permanently delete the folder “{name}”.":
+        "Se eliminará para siempre la carpeta «{name}».",
+    "{count} documents inside will also be permanently deleted.": {
+        one: "También se eliminará para siempre {count} documento que está adentro.",
+        other: "También se eliminarán para siempre {count} documentos que están adentro.",
+    },
+    "The chat was not renamed": "No se cambió el nombre del chat",
+    "The chat was not deleted": "No se eliminó el chat",
+    "Some chats were not deleted": "Algunos chats no se eliminaron",
+    "Delete chat?": "¿Eliminar el chat?",
+    "Delete {count} chats?": "¿Eliminar {count} chats?",
+    "This cannot be undone.": "Esto no se puede deshacer.",
+    "{count} selected chats were skipped because only a project owner can delete them.": {
+        one: "Se omitió {count} chat seleccionado porque solo un propietario del proyecto puede eliminarlo.",
+        other: "Se omitieron {count} chats seleccionados porque solo un propietario del proyecto puede eliminarlos.",
+    },
+    "{count} chats were not deleted because the request failed. They remain selected so you can try again.": {
+        one: "No se eliminó {count} chat porque la solicitud falló. Sigue seleccionado para que lo intentes de nuevo.",
+        other: "No se eliminaron {count} chats porque la solicitud falló. Siguen seleccionados para que lo intentes de nuevo.",
+    },
+    "Extract data from project documents into tables using AI.":
+        "Extrae datos de los documentos del proyecto a tablas con IA.",
+    "Delete {count} chats": "Eliminar {count} chats",
+    "Sort by chat name": "Ordenar por nombre del chat",
+    "Ask questions and get answers grounded in the documents in this project.":
+        "Haz preguntas y recibe respuestas basadas en los documentos de este proyecto.",
+    "Deleting...": "Eliminando...",
+    "Project documents": "Documentos del proyecto",
+    Folder: "Carpeta",
+    "Project not found": "No se encontró el proyecto",
+    "Uploading {name}": "Subiendo {name}",
+    "Folder name": "Nombre de la carpeta",
+    "No documents in this project.": "Este proyecto no tiene documentos.",
+    Download: "Descargar",
+    "Delete folder": "Eliminar carpeta",
+    "No version history.": "Sin historial de versiones.",
+    Original: "Original",
+    "[Deleted]": "[Eliminada]",
+    "Rename version": "Cambiar nombre de la versión",
+    "Create chat": "Crear chat",
+    "Create review": "Crear revisión",
+    "Back to Projects": "Volver a Proyectos",
+    "Back to project documents": "Volver a los documentos del proyecto",
+    "Search…": "Buscar…",
+    "Edit details": "Editar detalles",
+    "Delete project?": "¿Eliminar el proyecto?",
+    "This will permanently delete the project and its related documents, chats, and tabular reviews.":
+        "Se eliminarán para siempre el proyecto y sus documentos, chats y revisiones tabulares.",
+    "You can drag and drop a document from the Explorer to the Chat.":
+        "Puedes arrastrar un documento del explorador al chat.",
+    "Ask the Chat to explain a difficult passage or summarise a project document.":
+        "Pídele al chat que explique un pasaje difícil o resuma un documento del proyecto.",
+    "Ask the Chat to edit a project document and save the changes as a new version.":
+        "Pídele al chat que edite un documento del proyecto y guarde los cambios como una nueva versión.",
+    "The Chat can create a new project document using your instructions and project context.":
+        "El chat puede crear un documento nuevo del proyecto con tus instrucciones y el contexto del proyecto.",
+    "Ask the Chat to replicate an existing document when you want a new draft based on it.":
+        "Pídele al chat que copie un documento existente cuando quieras un borrador nuevo basado en él.",
+    "Tip:": "Consejo:",
+    "Previous tip": "Consejo anterior",
+    "Tip {number} of {total}": "Consejo {number} de {total}",
+    "Next tip": "Consejo siguiente",
 };
