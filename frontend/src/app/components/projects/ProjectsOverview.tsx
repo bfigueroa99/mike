@@ -118,8 +118,8 @@ type ProjectSortKey = "name" | "cm" | "files" | "chats" | "reviews" | "created";
 
 const ORGANIZATION_PROJECT_FILTERS: { id: ProjectFilter; label: string }[] = [
     { id: "all", label: t("All") },
-    { id: "private", label: t("Private") },
-    { id: "public", label: t("Public") },
+    { id: "private", label: t("Private projects") },
+    { id: "public", label: t("Public projects") },
 ];
 const PERSONAL_PROJECT_FILTERS: { id: ProjectFilter; label: string }[] = [
     { id: "all", label: t("All") },
@@ -700,7 +700,7 @@ export function ProjectsOverview() {
                                 {!loading && cmFilterButton}
                             </div>
                         </TableHeaderCell>
-                        <TableHeaderCell className="w-36">
+                        <TableHeaderCell className="w-52">
                             <div className="flex items-center gap-1">
                                 <span>{t("Practice")}</span>
                                 {!loading && practiceFilterButton}
@@ -724,7 +724,7 @@ export function ProjectsOverview() {
                                 {!loading && chatsFilterButton}
                             </div>
                         </TableHeaderCell>
-                        <TableHeaderCell className="w-36">
+                        <TableHeaderCell className="w-44">
                             <div className="flex items-center gap-1">
                                 <span>{t("Tabular Reviews")}</span>
                                 {!loading && reviewsFilterButton}
@@ -758,7 +758,7 @@ export function ProjectsOverview() {
                                 <TableCell className="w-32">
                                     <SkeletonLine className="w-20" />
                                 </TableCell>
-                                <TableCell className="w-36">
+                                <TableCell className="w-52">
                                     <SkeletonLine className="w-20" />
                                 </TableCell>
                                 <TableCell className="w-32">
@@ -770,7 +770,7 @@ export function ProjectsOverview() {
                                 <TableCell className="w-24">
                                     <SkeletonLine className="w-8" />
                                 </TableCell>
-                                <TableCell className="w-36">
+                                <TableCell className="w-44">
                                     <SkeletonLine className="w-8" />
                                 </TableCell>
                                 <TableCell className="w-32">
@@ -921,7 +921,13 @@ export function ProjectsOverview() {
                                             </span>
                                         )}
                                     </TableCell>
-                                    <TableCell className="w-36">
+                                    <TableCell
+                                        className="w-52"
+                                        title={
+                                            practiceLabel(project.practice) ??
+                                            undefined
+                                        }
+                                    >
                                         {practiceLabel(project.practice) ?? (
                                             <span className="text-gray-300">
                                                 —
@@ -945,7 +951,7 @@ export function ProjectsOverview() {
                                     <TableCell className="w-24">
                                         {project.chat_count ?? 0}
                                     </TableCell>
-                                    <TableCell className="w-36">
+                                    <TableCell className="w-44">
                                         {project.review_count ?? 0}
                                     </TableCell>
                                     <TableCell className="w-32">

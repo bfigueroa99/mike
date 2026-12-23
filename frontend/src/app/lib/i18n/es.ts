@@ -848,6 +848,8 @@ export const ES: Catalog = {
     All: "Todos",
     Private: "Privado",
     Public: "Público",
+    "Private projects": "Privados",
+    "Public projects": "Públicos",
     "My Projects": "Mis proyectos",
     "Shared with Me": "Compartidos conmigo",
     "Could not load projects.": "No se pudieron cargar los proyectos.",
@@ -917,5 +919,6 @@ export const ES: Catalog = {
     "Public Law and Regulatory": "Derecho público y regulatorio",
     "Real Estate": "Inmobiliario",
     Tax: "Tributario",
+    "Other practice": "Otra",
     "Technology and Telecommunications": "Tecnología y telecomunicaciones",
 };

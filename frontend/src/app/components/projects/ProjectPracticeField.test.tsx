@@ -43,7 +43,7 @@ describe("ProjectPracticeField", () => {
         const onChange = renderField();
 
         await user.click(screen.getByRole("button", { name: /Ninguna/ }));
-        await user.click(screen.getByRole("menuitem", { name: "Otro" }));
+        await user.click(screen.getByRole("menuitem", { name: "Otra" }));
         expect(onChange).toHaveBeenLastCalledWith("Other");
 
         await user.type(

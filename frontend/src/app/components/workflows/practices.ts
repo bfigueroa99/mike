@@ -36,7 +36,7 @@ const PRACTICE_LABELS: Record<Practice, string> = {
     "Real Estate": t("Real Estate"),
     Tax: t("Tax"),
     "Technology and Telecommunications": t("Technology and Telecommunications"),
-    Other: t("Other"),
+    Other: t("Other practice"),
 };
 
 /**

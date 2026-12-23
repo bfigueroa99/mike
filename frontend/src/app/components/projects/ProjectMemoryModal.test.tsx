@@ -457,6 +457,21 @@ describe("ProjectMemoryModal", () => {
     expect(onMemoryEnabledChange).toHaveBeenLastCalledWith(false);
   });
 
+  it("warns that turning memory off also discards an unsaved draft", async () => {
+    const user = userEvent.setup();
+    renderModal({ canEdit: true, canManage: true });
+
+    const editor = await screen.findByRole("textbox", {
+      name: "Memoria del proyecto",
+    });
+    fireEvent.change(editor, { target: { value: "# Unsaved" } });
+    await user.click(
+      screen.getByRole("switch", { name: "Activar la memoria del proyecto" }),
+    );
+
+    expect(screen.getByText(/tu borrador sin guardar/)).toBeVisible();
+  });
+
   it("clears project memory through the normal autosave path", async () => {
     const user = userEvent.setup();
     renderModal({ canEdit: true, canManage: true });

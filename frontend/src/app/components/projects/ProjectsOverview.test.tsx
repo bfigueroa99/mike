@@ -2,6 +2,7 @@ import { useState } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getProjectFilterOptions } from "@/app/lib/mikeApi";
 import { ProjectsOverview } from "./ProjectsOverview";
 
 const {
@@ -160,7 +161,7 @@ describe("ProjectsOverview tabs", () => {
         activeTab.current = "unknown";
         render(<ProjectsOverview />);
 
-        const tabs = ["Todos", "Privado", "Público"].map((label) =>
+        const tabs = ["Todos", "Privados", "Públicos"].map((label) =>
             screen.getByRole("button", { name: label }),
         );
         expect(tabs[0].compareDocumentPosition(tabs[1])).toBe(
@@ -197,8 +198,8 @@ describe("ProjectsOverview tabs", () => {
             Node.DOCUMENT_POSITION_FOLLOWING,
         );
         expect(tabs[0]).toHaveAttribute("aria-pressed", "true");
-        expect(screen.queryByRole("button", { name: "Privado" })).not.toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Público" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Privados" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Públicos" })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Filtrar por acceso" })).not.toBeInTheDocument();
 
         await user.click(tabs[1]);
@@ -268,6 +269,39 @@ describe("ProjectsOverview tabs", () => {
         activeTab.current = "private";
         render(<ProjectsOverview />);
         expect(lastScope()).toBe("nonpublic");
+    });
+
+    it("shows a practice in Spanish and filters by its stored value", async () => {
+        const user = userEvent.setup();
+        vi.mocked(getProjectFilterOptions).mockResolvedValueOnce({
+            practices: ["Tax", "Derecho minero"],
+            owners: [],
+        });
+        projectRows.current = [
+            {
+                id: "project-1",
+                name: "Matter",
+                user_id: "user-1",
+                practice: "Tax",
+                access_role: "owner",
+                created_at: "2026-01-15T12:00:00Z",
+                updated_at: "2026-01-15T12:00:00Z",
+            },
+        ];
+        render(<ProjectsOverview />);
+
+        expect(screen.getByText("Tributario")).toBeInTheDocument();
+        expect(screen.getByText(/15 (de )?ene/)).toBeInTheDocument();
+
+        await user.click(
+            screen.getByRole("button", { name: "Filtrar por área de práctica" }),
+        );
+        await user.click(
+            await screen.findByRole("menuitem", { name: "Tributario" }),
+        );
+        expect(usePaginatedProjectsSpy).toHaveBeenLastCalledWith(
+            expect.objectContaining({ practiceFilter: "Tax" }),
+        );
     });
 
     it("says there are no public projects, without offering to create one there", () => {
