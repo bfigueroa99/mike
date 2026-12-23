@@ -41,18 +41,18 @@ vi.mock("@/app/components/documents/DocTable", () => ({
     DocTable: () => null,
 }));
 
-function renderLibrary() {
+function renderLibrary(kind: "files" | "templates" = "files") {
     return render(
         <>
             <LibraryWorkspaceLayout>
-                <LibraryCollectionPage kind="files" />
+                <LibraryCollectionPage kind={kind} />
             </LibraryWorkspaceLayout>
             <ToastViewportUI />
         </>,
     );
 }
 
-describe("LibraryCollectionPage failures", () => {
+describe("LibraryCollectionPage", () => {
     beforeEach(() => {
         vi.clearAllMocks();
         clearToasts();
@@ -83,6 +83,34 @@ describe("LibraryCollectionPage failures", () => {
 
     afterEach(() => {
         clearToasts();
+    });
+
+    it.each([
+        ["files", "Documentos", "Buscar documentos..."],
+        ["templates", "Plantillas", "Buscar plantillas..."],
+    ] as const)("names the %s collection in its header and search", async (kind, title, placeholder) => {
+        const user = userEvent.setup();
+        renderLibrary(kind);
+
+        // Once as the tab, and again in the breadcrumb of its own page.
+        expect(screen.getAllByText(title).length).toBeGreaterThan(1);
+        expect(screen.getAllByText("Biblioteca")[0]).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Carpeta" })).toBeVisible();
+        await user.click(screen.getByRole("button", { name: /^(Search|Buscar)/ }));
+        expect(await screen.findByPlaceholderText(placeholder)).toBeVisible();
+    });
+
+    it("offers the preset templates from the templates menu", async () => {
+        const user = userEvent.setup();
+        renderLibrary("templates");
+
+        await user.click(screen.getByRole("button", { name: "Más acciones" }));
+
+        expect(
+            await screen.findByRole("menuitem", {
+                name: "Agregar plantillas predefinidas",
+            }),
+        ).toBeVisible();
     });
 
     // The catch resets the kind to an empty collection, which is exactly what

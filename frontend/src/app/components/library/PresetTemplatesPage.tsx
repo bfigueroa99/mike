@@ -27,6 +27,7 @@ import {
   presetDirectory,
   presetTemplateUrl,
 } from "./presetTemplates";
+import { t } from "@/app/lib/i18n";
 
 const PRESETS_BY_ID = new Map(
   PRESET_TEMPLATES.map((preset) => [preset.id, preset]),
@@ -124,7 +125,7 @@ export function PresetTemplatesPage({
         setError(
           userFacingApiError(
             caught,
-            "Something went wrong. Please try again.",
+            t("Something went wrong. Please try again."),
           ),
         );
       } finally {
@@ -148,9 +149,10 @@ export function PresetTemplatesPage({
       canPreview: canUsePreset,
       canAdd: canUsePreset,
       addLabel: (count, status) => {
-        if (status === "pending") return "Import…";
-        if (status === "complete") return "Imported";
-        return count > 1 ? `Import ${count}` : "Import";
+        if (status === "pending") return t("Import…");
+        if (status === "complete")
+          return t.plural(count, { one: "Imported", other: "Imported" });
+        return count > 1 ? t("Import {count}", { count }) : t("Import");
       },
       addStatus: (documents) => {
         if (documents.some((doc) => importStatus[doc.id] === "pending")) return "pending";
@@ -179,12 +181,12 @@ export function PresetTemplatesPage({
     <OpenPage>
       <PageHeader
         breadcrumbs={[
-          { label: "Library", onClick: () => router.push("/library") },
+          { label: t("Library"), onClick: () => router.push("/library") },
           {
-            label: "Templates",
+            label: t("Templates"),
             onClick: () => router.push("/library/templates"),
           },
-          { label: "Presets" },
+          { label: t("Presets") },
           ...folderBreadcrumbs,
         ]}
         actions={[
@@ -192,7 +194,7 @@ export function PresetTemplatesPage({
             type: "search",
             value: search,
             onChange: setSearch,
-            placeholder: "Search presets...",
+            placeholder: t("Search presets..."),
           },
         ]}
       />
@@ -205,7 +207,7 @@ export function PresetTemplatesPage({
               className="pl-2"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
-              Back
+              {t("Back")}
             </TabPillButtonUI>
           }
           actions={
@@ -226,7 +228,7 @@ export function PresetTemplatesPage({
           loading={false}
           search={search}
           operations={CATALOG_OPERATIONS}
-          emptyStateTitle="Presets"
+          emptyStateTitle={t("Presets")}
           onSelectionActionsChange={setSelectionActions}
           onFolderViewBackActionChange={handleFolderBackActionChange}
           onFolderViewChange={handleFolderViewChange}
@@ -238,7 +240,7 @@ export function PresetTemplatesPage({
       </div>
       <WarningPopup
         open={error !== null}
-        title="Preset not added"
+        title={t("Preset not added")}
         message={error}
         onClose={() => setError(null)}
       />
