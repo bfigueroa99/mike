@@ -157,6 +157,7 @@ export const ES: Catalog = {
     "That API key was rejected. If it is your own key, check it in Settings; otherwise contact your administrator.":
         "Se rechazó esa clave de API. Si es tu propia clave, revísala en Ajustes; si no, contacta a tu administrador.",
     "Chat action failed": "No se pudo completar la acción del chat",
+    Hi: "Hola",
     "Hi, {name}": "Hola, {name}",
     "Updated {date}": "Actualizado el {date}",
     Uploading: "Subiendo",

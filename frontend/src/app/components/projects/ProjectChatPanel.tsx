@@ -116,7 +116,7 @@ function AssistantGreeting({ username }: { username: string }) {
                             "transform 900ms cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 800ms ease-in-out 300ms",
                     }}
                 >
-                    {t("Hi, {name}", { name: username })}
+                    {username ? t("Hi, {name}", { name: username }) : t("Hi")}
                 </h1>
             </div>
         </div>
@@ -250,7 +250,7 @@ export function ProjectChatPanel({
     const { user, authLoading } = useAuth();
     const { profile } = useUserProfile();
     const username =
-        profile?.displayName?.trim() || user?.email?.split("@")[0] || "there";
+        profile?.displayName?.trim() || user?.email?.split("@")[0] || "";
 
     const activeChatIdRef = useRef(activeChatId);
     useLayoutEffect(() => {
