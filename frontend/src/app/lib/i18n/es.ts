@@ -1501,11 +1501,11 @@ export const ES: Catalog = {
     Currency: "Moneda",
     "Yes / No": "Sí / No",
     Text: "Texto",
-    Parties: "Partes",
-    "Governing Law": "Ley aplicable",
+    Parties: "Partes del contrato",
+    "Governing Law": "Ley que rige el contrato",
     "Effective Date": "Fecha de entrada en vigencia",
-    Term: "Vigencia",
-    Termination: "Terminación",
+    Term: "Duración",
+    Termination: "Causales de término",
     "Change of Control": "Cambio de control",
     Confidentiality: "Confidencialidad",
     Assignment: "Cesión",
@@ -1535,7 +1535,7 @@ export const ES: Catalog = {
     "Expand document pane": "Mostrar el documento",
     Regenerate: "Volver a generar",
     Column: "Columna",
-    Flag: "Alerta",
+    Flag: "Señal",
     Results: "Resultados",
     Reasoning: "Razonamiento",
     "Previous row": "Fila anterior",
@@ -1607,4 +1607,11 @@ export const ES: Catalog = {
     Yellow: "Amarilla",
     Red: "Roja",
     Error: "Error",
+
+    // Tabular reviews: messages
+    "The answer stopped before it finished.": "La respuesta se detuvo antes de terminar.",
+    "The {provider} API key was rejected. If it is your own key, check it in Settings → API Keys; otherwise contact your administrator.":
+        "Se rechazó la clave de API de {provider}. Si es tu propia clave, revísala en las claves de API de Ajustes; si no, contacta a tu administrador.",
+    "That API key was rejected. If it is your own key, check it in Settings → API Keys; otherwise contact your administrator.":
+        "Se rechazó esa clave de API. Si es tu propia clave, revísala en las claves de API de Ajustes; si no, contacta a tu administrador.",
 };

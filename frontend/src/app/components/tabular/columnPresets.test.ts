@@ -67,12 +67,25 @@ describe("getPresetConfig", () => {
     });
 
     it("keeps English titles on the general presets", () => {
-        expect(presetFor("Parties")).toBe("Partes");
-        expect(presetFor("Governing law")).toBe("Ley aplicable");
-        expect(presetFor("Jurisdiction")).toBe("Ley aplicable");
-        expect(presetFor("Term")).toBe("Vigencia");
-        expect(presetFor("Termination")).toBe("Terminación");
+        expect(presetFor("Parties")).toBe("Partes del contrato");
+        expect(presetFor("Governing law")).toBe("Ley que rige el contrato");
+        expect(presetFor("Jurisdiction")).toBe("Ley que rige el contrato");
+        expect(presetFor("Term")).toBe("Duración");
+        expect(presetFor("Termination")).toBe("Causales de término");
         expect(presetFor("Payment terms")).toBe("Pagos y honorarios");
+    });
+
+    it.each([...PROMPT_PRESETS, ...CHILE_PROMPT_PRESETS])(
+        "recognises the preset $name by its own name, also once edited",
+        ({ name, prompt, format, tags }) => {
+            for (const title of [name, `${name} (2)`])
+                expect(getPresetConfig(title)).toEqual({ prompt, format, tags });
+        },
+    );
+
+    it("keeps Spanish titles about price and early termination on the Chilean presets", () => {
+        expect(presetFor("Precio y forma de pago")).toBe("Precio y reajustes (CLP/UF)");
+        expect(presetFor("Causales de término anticipado")).toBe("Término anticipado");
     });
 
     it("returns null for an unknown or blank title", () => {

@@ -363,8 +363,8 @@ export function TRView({ reviewId, projectId }: Props) {
                             notifyError(err, {
                                 action: "reconnect to the running review",
                                 fallback: t(
-                                        "Mike lost contact with the run in progress. Results already saved are still here.",
-                                    ),
+                                    "Mike lost contact with the run in progress. Results already saved are still here.",
+                                ),
                                 dedupeKey: `tr-resume:${reviewId}`,
                                 // Returned, so a failed retry is reported
                                 // again by notifyError's Retry wrapper.
@@ -634,8 +634,8 @@ export function TRView({ reviewId, projectId }: Props) {
             notifyError(err, {
                 action: "add the uploaded files to this review",
                 fallback: t(
-                        "The files uploaded, but the review could not be refreshed. Reload to see them.",
-                    ),
+                    "The files uploaded, but the review could not be refreshed. Reload to see them.",
+                ),
                 // Re-read, never re-PATCH: each upload already attached
                 // itself, and handleAddDocuments from this closure would
                 // resend the document set and column config as they were
@@ -719,8 +719,8 @@ export function TRView({ reviewId, projectId }: Props) {
                     notifyError(err, {
                         action: "follow this cell's regeneration",
                         fallback: t(
-                                "The cell is still being generated, but Mike lost contact with the run. Reload to see the result.",
-                            ),
+                            "The cell is still being generated, but Mike lost contact with the run. Reload to see the result.",
+                        ),
                         dedupeKey: `tr-resume:${reviewId}`,
                     }),
                 );
@@ -868,8 +868,8 @@ export function TRView({ reviewId, projectId }: Props) {
                 notifyError(err, {
                     action: "show a generated cell",
                     fallback: t(
-                            "A result arrived that Mike couldn't display. Reload to see it.",
-                        ),
+                        "A result arrived that Mike couldn't display. Reload to see it.",
+                    ),
                     dedupeKey: `tr-cell-update:${reviewId}`,
                 });
             }
@@ -1117,8 +1117,8 @@ export function TRView({ reviewId, projectId }: Props) {
                         notifyError(err, {
                             action: "refresh the review",
                             fallback: t(
-                                    "The table may be out of date. Reload to see the latest results.",
-                                ),
+                                "The table may be out of date. Reload to see the latest results.",
+                            ),
                             dedupeKey: `tr-refresh:${reviewId}`,
                             onRetry: () => {
                                 void retryRef.current?.reloadReview();
@@ -1440,8 +1440,8 @@ export function TRView({ reviewId, projectId }: Props) {
                         ? "remove the document"
                         : "remove those documents",
                 fallback: t(
-                        "The documents were not removed and are still selected.",
-                    ),
+                    "The documents were not removed and are still selected.",
+                ),
             });
         }
     }
@@ -1669,8 +1669,8 @@ export function TRView({ reviewId, projectId }: Props) {
                     notifyError(err, {
                         action: "clear the previous results",
                         fallback: t(
-                                "The workflow's columns were applied, but the old results could not be cleared. Clear them from the Actions menu.",
-                            ),
+                            "The workflow's columns were applied, but the old results could not be cleared. Clear them from the Actions menu.",
+                        ),
                     });
                 }
             }
@@ -2383,7 +2383,7 @@ export function TRView({ reviewId, projectId }: Props) {
                     apiKeyWarning?.kind === "rejected"
                         ? apiKeyWarning.provider
                             ? t(
-                                  "The {provider} API key was rejected. If it is your own key, check it in Settings; otherwise contact your administrator.",
+                                  "The {provider} API key was rejected. If it is your own key, check it in Settings → API Keys; otherwise contact your administrator.",
                                   {
                                       provider: providerLabel(
                                           apiKeyWarning.provider,
@@ -2391,7 +2391,7 @@ export function TRView({ reviewId, projectId }: Props) {
                                   },
                               )
                             : t(
-                                  "That API key was rejected. If it is your own key, check it in Settings; otherwise contact your administrator.",
+                                  "That API key was rejected. If it is your own key, check it in Settings → API Keys; otherwise contact your administrator.",
                               )
                         : undefined
                 }

@@ -150,11 +150,11 @@ describe("WorkflowDetailPage access mutations", () => {
         render(<WorkflowDetailPage id={workflow.id} workflowType="tabular" />);
         if (action === "add") {
             await user.click(await screen.findByRole("button", { name: "Add Column" }));
-            await user.type(screen.getByPlaceholderText("Column name"), "Term");
+            await user.type(screen.getByPlaceholderText("Nombre de la columna"), "Term");
         } else {
             await user.click(await screen.findByText("Term"));
         }
-        await user.click(screen.getByText("Auto-Generate Prompt"));
+        await user.click(screen.getByText(action === "add" ? "Generar instrucción" : "Auto-Generate Prompt"));
         expect(generateTabularColumnPrompt).toHaveBeenCalledWith(
             "Term", expect.objectContaining({ workspace: orgId }),
         );
