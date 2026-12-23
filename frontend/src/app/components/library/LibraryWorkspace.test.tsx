@@ -86,17 +86,31 @@ describe("LibraryCollectionPage", () => {
     });
 
     it.each([
-        ["files", "Buscar documentos..."],
-        ["templates", "Buscar plantillas..."],
-    ] as const)("names the %s collection in its search", async (kind, placeholder) => {
+        ["files", "Documentos", "Buscar documentos..."],
+        ["templates", "Plantillas", "Buscar plantillas..."],
+    ] as const)("names the %s collection in its header and search", async (kind, title, placeholder) => {
         const user = userEvent.setup();
         renderLibrary(kind);
 
-        expect(
-            screen.getAllByRole("button", { name: "Plantillas" })[0],
-        ).toBeVisible();
+        // Once as the tab, and again in the breadcrumb of its own page.
+        expect(screen.getAllByText(title).length).toBeGreaterThan(1);
+        expect(screen.getAllByText("Biblioteca")[0]).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Carpeta" })).toBeVisible();
         await user.click(screen.getByRole("button", { name: /^(Search|Buscar)/ }));
         expect(await screen.findByPlaceholderText(placeholder)).toBeVisible();
+    });
+
+    it("offers the preset templates from the templates menu", async () => {
+        const user = userEvent.setup();
+        renderLibrary("templates");
+
+        await user.click(screen.getByRole("button", { name: "Más acciones" }));
+
+        expect(
+            await screen.findByRole("menuitem", {
+                name: "Agregar plantillas predefinidas",
+            }),
+        ).toBeVisible();
     });
 
     // The catch resets the kind to an empty collection, which is exactly what

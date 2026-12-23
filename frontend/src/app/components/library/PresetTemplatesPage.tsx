@@ -150,7 +150,8 @@ export function PresetTemplatesPage({
       canAdd: canUsePreset,
       addLabel: (count, status) => {
         if (status === "pending") return t("Import…");
-        if (status === "complete") return t("Imported");
+        if (status === "complete")
+          return t.plural(count, { one: "Imported", other: "Imported" });
         return count > 1 ? t("Import {count}", { count }) : t("Import");
       },
       addStatus: (documents) => {

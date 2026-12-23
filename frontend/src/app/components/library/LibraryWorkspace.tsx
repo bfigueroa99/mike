@@ -705,7 +705,7 @@ export function LibraryCollectionPage({
         );
     }, [collectionRootPath, folderId, router]);
     const presetsEmptyStateAction = useMemo(
-        () => ({ label: t("Presets"), onClick: openPresets }),
+        () => ({ label: t("Preset templates"), onClick: openPresets }),
         [openPresets],
     );
 

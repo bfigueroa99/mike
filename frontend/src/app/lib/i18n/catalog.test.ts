@@ -188,7 +188,9 @@ describe("the Spanish catalog", () => {
             for (const [form, text] of Object.entries(forms)) {
                 // The singular may say "un archivo" instead of the number.
                 const kept =
-                    form === "one" && !text.includes("{count}")
+                    form === "one" &&
+                    source.includes("{count}") &&
+                    !text.includes("{count}")
                         ? `{count} ${text}`
                         : text;
                 if (names(kept) !== names(source)) broken.push(`${source} -> ${text}`);

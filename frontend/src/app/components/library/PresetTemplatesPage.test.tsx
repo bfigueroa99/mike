@@ -124,16 +124,16 @@ describe("preset templates page", () => {
       await screen.findByRole("menuitem", { name: /^Importar \d+$/ }),
     );
 
-    expect(await screen.findByRole("alert")).not.toHaveTextContent(
-      "backend detail",
-    );
-    expect(screen.queryByRole("menuitem", { name: "Importada" })).not.toBeInTheDocument();
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("No se agregó la plantilla");
+    expect(alert).not.toHaveTextContent("backend detail");
+    expect(screen.queryByRole("menuitem", { name: "Importadas" })).not.toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(addPresetTemplate).toHaveBeenCalledTimes(2);
     const firstPreset = vi.mocked(addPresetTemplate).mock.calls[0][0];
     vi.mocked(addPresetTemplate).mockResolvedValue({ id: "copy-next" } as never);
     await userEvent.click(screen.getByRole("menuitem", { name: /^Importar \d+$/ }));
-    expect(await screen.findByRole("menuitem", { name: "Importada" })).toBeVisible();
+    expect(await screen.findByRole("menuitem", { name: "Importadas" })).toBeVisible();
     expect(vi.mocked(addPresetTemplate).mock.calls.filter(([preset]) => preset.id === firstPreset.id)).toHaveLength(1);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
@@ -187,9 +187,9 @@ describe("preset templates page", () => {
 
     expect(await screen.findByRole("menuitem", { name: "Importando…" })).toHaveAttribute("aria-busy", "true");
     expect(addPresetTemplate).toHaveBeenCalledTimes(2);
-    expect(screen.queryByRole("menuitem", { name: "Importada" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Importadas" })).not.toBeInTheDocument();
     await act(async () => finish({ id: "copy-2" } as never));
-    expect(await screen.findByRole("menuitem", { name: "Importada" })).toHaveAttribute("aria-disabled", "true");
+    expect(await screen.findByRole("menuitem", { name: "Importadas" })).toHaveAttribute("aria-disabled", "true");
   });
 
   it("offers a Markdown reference for download only", async () => {
