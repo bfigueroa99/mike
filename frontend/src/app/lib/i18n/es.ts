@@ -1142,4 +1142,19 @@ export const ES: Catalog = {
         one: "{count} página parece escaneada, así que el asistente no puede leerla.",
         other: "{count} páginas parecen escaneadas, así que el asistente no puede leerlas.",
     },
+
+    // The library (UI-ES-C4)
+    Templates: "Plantillas",
+    Presets: "Predefinidas",
+    "Search documents...": "Buscar documentos...",
+    "Search templates...": "Buscar plantillas...",
+    "More actions": "Más acciones",
+    "Add preset templates": "Agregar plantillas predefinidas",
+    "Something went wrong. Please try again.": "Algo salió mal. Inténtalo de nuevo.",
+    "Import…": "Importando…",
+    Imported: "Importada",
+    "Import {count}": "Importar {count}",
+    Import: "Importar",
+    "Search presets...": "Buscar plantillas predefinidas...",
+    "Preset not added": "No se agregó la plantilla",
 };

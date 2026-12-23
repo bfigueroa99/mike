@@ -91,10 +91,10 @@ describe("preset templates page", () => {
     await screen.findByText("Order Form.docx");
     await openRowMenu("Order Form.docx");
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Import" }),
+      await screen.findByRole("menuitem", { name: "Importar" }),
     );
 
-    const imported = await screen.findByRole("menuitem", { name: "Imported" });
+    const imported = await screen.findByRole("menuitem", { name: "Importada" });
     expect(imported).toHaveAttribute("aria-disabled", "true");
     expect(imported.querySelector("svg")).toHaveClass("text-green-600");
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -110,7 +110,7 @@ describe("preset templates page", () => {
       expect.any(Function),
     );
     expect(
-      screen.queryByRole("menuitem", { name: /rename|delete/i }),
+      screen.queryByRole("menuitem", { name: /rename|delete|cambiar el nombre|eliminar/i }),
     ).not.toBeInTheDocument();
   });
 
@@ -121,19 +121,19 @@ describe("preset templates page", () => {
     render(<PresetTemplatesPage />);
     await openRowMenu("Common Paper");
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: /^Import \d+$/ }),
+      await screen.findByRole("menuitem", { name: /^Importar \d+$/ }),
     );
 
     expect(await screen.findByRole("alert")).not.toHaveTextContent(
       "backend detail",
     );
-    expect(screen.queryByRole("menuitem", { name: "Imported" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Importada" })).not.toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(addPresetTemplate).toHaveBeenCalledTimes(2);
     const firstPreset = vi.mocked(addPresetTemplate).mock.calls[0][0];
     vi.mocked(addPresetTemplate).mockResolvedValue({ id: "copy-next" } as never);
-    await userEvent.click(screen.getByRole("menuitem", { name: /^Import \d+$/ }));
-    expect(await screen.findByRole("menuitem", { name: "Imported" })).toBeVisible();
+    await userEvent.click(screen.getByRole("menuitem", { name: /^Importar \d+$/ }));
+    expect(await screen.findByRole("menuitem", { name: "Importada" })).toBeVisible();
     expect(vi.mocked(addPresetTemplate).mock.calls.filter(([preset]) => preset.id === firstPreset.id)).toHaveLength(1);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
@@ -153,8 +153,8 @@ describe("preset templates page", () => {
     } else {
       await openRowMenu("Order Form.docx");
     }
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Import" }));
-    const pending = await screen.findByRole("menuitem", { name: "Import…" });
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Importar" }));
+    const pending = await screen.findByRole("menuitem", { name: "Importando…" });
     expect(pending).toHaveAttribute("aria-busy", "true");
     expect(pending).toHaveAttribute("aria-disabled", "true");
     expect(pending.querySelector("svg")).toHaveClass("animate-spin");
@@ -163,14 +163,14 @@ describe("preset templates page", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
 
     await act(async () => finish({ id: "personal-copy" } as never));
-    const imported = await screen.findByRole("menuitem", { name: "Imported" });
+    const imported = await screen.findByRole("menuitem", { name: "Importada" });
     expect(imported).toHaveAttribute("aria-disabled", "true");
     expect(imported.querySelector("svg")).toHaveClass("text-green-600");
     fireEvent.click(imported);
     expect(addPresetTemplate).toHaveBeenCalledOnce();
     await userEvent.keyboard("{Escape}");
     await openRowMenu("Order Form.docx");
-    expect(await screen.findByRole("menuitem", { name: "Imported" })).toBeVisible();
+    expect(await screen.findByRole("menuitem", { name: "Importada" })).toBeVisible();
   });
 
   it("keeps a multi-file selection pending until every file is imported", async () => {
@@ -183,13 +183,13 @@ describe("preset templates page", () => {
     await userEvent.click(await screen.findByLabelText("Seleccionar Amendment.docx"));
     await userEvent.click(screen.getByLabelText("Seleccionar Order Form.docx"));
     await userEvent.click(screen.getByRole("button", { name: "Actions" }));
-    await userEvent.click(screen.getByRole("menuitem", { name: "Import 2" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Importar 2" }));
 
-    expect(await screen.findByRole("menuitem", { name: "Import…" })).toHaveAttribute("aria-busy", "true");
+    expect(await screen.findByRole("menuitem", { name: "Importando…" })).toHaveAttribute("aria-busy", "true");
     expect(addPresetTemplate).toHaveBeenCalledTimes(2);
-    expect(screen.queryByRole("menuitem", { name: "Imported" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Importada" })).not.toBeInTheDocument();
     await act(async () => finish({ id: "copy-2" } as never));
-    expect(await screen.findByRole("menuitem", { name: "Imported" })).toHaveAttribute("aria-disabled", "true");
+    expect(await screen.findByRole("menuitem", { name: "Importada" })).toHaveAttribute("aria-disabled", "true");
   });
 
   it("offers a Markdown reference for download only", async () => {
@@ -207,7 +207,7 @@ describe("preset templates page", () => {
       await screen.findByRole("menuitem", { name: "Download" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("menuitem", { name: "Import" }),
+      screen.queryByRole("menuitem", { name: "Importar" }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("menuitem", { name: "View" }),

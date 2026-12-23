@@ -41,18 +41,18 @@ vi.mock("@/app/components/documents/DocTable", () => ({
     DocTable: () => null,
 }));
 
-function renderLibrary() {
+function renderLibrary(kind: "files" | "templates" = "files") {
     return render(
         <>
             <LibraryWorkspaceLayout>
-                <LibraryCollectionPage kind="files" />
+                <LibraryCollectionPage kind={kind} />
             </LibraryWorkspaceLayout>
             <ToastViewportUI />
         </>,
     );
 }
 
-describe("LibraryCollectionPage failures", () => {
+describe("LibraryCollectionPage", () => {
     beforeEach(() => {
         vi.clearAllMocks();
         clearToasts();
@@ -83,6 +83,20 @@ describe("LibraryCollectionPage failures", () => {
 
     afterEach(() => {
         clearToasts();
+    });
+
+    it.each([
+        ["files", "Buscar documentos..."],
+        ["templates", "Buscar plantillas..."],
+    ] as const)("names the %s collection in its search", async (kind, placeholder) => {
+        const user = userEvent.setup();
+        renderLibrary(kind);
+
+        expect(
+            screen.getAllByRole("button", { name: "Plantillas" })[0],
+        ).toBeVisible();
+        await user.click(screen.getByRole("button", { name: /^(Search|Buscar)/ }));
+        expect(await screen.findByPlaceholderText(placeholder)).toBeVisible();
     });
 
     // The catch resets the kind to an empty collection, which is exactly what
