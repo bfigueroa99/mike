@@ -89,7 +89,7 @@ describe("ReviewsListTable details gate", () => {
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(toolbarItems);
         await user.keyboard("{Escape}");
         await user.click(screen.getByRole("button", { name: "Acciones" }));
-        await user.click(screen.getByRole("menuitem", { name: count === 1 ? "Delete" : "Delete 2 reviews" }));
+        await user.click(screen.getByRole("menuitem", { name: count === 1 ? "Eliminar" : "Delete 2 reviews" }));
         expect(count === 1 ? onDeleteReview : onDeleteSelectedReviews).toHaveBeenCalledOnce();
         expect(count === 1 ? onDeleteSelectedReviews : onDeleteReview).not.toHaveBeenCalled();
     });

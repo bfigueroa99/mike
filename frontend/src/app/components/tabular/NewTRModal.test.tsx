@@ -142,7 +142,7 @@ describe("NewTRModal", () => {
             expect(listOrgMembers).toHaveBeenCalledWith("org-1"),
         );
         expect(
-            screen.queryByPlaceholderText("Agregar por correo..."),
+            screen.queryByPlaceholderText("Add by email..."),
         ).not.toBeInTheDocument();
         expect(
             document.getElementById("organization-people-picker-description"),

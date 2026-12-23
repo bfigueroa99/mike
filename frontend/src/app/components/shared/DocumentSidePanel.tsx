@@ -1092,9 +1092,11 @@ export function DocumentSidePanel({
                 open={replaceConfirmOpen}
                 title={t("Replace version?")}
                 message={t(
-                    "This will wipe {version} and replace it with {file}. Save as a new version instead if you want to keep both copies.",
+                    "This will wipe “{version}” and replace it with {file}. Save as a new version instead if you want to keep both copies.",
                     {
-                        version: versionTitleFor(replaceTargetVersion),
+                        version: replaceTargetVersion
+                            ? versionTitleFor(replaceTargetVersion)
+                            : "",
                         file: replaceFile?.name ?? t("the selected file"),
                     },
                 )}
@@ -1191,8 +1193,7 @@ function clampPanelWidth(width: number, dataColumnWidth: number) {
     return Math.min(maxWidth, Math.max(minWidth, width));
 }
 
-function versionTitleFor(version: DocumentVersion | null) {
-    if (!version) return t("this version");
+function versionTitleFor(version: DocumentVersion) {
     if (
         typeof version.version_number === "number" &&
         version.version_number >= 1

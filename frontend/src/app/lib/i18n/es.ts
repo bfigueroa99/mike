@@ -1205,11 +1205,10 @@ export const ES: Catalog = {
         "Solo la persona que subió este documento puede eliminarlo",
     "Upload new version": "Subir versión nueva",
     "Replace version?": "¿Reemplazar la versión?",
-    "This will wipe {version} and replace it with {file}. Save as a new version instead if you want to keep both copies.":
-        "Se borrará el contenido de {version} y en su lugar quedará {file}. Si quieres conservar las dos copias, guárdalo como versión nueva.",
+    "This will wipe “{version}” and replace it with {file}. Save as a new version instead if you want to keep both copies.":
+        "Se borrará «{version}» y en su lugar quedará {file}. Si quieres conservar las dos copias, guárdalo como versión nueva.",
     "the selected file": "el archivo elegido",
     Replace: "Reemplazar",
-    "this version": "esta versión",
     "Version {number}": "Versión {number}",
     "Add to chat": "Agregar al chat",
     "This file could not be renamed. Please try again.":
@@ -1239,7 +1238,7 @@ export const ES: Catalog = {
     Current: "Actual",
     "Select all files in {name}": "Seleccionar todos los archivos de {name}",
     "Expand {name} and load all files before selecting it":
-        "Expande {name} y carga todos sus archivos antes de seleccionarla completa",
+        "Expande {name} y carga todos sus archivos antes de seleccionar todo",
     Empty: "Sin archivos",
     "Search...": "Buscar...",
     "No documents yet": "Aún no hay documentos",
@@ -1271,4 +1270,7 @@ export const ES: Catalog = {
     "Retry loading": "Volver a cargar",
     "Load more": "Cargar más",
     "Toolbar actions": "Acciones de la barra",
+
+    // Shared document types
+    Case: "Caso",
 };

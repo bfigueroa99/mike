@@ -241,7 +241,7 @@ describe("FileDirectory", () => {
         );
 
         const checkbox = screen.getByRole("checkbox", {
-            name: "Expande Acquisition y carga todos sus archivos antes de seleccionarla completa",
+            name: "Expande Acquisition y carga todos sus archivos antes de seleccionar todo",
         });
         const expandButton = screen.getByRole("button", {
             name: "Expandir Acquisition",
@@ -263,6 +263,9 @@ describe("FileDirectory", () => {
         );
 
         fireEvent.click(screen.getByText("Acquisition"));
+        expect(
+            screen.getByRole("button", { name: "Contraer Acquisition" }),
+        ).toBeInTheDocument();
         expect(screen.getByText("Disclosure")).toBeInTheDocument();
         expect(
             screen.queryByText("Disclosure letter.docx"),

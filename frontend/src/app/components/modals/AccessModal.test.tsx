@@ -466,7 +466,7 @@ describe("AccessModal — per-recipient roles", () => {
             screen.queryByLabelText("Role for counsel@outside.example"),
         ).not.toBeInTheDocument();
         expect(
-            screen.queryByPlaceholderText("Agregar por correo..."),
+            screen.queryByPlaceholderText("Add by email..."),
         ).not.toBeInTheDocument();
     });
 

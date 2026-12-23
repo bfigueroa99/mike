@@ -287,7 +287,7 @@ describe("OrganizationsOverview", () => {
       screen.getByPlaceholderText("Add member by email…"),
       "jane@firm.example",
     );
-    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("button", { name: "Agregar" }));
     await user.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() =>
@@ -496,7 +496,7 @@ describe("OrganizationsOverview", () => {
       screen.getByPlaceholderText("Add member by email…"),
       "jane@firm.example",
     );
-    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("button", { name: "Agregar" }));
     await user.click(screen.getByRole("button", { name: "Create" }));
 
     expect(

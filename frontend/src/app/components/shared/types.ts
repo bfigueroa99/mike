@@ -1,3 +1,4 @@
+import { t } from "@/app/lib/i18n";
 import type {
   AssistantEvent as WireAssistantEvent,
   EditAnnotation as WireEditAnnotation,
@@ -547,10 +548,10 @@ export function panelDocumentFromCitation(
       .join(", ");
     return {
       document_id: `case:${citation.cluster_id}`,
-      title: title || "Case",
+      title: title || t("Case"),
       type: "case",
       metadata: citation.dateFiled
-        ? [{ label: "Date", value: citation.dateFiled, format: "date" }]
+        ? [{ label: t("Date"), value: citation.dateFiled, format: "date" }]
         : [],
       actions: [
         ...(citation.pdfUrl

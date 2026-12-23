@@ -22,7 +22,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   getActors.mockResolvedValue({ users: [person("1")], nextOffset: null });
 });
-const trigger = () => screen.getByRole("button", { name: "Filter by person" });
+const trigger = () => screen.getByRole("button", { name: "Filtrar por persona" });
 
 describe("HistoryActorFilter", () => {
   it("loads on opening, searches by name or email, and selects an exact identity", async () => {
@@ -34,7 +34,7 @@ describe("HistoryActorFilter", () => {
     expect(
       await screen.findByRole("button", { name: /Person 1.*1@example.com/ }),
     ).toBeVisible();
-    const input = screen.getByRole("searchbox", { name: "Search people" });
+    const input = screen.getByRole("searchbox", { name: "Buscar personas" });
     expect(input).toHaveFocus();
     getActors.mockResolvedValue({
       users: [person("2", "Jamie Morgan")],
@@ -63,13 +63,13 @@ describe("HistoryActorFilter", () => {
       .mockResolvedValueOnce({ users: [person("3")], nextOffset: null });
     render(<HistoryActorFilter orgId="org" value={null} onChange={vi.fn()} />);
     await userEvent.click(trigger());
-    await screen.findByRole("button", { name: "Load more people" });
-    const list = screen.getByRole("group", { name: "People" });
+    await screen.findByRole("button", { name: "Cargar más personas" });
+    const list = screen.getByRole("group", { name: "Personas" });
     expect(list).toHaveClass("max-h-72", "overflow-y-auto");
     fireEvent.scroll(list, { target: { scrollTop: 100 } });
     await screen.findByRole("button", { name: /Person 2.*2@example.com/ });
     await userEvent.click(
-      screen.getByRole("button", { name: "Load more people" }),
+      screen.getByRole("button", { name: "Cargar más personas" }),
     );
     await screen.findByRole("button", { name: /Person 3.*3@example.com/ });
     expect(getActors.mock.calls.map(([query]) => query.offset)).toEqual([
@@ -119,16 +119,16 @@ describe("HistoryActorFilter", () => {
     );
     await userEvent.click(trigger());
     await userEvent.click(
-      await screen.findByRole("button", { name: "Load more people" }),
+      await screen.findByRole("button", { name: "Cargar más personas" }),
     );
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Could not load people.",
+      "No se pudieron cargar las personas.",
     );
     expect(screen.queryByText("internal secret")).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /Person 1.*1@example.com/ }),
     ).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await userEvent.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
     await screen.findByRole("button", { name: /Person 2.*2@example.com/ });
     expect(getActors.mock.calls.map(([query]) => query.offset)).toEqual([
       0, 20, 20,
@@ -149,7 +149,7 @@ describe("HistoryActorFilter", () => {
     await user.click(trigger());
     await screen.findByRole("button", { name: /Person 1.*1@example.com/ });
     await user.keyboard("{ArrowDown}");
-    expect(screen.getByRole("button", { name: "All people" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Todas las personas" })).toHaveFocus();
     await user.keyboard("{ArrowDown}");
     expect(
       screen.getByRole("button", { name: /Person 1.*1@example.com/ }),

@@ -101,7 +101,7 @@ async function fillAndAdd(
 ) {
     await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "Matter");
     expect(
-        screen.queryByPlaceholderText("Agregar por correo..."),
+        screen.queryByPlaceholderText("Add by email..."),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
     if (role !== "editor") {
@@ -658,7 +658,7 @@ describe("NewProjectModal sharing", () => {
         renderModal();
     await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "Matter");
         expect(
-            screen.queryByPlaceholderText("Agregar por correo..."),
+            screen.queryByPlaceholderText("Add by email..."),
         ).not.toBeInTheDocument();
         const next = screen.getByRole("button", { name: "Siguiente" });
         await waitFor(() => expect(next).toBeEnabled());

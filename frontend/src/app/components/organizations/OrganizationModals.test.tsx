@@ -67,7 +67,7 @@ async function typeInvitation(user: ReturnType<typeof userEvent.setup>) {
     screen.getByPlaceholderText("Invite by email…"),
     "new@firm.example",
   );
-  await user.click(screen.getByRole("button", { name: "Add" }));
+  await user.click(screen.getByRole("button", { name: "Agregar" }));
 }
 
 describe("InviteOrganizationMemberModal", () => {
