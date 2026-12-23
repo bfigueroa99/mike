@@ -122,7 +122,7 @@ describe("WorkflowAssets", () => {
 
         // No "Actions" until something is selected.
         expect(
-            screen.queryByRole("button", { name: /Actions/ }),
+            screen.queryByRole("button", { name: /Acciones/ }),
         ).not.toBeInTheDocument();
         await user.click(
             screen.getByRole("checkbox", { name: "Select Alpha.docx" }),
@@ -131,7 +131,7 @@ describe("WorkflowAssets", () => {
         expect(screen.queryByTestId("document-side-panel")).toBeNull();
         expect(onHasSelectionChange).toHaveBeenLastCalledWith(true);
         expect(toolbar).toContainElement(
-            screen.getByRole("button", { name: /Actions/ }),
+            screen.getByRole("button", { name: /Acciones/ }),
         );
         expect(
             screen.getByRole("checkbox", { name: "Select all assets" }),
@@ -144,7 +144,7 @@ describe("WorkflowAssets", () => {
             screen.getByRole("checkbox", { name: "Select Beta.pdf" }),
         ).toBeChecked();
 
-        await user.click(screen.getByRole("button", { name: /Actions/ }));
+        await user.click(screen.getByRole("button", { name: /Acciones/ }));
         await user.click(
             await screen.findByRole("menuitem", { name: /Delete 2 assets/ }),
         );
@@ -158,7 +158,7 @@ describe("WorkflowAssets", () => {
         expect(deleteWorkflowAsset).toHaveBeenCalledWith("workflow-1", "asset-b");
         expect(screen.queryByText("Beta.pdf")).not.toBeInTheDocument();
         expect(
-            screen.queryByRole("button", { name: /Actions/ }),
+            screen.queryByRole("button", { name: /Acciones/ }),
         ).not.toBeInTheDocument();
         expect(onHasSelectionChange).toHaveBeenLastCalledWith(false);
         toolbar.remove();

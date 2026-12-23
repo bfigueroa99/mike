@@ -17,6 +17,7 @@ import { HighlightBubble } from "./HighlightBubble";
 import type { HighlightControls } from "./highlightControls";
 import { resolveEdit } from "../assistant/editResolution";
 import { resolveDocumentViewType } from "@/app/lib/documentViewType";
+import { t } from "@/app/lib/i18n";
 
 /**
  * What the viewer highlights in the document:
@@ -195,7 +196,7 @@ export function DocumentContent({
                     documentId: edit.document_id,
                     versionId: edit.version_id ?? null,
                     message:
-                        "Your changes could not be saved, so this edit was left as it is.",
+                        t("Your changes could not be saved, so this edit was left as it is."),
                 });
                 return;
             }
@@ -293,7 +294,7 @@ export function DocumentContent({
                         hostRef={canvasRef}
                         highlightKey={`citation:${mode.citation.ref}:${mode.focusKey ?? 0}:${documentId}:${versionId}`}
                         hasMark={!!activeDocumentQuote}
-                        label={`Citation ${mode.citation.ref}`}
+                        label={t("Citation {ref}", { ref: mode.citation.ref })}
                         onPrevious={controls.onPrevious}
                         onNext={controls.onNext}
                         onClose={controls.onClose}
@@ -307,7 +308,7 @@ export function DocumentContent({
                             hostRef={canvasRef}
                             highlightKey={`${highlightEdit?.key}:${versionId}`}
                             edit={mode.edit}
-                            label="Tracked change"
+                            label={t("Tracked change")}
                             onPrevious={controls.onPrevious}
                             onNext={controls.onNext}
                             onClose={controls.onClose}

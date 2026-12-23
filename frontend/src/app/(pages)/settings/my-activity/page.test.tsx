@@ -490,9 +490,9 @@ describe("MyActivitySettingsPage", () => {
     await user.click(
       screen.getByRole("checkbox", { name: `Seleccionar ${EVENT.title}` }),
     );
-    await user.click(screen.getByRole("button", { name: "Filter by person" }));
+    await user.click(screen.getByRole("button", { name: "Filtrar por persona" }));
     await user.type(
-      screen.getByRole("searchbox", { name: "Search people" }),
+      screen.getByRole("searchbox", { name: "Buscar personas" }),
       "  Alex  ",
     );
     await user.click(
@@ -508,7 +508,7 @@ describe("MyActivitySettingsPage", () => {
       screen.getByRole("checkbox", { name: `Seleccionar ${EVENT.title}` }),
     ).not.toBeChecked();
     expect(
-      screen.getByRole("button", { name: "Filter by person" }),
+      screen.getByRole("button", { name: "Filtrar por persona" }),
     ).toHaveAttribute("aria-pressed", "true");
     await user.click(screen.getByRole("button", { name: "Acciones: Registro de auditoría" }));
     await user.click(
@@ -526,11 +526,11 @@ describe("MyActivitySettingsPage", () => {
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
-    await user.click(screen.getByRole("button", { name: "Filter by person" }));
+    await user.click(screen.getByRole("button", { name: "Filtrar por persona" }));
     expect(
-      screen.getByRole("searchbox", { name: "Search people" }),
+      screen.getByRole("searchbox", { name: "Buscar personas" }),
     ).toHaveValue("");
-    await user.click(screen.getByRole("button", { name: "All people" }));
+    await user.click(screen.getByRole("button", { name: "Todas las personas" }));
     await waitFor(() =>
       expect(mockedGetAuditHistory).toHaveBeenLastCalledWith(
         expect.objectContaining({ actorUserId: undefined, page: 1 }),
@@ -567,7 +567,7 @@ describe("MyActivitySettingsPage", () => {
     ).toBeChecked();
     expect(screen.queryByText(/^2 (selected|seleccionados)$/)).not.toBeInTheDocument();
     await user.click(
-      screen.getByRole("button", { name: "Actions" }),
+      screen.getByRole("button", { name: "Acciones" }),
     );
     const labels = screen
       .getAllByRole("menuitem")
@@ -599,12 +599,12 @@ describe("MyActivitySettingsPage", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await waitFor(() => expect(mockedDownloadUserExport).toHaveBeenCalled());
     await user.click(
-      screen.getByRole("button", { name: "Actions" }),
+      screen.getByRole("button", { name: "Acciones" }),
     );
     await user.click(screen.getByRole("menuitem", { name: "Quitar la selección" }));
     expect(all).not.toBeChecked();
     expect(
-      screen.queryByRole("button", { name: "Actions" }),
+      screen.queryByRole("button", { name: "Acciones" }),
     ).not.toBeInTheDocument();
   });
 
@@ -650,7 +650,7 @@ describe("MyActivitySettingsPage", () => {
       await screen.findByRole("checkbox", { name: `Seleccionar ${EVENT.title}` }),
     );
     await user.click(
-      screen.getByRole("button", { name: "Actions" }),
+      screen.getByRole("button", { name: "Acciones" }),
     );
     await user.click(screen.getByRole("menuitem", { name: "Exportar la selección" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -929,7 +929,7 @@ describe("MyActivitySettingsPage", () => {
       expect.any(AbortSignal),
     );
     expect(screen.getByText(EVENT.title!)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Loading…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Cargando…" })).toBeDisabled();
 
     await act(async () =>
       resolveNext({
@@ -951,7 +951,7 @@ describe("MyActivitySettingsPage", () => {
       screen.getByRole("checkbox", { name: "Seleccionar todas las entradas cargadas" }),
     ).toBePartiallyChecked();
     expect(
-      screen.queryByRole("button", { name: "Load more" }),
+      screen.queryByRole("button", { name: "Cargar más" }),
     ).not.toBeInTheDocument();
   });
 
@@ -975,7 +975,7 @@ describe("MyActivitySettingsPage", () => {
     await screen.findByText(EVENT.title!);
     act(intersect);
     fireEvent.click(
-      await screen.findByRole("button", { name: "Retry loading" }),
+      await screen.findByRole("button", { name: "Volver a cargar" }),
     );
     expect(await screen.findByText("Second event")).toBeInTheDocument();
     expect(screen.getByText(EVENT.title!)).toBeInTheDocument();

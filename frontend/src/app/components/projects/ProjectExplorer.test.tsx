@@ -57,7 +57,7 @@ describe("ProjectExplorer actions", () => {
         const onDocClick = vi.fn();
         render(<ProjectExplorer documents={[document]} onDocClick={onDocClick} onDownloadDoc={onDownloadDoc} />);
         fireEvent.contextMenu(screen.getByText("Draft.docx"));
-        fireEvent.click(screen.getByRole("menuitem", { name: "Download" }));
+        fireEvent.click(screen.getByRole("menuitem", { name: "Descargar" }));
         expect(onDownloadDoc).toHaveBeenCalledWith(document);
         expect(onDocClick).not.toHaveBeenCalled();
         expect(screen.queryByRole("menuitem", { name: "Descargar" })).toBeNull();
@@ -194,12 +194,12 @@ describe("ProjectExplorer actions", () => {
         );
 
         fireEvent.contextMenu(screen.getByText("Draft.docx"));
-        fireEvent.click(screen.getByRole("menuitem", { name: "Open" }));
+        fireEvent.click(screen.getByRole("menuitem", { name: "Abrir" }));
         expect(onDocClick).toHaveBeenCalledWith(document);
-        expect(screen.queryByRole("menuitem", { name: "Open" })).toBeNull();
+        expect(screen.queryByRole("menuitem", { name: "Abrir" })).toBeNull();
 
         fireEvent.contextMenu(screen.getByText("Draft.docx"));
-        fireEvent.click(screen.getByRole("menuitem", { name: "Add to chat" }));
+        fireEvent.click(screen.getByRole("menuitem", { name: "Agregar al chat" }));
         expect(onAddToChat).toHaveBeenCalledWith(document);
     });
 
@@ -221,7 +221,7 @@ describe("ProjectExplorer actions", () => {
         );
         fireEvent.contextMenu(screen.getByText("Draft.docx"));
         expect(
-            screen.getByRole("menuitem", { name: "Add to chat" }),
+            screen.getByRole("menuitem", { name: "Agregar al chat" }),
         ).toHaveAttribute("aria-disabled", "true");
     });
 
@@ -247,7 +247,7 @@ describe("ProjectExplorer actions", () => {
         expect(
             screen.queryByRole("menuitem", { name: "Nueva subcarpeta" }),
         ).toBeNull();
-        fireEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
+        fireEvent.click(screen.getByRole("menuitem", { name: "Cambiar nombre" }));
 
         const input = screen.getByDisplayValue("Draft.docx");
         fireEvent.change(input, { target: { value: "Final.docx" } });

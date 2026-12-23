@@ -187,7 +187,7 @@ describe("AccessModal — per-recipient roles", () => {
         const inputGroup = emailInput.closest(
             '[data-slot="add-user-input-group"]',
         );
-        const addButton = screen.getByRole("button", { name: "Add" });
+        const addButton = screen.getByRole("button", { name: "Agregar" });
 
         expect(inputGroup).toContainElement(roleToggle);
         expect(inputGroup).toContainElement(addButton);
@@ -334,10 +334,10 @@ describe("AccessModal — per-recipient roles", () => {
         // paste, not per-key typing: one input event cannot be cut off
         // mid-word by a slow re-render on a loaded machine.
         await user.paste("newcounsel@outside.example");
-        await user.click(screen.getByRole("button", { name: "Add" }));
+        await user.click(screen.getByRole("button", { name: "Agregar" }));
         expect(
             await screen.findByText(
-                "newcounsel@outside.example does not belong to a Mike user.",
+                "newcounsel@outside.example no es de una persona que use Mike.",
             ),
         ).toBeInTheDocument();
         expect(onGrant).not.toHaveBeenCalled();
@@ -374,7 +374,7 @@ describe("AccessModal — per-recipient roles", () => {
         // paste, not per-key typing: one input event cannot be cut off
         // mid-word by a slow re-render on a loaded machine.
         await user.paste("creator@firm.example2");
-        await user.click(screen.getByRole("button", { name: "Add" }));
+        await user.click(screen.getByRole("button", { name: "Agregar" }));
 
         expect(
             await screen.findByText(
@@ -405,7 +405,7 @@ describe("AccessModal — per-recipient roles", () => {
         // paste, not per-key typing: one input event cannot be cut off
         // mid-word by a slow re-render on a loaded machine.
         await user.paste("someone@firm.example");
-        await user.click(screen.getByRole("button", { name: "Add" }));
+        await user.click(screen.getByRole("button", { name: "Agregar" }));
 
         expect(
             await screen.findByText("Could not add this user. Try again."),
@@ -466,7 +466,7 @@ describe("AccessModal — per-recipient roles", () => {
             screen.queryByLabelText("Role for counsel@outside.example"),
         ).not.toBeInTheDocument();
         expect(
-            screen.queryByPlaceholderText("Add by email..."),
+            screen.queryByPlaceholderText("Agregar por correo..."),
         ).not.toBeInTheDocument();
     });
 

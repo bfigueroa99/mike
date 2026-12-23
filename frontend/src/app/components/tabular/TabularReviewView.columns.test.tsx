@@ -115,9 +115,9 @@ describe("TabularReviewView columns", () => {
         render(<TRView reviewId="r1" />);
         await user.click(await screen.findByRole("checkbox", { name: "Select Document 1" }));
         if (count === 2) await user.click(screen.getByRole("checkbox", { name: "Select Document 2" }));
-        await user.click(screen.getByText("Actions"));
+        await user.click(screen.getByText("Acciones"));
         const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-        expect(items).toEqual(["Clear results", "Delete"]);
+        expect(items).toEqual(["Borrar resultados", "Eliminar"]);
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("Document 1"), { clientX: 40, clientY: 40 });
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(items);

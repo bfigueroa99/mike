@@ -123,7 +123,7 @@ describe("ProjectsOverview failures", () => {
 
         renderOverview();
 
-        await user.click(screen.getByRole("button", { name: "Open row actions" }));
+        await user.click(screen.getByRole("button", { name: "Abrir las acciones de la fila" }));
         await user.click(screen.getByRole("menuitem", { name: /^(Delete|Eliminar)/ }));
 
         const alert = await screen.findByRole("alert");
@@ -146,7 +146,7 @@ describe("ProjectsOverview failures", () => {
 
         renderOverview();
 
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         await user.click(screen.getByRole("menuitem", { name: /^(Delete|Eliminar)/ }));
 
         const alert = await screen.findByRole("alert");
@@ -177,7 +177,7 @@ describe("ProjectsOverview failures", () => {
 
         renderOverview();
 
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         await user.click(
             screen.getByRole("menuitem", { name: /^(Delete|Eliminar)/ }),
         );

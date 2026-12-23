@@ -37,7 +37,7 @@ describe("PersonFilter", () => {
     );
     await user.click(screen.getByRole("button", { name: "Filter by creator" }));
     expect(await screen.findByRole("button", { name: /Ada Lovelace/ })).toBeVisible();
-    await user.type(screen.getByRole("searchbox", { name: "Search people" }), "grace");
+    await user.type(screen.getByRole("searchbox", { name: "Buscar personas" }), "grace");
     expect(await screen.findByRole("button", { name: /Grace Hopper/ })).toBeVisible();
     expect(screen.queryByRole("button", { name: /Ada Lovelace/ })).toBeNull();
     await user.click(screen.getByRole("button", { name: /Grace Hopper/ }));

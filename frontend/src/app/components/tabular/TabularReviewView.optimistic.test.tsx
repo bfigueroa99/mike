@@ -441,13 +441,13 @@ describe("TRView optimistic reverts", () => {
         act(() => {
             tableProps.current!.onSelectionChange(["row-1"]);
         });
-        // The selection menu is the toolbar's "Actions" pill; the page header
-        // has an icon-only "Actions" menu of its own.
+        // The selection menu is the toolbar's "Acciones" pill; the page header
+        // has an icon-only "Acciones" menu of its own.
         const selectionActions = screen
-            .getAllByRole("button", { name: "Actions" })
+            .getAllByRole("button", { name: "Acciones" })
             .find((button) => button.dataset.slot === "tab-pill-button");
         await user.click(selectionActions!);
-        await user.click(screen.getByRole("menuitem", { name: /^Delete/ }));
+        await user.click(screen.getByRole("menuitem", { name: /^Eliminar/ }));
         expect(screen.queryByTestId("row-row-1")).toBeNull();
 
         // The run produces a cell WHILE the removal is in flight: it is not

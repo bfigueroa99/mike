@@ -770,7 +770,7 @@ describe("playbooks page", () => {
     await user.click(
       screen.getByRole("checkbox", { name: "Select Playbook B" }),
     );
-    await user.click(screen.getByRole("button", { name: "Actions" }));
+    await user.click(screen.getByRole("button", { name: "Acciones" }));
     expect(menuLabels()).toEqual(["Deselect rows", ...labels]);
     await user.click(screen.getByRole("menuitem", { name: "Open" }));
     expect(navigation.push).toHaveBeenCalledWith("/playbooks/pb-b");
@@ -1043,7 +1043,7 @@ describe("playbooks page", () => {
       await userEvent.click(
         screen.getByRole("checkbox", { name: "Select Shared playbook" }),
       );
-      await userEvent.click(screen.getByRole("button", { name: "Actions" }));
+      await userEvent.click(screen.getByRole("button", { name: "Acciones" }));
       expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveAttribute(
         "aria-disabled",
         "true",
@@ -1265,7 +1265,7 @@ describe("playbooks page", () => {
     await userEvent.click(
       within(table).getByRole("checkbox", { name: "Select clean.docx" }),
     );
-    await userEvent.click(screen.getByRole("button", { name: "Actions" }));
+    await userEvent.click(screen.getByRole("button", { name: "Acciones" }));
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Delete 2 runs" }),
     );
@@ -1303,7 +1303,7 @@ describe("playbooks page", () => {
     await userEvent.click(screen.getByRole("button", { name: "Runs" }));
     const table = await screen.findByRole("table", { name: "Playbook runs" });
     await userEvent.click(within(table).getAllByRole("checkbox")[0]);
-    await userEvent.click(screen.getByRole("button", { name: "Actions" }));
+    await userEvent.click(screen.getByRole("button", { name: "Acciones" }));
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Delete 3 runs" }),
     );
@@ -1345,7 +1345,7 @@ describe("playbooks page", () => {
     await userEvent.click(
       within(table).getByRole("checkbox", { name: "Select second.docx" }),
     );
-    await userEvent.click(screen.getByRole("button", { name: "Actions" }));
+    await userEvent.click(screen.getByRole("button", { name: "Acciones" }));
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Delete 2 runs" }),
     );
@@ -1986,7 +1986,7 @@ describe("playbooks page", () => {
     expect(
       screen.getByRole("checkbox", { name: "Select all playbooks" }),
     ).toBeChecked();
-    await userEvent.click(screen.getByRole("button", { name: "Actions" }));
+    await userEvent.click(screen.getByRole("button", { name: "Acciones" }));
     expect(
       screen.getByRole("menuitem", { name: "Delete 2 playbooks" }),
     ).toBeInTheDocument();
@@ -1994,7 +1994,7 @@ describe("playbooks page", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Shared with me" }),
     );
-    expect(screen.queryByRole("button", { name: "Actions" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Acciones" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "All" }));
     expect(
       screen.getByRole("checkbox", { name: "Select all playbooks" }),
@@ -2018,7 +2018,7 @@ describe("playbooks page", () => {
 
     // One selected playbook: its row and the toolbar offer the same menu.
     const toolbarActions = () =>
-      screen.getByRole("button", { name: "Actions" });
+      screen.getByRole("button", { name: "Acciones" });
     expect(await menu(toolbarActions())).toEqual(["Deselect rows", ...single]);
     expect(
       await menu(
@@ -2283,7 +2283,7 @@ describe("playbooks page", () => {
     ]);
     expect(within(area).getAllByRole("listitem")).toHaveLength(3);
     await userEvent.click(
-      within(area).getByRole("button", { name: "Remove two.txt" }),
+      within(area).getByRole("button", { name: "Quitar two.txt" }),
     );
     expect(within(area).queryByText("two.txt")).toBeNull();
     expect(
@@ -2313,7 +2313,7 @@ describe("playbooks page", () => {
       "Some files weren’t added. Choose PDF, DOCX, or TXT documents.",
     );
     await userEvent.click(
-      within(area).getByRole("button", { name: "Remove contract.txt" }),
+      within(area).getByRole("button", { name: "Quitar contract.txt" }),
     );
     expect(screen.getByRole("button", { name: "Start review" })).toBeDisabled();
   });
@@ -2423,7 +2423,7 @@ describe("playbooks page", () => {
     );
     expect(screen.getByRole("button", { name: "Starting…" })).toBeDisabled();
     expect(
-      within(area).getByRole("button", { name: "Remove two.txt" }),
+      within(area).getByRole("button", { name: "Quitar two.txt" }),
     ).toBeDisabled();
     fireEvent.drop(area, {
       dataTransfer: { files: [new File(["extra"], "extra.txt")] },

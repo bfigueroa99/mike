@@ -15,9 +15,9 @@ it.each(["docx", "pdf", "spreadsheet"] as const)("keeps the assistant title bar 
         document_id: "document-1", title: "Agreement", type, metadata: [],
     }} />);
     expect(screen.getByRole("heading", { name: "Agreement" })).toBeVisible();
-    const download = screen.getByRole("button", { name: "Download" });
+    const download = screen.getByRole("button", { name: "Descargar" });
     expect(download).toBeVisible();
-    expect(download).toHaveAttribute("title", "Download");
+    expect(download).toHaveAttribute("title", "Descargar");
     expect(download.textContent).toBe("");
     if (type === "docx") expect(screen.getByTestId("docx-editor")).toHaveAttribute("data-mode", "edit");
     else expect(screen.getByTestId(`${type}-view`)).toBeVisible();
@@ -72,10 +72,10 @@ describe("DocumentTitleRow", () => {
             />,
         );
 
-        expect(screen.getByRole("link", { name: "Download" })).toHaveClass(
+        expect(screen.getByRole("link", { name: "Descargar" })).toHaveClass(
             "w-6",
         );
-        expect(screen.getByRole("link", { name: "Open link" })).toHaveClass(
+        expect(screen.getByRole("link", { name: "Abrir enlace" })).toHaveClass(
             "w-6",
         );
     });
@@ -126,15 +126,15 @@ describe("case document", () => {
         expect(title).toHaveClass("text-xs", "font-normal");
         expect(title).not.toHaveClass("font-serif");
 
-        const metadata = screen.getByText("Date: January 2, 2024");
+        const metadata = screen.getByText("Date: 2 de enero de 2024");
         expect(metadata.parentElement).toHaveClass("w-full");
         expect(metadata.parentElement).not.toBe(title.parentElement);
 
-        expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute(
+        expect(screen.getByRole("link", { name: "Descargar" })).toHaveAttribute(
             "href",
             "https://example.com/opinion.pdf",
         );
-        expect(screen.getByRole("link", { name: "Open link" })).toHaveAttribute(
+        expect(screen.getByRole("link", { name: "Abrir enlace" })).toHaveAttribute(
             "href",
             "https://example.com/source",
         );

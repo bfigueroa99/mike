@@ -262,7 +262,7 @@ it("detects content changes to the same current version, including a pinned curr
 it.each(["Draft.docx", "Brief.pdf", "Budget.xlsx", "Slides.pptx", "Legacy.doc"])("renders %s with the shared compact title bar", (filename) => {
     render(panels([{ documentId: "file", filename }], "file"));
     expect(screen.getByRole("heading", { name: filename })).toHaveClass("text-xs", "font-normal");
-    expect(screen.getByRole("button", { name: "Download" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Descargar" })).toBeVisible();
     expect(screen.getByRole("tabpanel").querySelector('img[src*="/icons/file-types/"]')).toHaveClass("h-3.5", "w-3.5");
 });
 
@@ -273,6 +273,6 @@ it("retains the live DOCX export for the title and tab download actions", async 
     await waitFor(() => expect(onDownloadReady).toHaveBeenCalledWith("docx", localExport));
     await onDownloadReady.mock.calls.find(([id, download]) => id === "docx" && download)?.[1]();
     expect(localExport).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole("button", { name: "Download" }));
+    fireEvent.click(screen.getByRole("button", { name: "Descargar" }));
     await waitFor(() => expect(localExport).toHaveBeenCalledTimes(2));
 });

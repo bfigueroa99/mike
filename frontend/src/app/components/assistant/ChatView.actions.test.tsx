@@ -716,7 +716,7 @@ describe("ChatView side panel and quick actions menu", () => {
         );
         await screen.findByTestId("spreadsheet-viewer");
         fireEvent.click(
-            screen.getByRole("button", { name: "Close Budget.xlsx" }),
+            screen.getByRole("button", { name: "Cerrar Budget.xlsx" }),
         );
 
         expect(
@@ -726,7 +726,7 @@ describe("ChatView side panel and quick actions menu", () => {
             screen.queryByTestId("spreadsheet-viewer"),
         ).not.toBeInTheDocument();
         expect(
-            screen.getByRole("button", { name: "Close panel" }),
+            screen.getByRole("button", { name: "Cerrar el panel" }),
         ).toBeInTheDocument();
     });
 
@@ -954,7 +954,7 @@ describe("assistant document tab actions", () => {
         renderView(vi.fn(), [], null, initial ? vi.fn() : undefined);
         fireEvent.click(screen.getByRole("button", { name: "Open Budget.xlsx" }));
         fireEvent.contextMenu(await screen.findByRole("tab", { name: "Budget.xlsx" }));
-        fireEvent.click(screen.getByRole("menuitem", { name: "Add to chat" }));
+        fireEvent.click(screen.getByRole("menuitem", { name: "Agregar al chat" }));
         await waitFor(() => expect(addDoc).toHaveBeenCalledWith(spreadsheet));
     });
 
@@ -977,8 +977,8 @@ describe("assistant document tab actions", () => {
             );
             const tab = await screen.findByRole("tab", { name: "Budget.xlsx" });
             fireEvent.contextMenu(tab);
-            fireEvent.click(await screen.findByRole("menuitem", { name: "Rename" }));
-            const input = screen.getByRole("textbox", { name: "File name" });
+            fireEvent.click(await screen.findByRole("menuitem", { name: "Cambiar nombre" }));
+            const input = screen.getByRole("textbox", { name: "Nombre del archivo" });
             fireEvent.change(input, { target: { value: "Renamed.xlsx" } });
             fireEvent.keyDown(input, { key: "Enter" });
             expect(
@@ -1013,13 +1013,13 @@ describe("assistant document tab actions", () => {
         fireEvent.contextMenu(
             await screen.findByRole("tab", { name: "Budget.xlsx" }),
         );
-        fireEvent.click(screen.getByRole("menuitem", { name: "Download" }));
+        fireEvent.click(screen.getByRole("menuitem", { name: "Descargar" }));
         await waitFor(() =>
             expect(getDocumentFile).toHaveBeenCalledWith("excel-1", "excel-v4"),
         );
         expect(
             await screen.findByText(
-                "This file action could not be completed. Please try again.",
+                "No se pudo completar la acción con este archivo. Inténtalo de nuevo.",
             ),
         ).toBeVisible();
         expect(screen.queryByText("internal storage error")).toBeNull();
@@ -1029,7 +1029,7 @@ describe("assistant document tab actions", () => {
         renderView();
         fireEvent.click(screen.getByRole("button", { name: "Open Budget.xlsx" }));
         fireEvent.contextMenu(await screen.findByRole("tab", { name: "Budget.xlsx" }));
-        fireEvent.click(await screen.findByRole("menuitem", { name: "Delete file" }));
+        fireEvent.click(await screen.findByRole("menuitem", { name: "Eliminar archivo" }));
         expect(screen.getByRole("dialog", { name: "¿Eliminar el archivo?" })).toBeVisible();
         expect(deleteDocument).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -1043,7 +1043,7 @@ describe("assistant document tab actions", () => {
         fireEvent.click(screen.getByRole("button", { name: "Open Budget.xlsx" }));
         await waitFor(() => expect(getDocument).toHaveBeenCalled());
         fireEvent.contextMenu(await screen.findByRole("tab", { name: "Budget.xlsx" }));
-        expect(screen.queryByRole("menuitem", { name: "Delete file" })).toBeNull();
+        expect(screen.queryByRole("menuitem", { name: "Eliminar archivo" })).toBeNull();
         expect(screen.queryByRole("menuitem", { name: "Cambiar nombre" })).toBeNull();
         expect(deleteDocument).not.toHaveBeenCalled();
     });
@@ -1059,7 +1059,7 @@ describe("assistant document tab actions", () => {
         fireEvent.contextMenu(
             await screen.findByRole("tab", { name: "Budget.xlsx" }),
         );
-        fireEvent.click(await screen.findByRole("menuitem", { name: "Delete file" }));
+        fireEvent.click(await screen.findByRole("menuitem", { name: "Eliminar archivo" }));
         fireEvent.click(screen.getByRole("button", { name: "Eliminar archivo" }));
         expect(
             await screen.findByText(
@@ -1071,7 +1071,7 @@ describe("assistant document tab actions", () => {
             screen.getByRole("button", { name: "Dismiss warning" }),
         );
         fireEvent.contextMenu(screen.getByRole("tab", { name: "Budget.xlsx" }));
-        fireEvent.click(await screen.findByRole("menuitem", { name: "Delete file" }));
+        fireEvent.click(await screen.findByRole("menuitem", { name: "Eliminar archivo" }));
         fireEvent.click(screen.getByRole("button", { name: "Eliminar archivo" }));
         await waitFor(() =>
             expect(

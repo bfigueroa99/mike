@@ -149,9 +149,9 @@ describe("ProjectsOverview tabs", () => {
         render(<ProjectsOverview />);
         await user.click(screen.getByRole("checkbox", { name: "Seleccionar Project 1" }));
         if (count === 2) await user.click(screen.getByRole("checkbox", { name: "Seleccionar Project 2" }));
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-        expect(items).toEqual(count === 1 ? ["Abrir", "Edit details", "Delete"] : ["Eliminar 2 proyectos"]);
+        expect(items).toEqual(count === 1 ? ["Abrir", "Editar detalles", "Eliminar"] : ["Eliminar 2 proyectos"]);
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("Project 1"), { clientX: 40, clientY: 40 });
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(items);

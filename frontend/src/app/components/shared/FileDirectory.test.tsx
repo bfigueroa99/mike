@@ -114,11 +114,11 @@ describe("FileDirectory", () => {
 
         expect(screen.getByText("Closing documents")).toBeInTheDocument();
         expect(screen.queryByText("Agreement.pdf")).not.toBeInTheDocument();
-        const nameHeader = screen.getByText("Name");
+        const nameHeader = screen.getByText("Nombre");
         expect(nameHeader.parentElement?.firstElementChild).toBe(nameHeader);
 
         const folderRow = screen.getByRole("button", {
-            name: "Expand Closing documents",
+            name: "Expandir Closing documents",
         });
         expect(folderRow.parentElement).toHaveStyle({ paddingLeft: "8px" });
         fireEvent.click(folderRow!);
@@ -203,10 +203,10 @@ describe("FileDirectory", () => {
         );
 
         const checkbox = screen.getByRole("checkbox", {
-            name: "Select all files in Closing documents",
+            name: "Seleccionar todos los archivos de Closing documents",
         });
         const expandButton = screen.getByRole("button", {
-            name: "Expand Closing documents",
+            name: "Expandir Closing documents",
         });
 
         expect(checkbox).toHaveAttribute("type", "checkbox");
@@ -222,7 +222,7 @@ describe("FileDirectory", () => {
         fireEvent.click(expandButton);
         expect(screen.getByText("Agreement.pdf")).toBeInTheDocument();
         const documentCheckbox = screen.getByRole("checkbox", {
-            name: "Select Agreement.pdf",
+            name: "Seleccionar Agreement.pdf",
         });
         expect(documentCheckbox).toHaveAttribute("type", "checkbox");
         expect(documentCheckbox.closest("label")).toContainElement(
@@ -241,10 +241,10 @@ describe("FileDirectory", () => {
         );
 
         const checkbox = screen.getByRole("checkbox", {
-            name: "Expand Acquisition and load all files before selecting it",
+            name: "Expande Acquisition y carga todos sus archivos antes de seleccionarla completa",
         });
         const expandButton = screen.getByRole("button", {
-            name: "Expand Acquisition",
+            name: "Expandir Acquisition",
         });
 
         expect(checkbox).toBeDisabled();
@@ -283,16 +283,16 @@ describe("FileDirectory", () => {
         );
 
         expect(
-            screen.getByRole("button", { name: "Documents" }),
+            screen.getByRole("button", { name: "Documentos" }),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole("button", { name: "Projects" }),
+            screen.getByRole("button", { name: "Proyectos" }),
         ).toBeInTheDocument();
         expect(
-            screen.queryByRole("button", { name: "Templates" }),
+            screen.queryByRole("button", { name: "Plantillas" }),
         ).not.toBeInTheDocument();
         // The tabs look like a table toolbar's: plain text pills.
-        expect(screen.getByRole("button", { name: "Documents" })).toHaveAttribute(
+        expect(screen.getByRole("button", { name: "Documentos" })).toHaveAttribute(
             "data-surface",
             "plain",
         );
@@ -318,7 +318,7 @@ describe("FileDirectory", () => {
         );
 
         const checkbox = screen.getByRole("checkbox", {
-            name: "Select Existing agreement.pdf",
+            name: "Seleccionar Existing agreement.pdf",
         });
         expect(checkbox).toBeChecked();
         expect(checkbox).toBeDisabled();
@@ -348,7 +348,7 @@ describe("FileDirectory", () => {
         );
 
         const checkbox = screen.getByRole("checkbox", {
-            name: "Select Existing agreement.pdf",
+            name: "Seleccionar Existing agreement.pdf",
         });
         expect(checkbox).toBeChecked();
         expect(checkbox).toBeDisabled();
@@ -391,7 +391,7 @@ describe("FileDirectory", () => {
             />,
         );
 
-        const viewport = screen.getByLabelText("File directory");
+        const viewport = screen.getByLabelText("Directorio de archivos");
         Object.defineProperties(viewport, {
             scrollHeight: { configurable: true, value: 1000 },
             clientHeight: { configurable: true, value: 500 },
@@ -441,7 +441,7 @@ describe("FileDirectory", () => {
             screen.queryByText("Second agreement.pdf"),
         ).not.toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+        fireEvent.click(screen.getByRole("button", { name: "Cargar más" }));
         expect(onLoadMore).toHaveBeenCalledTimes(1);
     });
 
@@ -484,7 +484,7 @@ describe("FileDirectory", () => {
             "library-folder-1",
         );
 
-        fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+        fireEvent.click(screen.getByRole("button", { name: "Cargar más" }));
         expect(loadMoreLibraryDocumentsMock).toHaveBeenCalledWith(
             "files",
             "library-folder-1",

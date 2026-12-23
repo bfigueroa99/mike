@@ -211,7 +211,7 @@ describe.each(["project", "assistant"] as const)(
                 expect(backgroundColor(pdfTab)).toBe(selected);
                 expect(backgroundColor(docxTab)).toBe(inactive);
                 rerender(<Harness surface={surface} empty />);
-                expect(screen.getByText("Document Viewer")).toBeVisible();
+                expect(screen.getByText("Visor de documentos")).toBeVisible();
                 expect(backgroundColor(screen.getByRole("tablist"))).toBe(
                     resting,
                 );

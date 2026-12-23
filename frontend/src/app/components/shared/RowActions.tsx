@@ -30,6 +30,7 @@ import {
 } from "@mike/ui";
 import { notifyError } from "@/app/lib/userFacingError";
 import { LIQUID_GLASS_HOVER_CLASS } from "@/app/components/ui/liquid-surface";
+import { t } from "@/app/lib/i18n";
 
 export { CLOSE_ROW_ACTIONS_EVENT, closeRowActionMenus };
 
@@ -86,7 +87,7 @@ export function RowActionMenuItems({
     onDeselect,
     onView,
     onAdd,
-    addLabel = "Add",
+    addLabel = t("Add"),
     addStatus,
     addDisabled = false,
     onDelete,
@@ -105,12 +106,12 @@ export function RowActionMenuItems({
     onEditDetails,
     onRename,
     onUpdateCmNumber,
-    viewLabel = "View",
-    editDetailsLabel = "Edit details",
-    newSubfolderLabel = "New subfolder",
-    renameLabel = "Rename",
-    uploadNewVersionLabel = "Upload new version",
-    deleteLabel = "Delete",
+    viewLabel = t("View"),
+    editDetailsLabel = t("Edit details"),
+    newSubfolderLabel = t("New subfolder"),
+    renameLabel = t("Rename"),
+    uploadNewVersionLabel = t("Upload new version"),
+    deleteLabel = t("Delete"),
     onClose,
 }: RowActionMenuItemsProps) {
     const run = (action: () => void) => () => {
@@ -118,20 +119,13 @@ export function RowActionMenuItems({
         action();
     };
 
-    // "Delete" alone would make the title "Couldn't delete"; callers that
-    // name the row ("Delete review") already read as an action.
-    const deleteAction =
-        deleteLabel.trim().toLowerCase() === "delete"
-            ? "delete this item"
-            : deleteLabel.trim().toLowerCase();
-
     async function runDelete() {
         if (!onDelete) return;
         try {
             await onDelete();
         } catch (error) {
             notifyError(error, {
-                action: deleteAction,
+                action: "delete this item",
                 onRetry: () => void runDelete(),
             });
         }
@@ -142,7 +136,7 @@ export function RowActionMenuItems({
             {onDeselect && (
                 <DropdownItem onSelect={run(onDeselect)}>
                     <X className="h-3.5 w-3.5" />
-                    Deselect rows
+                    {t("Deselect rows")}
                 </DropdownItem>
             )}
             {onView && (
@@ -198,19 +192,19 @@ export function RowActionMenuItems({
             {onUpdateCmNumber && (
                 <DropdownItem onSelect={run(onUpdateCmNumber)}>
                     <Hash className="h-3.5 w-3.5" />
-                    Edit CM No.
+                    {t("Edit CM No.")}
                 </DropdownItem>
             )}
             {onDownload && (
                 <DropdownItem onSelect={run(onDownload)}>
                     <Download className="h-3.5 w-3.5" />
-                    Download
+                    {t("Download")}
                 </DropdownItem>
             )}
             {onShowAllVersions && (
                 <DropdownItem onSelect={run(onShowAllVersions)}>
                     <History className="h-3.5 w-3.5" />
-                    Show all versions
+                    {t("Show all versions")}
                 </DropdownItem>
             )}
             {onUploadNewVersion && (
@@ -222,25 +216,25 @@ export function RowActionMenuItems({
             {onRemoveFromFolder && (
                 <DropdownItem onSelect={run(onRemoveFromFolder)}>
                     <FolderMinus className="h-3.5 w-3.5" />
-                    Remove from subfolder
+                    {t("Remove from subfolder")}
                 </DropdownItem>
             )}
             {onClearResults && (
                 <DropdownItem disabled={clearResultsDisabled} onSelect={run(onClearResults)}>
                     <Eraser className="h-3.5 w-3.5" />
-                    Clear results
+                    {t("Clear results")}
                 </DropdownItem>
             )}
             {onUnhide && (
                 <DropdownItem onSelect={run(onUnhide)}>
                     <Eye className="h-3.5 w-3.5" />
-                    Activate
+                    {t("Activate")}
                 </DropdownItem>
             )}
             {onHide && (
                 <DropdownItem onSelect={run(onHide)}>
                     <EyeOff className="h-3.5 w-3.5" />
-                    Deactivate
+                    {t("Deactivate")}
                 </DropdownItem>
             )}
             {onDelete && (
@@ -272,7 +266,7 @@ function CustomRowActionItems({
 
 export function RowActions({
     renderItems,
-    ariaLabel = "Open row actions",
+    ariaLabel = t("Open row actions"),
     ...props
 }: Props & {
     /** Reuse these items in selection and right-click menus as well. */

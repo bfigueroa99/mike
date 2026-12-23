@@ -11,6 +11,7 @@ import { SearchBar } from "@/app/components/ui/search-bar";
 import { UserAvatar } from "@/app/components/ui/user-avatar";
 import { SkeletonLine } from "@/app/components/shared/TablePrimitive";
 import { DropdownButton, DropdownSurface, textButtonUIClassName } from "@mike/ui";
+import { t } from "@/app/lib/i18n";
 
 /** A person a table can be filtered by. */
 export interface PersonOption {
@@ -75,7 +76,7 @@ export function distinctPeople(
 }
 
 const personName = (person: PersonOption) =>
-  person.display_name || person.email || "Unknown user";
+  person.display_name || person.email || t("Unknown user");
 
 /**
  * Search and select one person in a table header, loading additional people
@@ -86,8 +87,8 @@ export function PersonFilter({
   value,
   onChange,
   loadPeople,
-  label = "Filter by person",
-  selectedTitle = (name) => `Performed by ${name}`,
+  label = t("Filter by person"),
+  selectedTitle = (name) => t("Performed by {name}", { name }),
 }: {
   value: PersonOption | null;
   onChange: (value: PersonOption | null) => void;
@@ -206,8 +207,8 @@ export function PersonFilter({
               size="sm"
               value={search}
               onValueChange={setSearch}
-              label="Search people"
-              placeholder="Search name or email"
+              label={t("Search people")}
+              placeholder={t("Search name or email")}
               maxLength={200}
               onKeyDown={(event) => {
                 if (event.key === "ArrowDown") {
@@ -222,7 +223,7 @@ export function PersonFilter({
           <div
             ref={list}
             role="group"
-            aria-label="People"
+            aria-label={t("People")}
             className="max-h-72 overflow-y-auto overscroll-contain"
             onScroll={(event) => {
               const target = event.currentTarget;
@@ -267,7 +268,7 @@ export function PersonFilter({
               className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left"
               onClick={() => choose(null)}
             >
-              All people{" "}
+              {t("All people")}{" "}
               {!value && <Check aria-hidden className="h-3.5 w-3.5" />}
             </DropdownButton>
             {users.map((user) => (
@@ -299,7 +300,7 @@ export function PersonFilter({
             {loading && !users.length ? (
               <div
                 role="status"
-                aria-label="Loading people"
+                aria-label={t("Loading people")}
                 className="space-y-4 px-3 py-2"
               >
                 {[0, 1, 2].map((row) => (
@@ -315,7 +316,7 @@ export function PersonFilter({
             ) : null}
             {!loading && !users.length && errorOffset === null && (
               <p className="px-3 py-4 text-center text-xs text-gray-500">
-                No people found.
+                {t("No people found.")}
               </p>
             )}
             {errorOffset !== null ? (
@@ -323,12 +324,12 @@ export function PersonFilter({
                 role="alert"
                 className="px-3 py-3 text-center text-xs text-gray-500"
               >
-                Could not load people.
+                {t("Could not load people.")}
                 <DropdownButton
                   className="mt-2 block w-full rounded-lg py-2"
                   onClick={() => void load(errorOffset)}
                 >
-                  Try again
+                  {t("Try again")}
                 </DropdownButton>
               </div>
             ) : nextOffset !== null ? (
@@ -340,7 +341,7 @@ export function PersonFilter({
                 {loading && (
                   <Loader2 aria-hidden className="h-3.5 w-3.5 animate-spin" />
                 )}
-                {loading ? "Loading people…" : "Load more people"}
+                {loading ? t("Loading people…") : t("Load more people")}
               </DropdownButton>
             ) : null}
           </div>

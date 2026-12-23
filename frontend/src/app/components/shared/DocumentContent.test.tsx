@@ -125,7 +125,7 @@ describe.each(["assistant", "project"] as const)(
     (surface) => {
         it("offers Edit in both surfaces with their defaults and retains its state per panel", async () => {
             const { rerender } = render(content(surface, { kind: "document" }));
-            const button = await screen.findByRole("button", { name: "Edit" });
+            const button = await screen.findByRole("button", { name: "Editar" });
             if (surface === "project") {
                 expect(viewerProps().toolbarVisible).toBe(true);
                 expect(button).toHaveAttribute("aria-pressed", "true");
@@ -155,7 +155,7 @@ describe.each(["assistant", "project"] as const)(
 
         it("keeps a DOCX read-only, with no Edit toggle, for a reader", () => {
             render(content(surface, { kind: "document" }, true, false));
-            expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+            expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
             expect(viewerProps().toolbarVisible).toBe(false);
         });
 
@@ -166,8 +166,8 @@ describe.each(["assistant", "project"] as const)(
                 { page: 1, quote: "First clause" },
             ]);
             expect(screen.queryByText(/First clause/)).toBeNull();
-            expect(screen.queryByLabelText("Citation 1")).toBeNull();
-            for (const name of ["View", "Cite", "Close"])
+            expect(screen.queryByLabelText("Cita 1")).toBeNull();
+            for (const name of ["Ver", "Citar", "Cerrar"])
                 expect(screen.queryByRole("button", { name })).toBeNull();
             rerender(content(surface, { kind: "document" }));
             expect(viewerProps().quotes).toBeUndefined();
@@ -208,9 +208,9 @@ describe.each(["assistant", "project"] as const)(
 
         it("keeps Download icon-only on both surfaces", () => {
             render(content(surface, { kind: "document" }));
-            const download = screen.getByRole("button", { name: "Download" });
+            const download = screen.getByRole("button", { name: "Descargar" });
             expect(download).toHaveClass("w-6");
-            expect(download).not.toHaveTextContent("Download");
+            expect(download).not.toHaveTextContent("Descargar");
         });
 
         it("highlights an edit without a card for it, and again when reopened", () => {
@@ -222,7 +222,7 @@ describe.each(["assistant", "project"] as const)(
                 deleted_text: "Old wording",
             });
             expect(screen.queryByText("New wording")).toBeNull();
-            for (const name of ["View", "Aceptar", "Rechazar", "Close tracked change"])
+            for (const name of ["Ver", "Aceptar", "Rechazar", "Quitar resaltado"])
                 expect(screen.queryByRole("button", { name })).toBeNull();
             rerender(content(surface, mode));
             expect(viewerProps().highlightEdit.key).toBe(highlighted.key);
@@ -274,7 +274,7 @@ it("opens a case citation in the IDE at the cited opinion", () => {
         />,
     );
     expect(screen.getByRole("heading", { name: document.title })).toBeVisible();
-    expect(screen.queryByLabelText("Citation 4")).toBeNull();
+    expect(screen.queryByLabelText("Cita 4")).toBeNull();
     expect(screen.getByText(/of this case/)).toBeVisible();
     expect(viewer).not.toHaveBeenCalled();
 });
@@ -321,7 +321,7 @@ it.each(["pdf", "spreadsheet", "case"] as const)(
                 mode={{ kind: "document" }}
             />,
         );
-        expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
     },
 );
 
@@ -414,7 +414,7 @@ it.each(["assistant", "project"] as const)(
         ]);
         await user.click(
             await screen.findByRole("button", {
-                name: "Choose document version, currently V1",
+                name: "Elegir la versión del documento; ahora, la V1",
             }),
         );
         await user.click(
@@ -447,14 +447,14 @@ describe("highlight bubble", () => {
         actions: HighlightControls | null,
         props: { active?: boolean; canEdit?: boolean } = {},
     ) => <DocumentContent document={document} mode={mode} controls={actions} canEdit {...props} />;
-    const bubble = () => screen.queryByLabelText(/^(Citation \d|Tracked change)/);
+    const bubble = () => screen.queryByLabelText(/^(Cita \d|Cambio propuesto)/);
     const button = (name: string) => (screen.queryByLabelText(name) ?? screen.getByText(name)).closest("button")!;
     const editMode: DocumentContentMode = { kind: "edit", edit };
 
     it("offers previous, next and close beside a quote, and nothing to accept", () => {
         const { onPrevious, onNext, onClose } = controls();
         render(show({ kind: "citation", citation }, { onPrevious, onNext, onClose }));
-        expect(bubble()).toHaveAttribute("aria-label", "Citation 1");
+        expect(bubble()).toHaveAttribute("aria-label", "Cita 1");
         fireEvent.click(button("Cita anterior"));
         fireEvent.click(button("Cita siguiente"));
         fireEvent.click(button("Quitar resaltado"));
@@ -470,7 +470,7 @@ describe("highlight bubble", () => {
         rerender(show(editMode, null));
         expect(bubble()).toBeNull();
         rerender(show(editMode, controls()));
-        expect(bubble()).toHaveAttribute("aria-label", "Tracked change");
+        expect(bubble()).toHaveAttribute("aria-label", "Cambio propuesto");
     });
 
     it.each(["accept", "reject"] as const)("can %s a change, then moves on", async (verb) => {

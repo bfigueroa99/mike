@@ -309,14 +309,14 @@ describe("project document deletion", () => {
         state.getDocument.mockResolvedValue({ id: "doc1", filename: "Draft.docx", can_edit: true, can_delete: true });
         await renderWorkspace();
         await openMenu();
-        fireEvent.click(await screen.findByRole("menuitem", { name: "Delete file" }));
+        fireEvent.click(await screen.findByRole("menuitem", { name: "Eliminar archivo" }));
         expect(state.deleteDocument).not.toHaveBeenCalled();
         expect(state.discardDraft).not.toHaveBeenCalled();
         fireEvent.click(within(await screen.findByRole("dialog", { name: "¿Eliminar el archivo?" })).getByRole("button", { name: "Cancel" }));
         expect(screen.getByTestId("draft-viewer")).toBeVisible();
         expect(state.discardDraft).not.toHaveBeenCalled();
         fireEvent.contextMenu(screen.getByRole("tab", { name: /Draft.docx/ }));
-        fireEvent.click(await screen.findByRole("menuitem", { name: "Delete file" }));
+        fireEvent.click(await screen.findByRole("menuitem", { name: "Eliminar archivo" }));
         fireEvent.click(within(await screen.findByRole("dialog", { name: "¿Eliminar el archivo?" })).getByRole("button", { name: "Eliminar archivo" }));
         await waitFor(() => expect(state.deleteDocument).toHaveBeenCalledWith("doc1"));
         await waitFor(() => expect(screen.queryByTestId("draft-viewer")).toBeNull());
@@ -328,7 +328,7 @@ describe("project document deletion", () => {
         state.getDocument.mockResolvedValueOnce({ can_edit: true, can_delete: true }).mockResolvedValue({ can_edit: false, can_delete: false });
         await renderWorkspace();
         await openMenu();
-        fireEvent.click(await screen.findByRole("menuitem", { name: "Delete file" }));
+        fireEvent.click(await screen.findByRole("menuitem", { name: "Eliminar archivo" }));
         fireEvent.click(within(screen.getByRole("dialog", { name: "¿Eliminar el archivo?" })).getByRole("button", { name: "Eliminar archivo" }));
         await screen.findByText("No tienes permiso para eliminar este archivo.");
         expect(state.deleteDocument).not.toHaveBeenCalled();
@@ -341,7 +341,7 @@ describe("project document deletion", () => {
         state.deleteDocument.mockRejectedValue(new Error("internal database stack"));
         await renderWorkspace();
         await openMenu();
-        fireEvent.click(await screen.findByRole("menuitem", { name: "Delete file" }));
+        fireEvent.click(await screen.findByRole("menuitem", { name: "Eliminar archivo" }));
         fireEvent.click(within(screen.getByRole("dialog", { name: "¿Eliminar el archivo?" })).getByRole("button", { name: "Eliminar archivo" }));
         await screen.findByText("No se pudo eliminar este archivo. Inténtalo de nuevo.");
         expect(screen.queryByText("internal database stack")).toBeNull();
@@ -354,8 +354,8 @@ describe("project document deletion", () => {
         state.getDocument.mockResolvedValue({ can_edit: false, can_delete: false });
         await renderWorkspace(role !== "viewer");
         await openMenu();
-        expect(screen.queryByRole("menuitem", { name: "Rename" })).toBeNull();
-        expect(screen.queryByRole("menuitem", { name: "Delete file" })).toBeNull();
+        expect(screen.queryByRole("menuitem", { name: "Cambiar nombre" })).toBeNull();
+        expect(screen.queryByRole("menuitem", { name: "Eliminar archivo" })).toBeNull();
     });
 });
 
@@ -383,21 +383,21 @@ describe("closing document tabs", () => {
         await screen.findByRole("tab", { name: /Notes.docx/ });
         fireEvent.click(screen.getByRole("tab", { name: /Budget.xlsx/ }));
         fireEvent.click(
-            screen.getByRole("button", { name: "Close Budget.xlsx" }),
+            screen.getByRole("button", { name: "Cerrar Budget.xlsx" }),
         );
         expect(screen.getByRole("tab", { name: /Notes.docx/ })).toHaveAttribute(
             "aria-selected",
             "true",
         );
         fireEvent.click(
-            screen.getByRole("button", { name: "Close Notes.docx" }),
+            screen.getByRole("button", { name: "Cerrar Notes.docx" }),
         );
         expect(screen.getByRole("tab", { name: /Draft.docx/ })).toHaveAttribute(
             "aria-selected",
             "true",
         );
         fireEvent.click(
-            screen.getByRole("button", { name: "Close Draft.docx" }),
+            screen.getByRole("button", { name: "Cerrar Draft.docx" }),
         );
         expect(screen.queryAllByRole("tab")).toHaveLength(0);
         expect(screen.queryByText("Draft viewer")).toBeNull();
@@ -410,7 +410,7 @@ describe("closing document tabs", () => {
             screen.getByRole("button", { name: "Open attached Excel" }),
         );
         fireEvent.click(
-            screen.getByRole("button", { name: "Close Draft.docx" }),
+            screen.getByRole("button", { name: "Cerrar Draft.docx" }),
         );
         expect(
             screen.getByRole("tab", { name: /Budget.xlsx/ }),

@@ -51,7 +51,7 @@ function clickRename() {
         screen.getByText("···"),
         new MouseEvent("pointerdown", { bubbles: true, cancelable: true }),
     );
-    fireEvent.click(screen.getByText("Rename"));
+    fireEvent.click(screen.getByText("Cambiar nombre"));
 }
 
 /** Open the row's action menu and click Delete. */
@@ -60,7 +60,7 @@ function clickDelete() {
         screen.getByText("···"),
         new MouseEvent("pointerdown", { bubbles: true, cancelable: true }),
     );
-    fireEvent.click(screen.getByText("Delete"));
+    fireEvent.click(screen.getByText("Eliminar"));
 }
 
 beforeEach(() => {
@@ -80,7 +80,7 @@ describe("ProjectAssistantTable rename gating", () => {
     it.each(["editor", "viewer"] as const)("hides Rename for a %s", (role) => {
         renderTable(chat({ access_role: role, is_owner: false }));
         fireEvent.pointerDown(screen.getByText("···"), new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
-        expect(screen.queryByText("Rename")).toBeNull();
+        expect(screen.queryByText("Cambiar nombre")).toBeNull();
         expect(setRenamingChatId).not.toHaveBeenCalled();
     });
 
@@ -117,7 +117,7 @@ describe("ProjectAssistantTable delete confirmation", () => {
     it("hides Delete for an editor", () => {
         renderTable(chat({ access_role: "editor", is_owner: false }));
         fireEvent.pointerDown(screen.getByText("···"), new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
-        expect(screen.queryByText("Delete")).toBeNull();
+        expect(screen.queryByText("Eliminar")).toBeNull();
         expect(onDeleteChat).not.toHaveBeenCalled();
     });
 });

@@ -31,6 +31,7 @@ import {
     LIQUID_GLASS_HOVER_CLASS,
     LIQUID_GLASS_SELECTED_CLASS,
 } from "@/app/components/ui/liquid-surface";
+import { t } from "@/app/lib/i18n";
 
 type DirectoryFolder = Pick<
     LibraryFolder,
@@ -50,9 +51,9 @@ const DIRECTORY_ROW_ACTION_CLASS =
     "col-span-5 grid min-w-0 grid-cols-[14px_minmax(0,1fr)_48px_84px_64px] items-center gap-2 text-left";
 
 const DIRECTORY_TABS: { value: DirectoryTab; label: string }[] = [
-    { value: "files", label: "Documents" },
-    { value: "templates", label: "Templates" },
-    { value: "projects", label: "Projects" },
+    { value: "files", label: t("Documents") },
+    { value: "templates", label: t("Templates") },
+    { value: "projects", label: t("Projects") },
 ];
 const ALL_DIRECTORY_TAB_VALUES = DIRECTORY_TABS.map((tab) => tab.value);
 
@@ -76,7 +77,7 @@ function mergeDirectoryRows<T extends { id: string }>(current: T[], next: T[]) {
 
 function formatDate(iso: string | null) {
     if (!iso) return null;
-    return new Date(iso).toLocaleDateString(undefined, {
+    return new Date(iso).toLocaleDateString(t.locale, {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -640,7 +641,7 @@ function WorkspaceFileDirectory({
                     checked={selected}
                     indeterminate={false}
                     disabled={disabled}
-                    label={`Select ${doc.filename}`}
+                    label={t("Select {name}", { name: doc.filename })}
                     onChange={() => toggle(doc)}
                 />
                 <DocFileIcon fileType={doc.file_type} />
@@ -702,15 +703,24 @@ function WorkspaceFileDirectory({
                             }
                             label={
                                 folderSelectionReady
-                                    ? `Select all files in ${folder.name}`
-                                    : `Expand ${folder.name} and load all files before selecting it`
+                                    ? t("Select all files in {name}", {
+                                          name: folder.name,
+                                      })
+                                    : t(
+                                          "Expand {name} and load all files before selecting it",
+                                          { name: folder.name },
+                                      )
                             }
                             onChange={() => toggleDocuments(directory.collect(folder.id))}
                         />
                         <button
                             type="button"
                             aria-expanded={isExpanded}
-                            aria-label={`${isExpanded ? "Collapse" : "Expand"} ${folder.name}`}
+                            aria-label={
+                                isExpanded
+                                    ? t("Collapse {name}", { name: folder.name })
+                                    : t("Expand {name}", { name: folder.name })
+                            }
                             onClick={() =>
                                 toggleLibraryFolder(
                                     folder.id,
@@ -831,7 +841,7 @@ function WorkspaceFileDirectory({
                       paddingLeft: indentedRowPadding(depth + 1),
                                     }}
                                 >
-                                    Empty
+                                    {t("Empty")}
                                 </p>
                             )}
                         </div>
@@ -847,7 +857,7 @@ function WorkspaceFileDirectory({
                 <SearchBar
                     value={search}
                     onValueChange={setSearch}
-                    placeholder="Search..."
+                    placeholder={t("Search...")}
                     autoFocus
                     wrapperClassName={showTabs ? "mb-4" : "mb-3"}
                 />
@@ -899,7 +909,7 @@ function WorkspaceFileDirectory({
                 <SearchBar
                     value={search}
                     onValueChange={setSearch}
-                    placeholder="Search..."
+                    placeholder={t("Search...")}
                     autoFocus
                     wrapperClassName={showTabs ? "mb-4" : "mb-3"}
                 />
@@ -914,7 +924,7 @@ function WorkspaceFileDirectory({
                 )}
                 <div className="min-h-0 flex-1 overflow-y-auto">
                     <p className="text-center text-sm text-gray-400 py-8">
-                        No documents yet
+                        {t("No documents yet")}
                     </p>
                 </div>
             </div>
@@ -926,7 +936,7 @@ function WorkspaceFileDirectory({
             <SearchBar
                 value={search}
                 onValueChange={setSearch}
-                placeholder="Search..."
+                placeholder={t("Search...")}
                 autoFocus
                 wrapperClassName={showTabs ? "mb-4" : "mb-3"}
             />
@@ -942,7 +952,7 @@ function WorkspaceFileDirectory({
             {activeTabHasNoResults ? (
                 <div className="min-h-0 flex-1 overflow-y-auto">
                     <p className="text-center text-sm text-gray-400 py-8">
-                        No matches found
+                        {t("No matches found")}
                     </p>
                 </div>
             ) : (
@@ -950,7 +960,7 @@ function WorkspaceFileDirectory({
                     <FileDirectoryHeader />
                     <div
                       ref={watchDirectoryJoins}
-                      aria-label="File directory"
+                      aria-label={t("File directory")}
                       className="min-h-0 flex-1 overflow-y-auto"
                       onScroll={handleDirectoryScroll}
                     >
@@ -972,7 +982,7 @@ function WorkspaceFileDirectory({
                                     </span>
                                     <FileDirectoryMetaCells
                                         version={null}
-                                        created="Uploading"
+                                        created={t("Uploading")}
                                         size={null}
                                     />
                                 </div>
@@ -1044,7 +1054,7 @@ function WorkspaceFileDirectory({
                                 directoryFileFolders.length === 0 &&
                                 visibleUploadingFilenames.length === 0 && (
                                     <p className="text-center text-sm text-gray-400 py-8">
-                                        No documents yet
+                                        {t("No documents yet")}
                                     </p>
                                 )}
                         </>
@@ -1092,7 +1102,7 @@ function WorkspaceFileDirectory({
                                 visibleTemplateDocs.length === 0 &&
                                 directoryTemplateFolders.length === 0 && (
                                     <p className="text-center text-sm text-gray-400 py-8">
-                                        No templates yet
+                                        {t("No templates yet")}
                                     </p>
                                 )}
                         </>
@@ -1141,8 +1151,13 @@ function WorkspaceFileDirectory({
                                             }
                                             label={
                                                 projectSelectionReady
-                                                    ? `Select all files in ${project.name}`
-                                                    : `Expand ${project.name} and load all files before selecting it`
+                                                    ? t("Select all files in {name}", {
+                                                          name: project.name,
+                                                      })
+                                                    : t(
+                                                          "Expand {name} and load all files before selecting it",
+                                                          { name: project.name },
+                                                      )
                                             }
                                             onChange={() =>
                                                 toggleDocuments(docs)
@@ -1151,7 +1166,11 @@ function WorkspaceFileDirectory({
                                         <button
                                             type="button"
                                             aria-expanded={isExpanded}
-                                            aria-label={`${isExpanded ? "Collapse" : "Expand"} ${project.name}`}
+                                            aria-label={
+                                                isExpanded
+                                                    ? t("Collapse {name}", { name: project.name })
+                                                    : t("Expand {name}", { name: project.name })
+                                            }
                                             onClick={() =>
                                                 toggleFolder(project.id)
                                             }
@@ -1185,11 +1204,11 @@ function WorkspaceFileDirectory({
                         {loadingProjectLevels.has(`${project.id}:root`) ? (
                           <p className="flex items-center gap-2 pl-7 py-2 text-xs text-gray-400">
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            Loading project files
+                            {t("Loading project files")}
                           </p>
                         ) : docs.length === 0 && projectFolders.length === 0 ? (
                                                 <p className="pl-7 py-1 text-xs text-gray-400">
-                                                    Empty
+                                                    {t("Empty")}
                                                 </p>
                                             ) : (
                                                 <>
@@ -1238,7 +1257,7 @@ function WorkspaceFileDirectory({
                         !q &&
                         visibleDirectoryProjects.length === 0 && (
                             <p className="text-center text-sm text-gray-400 py-8">
-                                No projects yet
+                                {t("No projects yet")}
                             </p>
                         )}
             {activeTab === "projects" && !q && (
@@ -1273,10 +1292,10 @@ function FileDirectoryHeader() {
         <div
             className={`${DIRECTORY_GRID_CLASS} px-2 pb-1 pt-0.5 text-[11px] font-medium text-gray-400`}
         >
-            <span className="col-span-3">Name</span>
-            <span>Version</span>
-            <span>Created</span>
-            <span className="text-right">Size</span>
+            <span className="col-span-3">{t("Name")}</span>
+            <span>{t("Version")}</span>
+            <span>{t("Created")}</span>
+            <span className="text-right">{t("Size")}</span>
         </div>
     );
 }
@@ -1337,7 +1356,10 @@ function FileDirectoryControls({
             )}
             {selectedCount > 0 && (
                 <span className="shrink-0 text-xs text-gray-400">
-                    {selectedCount} selected
+                    {t.plural(selectedCount, {
+                        one: "{count} file selected",
+                        other: "{count} files selected",
+                    })}
                 </span>
             )}
         </div>

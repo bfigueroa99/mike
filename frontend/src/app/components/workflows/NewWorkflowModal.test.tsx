@@ -384,7 +384,7 @@ describe("NewWorkflowModal editing", () => {
         // paste, not per-key typing: one input event cannot be cut off
         // mid-word by a slow re-render on a loaded machine.
         await user.paste("counsel@firm.test");
-        await user.click(screen.getByRole("button", { name: "Add" }));
+        await user.click(screen.getByRole("button", { name: "Agregar" }));
         await user.click(screen.getByRole("button", { name: "Next" }));
         await user.click(screen.getByRole("button", { name: "Select asset" }));
         await user.click(
@@ -537,7 +537,7 @@ describe("NewWorkflowModal editing", () => {
         // paste, not per-key typing: one input event cannot be cut off
         // mid-word by a slow re-render on a loaded machine.
         await user.paste("counsel@firm.test");
-        await user.click(screen.getByRole("button", { name: "Add" }));
+        await user.click(screen.getByRole("button", { name: "Agregar" }));
     }
 
     it("reports a refused grant against the workflow that was created", async () => {

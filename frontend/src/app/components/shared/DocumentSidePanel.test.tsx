@@ -81,12 +81,12 @@ it("titles the document view and lists the latest version first", () => {
     ).toBeInTheDocument();
     expect(
         screen
-            .getAllByRole("button", { name: /^Download Version/ })
+            .getAllByRole("button", { name: /^Descargar Versión/ })
             .map((button) => button.getAttribute("aria-label")),
     ).toEqual([
-        "Download Version 3",
-        "Download Version 2",
-        "Download Version 1",
+        "Descargar Versión 3",
+        "Descargar Versión 2",
+        "Descargar Versión 1",
     ]);
 
     // Each is a glass row; the version on screen is marked as current.

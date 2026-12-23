@@ -9,6 +9,7 @@ import {
     HeaderButtonUI,
     TabPillButtonUI,
 } from "@mike/ui";
+import { t } from "@/app/lib/i18n";
 
 interface DocumentUploadMenuProps {
     onSavedFiles?: (() => void) | null;
@@ -34,12 +35,12 @@ export function DocumentUploadMenu({
             <DropdownTrigger asChild>
                 <TriggerButton
                     disabled={triggerDisabled}
-                    title="Upload"
-                    aria-label="Upload"
+                    title={t("Upload")}
+                    aria-label={t("Upload")}
                     {...(toolbar ? { className: "pl-2" } : { iconOnly: true })}
                 >
                     <Upload aria-hidden="true" className="h-3.5 w-3.5" />
-                    {toolbar && "Upload"}
+                    {toolbar && t("Upload")}
                 </TriggerButton>
             </DropdownTrigger>
             <DropdownContent
@@ -53,7 +54,7 @@ export function DocumentUploadMenu({
                         className="flex items-center px-3 py-2"
                     >
                         <Cloud className="mr-2 h-3.5 w-3.5" />
-                        Saved Documents
+                        {t("Saved Documents")}
                     </DropdownItem>
                 )}
                 <DropdownItem
@@ -62,7 +63,7 @@ export function DocumentUploadMenu({
                     className="flex items-center px-3 py-2"
                 >
                     <Upload className="mr-2 h-3.5 w-3.5" />
-                    Upload Documents
+                    {t("Upload Documents")}
                 </DropdownItem>
                 {onUploadFolder !== undefined && (
                     <DropdownItem
@@ -71,7 +72,7 @@ export function DocumentUploadMenu({
                         className="flex items-center px-3 py-2"
                     >
                         <FolderUp className="mr-2 h-3.5 w-3.5" />
-                        Upload folder
+                        {t("Upload folder")}
                     </DropdownItem>
                 )}
             </DropdownContent>

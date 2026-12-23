@@ -126,9 +126,9 @@ describe("WorkflowDetailPage access mutations", () => {
         render(<WorkflowDetailPage id="workflow-1" workflowType="tabular" />);
         await user.click(await screen.findByRole("checkbox", { name: "Select Column 1" }));
         if (count === 2) await user.click(screen.getByRole("checkbox", { name: "Select Column 2" }));
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-        expect(items).toEqual(count === 1 ? ["View", "Delete"] : ["Delete 2 columns"]);
+        expect(items).toEqual(count === 1 ? ["Ver", "Eliminar"] : ["Delete 2 columns"]);
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("Column 1"), { clientX: 40, clientY: 40 });
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(items);

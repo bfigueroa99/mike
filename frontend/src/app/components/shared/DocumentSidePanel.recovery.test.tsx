@@ -83,7 +83,7 @@ describe("DocumentSidePanel failures", () => {
         );
         renderPanel({ onDelete });
 
-        await user.click(screen.getByRole("button", { name: /^Delete$/ }));
+        await user.click(screen.getByRole("button", { name: /^Eliminar$/ }));
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent("Couldn't delete this document");
@@ -98,7 +98,7 @@ describe("DocumentSidePanel failures", () => {
             .mockResolvedValueOnce(undefined);
         const { onClose } = renderPanel({ onDelete });
 
-        await user.click(screen.getByRole("button", { name: /^Delete$/ }));
+        await user.click(screen.getByRole("button", { name: /^Eliminar$/ }));
         await user.click(await screen.findByRole("button", { name: "Retry" }));
 
         expect(onDelete).toHaveBeenCalledTimes(2);
@@ -119,7 +119,7 @@ describe("DocumentSidePanel failures", () => {
         });
 
         await user.click(
-            screen.getByRole("button", { name: "Delete Version 2" }),
+            screen.getByRole("button", { name: "Eliminar Versión 2" }),
         );
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -134,11 +134,11 @@ describe("DocumentSidePanel failures", () => {
         );
         renderPanel({ onRenameVersion });
 
-        await user.click(screen.getByTitle("Edit name"));
+        await user.click(screen.getByTitle("Editar el nombre"));
         const input = screen.getByDisplayValue("Brief.docx");
         await user.clear(input);
         await user.type(input, "Final brief.docx");
-        await user.click(screen.getByTitle("Save name"));
+        await user.click(screen.getByTitle("Guardar el nombre"));
 
         expect(
             await screen.findByText("Something went wrong on our side. Try again."),
@@ -151,29 +151,29 @@ describe("DocumentSidePanel failures", () => {
         const onRenameVersion = vi.fn();
         renderPanel({ onRenameVersion });
 
-        await user.click(screen.getByTitle("Edit name"));
+        await user.click(screen.getByTitle("Editar el nombre"));
         const input = screen.getByDisplayValue("Brief.docx");
         await user.clear(input);
         await user.type(input, "Brief.pdf");
-        await user.click(screen.getByTitle("Save name"));
+        await user.click(screen.getByTitle("Guardar el nombre"));
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent("Couldn't rename this version");
-        expect(alert).toHaveTextContent("Keep .docx at the end of the name.");
+        expect(alert).toHaveTextContent("Deja .docx al final del nombre.");
         expect(onRenameVersion).not.toHaveBeenCalled();
     });
     it("reopens multi-version delete confirmation after a cancelled failed attempt", async () => {
     const user = userEvent.setup();
     const onDelete = vi.fn().mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(undefined);
     renderPanel({ versions: [version(), version({id: "version-2", version_number: 2})], onDelete });
-    await user.click(screen.getByRole("button", {name: /^Delete$/}));
-    const dialog = await screen.findByRole("dialog", {name: "Delete document?"});
-    await user.click(within(dialog).getByRole("button", {name: /^Delete$/}));
+    await user.click(screen.getByRole("button", {name: /^Eliminar$/}));
+    const dialog = await screen.findByRole("dialog", {name: "¿Eliminar el documento?"});
+    await user.click(within(dialog).getByRole("button", {name: /^Eliminar$/}));
     await screen.findByRole("alert");
-    await user.click(within(dialog).getByRole("button", {name: "Cancel"}));
+    await user.click(within(dialog).getByRole("button", {name: "Cancelar"}));
     await user.click(screen.getByRole("button", {name: "Retry"}));
     expect(onDelete).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("dialog", {name: "Delete document?"})).toBeVisible();
+    expect(screen.getByRole("dialog", {name: "¿Eliminar el documento?"})).toBeVisible();
  });
 
 });

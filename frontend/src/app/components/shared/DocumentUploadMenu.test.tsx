@@ -17,18 +17,18 @@ describe("DocumentUploadMenu", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Upload" }));
+        await user.click(screen.getByRole("button", { name: "Subir" }));
         expect(screen.getAllByRole("menuitem")).toHaveLength(3);
-        await user.click(screen.getByRole("menuitem", { name: "Saved Documents" }));
+        await user.click(screen.getByRole("menuitem", { name: "Documentos guardados" }));
         expect(onSavedFiles).toHaveBeenCalledOnce();
 
-        await user.click(screen.getByRole("button", { name: "Upload" }));
-        await user.click(screen.getByRole("menuitem", { name: "Upload Documents" }));
+        await user.click(screen.getByRole("button", { name: "Subir" }));
+        await user.click(screen.getByRole("menuitem", { name: "Subir documentos" }));
         expect(onUploadFiles).toHaveBeenCalledOnce();
 
-        await user.click(screen.getByRole("button", { name: "Upload" }));
+        await user.click(screen.getByRole("button", { name: "Subir" }));
         await user.click(
-            screen.getByRole("menuitem", { name: "Upload folder" }),
+            screen.getByRole("menuitem", { name: "Subir carpeta" }),
         );
         expect(onUploadFolder).toHaveBeenCalledOnce();
     });
@@ -42,8 +42,8 @@ describe("DocumentUploadMenu", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Upload" }));
-        expect(screen.queryByRole("menuitem", { name: "Saved Documents" })).toBeNull();
+        await user.click(screen.getByRole("button", { name: "Subir" }));
+        expect(screen.queryByRole("menuitem", { name: "Documentos guardados" })).toBeNull();
         expect(screen.getAllByRole("menuitem")).toHaveLength(2);
     });
 
@@ -56,9 +56,9 @@ describe("DocumentUploadMenu", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Upload" }));
+        await user.click(screen.getByRole("button", { name: "Subir" }));
         expect(
-            screen.queryByRole("menuitem", { name: "Upload folder" }),
+            screen.queryByRole("menuitem", { name: "Subir carpeta" }),
         ).toBeNull();
         expect(screen.getAllByRole("menuitem")).toHaveLength(2);
     });
@@ -77,7 +77,7 @@ describe("DocumentUploadMenu", () => {
             />,
         );
 
-        expect(screen.getByRole("button", { name: "Upload" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Subir" })).toBeDisabled();
     });
 
     it("disables upload while its collection is loading", () => {
@@ -89,6 +89,6 @@ describe("DocumentUploadMenu", () => {
             />,
         );
 
-        expect(screen.getByRole("button", { name: "Upload" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Subir" })).toBeDisabled();
     });
 });

@@ -70,29 +70,29 @@ describe("ProjectAssistantTable row context actions", () => {
     it.each(["viewer", "editor"] as const)("hides owner actions and Leave for a project %s on every menu", async (role) => {
         const user = userEvent.setup();
         renderTable(["chat-1"], true, chats.map((chat) => ({ ...chat, access_role: role })));
-        await user.click(screen.getByRole("button", { name: "Actions" }));
-        expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["View"]);
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
+        expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Ver"]);
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("First chat"));
-        expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["View"]);
+        expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Ver"]);
         await user.keyboard("{Escape}");
-        await user.click(screen.getAllByRole("button", { name: "Open row actions" })[0]);
-        expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["View"]);
+        await user.click(screen.getAllByRole("button", { name: "Abrir las acciones de la fila" })[0]);
+        expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Ver"]);
     });
 
     it("does not offer bulk deletion for a selection containing a non-owner chat", async () => {
         const user = userEvent.setup();
         renderTable(["chat-1", "chat-2"], true, [chats[0], { ...chats[1], access_role: "editor" }]);
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         expect(screen.queryByRole("menuitem", { name: /Delete|Eliminar/ })).toBeNull();
     });
 
     it.each([1, 2])("matches toolbar and right-click actions for %i selected chats", async (count) => {
         const user = userEvent.setup();
         renderTable(chats.slice(0, count).map((chat) => chat.id));
-        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
         const toolbarItems = screen.getAllByRole("menuitem").map((item) => item.textContent);
-        expect(toolbarItems).toEqual(count === 1 ? ["View", "Rename", "Delete"] : ["Eliminar 2 chats"]);
+        expect(toolbarItems).toEqual(count === 1 ? ["Ver", "Cambiar nombre", "Eliminar"] : ["Eliminar 2 chats"]);
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("First chat"));
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(toolbarItems);
@@ -101,8 +101,8 @@ describe("ProjectAssistantTable row context actions", () => {
     it("keeps focus in the rename field after a toolbar action", async () => {
         const user = userEvent.setup();
         renderTable(["chat-1"]);
-        await user.click(screen.getByRole("button", { name: "Actions" }));
-        await user.click(screen.getByRole("menuitem", { name: "Rename" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
+        await user.click(screen.getByRole("menuitem", { name: "Cambiar nombre" }));
         const input = screen.getByDisplayValue("First chat");
         expect(input).toHaveFocus();
         await user.type(input, " renamed");
@@ -112,8 +112,8 @@ describe("ProjectAssistantTable row context actions", () => {
     it("confirms a single toolbar delete before invoking the handler", async () => {
         const user = userEvent.setup();
         const { onDeleteChat, onDeleteSelectedChats } = renderTable(["chat-1"]);
-        await user.click(screen.getByRole("button", { name: "Actions" }));
-        await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
+        await user.click(screen.getByRole("menuitem", { name: "Eliminar" }));
         expect(onDeleteChat).not.toHaveBeenCalled();
         await user.click(screen.getByRole("button", { name: "Eliminar" }));
         expect(onDeleteChat).toHaveBeenCalledWith(chats[0]);
@@ -136,10 +136,10 @@ describe("ProjectAssistantTable row context actions", () => {
         ]);
 
         if (surface === "toolbar")
-            await user.click(screen.getByRole("button", { name: "Actions" }));
+            await user.click(screen.getByRole("button", { name: "Acciones" }));
         else fireEvent.contextMenu(screen.getByText("First chat"));
-        expect(screen.queryByRole("menuitem", { name: "Rename" })).toBeNull();
-        expect(screen.queryByRole("menuitem", { name: "View" })).toBeNull();
+        expect(screen.queryByRole("menuitem", { name: "Cambiar nombre" })).toBeNull();
+        expect(screen.queryByRole("menuitem", { name: "Ver" })).toBeNull();
         await user.click(screen.getByRole("menuitem", { name: "Eliminar 2 chats" }));
 
         expect(onDeleteSelectedChats).toHaveBeenCalledOnce();
@@ -151,7 +151,7 @@ describe("ProjectAssistantTable row context actions", () => {
         const { onDeleteChat, onDeleteSelectedChats } = renderTable(["chat-2"]);
 
         fireEvent.contextMenu(screen.getByText("First chat"));
-        await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+        await user.click(screen.getByRole("menuitem", { name: "Eliminar" }));
         // The single-row delete is confirmed first; the bulk one is confirmed
         // by the page that owns the selection.
         await user.click(screen.getByRole("button", { name: "Eliminar" }));
@@ -165,7 +165,7 @@ describe("ProjectAssistantTable row context actions", () => {
         const { onOpenChat } = renderTable([]);
 
         fireEvent.contextMenu(screen.getByText("First chat"));
-        await user.click(screen.getByRole("menuitem", { name: "View" }));
+        await user.click(screen.getByRole("menuitem", { name: "Ver" }));
 
         expect(onOpenChat).toHaveBeenCalledWith("chat-1");
     });
@@ -223,7 +223,7 @@ describe("ProjectAssistantTable creator column", () => {
         expect(screen.getByText("Chat nuevo")).toBeVisible();
 
         fireEvent.contextMenu(screen.getByText("Chat nuevo"));
-        await user.click(screen.getByRole("menuitem", { name: "Rename" }));
+        await user.click(screen.getByRole("menuitem", { name: "Cambiar nombre" }));
         expect(screen.getByDisplayValue("Chat nuevo")).toBeVisible();
     });
 
