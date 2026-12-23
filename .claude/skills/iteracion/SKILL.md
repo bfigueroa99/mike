@@ -119,6 +119,15 @@ mientras corre. Antes de lanzar la puerta del cambio (paso 5), espera su final:
 
 ## 4. Construir
 
+**Skill de turno.** Además de las fijas, cada iteración usa una del catálogo de skillsf99, la que
+hace más que este loop no usa: `python3 "$SKILLSF99/loop/loop.py" rotar .` la nombra, con su ruta y
+con qué mirar. Se lee entera y se usa: para encontrar el trabajo si está por elegir dentro de lo que
+tocó, o para mirar el diff antes del PR si ya está dado. Lo que encuentre de más va a la lista de
+pendientes del loop, no a este cambio. Queda en el cuerpo de un commit de la iteración
+(`Skill-de-turno: <nombre>`, y `Skill-de-turno-saltada: <nombre> (<motivo>)` por cada una que no
+calzó) y en el campo «Skills» de la bitácora. Sin skillsf99 a mano, o si la orden sale 3, se sigue
+sin ella y se dice.
+
 1. **El contrato** es el «Terminada cuando» de la tarea. Si no cabe en una iteración, pártela en el backlog (`ID-A`,
    `ID-B`…, cada una con su criterio) y haz la primera. Lee lo que `AGENTS.md` pide para la parte que tocas
    (`docs/backend-architecture.md`, `docs/design-system.md`, migraciones, observabilidad) antes de escribir.
