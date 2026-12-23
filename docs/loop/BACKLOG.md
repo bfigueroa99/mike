@@ -48,7 +48,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: lo que queda de `components/assistant` (`AskInputPopup`, `QuickActionsModal`, `AssistantDocumentPanelHost`, `LeaveChatPopup`, `ChatAccessModal`, `AssistantWorkflowModal`, `CaseView`, `AssistantSidePanel`, `WorkflowSlashMenu`, `AssistantChatPane`, `ChatInputPrompt`, `EditCard`, `PreResponseWrapper`) y `ConnectorActionCard` de `components/shared` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
 - [x] **UI-ES-B4** Historial, memoria e IDE — #27
   - Terminada cuando: `(pages)/history`, `(pages)/ide`, `components/history` y `components/memory` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
-- [ ] **UI-ES-C1** Proyectos: la lista, crear, detalles y memoria
+- [x] **UI-ES-C1** Proyectos: la lista, crear, detalles y memoria — #28
   - Terminada cuando: `ProjectsOverview`, `NewProjectModal`, `ProjectDetailsModal`, `ProjectPracticeField` y `ProjectMemoryModal` de `components/projects`, los nombres de las áreas de práctica que se muestran ahí y `AccessScopeLabel` de `components/shared` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-C (loop 17).
 - [ ] **UI-ES-C2** El espacio de trabajo de un proyecto
   - Terminada cuando: `(pages)/projects` y lo que queda de `components/projects` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
@@ -60,6 +60,8 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `Document*`, `FileDirectory`, `TableLoadMoreRow`, `RowActions`, `SelectionActionsMenu`, `PersonFilter`, `CreatorLabel` y `AddUserInput` de `components/shared` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
 - [ ] **UI-ES-C6** Los visores de documentos
   - Terminada cuando: los visores de `components/shared/views` (Docx, PDF, planillas) están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
+- [ ] **UI-ES-B5** Los restos en inglés del asistente
+  - Terminada cuando: están en español los textos que B1 a B3 dejaron sin envolver: «Download {archivo}», «n files added» y «+ Add» de `AskInputPopup`, los resúmenes de `EditCardsSection` («n tracked changes across…»), los de citas de `EventBlocks` («Recorded», «Removed», «quotes not found in the source», «refused», «from»), `editResolution` («Couldn't save accept — reverted.»), `useResolvedPanelDocument` («Could not load this document.») y «Case n» de `CitationSources`; lo que lee el modelo (las respuestas que arma `AskInputPopup`) sigue en inglés. Lo encontró el barrido del loop 17.
 - [ ] **UI-ES-D** Revisión tabular
   - Terminada cuando: `(pages)/tabular-reviews` y `components/tabular` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); los nombres de columnas que el usuario creó no se traducen, los preajustes que trae mike sí.
 - [ ] **UI-ES-E** Workflows y playbooks
