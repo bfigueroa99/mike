@@ -132,7 +132,7 @@ it("scales row-number and column-letter headers with zoom buttons and keyboard z
         expect(Number.parseFloat(spacer.style.height)).toBe(220),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /zoom in/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Dar un golpe de zoom" }));
     await screen.findByText("110%");
     await waitFor(() => {
         expect(Number.parseFloat(corner.style.width) + 1.5).toBeCloseTo(
@@ -144,7 +144,7 @@ it("scales row-number and column-letter headers with zoom buttons and keyboard z
         expect(Number.parseFloat(spacer.style.height)).toBe(242);
         expect(Number.parseFloat(horizontalSpacer.style.width)).toBe(405);
     });
-    fireEvent.click(screen.getByRole("button", { name: /zoom out/i }));
+    fireEvent.click(screen.getByRole("button", { name: "alejar" }));
     await screen.findByText("100%");
     await waitFor(() => {
         expect(Number.parseFloat(corner.style.width) + 1.5).toBeCloseTo(

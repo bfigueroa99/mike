@@ -129,14 +129,14 @@ function view(editor: ReturnType<typeof fixture>) {
 it("docks comment bubbles in a column beside the viewport, in document order, without revisions", () => {
     render(view(fixture()));
     const column = screen.getByRole("complementary", {
-        name: "Document comments",
+        name: "Comentarios del documento",
     });
     expect(rail.lastElementChild).toBe(column);
     expect(surface).not.toContainElement(column);
-    expect(screen.getByRole("heading", { name: "Comments" })).toBeVisible();
-    const bubbles = screen.getAllByRole("region", { name: /^Comment by / });
+    expect(screen.getByRole("heading", { name: "Comentarios" })).toBeVisible();
+    const bubbles = screen.getAllByRole("region", { name: /^Comentario de / });
     expect(bubbles.map((bubble) => bubble.getAttribute("aria-label"))).toEqual(
-        ["Comment by Comment author", "Comment by Later author"],
+        ["Comentario de Comment author", "Comentario de Later author"],
     );
     expect(bubbles[0]).not.toHaveAttribute("style");
     expect(screen.queryByText("sixty")).toBeNull();
@@ -145,7 +145,7 @@ it("docks comment bubbles in a column beside the viewport, in document order, wi
 it("closes the column from its header", () => {
     const editor = fixture();
     render(view(editor));
-    fireEvent.click(screen.getByRole("button", { name: "Close comments" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar comentarios" }));
     expect(editor.exec).toHaveBeenLastCalledWith({ type: "toggleReviewPane" });
     expect(screen.queryByRole("complementary")).toBeNull();
 });
@@ -172,7 +172,7 @@ it("registers space only while comments are shown and follows the native toolbar
     expect(screen.getByText("Keep this comment")).toBeVisible();
     expect(registry.register).toHaveBeenCalledOnce();
     fireEvent.keyDown(
-        screen.getByRole("complementary", { name: "Document comments" }),
+        screen.getByRole("complementary", { name: "Comentarios del documento" }),
         { key: "Escape" },
     );
     expect(editor.exec).toHaveBeenLastCalledWith({ type: "toggleReviewPane" });
@@ -194,7 +194,7 @@ it("scrolls to a comment when its card is clicked, and reports refusals without 
     });
     fireEvent.click(screen.getByText("Keep this comment"));
     expect(screen.getByRole("alert")).toHaveTextContent(
-        "This comment could not be shown in the document.",
+        "No se pudo mostrar este comentario en el documento.",
     );
     expect(screen.queryByText("internal detail")).toBeNull();
 });
@@ -203,11 +203,11 @@ it("opens a reply form from the card's Reply button without jumping the page", (
     const editor = fixture();
     render(view(editor));
     const card = screen.getByRole("region", {
-        name: "Comment by Comment author",
+        name: "Comentario de Comment author",
     });
-    fireEvent.click(within(card).getByRole("button", { name: "Reply" }));
+    fireEvent.click(within(card).getByRole("button", { name: "Responder" }));
     expect(
-        within(card).getByRole("textbox", { name: "Reply to comment" }),
+        within(card).getByRole("textbox", { name: "Responder al comentario" }),
     ).toHaveFocus();
     expect(editor.setActiveReviewItem).not.toHaveBeenCalled();
 });
@@ -217,14 +217,14 @@ it("offers Edit only for the author's own last comment, and Delete for each entr
     render(view(editor));
     fireEvent.pointerDown(
         screen.getByRole("button", {
-            name: "Actions for comment by Comment author",
+            name: "Acciones del comentario de Comment author",
         }),
         { button: 0, ctrlKey: false },
     );
     expect(
-        await screen.findByRole("menuitem", { name: "Edit" }),
+        await screen.findByRole("menuitem", { name: "Editar" }),
     ).toHaveAttribute("aria-disabled", "true");
-    fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Eliminar" }));
     expect(editor.deleteReviewItem).toHaveBeenCalledWith("comment-one");
     expect(editor.setActiveReviewItem).not.toHaveBeenCalled();
 });
@@ -274,14 +274,14 @@ it("edits the author's own comment in place from the card menu", async () => {
     });
     render(view(editor));
     fireEvent.pointerDown(
-        screen.getByRole("button", { name: "Actions for comment by Reviewer" }),
+        screen.getByRole("button", { name: "Acciones del comentario de Reviewer" }),
         { button: 0, ctrlKey: false },
     );
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Edit" }));
-    const input = await screen.findByRole("textbox", { name: "Edit comment" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Editar" }));
+    const input = await screen.findByRole("textbox", { name: "Editar comentario" });
     expect(input).toHaveValue("Draft wording");
     fireEvent.change(input, { target: { value: "Final wording" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
     expect(calls).toEqual(["setSelection", "add", "delete comment-mine"]);
     expect(editor.exec).toHaveBeenCalledWith({
         type: "setSelection",
@@ -295,13 +295,13 @@ it("edits the author's own comment in place from the card menu", async () => {
 it("keeps New comment as a separate popup, preserves repeat clicks, and cancels on Escape", async () => {
     const editor = fixture(false);
     const { unmount } = render(view(editor));
-    const button = screen.getByRole("button", { name: "New comment" });
+    const button = screen.getByRole("button", { name: "Comentario nuevo" });
     fireEvent.click(button);
     expect(editor.exec).not.toHaveBeenCalled();
-    const popup = screen.getByRole("dialog", { name: "New comment" });
+    const popup = screen.getByRole("dialog", { name: "Comentario nuevo" });
     expect(popup).toBeVisible();
     expect(surface).not.toContainElement(popup);
-    const input = screen.getByRole("textbox", { name: "New comment" });
+    const input = screen.getByRole("textbox", { name: "Comentario nuevo" });
     expect(input).toHaveFocus();
     fireEvent.change(input, { target: { value: "Keep this draft" } });
     fireEvent.click(button);
@@ -327,15 +327,15 @@ it.each(["missing selection", "collapsed selection", "failed capture"])(
             });
         editor.retainSelection.mockReturnValue(null);
         render(view(editor));
-        fireEvent.click(screen.getByRole("button", { name: "New comment" }));
+        fireEvent.click(screen.getByRole("button", { name: "Comentario nuevo" }));
         expect(
-            screen.getByRole("dialog", { name: "New comment" }),
+            screen.getByRole("dialog", { name: "Comentario nuevo" }),
         ).toBeVisible();
         expect(editor.exec).not.toHaveBeenCalled();
         expect(screen.getByRole("alert")).toHaveTextContent(
             failure === "failed capture"
-                ? "Select the passage again"
-                : "Select text in the document",
+                ? "Vuelve a seleccionar el pasaje"
+                : "Selecciona texto en el documento",
         );
     },
 );
@@ -376,14 +376,14 @@ it("offers reply and delete when a bubble in the column is right-clicked", async
     const editor = fixture();
     render(view(editor));
     fireEvent.contextMenu(
-        screen.getByRole("region", { name: "Comment by Comment author" }),
+        screen.getByRole("region", { name: "Comentario de Comment author" }),
         { clientX: 20, clientY: 30 },
     );
     expect(
-        await screen.findByRole("menuitem", { name: "Reply to comment" }),
+        await screen.findByRole("menuitem", { name: "Responder al comentario" }),
     ).toBeVisible();
     expect(
-        screen.getByRole("menuitem", { name: "Delete comment" }),
+        screen.getByRole("menuitem", { name: "Eliminar comentario" }),
     ).toBeVisible();
 });
 
@@ -403,21 +403,21 @@ it("scrolls the active thread into view inside the column", () => {
     render(view(editor as typeof base));
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
     expect(scrollIntoView.mock.contexts[0]).toBe(
-        screen.getByRole("region", { name: "Comment by Later author" }),
+        screen.getByRole("region", { name: "Comentario de Later author" }),
     );
 });
 
 it("shows when each comment was written, and nothing when the file has no date", () => {
     render(view(fixture()));
     const dated = screen.getByRole("region", {
-        name: "Comment by Comment author",
+        name: "Comentario de Comment author",
     });
     const time = dated.querySelector("time");
     expect(time).toHaveAttribute("datetime", "2026-09-01T10:00:00Z");
     expect(time).toHaveTextContent("2026");
     expect(
         screen
-            .getByRole("region", { name: "Comment by Later author" })
+            .getByRole("region", { name: "Comentario de Later author" })
             .querySelector("time"),
     ).toBeNull();
 });
@@ -439,11 +439,11 @@ it("opens the column and focuses the bubble when View comment is chosen on a hig
         clientY: 25,
     });
     fireEvent.click(
-        await screen.findByRole("menuitem", { name: "View comment" }),
+        await screen.findByRole("menuitem", { name: "Ver comentario" }),
     );
     await waitFor(() =>
         expect(
-            screen.getByRole("region", { name: "Comment by Comment author" }),
+            screen.getByRole("region", { name: "Comentario de Comment author" }),
         ).toHaveFocus(),
     );
     expect(editor.exec).toHaveBeenCalledWith({ type: "toggleReviewPane" });
@@ -469,12 +469,12 @@ it("still opens for the toolbar toggle and stays open while typing", () => {
         editor.exec();
     });
     expect(
-        screen.getByRole("complementary", { name: "Document comments" }),
+        screen.getByRole("complementary", { name: "Comentarios del documento" }),
     ).toBeVisible();
 
     act(() => editor.edit(true));
     expect(
-        screen.getByRole("complementary", { name: "Document comments" }),
+        screen.getByRole("complementary", { name: "Comentarios del documento" }),
     ).toBeVisible();
     expect(editor.exec).toHaveBeenCalledOnce();
 });
@@ -489,7 +489,7 @@ it("opens for an announced request made in the same step as an edit", () => {
     });
 
     expect(
-        screen.getByRole("complementary", { name: "Document comments" }),
+        screen.getByRole("complementary", { name: "Comentarios del documento" }),
     ).toBeVisible();
     expect(editor.snapshot().reviewPaneOpen).toBe(true);
 });

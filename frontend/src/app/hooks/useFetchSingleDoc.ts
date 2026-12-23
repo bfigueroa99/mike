@@ -5,6 +5,7 @@ import { API_BASE } from "@/app/lib/mikeApi";
 import { authenticatedFetch } from "@/app/lib/authEvents";
 import { reportNetworkFailure } from "@/app/lib/errorReporting";
 import { isNetworkError, reportFlowFailure } from "@/app/lib/userFacingError";
+import { t } from "@/app/lib/i18n";
 
 /**
  * PdfView's loader. /display returns PDF bytes (a stored or on-demand PDF
@@ -108,7 +109,7 @@ export function useFetchSingleDoc(
                 // The message stays generic; the event carries the identity
                 // (a 5xx with its request id, or the transport failure).
                 reportDocumentLoadFailure(error, url);
-                setError("Failed to load document.");
+                setError(t("Failed to load document."));
             } finally {
                 if (!cancelled) setLoading(false);
             }

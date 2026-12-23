@@ -14,6 +14,7 @@ import { LIQUID_FLOAT_PANEL_SURFACE_CLASS } from "@/app/components/ui/liquid-sur
 import { DocxCommentEdit } from "./DocxCommentEdit";
 import { DocxCommentReply } from "./DocxCommentReply";
 import { docxCommentEditable } from "./docxCommentEditing";
+import { t } from "@/app/lib/i18n";
 
 /** One thread: the root comment, its replies, and a reply action. */
 export function DocxCommentCard({
@@ -50,7 +51,7 @@ export function DocxCommentCard({
         if (!thread.activatable) return;
         const result = editor.setActiveReviewItem(thread.key);
         setError(
-            result.ok ? null : "This comment could not be shown in the document.",
+            result.ok ? null : t("This comment could not be shown in the document."),
         );
     };
     const remove = (entry: ReviewCommentPlacement) => {
@@ -59,10 +60,10 @@ export function DocxCommentCard({
             setError(
                 result.ok
                     ? null
-                    : "This comment could not be deleted. Please try again.",
+                    : t("This comment could not be deleted. Please try again."),
             );
         } catch {
-            setError("This comment could not be deleted. Please try again.");
+            setError(t("This comment could not be deleted. Please try again."));
         }
     };
     return (
@@ -70,7 +71,9 @@ export function DocxCommentCard({
             data-comment-key={thread.key}
             data-active={thread.isActive || undefined}
             tabIndex={0}
-            aria-label={`Comment by ${thread.author || "Unknown author"}`}
+            aria-label={t("Comment by {name}", {
+                name: thread.author || t("Unknown author"),
+            })}
             className={`w-[var(--mike-docx-comment-width)] p-3 focus-visible:outline-2 focus-visible:outline-blue-500/40 ${thread.activatable ? "cursor-pointer" : ""} ${LIQUID_FLOAT_PANEL_SURFACE_CLASS} ${thread.isActive ? "ring-1 ring-ring/30" : ""}`}
             onClick={(event) => {
                 // Controls and forms inside the card keep their own behavior,
@@ -103,10 +106,18 @@ export function DocxCommentCard({
                 >
                     <div className="flex items-center justify-between gap-2">
                         <p className="min-w-0 truncate font-medium">
-                            {entry.author || "Unknown author"}
+                            {entry.author || t("Unknown author")}
                         </p>
                         <CommentMenu
-                            label={`Actions for ${index === 0 ? "comment" : "reply"} by ${entry.author || "Unknown author"}`}
+                            label={
+                                index === 0
+                                    ? t("Actions for comment by {name}", {
+                                          name: entry.author || t("Unknown author"),
+                                      })
+                                    : t("Actions for reply by {name}", {
+                                          name: entry.author || t("Unknown author"),
+                                      })
+                            }
                             canEdit={
                                 writable &&
                                 docxCommentEditable(entry, items, author)
@@ -128,7 +139,7 @@ export function DocxCommentCard({
                         <>
                             <p className="whitespace-pre-wrap break-words">
                                 {entry.text ||
-                                    (index === 0 ? "Empty comment" : "")}
+                                    (index === 0 ? t("Empty comment") : "")}
                             </p>
                             <CommentTime date={entry.date} />
                         </>
@@ -136,7 +147,7 @@ export function DocxCommentCard({
                 </div>
             ))}
             {thread.resolved && (
-                <p className="mt-2 text-muted-foreground">Resolved</p>
+                <p className="mt-2 text-muted-foreground">{t("Resolved")}</p>
             )}
             {replying ? (
                 <DocxCommentReply
@@ -153,7 +164,7 @@ export function DocxCommentCard({
                     disabled={!writable || !author?.trim() || thread.readOnly}
                     onClick={() => onReply(thread.key)}
                 >
-                    Reply
+                    {t("Reply")}
                 </TextButtonUI>
             )}
             {error && (
@@ -171,7 +182,7 @@ function CommentTime({ date }: { date?: string }) {
     if (!time || Number.isNaN(time.getTime())) return null;
     return (
         <time dateTime={date} className="block text-[11px] text-muted-foreground">
-            {time.toLocaleString(undefined, {
+            {time.toLocaleString(t.locale, {
                 day: "numeric",
                 month: "short",
                 year: "numeric",
@@ -203,7 +214,7 @@ function CommentMenu({
                 <TextButtonUI
                     size="icon-xs"
                     aria-label={label}
-                    title="More actions"
+                    title={t("More actions")}
                     className="-mr-1 flex-none"
                 >
                     <MoreHorizontal aria-hidden="true" className="h-4 w-4" />
@@ -226,7 +237,7 @@ function CommentMenu({
                     }}
                 >
                     <Pencil className="h-3.5 w-3.5" />
-                    Edit
+                    {t("Edit")}
                 </DropdownItem>
                 <DropdownItem
                     disabled={!canDelete}
@@ -234,7 +245,7 @@ function CommentMenu({
                     onSelect={onDelete}
                 >
                     <Trash2 className="h-3.5 w-3.5" />
-                    Delete
+                    {t("Delete")}
                 </DropdownItem>
             </DropdownContent>
         </Dropdown>

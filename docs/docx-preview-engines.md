@@ -91,7 +91,8 @@ warning. Existing Mike edit cards still resolve through the backend.
 
 ## Version and behavior
 
-`@docx-editor.dev/react`, `@docx-editor.dev/core`, and
+`@docx-editor.dev/react`, `@docx-editor.dev/core`, `@docx-editor.dev/i18n`
+(the editor's own interface text, in Spanish when the deployment is) and
 `@docx-editor.dev/fonts` are pinned to **2.37.0**, and the backend pins
 `@docx-editor.dev/core` to the same exact release (see "Assistant edits"
 below; a backend test fails if the two drift apart). The editor uses packaged,

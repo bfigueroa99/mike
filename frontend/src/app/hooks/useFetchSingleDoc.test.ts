@@ -79,7 +79,7 @@ it("reports a 5xx under documents.open with its request id, and keeps the generi
         }),
     );
     const { result } = renderHook(() => useFetchSingleDoc("d1"));
-    await waitFor(() => expect(result.current.error).toBe("Failed to load document."));
+    await waitFor(() => expect(result.current.error).toBe("No se pudo cargar el documento."));
     expect(reporting.reportError).toHaveBeenCalledTimes(1);
     expect(reporting.reportError.mock.calls[0]![1]).toMatchObject({
         tags: {
@@ -95,7 +95,7 @@ it("reports a 5xx under documents.open with its request id, and keeps the generi
 it("does not report a 4xx answer", async () => {
     vi.mocked(authenticatedFetch).mockResolvedValue(new Response("gone", { status: 404 }));
     const { result } = renderHook(() => useFetchSingleDoc("d1"));
-    await waitFor(() => expect(result.current.error).toBe("Failed to load document."));
+    await waitFor(() => expect(result.current.error).toBe("No se pudo cargar el documento."));
     expect(reporting.reportError).not.toHaveBeenCalled();
     expect(reporting.reportNetworkFailure).not.toHaveBeenCalled();
 });
@@ -104,7 +104,7 @@ it("hands a request that never got a response to the network reporter", async ()
     const failure = new TypeError("Failed to fetch");
     vi.mocked(authenticatedFetch).mockRejectedValue(failure);
     const { result } = renderHook(() => useFetchSingleDoc("d1", "v1"));
-    await waitFor(() => expect(result.current.error).toBe("Failed to load document."));
+    await waitFor(() => expect(result.current.error).toBe("No se pudo cargar el documento."));
     expect(reporting.reportNetworkFailure).toHaveBeenCalledWith(failure, {
         method: "GET",
         url: "/api/single-documents/d1/display?version_id=v1",

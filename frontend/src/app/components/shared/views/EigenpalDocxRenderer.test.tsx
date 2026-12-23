@@ -1,3 +1,4 @@
+import es from "@docx-editor.dev/i18n/es";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import userEvent from "@testing-library/user-event";
@@ -23,7 +24,8 @@ it("registers the open-source review module and updates author without replacing
     const { rerender } = render(<DocxRenderer {...props} />);
     const document = state.props.document;
     expect(state.props.modules).toBe(docxModules);
-    expect(state.props.i18n).toEqual({ formattingBar: { commentsAndChanges: "Comments" } });
+    // The editor's own Spanish, with Mike's name for the button of its panel.
+    expect(state.props.i18n).toEqual({ ...es, formattingBar: { ...es.formattingBar, commentsAndChanges: "Comentarios" } });
     expect(state.props.author).toBe("Signed-in reviewer");
     expect(state.props.onChange).toBe(props.onChange);
     state.name = null;
@@ -63,26 +65,26 @@ it("toggles navigation from More and follows the panel close action", async () =
     };
     act(() => (state.props.onReady as (editor: unknown) => void)(editor));
     const navigation = () => state.props.navigation as { toggle: boolean; open: boolean; onOpenChange: (open: boolean) => void };
-    const more = within(screen.getByRole("toolbar")).getByRole("button", { name: "More" });
+    const more = within(screen.getByRole("toolbar")).getByRole("button", { name: "Más" });
     expect(navigation().toggle).toBe(false);
     expect(navigation().open).toBe(false);
     expect(screen.queryByRole("button", { name: "Document navigation" })).toBeNull();
     await user.click(more);
-    expect(screen.getByRole("menuitemcheckbox", { name: "Navigation pane" })).toHaveAttribute("aria-checked", "false");
-    await user.click(screen.getByRole("menuitemcheckbox", { name: "Navigation pane" }));
+    expect(screen.getByRole("menuitemcheckbox", { name: "Panel de navegación" })).toHaveAttribute("aria-checked", "false");
+    await user.click(screen.getByRole("menuitemcheckbox", { name: "Panel de navegación" }));
     expect(navigation().open).toBe(true);
     await user.click(more);
-    expect(screen.getByRole("menuitemcheckbox", { name: "Navigation pane" })).toHaveAttribute("aria-checked", "true");
-    await user.click(screen.getByRole("menuitemcheckbox", { name: "Navigation pane" }));
+    expect(screen.getByRole("menuitemcheckbox", { name: "Panel de navegación" })).toHaveAttribute("aria-checked", "true");
+    await user.click(screen.getByRole("menuitemcheckbox", { name: "Panel de navegación" }));
     expect(navigation().open).toBe(false);
     await user.click(more);
-    await user.click(screen.getByRole("menuitemcheckbox", { name: "Navigation pane" }));
+    await user.click(screen.getByRole("menuitemcheckbox", { name: "Panel de navegación" }));
     act(() => navigation().onOpenChange(false));
     await user.click(more);
-    expect(screen.getByRole("menuitemcheckbox", { name: "Navigation pane" })).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByRole("menuitemcheckbox", { name: "Panel de navegación" })).toHaveAttribute("aria-checked", "false");
     expect(props.onError).not.toHaveBeenCalled();
     unmount();
-    expect(screen.queryByRole("menuitemcheckbox", { name: "Navigation pane" })).toBeNull();
+    expect(screen.queryByRole("menuitemcheckbox", { name: "Panel de navegación" })).toBeNull();
 });
 
 
@@ -356,11 +358,11 @@ it("keeps font failures non-fatal and permits dismissing their warning", () => {
     render(<DocxRenderer {...props} />);
     const document = state.props.document;
     act(() => (state.props.onFontError as (error: Error) => void)(new Error("private font URL")));
-    expect(screen.getByRole("status")).toHaveTextContent("Some document fonts could not be loaded");
+    expect(screen.getByRole("status")).toHaveTextContent("No se pudieron cargar algunas fuentes del documento");
     expect(screen.queryByText("private font URL")).toBeNull();
     expect(props.onError).not.toHaveBeenCalled();
     expect(state.props.document).toBe(document);
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
     expect(screen.queryByRole("status")).toBeNull();
     expect(state.props.document).toBe(document);
     act(() => (state.props.onReady as (editor: unknown) => void)({

@@ -53,15 +53,15 @@ it("pins the selected passage while typing and creates one authored comment", as
             author="Reviewer"
         />,
     );
-    await user.click(screen.getByRole("button", { name: "New comment" }));
-    const textbox = screen.getByRole("textbox", { name: "New comment" });
+    await user.click(screen.getByRole("button", { name: "Comentario nuevo" }));
+    const textbox = screen.getByRole("textbox", { name: "Comentario nuevo" });
     expect(textbox).toHaveFocus();
     expect(editor.retainSelection).toHaveBeenCalledOnce();
     expect(screen.queryByText(/The selected clause/)).toBeNull();
-    expect(screen.getByRole("button", { name: "Add comment" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Agregar comentario" })).toBeDisabled();
     await user.type(textbox, "Please clarify this clause.");
     expect(editor.addComment).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "Add comment" }));
+    await user.click(screen.getByRole("button", { name: "Agregar comentario" }));
     expect(editor.addComment).toHaveBeenCalledExactlyOnceWith(
         "Please clarify this clause.",
         "Reviewer",
@@ -70,7 +70,7 @@ it("pins the selected passage while typing and creates one authored comment", as
         editor.retainSelection.mock.results[0].value,
     );
     expect(screen.queryByRole("textbox")).toBeNull();
-    expect(screen.getByRole("status")).toHaveTextContent("Comment added.");
+    expect(screen.getByRole("status")).toHaveTextContent("Comentario agregado.");
 });
 
 it.each(["refusal", "exception"])(
@@ -94,15 +94,15 @@ it.each(["refusal", "exception"])(
                 author="Reviewer"
             />,
         );
-        await user.click(screen.getByRole("button", { name: "New comment" }));
+        await user.click(screen.getByRole("button", { name: "Comentario nuevo" }));
         await user.type(screen.getByRole("textbox"), "Keep my draft");
-        await user.click(screen.getByRole("button", { name: "Add comment" }));
+        await user.click(screen.getByRole("button", { name: "Agregar comentario" }));
         expect(screen.getByRole("textbox")).toHaveValue("Keep my draft");
         expect(screen.getByRole("alert")).not.toHaveTextContent(
             "private engine detail",
         );
         expect(editor.releaseSelection).not.toHaveBeenCalled();
-        await user.click(screen.getByRole("button", { name: "Add comment" }));
+        await user.click(screen.getByRole("button", { name: "Agregar comentario" }));
         expect(editor.addComment).toHaveBeenLastCalledWith(
             "Keep my draft",
             "Reviewer",
@@ -121,11 +121,11 @@ it("releases its own anchor on cancellation and unmount without creating a comme
             author="Reviewer"
         />,
     );
-    await user.click(screen.getByRole("button", { name: "New comment" }));
+    await user.click(screen.getByRole("button", { name: "Comentario nuevo" }));
     await user.type(screen.getByRole("textbox"), "Discard this");
-    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(editor.releaseSelection).toHaveBeenCalledOnce();
-    await user.click(screen.getByRole("button", { name: "New comment" }));
+    await user.click(screen.getByRole("button", { name: "Comentario nuevo" }));
     expect(screen.getByRole("textbox")).toHaveValue("");
     unmount();
     expect(editor.releaseSelection).toHaveBeenCalledTimes(2);
@@ -150,7 +150,7 @@ it.each(["author", "read-only"])(
             />,
         );
         expect(
-            screen.getByRole("button", { name: "New comment" }),
+            screen.getByRole("button", { name: "Comentario nuevo" }),
         ).toBeDisabled();
         expect(screen.queryByRole("textbox")).toBeNull();
         expect(editor.retainSelection).not.toHaveBeenCalled();
@@ -168,7 +168,7 @@ it("refuses blank drafts and a document that becomes read-only while composing",
         />
     );
     const { rerender } = render(view());
-    await user.click(screen.getByRole("button", { name: "New comment" }));
+    await user.click(screen.getByRole("button", { name: "Comentario nuevo" }));
     await user.type(screen.getByRole("textbox"), "   ");
     fireEvent.keyDown(screen.getByRole("textbox"), {
         key: "Enter",
@@ -182,7 +182,7 @@ it("refuses blank drafts and a document that becomes read-only while composing",
         reviewPaneOpen: true,
     });
     rerender(view());
-    expect(screen.getByRole("button", { name: "Add comment" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Agregar comentario" })).toBeDisabled();
     fireEvent.keyDown(screen.getByRole("textbox"), {
         key: "Enter",
         ctrlKey: true,
@@ -201,7 +201,7 @@ it("preserves the draft instead of silently attaching it to a different passage"
             author="Reviewer"
         />,
     );
-    await user.click(screen.getByRole("button", { name: "New comment" }));
+    await user.click(screen.getByRole("button", { name: "Comentario nuevo" }));
     await user.type(
         screen.getByRole("textbox"),
         "Keep this anchored to the original clause",
@@ -214,13 +214,13 @@ it("preserves the draft instead of silently attaching it to a different passage"
               }
             : "A different selection",
     );
-    await user.click(screen.getByRole("button", { name: "Add comment" }));
+    await user.click(screen.getByRole("button", { name: "Agregar comentario" }));
     expect(editor.addComment).not.toHaveBeenCalled();
     expect(screen.getByRole("textbox")).toHaveValue(
         "Keep this anchored to the original clause",
     );
     expect(screen.getByRole("alert")).toHaveTextContent(
-        "The selected passage changed.",
+        "El pasaje seleccionado cambió.",
     );
 });
 
@@ -234,8 +234,8 @@ it("starts a comment from a model selection without a screen placement", () => {
             author="Reviewer"
         />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "New comment" }));
-    expect(screen.getByRole("textbox", { name: "New comment" })).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Comentario nuevo" }));
+    expect(screen.getByRole("textbox", { name: "Comentario nuevo" })).toHaveFocus();
     expect(editor.retainSelection).toHaveBeenCalledOnce();
 });
 

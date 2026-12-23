@@ -13,6 +13,7 @@ import {
     type SpreadsheetSession,
 } from "./SpreadsheetWorkbook";
 import { viewRoundingClass, type ViewRounding } from "./viewRounding";
+import { t } from "@/app/lib/i18n";
 
 type HighlightRange = { row: [number, number]; column: [number, number] };
 type PaintedBox = { left: number; top: number; right: number; bottom: number };
@@ -30,16 +31,16 @@ const ZIP_LOCAL_FILE_SIGNATURE = [0x50, 0x4b, 0x03, 0x04];
 type PreviewFailure = "unsupported-ole" | "unreadable";
 // `advice` names a download or upload; it is shown only when the host
 // renders those controls (see the `fileActions` prop).
-const PREVIEW_FAILURE_COPY: Record<PreviewFailure, { reason: string; advice: string }> = {
-    "unsupported-ole": {
-        reason: "Legacy or encrypted Excel files cannot be previewed here.",
-        advice: "For preview, save an unencrypted .xlsx copy and upload it.",
-    },
-    unreadable: {
-        reason: "This spreadsheet could not be displayed.",
-        advice: "Download the original, or try saving a new .xlsx copy.",
-    },
-};
+const previewFailureCopy = (failure: PreviewFailure): { reason: string; advice: string } =>
+    failure === "unsupported-ole"
+        ? {
+              reason: t("Legacy or encrypted Excel files cannot be previewed here."),
+              advice: t("For preview, save an unencrypted .xlsx copy and upload it."),
+          }
+        : {
+              reason: t("This spreadsheet could not be displayed."),
+              advice: t("Download the original, or try saving a new .xlsx copy."),
+          };
 
 function startsWith(bytes: ArrayBuffer, signature: readonly number[]): boolean {
     if (bytes.byteLength < signature.length) return false;
@@ -627,13 +628,13 @@ function SpreadsheetSourceView({
 
     const frameClass = `fortune-sheet-viewer relative flex flex-col flex-1 min-h-0 overflow-hidden ${viewRoundingClass(rounded)}`;
 
-    const failureCopy = error ? PREVIEW_FAILURE_COPY[error] : null;
+    const failureCopy = error ? previewFailureCopy(error) : null;
     const message = failureCopy
         ? fileActions
             ? `${failureCopy.reason} ${failureCopy.advice}`
             : failureCopy.reason
         : fetchError
-          ? "Failed to load spreadsheet."
+          ? t("Failed to load spreadsheet.")
           : null;
     if (message) {
         return (

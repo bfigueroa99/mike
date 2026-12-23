@@ -6,18 +6,18 @@ it("follows native overflow mounts, closes More on selection, and restores a men
     const toolbar = document.createElement("div");
     const trigger = document.createElement("button");
     trigger.dataset.slot = "toolbar.more";
-    trigger.textContent = "More";
+    trigger.textContent = "Más";
     toolbar.append(trigger);
     document.body.append(toolbar);
     const toggle = vi.fn();
     const { rerender, unmount } = render(<DocxNavigationMenu toolbar={toolbar} open={false} onToggle={toggle} />);
     try {
-        expect(screen.getAllByRole("button", { name: "More" })).toHaveLength(1);
-        expect(screen.queryByRole("button", { name: "Navigation pane" })).toBeNull();
+        expect(screen.getAllByRole("button", { name: "Más" })).toHaveLength(1);
+        expect(screen.queryByRole("button", { name: "Panel de navegación" })).toBeNull();
         const panel = document.createElement("div");
         panel.className = "docx-toolbar__more-panel";
         await act(async () => { toolbar.append(panel); });
-        const action = await screen.findByRole("button", { name: "Navigation pane" });
+        const action = await screen.findByRole("button", { name: "Panel de navegación" });
         expect(panel).toContainElement(action);
         expect(action).toHaveAttribute("aria-pressed", "false");
         const close = vi.fn(() => panel.remove());
@@ -26,15 +26,15 @@ it("follows native overflow mounts, closes More on selection, and restores a men
         expect(toggle).toHaveBeenCalledOnce();
         expect(close).toHaveBeenCalledOnce();
         expect(trigger).toHaveFocus();
-        await waitFor(() => expect(screen.queryByRole("button", { name: "Navigation pane" })).toBeNull());
+        await waitFor(() => expect(screen.queryByRole("button", { name: "Panel de navegación" })).toBeNull());
         rerender(<DocxNavigationMenu toolbar={toolbar} open onToggle={toggle} />);
         await act(async () => { toolbar.append(panel); });
-        expect(await screen.findByRole("button", { name: "Navigation pane" })).toHaveAttribute("aria-pressed", "true");
+        expect(await screen.findByRole("button", { name: "Panel de navegación" })).toHaveAttribute("aria-pressed", "true");
         await act(async () => { panel.remove(); trigger.remove(); });
-        expect(await screen.findByRole("button", { name: "More" })).toHaveAttribute("aria-haspopup", "menu");
+        expect(await screen.findByRole("button", { name: "Más" })).toHaveAttribute("aria-haspopup", "menu");
         // Resizing back restores EigenPal's menu without a duplicate trigger.
         await act(async () => { toolbar.append(trigger); });
-        await waitFor(() => expect(screen.getAllByRole("button", { name: "More" })).toHaveLength(1));
+        await waitFor(() => expect(screen.getAllByRole("button", { name: "Más" })).toHaveLength(1));
     } finally {
         unmount();
         toolbar.remove();

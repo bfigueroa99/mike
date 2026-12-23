@@ -124,7 +124,7 @@ it("keeps the document visible during refresh, hides it on failure, and recovers
     rerender(view(1));
     expect(original).toBeVisible();
     await act(async () => finish(new Response(null, { status: 500 })));
-    expect(await screen.findByText("This document could not be loaded. Please try again.")).toBeVisible();
+    expect(await screen.findByText("No se pudo cargar este documento. Inténtalo de nuevo.")).toBeVisible();
     expect(original).not.toBeVisible();
     fileResponse = () => Promise.resolve(new Response(new Uint8Array([2])));
     rerender(view(2));
@@ -224,7 +224,7 @@ it("keeps edits after a failed export and downloads the edited bytes on retry", 
     await waitFor(() => expect(download).toEqual(expect.any(Function)));
     fireEvent.click(screen.getByRole("button", { name: "Change document" }));
     await act(async () => download?.());
-    expect(await screen.findByText(/Your edits are still open/)).toBeVisible();
+    expect(await screen.findByText(/Tus ediciones siguen abiertas/)).toBeVisible();
     const unsaved = new Event("beforeunload", { cancelable: true });
     window.dispatchEvent(unsaved);
     expect(unsaved.defaultPrevented).toBe(true);
@@ -267,7 +267,7 @@ it("leaves native revision painting alone during page repaints and clears it on 
 it("reports rendering failure and recovers with new bytes", async () => {
     vi.mocked(authenticatedFetch).mockResolvedValue(new Response(new Uint8Array([99])));
     const { rerender } = render(<DocxView documentId="bad" cacheBytes={false} />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("This document could not be displayed.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo mostrar este documento.");
     vi.mocked(authenticatedFetch).mockResolvedValue(new Response(new Uint8Array([2])));
     rerender(<DocxView documentId="bad" cacheBytes={false} refetchKey={1} />);
     expect(await screen.findByText("Document revision 2")).toBeVisible();
@@ -278,13 +278,13 @@ it("warns that a refused document can't be opened and downloads its original byt
     vi.mocked(authenticatedFetch).mockResolvedValue(new Response(new Uint8Array([98])));
     const { rerender } = render(<DocxView documentId="refused" filename="Lease.docx" cacheBytes={false} />);
     const warning = await screen.findByRole("alert");
-    expect(warning).toHaveTextContent("Couldn't open this document");
+    expect(warning).toHaveTextContent("No se pudo abrir este documento");
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
         expect(this.download).toBe("Lease.docx");
     });
     const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:refused");
     try {
-        fireEvent.click(within(warning).getByRole("button", { name: "Download" }));
+        fireEvent.click(within(warning).getByRole("button", { name: "Descargar" }));
         expect(click).toHaveBeenCalledOnce();
         expect((createUrl.mock.calls[0][0] as Blob).size).toBe(1);
         expect(exportDocx).not.toHaveBeenCalled();
@@ -293,9 +293,9 @@ it("warns that a refused document can't be opened and downloads its original byt
         createUrl.mockRestore();
     }
     fireEvent.click(within(warning).getByRole("button", { name: "Dismiss warning" }));
-    expect(screen.queryByText("Couldn't open this document")).toBeNull();
+    expect(screen.queryByText("No se pudo abrir este documento")).toBeNull();
     // The panel still says why it is empty.
-    expect(screen.getByText(/This document could not be displayed/)).toBeVisible();
+    expect(screen.getByText(/No se pudo mostrar este documento/)).toBeVisible();
     vi.mocked(authenticatedFetch).mockResolvedValue(new Response(new Uint8Array([2])));
     rerender(<DocxView documentId="refused" filename="Lease.docx" cacheBytes={false} refetchKey={1} />);
     expect(await screen.findByText("Document revision 2")).toBeVisible();
@@ -309,8 +309,8 @@ it("does not offer the original bytes for a document refused after it took an ed
     fireEvent.click(screen.getByRole("button", { name: "Change document" }));
     fireEvent.click(screen.getByRole("button", { name: "Refuse document" }));
     // The bytes it was opened from lack the edit, so there is no download.
-    expect(await screen.findByRole("alert")).toHaveTextContent("This document could not be displayed.");
-    expect(screen.queryByText("Couldn't open this document")).toBeNull();
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo mostrar este documento.");
+    expect(screen.queryByText("No se pudo abrir este documento")).toBeNull();
     expect(screen.queryByRole("button", { name: "Descargar" })).toBeNull();
 });
 
@@ -444,7 +444,7 @@ it("keeps the actual editor mounted after failed saves until discard is confirme
     const editor = await editorReady();
     fireEvent.click(screen.getByRole("button", { name: "Change document" }));
     fireEvent.click(screen.getByRole("button", { name: "Save document" }));
-    await screen.findByText(/Changes could not be saved/);
+    await screen.findByText(/No se pudieron guardar los cambios/);
     fireEvent.click(screen.getByRole("button", { name: "Close draft" }));
     await screen.findByRole("button", { name: "Keep editing" });
     expect(replaceVersion).toHaveBeenCalledTimes(2);

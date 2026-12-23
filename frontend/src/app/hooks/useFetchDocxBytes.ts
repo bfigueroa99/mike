@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { getDocumentFileUrl } from "@/app/lib/mikeApi";
 import { authenticatedFetch } from "@/app/lib/authEvents";
+import { t } from "@/app/lib/i18n";
 
 export interface FetchDocxResult {
     bytes: ArrayBuffer | null;
@@ -120,7 +121,7 @@ export function useFetchDocxBytes(
             .catch(() => {
                 if (cancelled) return;
                 setError(
-                    "This document could not be loaded. Please try again.",
+                    t("This document could not be loaded. Please try again."),
                 );
             })
             .finally(() => {

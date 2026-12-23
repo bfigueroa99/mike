@@ -53,10 +53,10 @@ it("offers reply and delete for the clicked comment, and passes its identity to 
         clientY: 50,
     });
     expect(
-        screen.getByRole("menuitem", { name: "Delete comment" }),
+        screen.getByRole("menuitem", { name: "Eliminar comentario" }),
     ).toBeVisible();
     expect(screen.queryByText("Accept tracked change")).toBeNull();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Reply to comment" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Responder al comentario" }));
     await waitFor(() => expect(onReply).toHaveBeenCalledWith("comment-1"));
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
 });
@@ -77,10 +77,10 @@ it.each(["delete", "accept", "reject"] as const)(
         fireEvent.contextMenu(surface.firstElementChild!);
         const label =
             action === "delete"
-                ? "Delete comment"
+                ? "Eliminar comentario"
                 : action === "accept"
-                  ? "Accept tracked change"
-                  : "Reject tracked change";
+                  ? "Aceptar cambio propuesto"
+                  : "Rechazar cambio propuesto";
         fireEvent.click(screen.getByRole("menuitem", { name: label }));
         expect(editor[`${action}ReviewItem`]).toHaveBeenCalledWith(
             action === "delete" ? "comment-1" : "change-2",
@@ -124,7 +124,7 @@ it("disables unsupported changes and supports keyboard context menus", () => {
         shiftKey: true,
     });
     expect(
-        screen.getByRole("menuitem", { name: "Accept tracked change" }),
+        screen.getByRole("menuitem", { name: "Aceptar cambio propuesto" }),
     ).toHaveAttribute("aria-disabled", "true");
 });
 it("reports a refused delete without exposing internal errors", () => {
@@ -141,9 +141,9 @@ it("reports a refused delete without exposing internal errors", () => {
         />,
     );
     fireEvent.contextMenu(surface.firstElementChild!);
-    fireEvent.click(screen.getByRole("menuitem", { name: "Delete comment" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Eliminar comentario" }));
     expect(screen.getByRole("alert")).toHaveTextContent(
-        "This action could not be applied.",
+        "No se pudo aplicar esta acción.",
     );
     expect(screen.queryByText("private engine failure")).toBeNull();
 });
@@ -219,13 +219,13 @@ it("offers View and Delete when a comment highlight is right-clicked, once the e
     active = true;
     band.className = "docx-comment-band docx-comment-band--active";
     expect(
-        await screen.findByRole("menuitem", { name: "Delete comment" }),
+        await screen.findByRole("menuitem", { name: "Eliminar comentario" }),
     ).toBeVisible();
     // Highlights offer View and Delete; Reply and Edit live on the bubble.
     expect(
         screen.getAllByRole("menuitem").map((item) => item.textContent),
-    ).toEqual(["View comment", "Delete comment"]);
-    fireEvent.click(screen.getByRole("menuitem", { name: "View comment" }));
+    ).toEqual(["Ver comentario", "Eliminar comentario"]);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Ver comentario" }));
     await waitFor(() => expect(onView).toHaveBeenCalledWith("comment-7"));
 });
 
@@ -304,7 +304,7 @@ it.each(["accept", "reject"] as const)(
         );
         fireEvent.contextMenu(surface.firstElementChild!);
         const label =
-            verb === "accept" ? "Accept tracked change" : "Reject tracked change";
+            verb === "accept" ? "Aceptar cambio propuesto" : "Rechazar cambio propuesto";
         expect(
             screen.getByRole("menuitem", { name: label }),
         ).not.toHaveAttribute("aria-disabled");
@@ -338,7 +338,7 @@ it("decides a header's change without naming its ids, which a body change may sh
     );
     fireEvent.contextMenu(surface.firstElementChild!);
     fireEvent.click(
-        screen.getByRole("menuitem", { name: "Accept tracked change" }),
+        screen.getByRole("menuitem", { name: "Aceptar cambio propuesto" }),
     );
 
     await waitFor(() =>
@@ -357,7 +357,7 @@ it("keeps a tracked change undecidable in a viewer the reader may not edit", () 
         />,
     );
     fireEvent.contextMenu(surface.firstElementChild!);
-    for (const label of ["Accept tracked change", "Reject tracked change"])
+    for (const label of ["Aceptar cambio propuesto", "Rechazar cambio propuesto"])
         expect(screen.getByRole("menuitem", { name: label })).toHaveAttribute(
             "aria-disabled",
             "true",
@@ -378,12 +378,12 @@ it("reports a decision the unlocked editor still refuses, and tells no one it wa
     );
     fireEvent.contextMenu(surface.firstElementChild!);
     fireEvent.click(
-        screen.getByRole("menuitem", { name: "Accept tracked change" }),
+        screen.getByRole("menuitem", { name: "Aceptar cambio propuesto" }),
     );
 
     expect(
         await screen.findByText(
-            "This action could not be applied. Please try again.",
+            "No se pudo aplicar esta acción. Inténtalo de nuevo.",
         ),
     ).toBeVisible();
     expect(onResolved).not.toHaveBeenCalled();
@@ -401,7 +401,7 @@ it("tells the chat about a change decided while editing is on", () => {
     );
     fireEvent.contextMenu(surface.firstElementChild!);
     fireEvent.click(
-        screen.getByRole("menuitem", { name: "Reject tracked change" }),
+        screen.getByRole("menuitem", { name: "Rechazar cambio propuesto" }),
     );
     expect(onResolved).toHaveBeenCalledExactlyOnceWith(["8"], "reject");
 });

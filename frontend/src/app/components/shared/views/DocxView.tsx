@@ -12,10 +12,9 @@ import type { DocxCloseGuard, DocxMode, DocxSaveState, DocxSurface } from "./Doc
 import type { CitationQuote } from "../types";
 import { WarningPopup } from "@/app/components/popups/WarningPopup";
 import { viewRoundingClass, type ViewRounding } from "./viewRounding";
+import { t } from "@/app/lib/i18n";
 
 const DocxRenderer = lazy(() => import("./EigenpalDocxRenderer"));
-const RENDER_ERROR = "This document could not be displayed. Please download it to view it.";
-const OPEN_ERROR = "This document can't be displayed here. Download it to open it in Word.";
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 function downloadDocx(bytes: ArrayBuffer, filename?: string) {
@@ -291,7 +290,7 @@ function DocxViewContent(props: Props & { onAdoptVersion: (versionId: string) =>
             const buffer = providedBytes ?? await surface.exportDocx();
             downloadDocx(buffer, propsRef.current.filename);
         } catch {
-            setDownloadError("This document could not be downloaded. Your edits are still open; please try again.");
+            setDownloadError(t("This document could not be downloaded. Your edits are still open; please try again."));
         } finally {
             setDownloading(false);
         }
@@ -308,7 +307,9 @@ function DocxViewContent(props: Props & { onAdoptVersion: (versionId: string) =>
         }
     }, [bytes, readyKey, renderKey, quoteKey, props.quoteFocusKey, props.highlightEdit?.key, focusSurface]);
 
-    const renderError = bytes && failedKey === renderKey ? RENDER_ERROR : null;
+    const renderError = bytes && failedKey === renderKey
+        ? t("This document could not be displayed. Please download it to view it.")
+        : null;
     const message = error || renderError;
     // A refused document never opened, so its bytes are all of it. One that
     // failed later, or was refused after taking an edit, may hold edits they
@@ -317,13 +318,13 @@ function DocxViewContent(props: Props & { onAdoptVersion: (versionId: string) =>
     const pending = !message && (loading && !bytes || bytes && readyKey !== renderKey);
     return (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <WarningPopup open={!!downloadError} title="Download failed" message={downloadError} onClose={() => setDownloadError(null)} />
+            <WarningPopup open={!!downloadError} title={t("Download failed")} message={downloadError} onClose={() => setDownloadError(null)} />
             <WarningPopup
                 open={!!refusedBytes && dismissedKey !== renderKey}
-                title="Couldn't open this document"
-                message={OPEN_ERROR}
+                title={t("Couldn't open this document")}
+                message={t("This document can't be displayed here. Download it to open it in Word.")}
                 primaryAction={{
-                    label: "Download",
+                    label: t("Download"),
                     onClick: () => { if (refusedBytes) downloadDocx(refusedBytes, props.filename); },
                 }}
                 onClose={() => setDismissedKey(renderKey)}
@@ -345,12 +346,12 @@ function DocxViewContent(props: Props & { onAdoptVersion: (versionId: string) =>
                 {warning && (
                     <div className="absolute left-2 top-2 z-20 flex items-center gap-2 rounded-md bg-app-floating px-2 py-1 text-xs text-foreground shadow-sm">
                         <span>{warning}</span>
-                        <button type="button" onClick={onWarningDismiss} aria-label="Dismiss warning"
+                        <button type="button" onClick={onWarningDismiss} aria-label={t("Dismiss warning")}
                             className="rounded px-1 focus-visible:outline-2 focus-visible:outline-blue-500/40">×</button>
                     </div>
                 )}
                 {pending && (
-                    <div role="status" aria-label="Loading document" className="absolute inset-0 z-10 flex items-center justify-center bg-app-surface">
+                    <div role="status" aria-label={t("Loading document")} className="absolute inset-0 z-10 flex items-center justify-center bg-app-surface">
                         <Loader2 aria-hidden="true" className="h-7 w-7 animate-spin text-muted-foreground" />
                     </div>
                 )}
