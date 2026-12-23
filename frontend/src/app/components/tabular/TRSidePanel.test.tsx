@@ -70,7 +70,7 @@ describe("TRSidePanel", () => {
         );
 
         expect(screen.getByText("PDF doc-1")).toBeInTheDocument();
-        expect(screen.getByText("Version")).toBeInTheDocument();
+        expect(screen.getByText("Versión")).toBeInTheDocument();
         // Once in the document's title row, once as the metadata value.
         expect(screen.getAllByText("V3")).toHaveLength(2);
         expect(
@@ -149,14 +149,14 @@ describe("TRSidePanel", () => {
 
         expect(screen.getByText("PDF doc-1")).toBeInTheDocument();
 
-        fireEvent.click(screen.getByTitle('Page 4: "Exact language"'));
+        fireEvent.click(screen.getByTitle('Página 4: "Exact language"'));
 
         expect(screen.getByText("PDF doc-2")).toBeInTheDocument();
         expect(screen.getByTestId("pdf")).toHaveAttribute("data-quote", "Exact language");
         // The pane highlights the quote without a card for it.
         expect(screen.queryByText(/Exact language/)).not.toBeInTheDocument();
         expect(screen.queryByTitle("Close citation")).not.toBeInTheDocument();
-        const badge = () => screen.getByTitle('Page 4: "Exact language"');
+        const badge = () => screen.getByTitle('Página 4: "Exact language"');
         expect(badge()).toHaveAttribute("aria-pressed", "true");
 
         // Pressing the badge again clears the highlight but keeps the document.
@@ -167,7 +167,7 @@ describe("TRSidePanel", () => {
 
         // With the pane collapsed, pressing it reopens the pane on the quote.
         fireEvent.click(badge());
-        fireEvent.click(screen.getByRole("button", { name: "Collapse document pane" }));
+        fireEvent.click(screen.getByRole("button", { name: "Ocultar el documento" }));
         expect(badge()).toHaveAttribute("aria-pressed", "false");
         fireEvent.click(badge());
         expect(screen.getByTestId("pdf")).toHaveAttribute("data-quote", "Exact language");
@@ -175,12 +175,12 @@ describe("TRSidePanel", () => {
         // The bubble above the quote clears it too. The other citation's source
         // is gone, so there is nothing to step to.
         const inBubble = (name: string) => screen.getByLabelText(name);
-        expect(screen.getByLabelText("Citation 1")).toBeInTheDocument();
+        expect(screen.getByLabelText("Cita 1")).toBeInTheDocument();
         expect(inBubble("Cita anterior")).toBeDisabled();
         expect(inBubble("Cita siguiente")).toBeDisabled();
         fireEvent.click(inBubble("Quitar resaltado"));
         expect(screen.getByTestId("pdf")).not.toHaveAttribute("data-quote");
-        expect(screen.queryByLabelText("Citation 1")).toBeNull();
+        expect(screen.queryByLabelText("Cita 1")).toBeNull();
 
         // A new citation and source removal can arrive together. Reconciliation
         // must not clear the new citation while retiring the old selection.
@@ -190,7 +190,7 @@ describe("TRSidePanel", () => {
             onClose={vi.fn()} onNavigate={vi.fn()} />);
         expect(screen.getByText("PDF doc-1")).toBeInTheDocument();
         expect(screen.getByTestId("pdf")).toHaveAttribute("data-quote", "New source quote");
-        fireEvent.click(screen.getByTitle('Page 3: "Unavailable source quote"'));
+        fireEvent.click(screen.getByTitle('Página 3: "Unavailable source quote"'));
         expect(screen.getByText("PDF doc-1")).toBeInTheDocument();
         expect(screen.getByTestId("pdf")).toHaveAttribute("data-quote", "New source quote");
     });
@@ -219,7 +219,7 @@ it("preserves the chosen grouped source and collapsed pane through 300 row refre
             documentId={documents[0].id} />);
     }
     expect(screen.getByText("PDF doc-2")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Collapse document pane" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ocultar el documento" }));
     view.rerender(<TRSidePanel {...props} row={{ ...row }} />);
     expect(screen.queryByText("PDF doc-1")).not.toBeInTheDocument();
     expect(screen.queryByText("PDF doc-2")).not.toBeInTheDocument();
@@ -252,7 +252,7 @@ it.each(["membership", "document"] as const)(
         expect(screen.queryByText("PDF doc-2")).not.toBeInTheDocument();
         view.rerender(<TRSidePanel {...props} />);
         expect(screen.queryByText("PDF doc-2")).not.toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Collapse document pane" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Ocultar el documento" })).not.toBeInTheDocument();
         // A fresh user choice can still open the restored source.
         fireEvent.click(screen.getByRole("button", { name: "Second.pdf" }));
         expect(screen.getByText("PDF doc-2")).toBeInTheDocument();
@@ -274,13 +274,13 @@ it.each([true, false])("falls back from a removed source while preserving pane o
     const view = render(<TRSidePanel {...props} />);
     fireEvent.click(screen.getByRole("button", { name: "Closing" }));
     fireEvent.click(screen.getByRole("button", { name: "Second.pdf" }));
-    if (!open) fireEvent.click(screen.getByRole("button", { name: "Collapse document pane" }));
+    if (!open) fireEvent.click(screen.getByRole("button", { name: "Ocultar el documento" }));
     view.rerender(<TRSidePanel {...props} documents={[documents[0]]} />);
     view.rerender(<TRSidePanel {...props} />);
     expect(screen.queryByText("PDF doc-2")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: open ? "Collapse document pane" : "Expand document pane" }))
+    expect(screen.getByRole("button", { name: open ? "Ocultar el documento" : "Mostrar el documento" }))
         .toHaveAttribute("aria-pressed", String(open));
-    if (!open) fireEvent.click(screen.getByRole("button", { name: "Expand document pane" }));
+    if (!open) fireEvent.click(screen.getByRole("button", { name: "Mostrar el documento" }));
     expect(screen.getByText("PDF doc-1")).toBeInTheDocument();
 });
 
@@ -303,7 +303,7 @@ it.each(["membership", "document"] as const)("does not render an initial source 
         documents: removedFrom === "document" ? [documents[1]] : documents };
     view.rerender(<TRSidePanel {...removed} />);
     expect(screen.queryByText("PDF doc-1")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Collapse document pane" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ocultar el documento" })).not.toBeInTheDocument();
     // A missing default must not displace another valid user-selected source.
     fireEvent.click(screen.getByRole("button", { name: "Closing" }));
     fireEvent.click(screen.getByRole("button", { name: "Second.pdf" }));
@@ -327,15 +327,15 @@ it("steps through the cell's citations, its summary's then its reasoning's", () 
         columns={[column]} onClose={vi.fn()} onNavigate={vi.fn()} />);
     const press = (name: string) => fireEvent.click(screen.getByLabelText(name));
     const shown = () => [screen.getByTestId("pdf").textContent, screen.getByTestId("pdf").dataset.quote,
-        screen.getByLabelText(/^Citation \d/).getAttribute("aria-label")];
+        screen.getByLabelText(/^Cita \d/).getAttribute("aria-label")];
 
-    fireEvent.click(screen.getByTitle('Page 1: "First"'));
-    expect(shown()).toEqual(["PDF doc-1", "First", "Citation 1"]);
+    fireEvent.click(screen.getByTitle('Página 1: "First"'));
+    expect(shown()).toEqual(["PDF doc-1", "First", "Cita 1"]);
     press("Cita siguiente");
-    expect(shown()).toEqual(["PDF doc-2", "Second", "Citation 2"]);
+    expect(shown()).toEqual(["PDF doc-2", "Second", "Cita 2"]);
     press("Cita siguiente");
-    expect(shown()).toEqual(["PDF doc-1", "Third", "Citation 3"]);
+    expect(shown()).toEqual(["PDF doc-1", "Third", "Cita 3"]);
     expect(screen.getByLabelText("Cita siguiente")).toBeDisabled();
     press("Cita anterior");
-    expect(shown()).toEqual(["PDF doc-2", "Second", "Citation 2"]);
+    expect(shown()).toEqual(["PDF doc-2", "Second", "Cita 2"]);
 });

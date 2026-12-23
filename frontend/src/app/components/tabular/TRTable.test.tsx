@@ -57,8 +57,8 @@ describe("TRTable", () => {
     // this asserts on rendered content rather than ARIA table semantics.
     it("renders one table row for a grouped folder", () => {
         const { container } = renderTable();
-        expect(screen.getByText("Folder / Document")).toBeInTheDocument();
-        expect(screen.getByText("Folder / Document").parentElement).toHaveClass(
+        expect(screen.getByText("Carpeta o documento")).toBeInTheDocument();
+        expect(screen.getByText("Carpeta o documento").parentElement).toHaveClass(
             "text-gray-700",
         );
         expect(screen.getByText("Contracts")).toBeInTheDocument();
@@ -66,7 +66,7 @@ describe("TRTable", () => {
             "tabular-review-table-surface",
         );
         expect(
-            screen.getByText("Folder / Document").parentElement,
+            screen.getByText("Carpeta o documento").parentElement,
         ).toHaveClass("table-sticky-cell");
         expect(
             screen.getByText("Contracts").closest(".table-sticky-cell"),
@@ -116,9 +116,9 @@ describe("TRTable", () => {
 
     it("uses Document as the header for document grouping", () => {
         renderTable("document");
-        expect(screen.getByText("Document")).toBeInTheDocument();
+        expect(screen.getByText("Documento")).toBeInTheDocument();
         expect(
-            screen.queryByText("Folder / Document"),
+            screen.queryByText("Carpeta o documento"),
         ).not.toBeInTheDocument();
     });
 
@@ -129,7 +129,7 @@ describe("TRTable", () => {
         expect(screen.getByText("Schedule.docx")).toBeInTheDocument();
 
         fireEvent.click(
-            screen.getByRole("button", { name: "Open Agreement.pdf" }),
+            screen.getByRole("button", { name: "Abrir Agreement.pdf" }),
         );
         expect(onDocumentOpen).toHaveBeenCalledWith(row, documents[0]);
     });
@@ -148,7 +148,7 @@ describe("TRTable", () => {
         );
 
         fireEvent.click(
-            screen.getByRole("button", { name: "Open Agreement.pdf" }),
+            screen.getByRole("button", { name: "Abrir Agreement.pdf" }),
         );
 
         expect(onDocumentOpen).toHaveBeenCalledWith(

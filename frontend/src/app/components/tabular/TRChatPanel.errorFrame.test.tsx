@@ -102,7 +102,7 @@ describe("TRChatPanel terminal error frame", () => {
 
         await user.click(await screen.findByRole("button", { name: "Ask" }));
 
-        expect(await screen.findByText("API key rejected")).toBeVisible();
+        expect(await screen.findByText("Clave de API rechazada")).toBeVisible();
         expect(screen.getAllByRole("alert")).toHaveLength(1);
         expect(
             screen.queryByText("Couldn't get a response"),

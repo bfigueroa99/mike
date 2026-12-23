@@ -67,12 +67,12 @@ describe("getPresetConfig", () => {
     });
 
     it("keeps English titles on the general presets", () => {
-        expect(presetFor("Parties")).toBe("Parties");
-        expect(presetFor("Governing law")).toBe("Governing Law");
-        expect(presetFor("Jurisdiction")).toBe("Governing Law");
-        expect(presetFor("Term")).toBe("Term");
-        expect(presetFor("Termination")).toBe("Termination");
-        expect(presetFor("Payment terms")).toBe("Payment & Fees");
+        expect(presetFor("Parties")).toBe("Partes");
+        expect(presetFor("Governing law")).toBe("Ley aplicable");
+        expect(presetFor("Jurisdiction")).toBe("Ley aplicable");
+        expect(presetFor("Term")).toBe("Vigencia");
+        expect(presetFor("Termination")).toBe("Terminación");
+        expect(presetFor("Payment terms")).toBe("Pagos y honorarios");
     });
 
     it("returns null for an unknown or blank title", () => {

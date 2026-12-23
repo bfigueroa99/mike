@@ -234,10 +234,10 @@ describe("TabularReviewView access mutations", () => {
         render(<TRView reviewId="r1" />);
         await waitFor(() => expect(getTabularReview).toHaveBeenCalled());
         // The header keeps a copy of its actions for the small-screen bar.
-        const access = await screen.findAllByRole("button", { name: "Access" });
+        const access = await screen.findAllByRole("button", { name: "Acceso" });
         await waitFor(() => expect(access[0]).toBeEnabled());
         expect(access[0].querySelector("svg")).not.toBeNull();
-        expect(screen.queryByRole("menuitem", { name: "Access" })).toBeNull();
+        expect(screen.queryByRole("menuitem", { name: "Acceso" })).toBeNull();
     });
 
     it("leaves a personal review shareable with any address", async () => {

@@ -92,14 +92,14 @@ describe("notifyBulkReviewDeleteOutcome", () => {
         notifyBulkReviewDeleteOutcome({ blocked: 1, failedCount: 2, retry });
 
         expect(notifyPartialFailure).toHaveBeenCalledWith(
-            "1 selected review was skipped because only a review owner can delete them. 2 reviews were not deleted because the request failed. They remain selected so you can try again.",
+            "Se omitió 1 revisión seleccionada porque solo su propietario puede eliminarla. 2 revisiones no se eliminaron porque falló la solicitud. Siguen seleccionadas para que lo intentes de nuevo.",
             { action: "delete those reviews", onRetry: retry },
         );
 
         vi.mocked(notifyPartialFailure).mockClear();
         notifyBulkReviewDeleteOutcome({ blocked: 2, failedCount: 0, retry });
         expect(notifyPartialFailure).toHaveBeenCalledWith(
-            expect.stringContaining("2 selected reviews were skipped"),
+            expect.stringContaining("Se omitieron 2 revisiones seleccionadas"),
             { action: "delete those reviews", onRetry: undefined },
         );
 

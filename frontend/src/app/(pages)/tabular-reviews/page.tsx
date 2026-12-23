@@ -42,13 +42,14 @@ import {
 } from "@/app/lib/deleteTabularReviewsWithConcurrency";
 import { useQueryParamTab } from "@/app/hooks/useQueryParamTab";
 import { useIdSet } from "@/app/hooks/useIdSet";
+import { t } from "@/app/lib/i18n";
 
 type ReviewScope = TabularReviewScope;
 
 const REVIEW_SCOPES: { id: ReviewScope; label: string }[] = [
-    { id: "all", label: "All" },
-    { id: "in-project", label: "In Project" },
-    { id: "standalone", label: "Standalone" },
+    { id: "all", label: t("All reviews") },
+    { id: "in-project", label: t("In Project") },
+    { id: "standalone", label: t("Standalone") },
 ];
 const REVIEW_SCOPE_IDS = REVIEW_SCOPES.map((scope) => scope.id);
 
@@ -239,7 +240,7 @@ function TabularReviewsWorkspacePage({ workspace }: { workspace?: string }) {
                 } catch (error: unknown) {
                     grantFailures.push({
                         email: assignment.email,
-                        detail: userFacingApiError(error, "the request failed"),
+                        detail: userFacingApiError(error, t("the request failed")),
                     });
                 }
             }
@@ -247,9 +248,15 @@ function TabularReviewsWorkspacePage({ workspace }: { workspace?: string }) {
                 // The review exists, so say so — and stay on the dialog rather
                 // than navigating away from the only place that knows the
                 // sharing did not happen. Same wording as NewProjectModal.
-                return `Review created, but access was not granted to ${grantFailures
-                    .map((failure) => failure.email)
-                    .join(", ")}: ${grantFailures[0].detail}`;
+                return t(
+                    "Review created, but access was not granted to {people}: {detail}",
+                    {
+                        people: grantFailures
+                            .map((failure) => failure.email)
+                            .join(", "),
+                        detail: grantFailures[0].detail,
+                    },
+                );
             }
 
             // Handed over: the navigation below shows the review, so the
@@ -411,18 +418,18 @@ function TabularReviewsWorkspacePage({ workspace }: { workspace?: string }) {
                         type: "search",
                         value: search,
                         onChange: setSearch,
-                        placeholder: "Search reviews…",
+                        placeholder: t("Search reviews…"),
                     },
                     {
                         type: "new",
                         onClick: () => setNewTROpen(true),
                         loading: creating,
-                        title: "New tabular review",
+                        title: t("New tabular review"),
                     },
                 ]}
             >
                 <h1 className={`${PAGE_HEADER_TITLE_CLASS} text-gray-900`}>
-                    Tabular Reviews
+                    {t("Tabular Reviews")}
                 </h1>
             </PageHeader>
 
@@ -448,7 +455,7 @@ function TabularReviewsWorkspacePage({ workspace }: { workspace?: string }) {
                 selectedReviewIds={selectedIds}
                 setSelectedReviewIds={setSelectedIds}
                 createDisabled={creating}
-                emptyDescription="Extract data from documents into tables using AI."
+                emptyDescription={t("Extract data from documents into tables using AI.")}
                 onCreateReview={() => setNewTROpen(true)}
                 onOpenReview={(review) =>
                     router.push(
@@ -525,9 +532,12 @@ function TabularReviewsWorkspacePage({ workspace }: { workspace?: string }) {
             />
             <ConfirmPopup
                 open={confirmDeleteAllOpen && selectedIds.length > 0}
-                title="Delete all selected reviews?"
-                message={`This will permanently delete every selected review you administer, including selected reviews not currently shown. Their review results and associated data will also be deleted. Reviews you cannot delete will be skipped. ${selectedIds.length} reviews are selected.`}
-                confirmLabel="Delete"
+                title={t("Delete all selected reviews?")}
+                message={t.plural(selectedIds.length, {
+                    one: "This will permanently delete every selected review you administer, including selected reviews not currently shown. Their review results and associated data will also be deleted. Reviews you cannot delete will be skipped. {count} review is selected.",
+                    other: "This will permanently delete every selected review you administer, including selected reviews not currently shown. Their review results and associated data will also be deleted. Reviews you cannot delete will be skipped. {count} reviews are selected.",
+                })}
+                confirmLabel={t("Delete")}
                 confirmVariant="danger"
                 onCancel={() => setConfirmDeleteAllOpen(false)}
                 onConfirm={() => void handleDeleteSelected()}

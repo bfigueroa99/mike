@@ -149,7 +149,7 @@ async function openActionsMenu() {
     );
     fireEvent.click(screen.getByLabelText("Acciones"));
     await waitFor(() =>
-        expect(screen.getByText("Edit details")).toBeInTheDocument(),
+        expect(screen.getByText("Editar detalles")).toBeInTheDocument(),
     );
 }
 
@@ -202,11 +202,11 @@ describe("TabularReviewView details gate", () => {
 
         render(<TRView reviewId="r1" />);
 
-        fireEvent.click(await screen.findByTitle("Run review"));
+        fireEvent.click(await screen.findByTitle("Ejecutar la revisión"));
 
-        expect(await screen.findByText("API key rejected")).toBeInTheDocument();
+        expect(await screen.findByText("Clave de API rechazada")).toBeInTheDocument();
         expect(
-            screen.getByText(/Anthropic \(Claude\) API key was rejected/),
+            screen.getByText(/Se rechazó la clave de API de Anthropic \(Claude\)/),
         ).toBeInTheDocument();
     });
 
@@ -219,7 +219,7 @@ describe("TabularReviewView details gate", () => {
         render(<TRView reviewId="r1" />);
 
         await openActionsMenu();
-        fireEvent.click(screen.getByText("Edit details"));
+        fireEvent.click(screen.getByText("Editar detalles"));
 
         expect(screen.getByTestId("details-can-edit")).toHaveTextContent("true");
         fireEvent.click(screen.getByText("save details"));
@@ -255,7 +255,7 @@ describe("TabularReviewView details gate", () => {
         render(<TRView reviewId="r1" />);
 
         await openActionsMenu();
-        fireEvent.click(screen.getByText("Edit details"));
+        fireEvent.click(screen.getByText("Editar detalles"));
 
         expect(
             await screen.findByText(
@@ -273,12 +273,12 @@ describe("TabularReviewView details gate", () => {
         render(<TRView reviewId="r1" />);
 
         await openActionsMenu();
-        fireEvent.click(screen.getByText("Edit details"));
+        fireEvent.click(screen.getByText("Editar detalles"));
         fireEvent.click(screen.getByText("move to p9"));
 
         expect(
             await screen.findByText(
-                "Only the person who created this review can move it to another project.",
+                "Solo quien creó esta revisión puede moverla a otro proyecto.",
             ),
         ).toBeInTheDocument();
         expect(updateTabularReview).not.toHaveBeenCalled();
@@ -289,7 +289,7 @@ describe("TabularReviewView details gate", () => {
         render(<TRView reviewId="r1" />);
 
         await openActionsMenu();
-        fireEvent.click(screen.getByText("Edit details"));
+        fireEvent.click(screen.getByText("Editar detalles"));
         fireEvent.click(screen.getByText("move to p9"));
 
         await waitFor(() =>
@@ -305,7 +305,7 @@ describe("TabularReviewView details gate", () => {
         render(<TRView reviewId="r1" />);
 
         await openActionsMenu();
-        fireEvent.click(screen.getByText("Edit details"));
+        fireEvent.click(screen.getByText("Editar detalles"));
         fireEvent.click(screen.getByText("move to p9"));
 
         await waitFor(() =>

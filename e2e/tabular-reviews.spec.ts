@@ -22,11 +22,11 @@ test.describe.configure({ mode: "serial" });
  *
  * The button has no aria-label or visible text — it is an icon-only button
  * rendered immediately after the HeaderSearchBtn (magnifier icon) in the same
- * flex container that is the sibling of the <h1>Tabular Reviews</h1>.
+ * flex container that is the sibling of the <h1>Revisiones tabulares</h1>.
  *
  * DOM structure:
  *   <div class="… justify-between …">
- *     <h1>Tabular Reviews</h1>
+ *     <h1>Revisiones tabulares</h1>
  *     <div class="flex items-center gap-2">   ← xpath=../div[1] from h1
  *       <div>…<button>{SearchIcon}</button></div>   ← HeaderSearchBtn
  *       <button>{PlusIcon}</button>                 ← new-review button (.last())
@@ -40,7 +40,7 @@ async function clickNewReviewBtn(page: import("@playwright/test").Page) {
     // Walk from the h1 to the parent div, then select its first div child
     // (the actions container); the last button within it is the Plus icon.
     const actionsDiv = page
-        .getByRole("heading", { name: "Tabular Reviews" })
+        .getByRole("heading", { name: "Revisiones tabulares" })
         .locator("xpath=../div[1]"); // TODO: verify selector
     await actionsDiv.getByRole("button").last().click();
 }
@@ -56,7 +56,7 @@ const isCreateReviewPost = (r: import("@playwright/test").Response) =>
  */
 async function openNewReviewModal(page: import("@playwright/test").Page) {
     await clickNewReviewBtn(page);
-    const titleInput = page.getByPlaceholder("Review name");
+    const titleInput = page.getByPlaceholder("Nombre de la revisión");
     await expect(titleInput).toBeVisible({ timeout: 10_000 });
     return titleInput;
 }
@@ -75,7 +75,7 @@ async function createReview(
 ): Promise<string> {
     await page.goto("/tabular-reviews");
     await expect(
-        page.getByRole("heading", { name: "Tabular Reviews" }),
+        page.getByRole("heading", { name: "Revisiones tabulares" }),
     ).toBeVisible({ timeout: 10_000 });
 
     const reviewName = `${label} ${Date.now()}`;
@@ -97,11 +97,11 @@ async function createReview(
 
     // NewTRModal is a three-step wizard (Details -> Access -> Add Documents).
     // "Next" only enables once the review has a name and model.
-    await page.getByRole("button", { name: "Next", exact: true }).click();
-    await expect(page.getByRole("dialog", { name: "Access" })).toBeVisible();
-    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await page.getByRole("button", { name: "Siguiente", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Acceso" })).toBeVisible();
+    await page.getByRole("button", { name: "Siguiente", exact: true }).click();
     await expect(
-        page.getByRole("dialog", { name: "Add Documents" }),
+        page.getByRole("dialog", { name: "Agregar documentos" }),
     ).toBeVisible();
 
     const respP = page.waitForResponse(isCreateReviewPost, {
@@ -141,12 +141,12 @@ test("navigates to /tabular-reviews and the list page renders", async ({
 
     // The page renders an h1 heading with the section title
     await expect(
-        page.getByRole("heading", { name: "Tabular Reviews" }),
+        page.getByRole("heading", { name: "Revisiones tabulares" }),
     ).toBeVisible({ timeout: 10_000 });
 
-    // The ToolbarTabs bar renders the "All" tab
+    // The ToolbarTabs bar renders the tab for every review
     // TODO: verify selector if ToolbarTabs uses role="tab" instead of role="button"
-    await expect(page.getByText("All")).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByText("Todas", { exact: true })).toBeVisible({ timeout: 5_000 });
 });
 
 /* ─── Test 2: create a new tabular review ─────────────────────────────────── */
@@ -164,12 +164,12 @@ test("creates a new tabular review and is redirected to the detail page", async 
     // createReview opens the modal, verifies the workflow-template default
     // renders, submits, and lands on the new review's detail page.
     const reviewName = await createReview(page, "E2E Review", async () => {
-        // The workflow template control defaults to "No template - start from
-        // scratch" once the templates request resolves (it shows "Loading
-        // templates…" until then), so allow time for that listWorkflows() fetch.
-        // NewTRModal renders it as a button, with a hyphen — not an em dash.
+        // The workflow template control defaults to no template once the
+        // templates request resolves (it says it is loading until then), so
+        // allow time for that listWorkflows() fetch. NewTRModal renders it as
+        // a button.
         await expect(
-            page.getByRole("button", { name: "No template - start from scratch" }),
+            page.getByRole("button", { name: "Sin plantilla: empezar desde cero" }),
         ).toBeVisible({ timeout: 15_000 });
     });
 
@@ -198,11 +198,11 @@ test("review detail page renders the table structure and toolbar controls", asyn
     // Depending on the width available to the header actions, the parent
     // breadcrumb is either visible or placed in the overflow menu.
     const parentBreadcrumb = page
-        .getByRole("button", { name: "Tabular Reviews", exact: true })
+        .getByRole("button", { name: "Revisiones tabulares", exact: true })
         .filter({ visible: true })
         .first();
     const collapsedBreadcrumbs = page.getByRole("button", {
-        name: "Show collapsed breadcrumbs",
+        name: "Mostrar la ruta oculta",
     });
     await expect(async () => {
         if (await parentBreadcrumb.isVisible()) return;
@@ -210,24 +210,24 @@ test("review detail page renders the table structure and toolbar controls", asyn
         await expect(collapsedBreadcrumbs).toBeVisible();
         await collapsedBreadcrumbs.click();
         await expect(
-            page.getByRole("menuitem", { name: "Tabular Reviews", exact: true }),
+            page.getByRole("menuitem", { name: "Revisiones tabulares", exact: true }),
         ).toBeVisible();
         await page.keyboard.press("Escape");
     }).toPass({ timeout: 10_000 });
 
-    // TRTable always renders a "Document" column header, even when the review
+    // TRTable always renders a document column header, even when the review
     // is empty. This is visible in both the empty-state and populated states.
     await expect(
-        page.getByText("Document", { exact: true }),
+        page.getByText("Documento", { exact: true }),
     ).toBeVisible({ timeout: 10_000 });
 
-    // The toolbar renders "Add Columns" and "Add Documents" once loading is done.
+    // The toolbar renders the add-columns and add-documents buttons once loading is done.
     // Both may also appear in TRTable's empty-state CTA, so .first() is used.
     await expect(
-        page.getByRole("button", { name: /Add Columns/ }).first(),
+        page.getByRole("button", { name: /Agregar columnas/ }).first(),
     ).toBeVisible({ timeout: 5_000 });
     await expect(
-        page.getByRole("button", { name: /Add Documents/ }).first(),
+        page.getByRole("button", { name: /Agregar documentos/ }).first(),
     ).toBeVisible({ timeout: 5_000 });
 });
 
@@ -250,7 +250,7 @@ test("adds a document to a tabular review and the row appears in the table", asy
     // Open AddDocumentsModal (standalone path → AddDocumentsModal, not
     // AddProjectDocsModal). first() handles both toolbar & empty-state CTA.
     const addDocsBtn = page
-        .getByRole("button", { name: /Add Documents/ })
+        .getByRole("button", { name: /Agregar documentos/ })
         .first();
     await expect(addDocsBtn).toBeVisible({ timeout: 10_000 });
     await addDocsBtn.click();
@@ -258,7 +258,7 @@ test("adds a document to a tabular review and the row appears in the table", asy
     // The footer's "Upload" button programmatically clicks a hidden
     // <input type="file"> — Playwright intercepts it as a file-chooser event.
     const uploadBtn = page
-        .getByRole("dialog", { name: "Add Documents" })
+        .getByRole("dialog", { name: "Agregar documentos" })
         .getByRole("button", { name: "Upload", exact: true });
     await expect(uploadBtn).toBeVisible({ timeout: 5_000 });
     const fileChooserPromise = page.waitForEvent("filechooser");

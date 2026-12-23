@@ -384,7 +384,7 @@ describe("TRView optimistic reverts", () => {
 
         const user = userEvent.setup();
         await renderView();
-        await user.click(screen.getByTitle("Run review"));
+        await user.click(screen.getByTitle("Ejecutar la revisión"));
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "Couldn't run this review",
         );
@@ -434,7 +434,7 @@ describe("TRView optimistic reverts", () => {
 
         const user = userEvent.setup();
         await renderView();
-        await user.click(screen.getByTitle("Run review"));
+        await user.click(screen.getByTitle("Ejecutar la revisión"));
         expect(streamTabularGeneration).toHaveBeenCalled();
 
         // Remove the other row while the run keeps going.

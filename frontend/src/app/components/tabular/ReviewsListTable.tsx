@@ -47,6 +47,7 @@ import type {
     TabularReviewSortKey,
 } from "@/app/hooks/usePaginatedTabularReviews";
 import { useIdSet } from "@/app/hooks/useIdSet";
+import { t } from "@/app/lib/i18n";
 
 /**
  * The tabular reviews list. Pass `projectColumn` on surfaces that list reviews
@@ -156,14 +157,14 @@ export function ReviewsListTable({
             <RowActionMenuItems
                 onClose={onClose}
                 onView={!appliesToSelection && review ? () => onOpenReview(review) : undefined}
-                viewLabel="Open"
+                viewLabel={t("Open")}
                 onEditDetails={!appliesToSelection && review ? () => requestReviewDetails(review) : undefined}
                 onDelete={() =>
                     appliesToSelection || !review
                         ? onDeleteSelectedReviews()
                         : onDeleteReview(review)
                 }
-                deleteLabel={appliesToSelection ? `Delete ${actionIds.length} reviews` : undefined}
+                deleteLabel={appliesToSelection ? t.plural(actionIds.length, { one: "Delete {count} review", other: "Delete {count} reviews" }) : undefined}
             />
         );
     }
@@ -196,7 +197,7 @@ export function ReviewsListTable({
         sort?.key === "updated" ? sort.direction : null;
     const nameFilterButton = (
         <TableSortFilter
-            label="Sort by review name"
+            label={t("Sort by review name")}
             value={nameSortDirection}
             align="right"
             onChange={(direction) => handleSortChange("name", direction)}
@@ -204,28 +205,28 @@ export function ReviewsListTable({
     );
     const columnsFilterButton = (
         <TableSortFilter
-            label="Sort by columns"
+            label={t("Sort by columns")}
             value={columnsSortDirection}
             onChange={(direction) => handleSortChange("columns", direction)}
         />
     );
     const documentsFilterButton = (
         <TableSortFilter
-            label="Sort by documents"
+            label={t("Sort by documents")}
             value={documentsSortDirection}
             onChange={(direction) => handleSortChange("documents", direction)}
         />
     );
     const createdFilterButton = (
         <TableSortFilter
-            label="Sort by created date"
+            label={t("Sort by created date")}
             value={createdSortDirection}
             onChange={(direction) => handleSortChange("created", direction)}
         />
     );
     const updatedFilterButton = (
         <TableSortFilter
-            label="Sort by updated date"
+            label={t("Sort by updated date")}
             value={updatedSortDirection}
             onChange={(direction) => handleSortChange("updated", direction)}
         />
@@ -267,33 +268,33 @@ export function ReviewsListTable({
                                 }}
                                 onChange={onToggleAll}
                                 className={TABLE_CHECKBOX_CLASS}
-                                aria-label="Select all reviews"
+                                aria-label={t("Select all reviews")}
                             />
                         )}
-                        <span className="mr-1">Name</span>
+                        <span className="mr-1">{t("Name")}</span>
                         {!loading && nameFilterButton}
                     </TableStickyCell>
                     <TableHeaderCell className="ml-auto w-24">
                         <div className="flex items-center gap-1">
-                            <span>Columns</span>
+                            <span>{t("Columns")}</span>
                             {!loading && columnsFilterButton}
                         </div>
                     </TableHeaderCell>
                     <TableHeaderCell className="w-24">
                         <div className="flex items-center gap-1">
-                            <span>Documents</span>
+                            <span>{t("Documents")}</span>
                             {!loading && documentsFilterButton}
                         </div>
                     </TableHeaderCell>
                     {projectColumn && (
                         <TableHeaderCell className="w-52">
                             <div className="flex items-center gap-1">
-                                <span>Project</span>
+                                <span>{t("Project")}</span>
                                 {!loading && (
                                     <TableFilters
-                                        label="Filter by project"
+                                        label={t("Filter by project")}
                                         value={projectColumn.filter}
-                                        allLabel="All Projects"
+                                        allLabel={t("All Projects")}
                                         options={projectColumn.projects.map(
                                             (project) => ({
                                                 value: project.id,
@@ -309,12 +310,12 @@ export function ReviewsListTable({
                     {showCreator && (
                         <TableHeaderCell className="w-32">
                             <div className="flex items-center gap-1">
-                                <span>Creator</span>
+                                <span>{t("Creator")}</span>
                                 {!loading && creatorFilter && (
                                     <PersonFilter
-                                        label="Filter by creator"
+                                        label={t("Filter by creator")}
                                         selectedTitle={(name) =>
-                                            `Created by ${name}`
+                                            t("Created by {name}", { name })
                                         }
                                         {...creatorFilter}
                                     />
@@ -324,13 +325,13 @@ export function ReviewsListTable({
                     )}
                     <TableHeaderCell className="w-32">
                         <div className="flex items-center gap-1">
-                            <span>Created</span>
+                            <span>{t("Created")}</span>
                             {!loading && createdFilterButton}
                         </div>
                     </TableHeaderCell>
                     <TableHeaderCell className="w-32">
                         <div className="flex items-center gap-1">
-                            <span>Updated</span>
+                            <span>{t("Updated")}</span>
                             {!loading && updatedFilterButton}
                         </div>
                     </TableHeaderCell>
@@ -347,10 +348,10 @@ export function ReviewsListTable({
             ) : error ? (
                 <TableEmptyState>
                     <p className="text-lg font-medium font-serif text-gray-900">
-                        Unable to load reviews
+                        {t("Unable to load reviews")}
                     </p>
                     <p className="mt-1 text-xs text-gray-400">
-                        Check your connection and try again.
+                        {t("Check your connection and try again.")}
                     </p>
                     <PillButtonUI
                         tone="black"
@@ -358,19 +359,19 @@ export function ReviewsListTable({
                         onClick={onRetry}
                         className="mt-4"
                     >
-                        Try again
+                        {t("Try again")}
                     </PillButtonUI>
                 </TableEmptyState>
             ) : reviews.length === 0 ? (
                 <TableEmptyState>
                     {hasActiveFilters ? (
                         <p className="text-sm text-gray-400">
-                            No reviews found
+                            {t("No reviews found")}
                         </p>
                     ) : (
                         <EmptyState
                             icon={<TabularReviewSkeuoIcon />}
-                            title="Tabular Reviews"
+                            title={t("Tabular Reviews")}
                             description={emptyDescription}
                             action={
                                 <PillButtonUI
@@ -379,7 +380,7 @@ export function ReviewsListTable({
                                     onClick={onCreateReview}
                                     disabled={createDisabled}
                                 >
-                                    Create
+                                    {t("Create")}
                                 </PillButtonUI>
                             }
                         />
@@ -428,7 +429,7 @@ export function ReviewsListTable({
                                                 : [...prev, review.id],
                                         )
                                     }
-                                    label={review.title ?? "Untitled Review"}
+                                    label={review.title ?? t("Untitled Review")}
                                 />
                                 <TableCell className="ml-auto w-24">
                                     {review.columns_config?.length ?? 0}
@@ -453,9 +454,9 @@ export function ReviewsListTable({
                                         <CreatorLabel
                                             label={
                                                 review.is_owner
-                                                    ? "Me"
+                                                    ? t("Me")
                                                     : review.owner_display_name?.trim() ||
-                                                      "Shared"
+                                                      t("Shared")
                                             }
                                             photo={review.owner_profile_photo}
                                             name={review.owner_display_name}
@@ -485,7 +486,7 @@ export function ReviewsListTable({
                                 >
                                     <RowActions
                                         onView={() => onOpenReview(review)}
-                                        viewLabel="Open"
+                                        viewLabel={t("Open")}
                                         onEditDetails={() => requestReviewDetails(review)}
                                         onDelete={() => onDeleteReview(review)}
                                     />

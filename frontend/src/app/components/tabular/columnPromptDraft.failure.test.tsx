@@ -55,10 +55,10 @@ describe("a failed column prompt draft", () => {
         render(
             <AddColumnModal open existingCount={0} onClose={() => {}} onAdd={() => {}} />,
         );
-        fireEvent.change(screen.getByPlaceholderText("Column name"), {
+        fireEvent.change(screen.getByPlaceholderText("Nombre de la columna"), {
             target: { value: "Governing law" },
         });
-        fireEvent.click(screen.getByText("Auto-Generate Prompt"));
+        fireEvent.click(screen.getByText("Generar instrucción"));
         await expectReportedWithRetry();
     });
 
@@ -67,7 +67,7 @@ describe("a failed column prompt draft", () => {
             <TREditColumnMenu column={COLUMN} onSave={() => {}} onDelete={() => {}} />,
         );
         fireEvent.click(container.querySelector("button")!);
-        fireEvent.click(await screen.findByText("Auto-generate"));
+        fireEvent.click(await screen.findByText("Generar"));
         await expectReportedWithRetry();
     });
 

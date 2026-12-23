@@ -131,10 +131,10 @@ describe("NewTRModal", () => {
         const onAdd = vi.fn();
         render(<NewTRModal open onClose={vi.fn()} onAdd={onAdd} />);
 
-        fireEvent.change(screen.getByLabelText("Review name"), {
+        fireEvent.change(screen.getByLabelText("Nombre de la revisión"), {
             target: { value: "Closing review" },
         });
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
 
         // The organization's members are picked from; there is nowhere to
         // type the address of somebody outside it.
@@ -158,8 +158,8 @@ describe("NewTRModal", () => {
             await screen.findByRole("option", { name: /Daniel Hughes/ }),
         );
 
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
-        fireEvent.click(screen.getByRole("button", { name: "Create" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+        fireEvent.click(screen.getByRole("button", { name: "Crear" }));
         expect(onAdd).toHaveBeenCalledWith(
             "Closing review",
             undefined,
@@ -181,15 +181,15 @@ describe("NewTRModal", () => {
         const onAdd = vi.fn();
         render(<NewTRModal open onClose={vi.fn()} onAdd={onAdd} />);
 
-        expect(screen.getByText("Document grouping")).toBeInTheDocument();
+        expect(screen.getByText("Agrupación de documentos")).toBeInTheDocument();
         expect(screen.queryByLabelText("Organization")).not.toBeInTheDocument();
         expect(
             screen.getByText(
-                "Treat documents in the same folder as one review row",
+                "Tratar los documentos de una misma carpeta como una sola fila",
             ),
         ).toBeInTheDocument();
 
-        const reviewNameInput = screen.getByLabelText("Review name");
+        const reviewNameInput = screen.getByLabelText("Nombre de la revisión");
         const modelSelect = screen.getByRole("button", {
             name: "Choose model",
         });
@@ -208,21 +208,21 @@ describe("NewTRModal", () => {
             target: { value: "Closing review" },
         });
         const groupingSwitch = screen.getByRole("switch", {
-            name: "Treat documents in the same folder as one review row",
+            name: "Tratar los documentos de una misma carpeta como una sola fila",
         });
         expect(groupingSwitch).toHaveAttribute("aria-checked", "false");
         fireEvent.click(groupingSwitch);
         expect(groupingSwitch).toHaveAttribute("aria-checked", "true");
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
 
         expect(screen.queryByText("Document directory")).not.toBeInTheDocument();
-        expect(screen.getByRole("dialog", { name: "Access" })).toBeVisible();
+        expect(screen.getByRole("dialog", { name: "Acceso" })).toBeVisible();
         expect(screen.getByText("Share Access")).toBeInTheDocument();
-        const skip = screen.getByRole("button", { name: "Skip" });
-        const accessNext = screen.getByRole("button", { name: "Next" });
+        const skip = screen.getByRole("button", { name: "Omitir" });
+        const accessNext = screen.getByRole("button", { name: "Siguiente" });
         expect(skip.parentElement).toBe(accessNext.parentElement);
         expect(skip).toHaveClass("text-gray-500");
-        expect(screen.getByRole("button", { name: "Back" })).toHaveClass(
+        expect(screen.getByRole("button", { name: "Atrás" })).toHaveClass(
             "bg-blue-600/90",
         );
         fireEvent.click(skip);
@@ -230,9 +230,9 @@ describe("NewTRModal", () => {
         expect(screen.getByTestId("directory-tabs")).toHaveTextContent(
             "files,projects",
         );
-        expect(screen.queryByText("Document grouping")).not.toBeInTheDocument();
+        expect(screen.queryByText("Agrupación de documentos")).not.toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole("button", { name: "Create" }));
+        fireEvent.click(screen.getByRole("button", { name: "Crear" }));
         expect(onAdd).toHaveBeenCalledWith(
             "Closing review",
             undefined,
@@ -255,20 +255,20 @@ describe("NewTRModal", () => {
         const onClose = vi.fn();
         render(<NewTRModal open onClose={onClose} onAdd={onAdd} />);
 
-        fireEvent.change(screen.getByLabelText("Review name"), {
+        fireEvent.change(screen.getByLabelText("Nombre de la revisión"), {
             target: { value: "Single review" },
         });
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
 
         expect(onAdd).not.toHaveBeenCalled();
-        const create = screen.getByRole("button", { name: "Create" });
+        const create = screen.getByRole("button", { name: "Crear" });
         fireEvent.click(create);
         fireEvent.click(create);
 
         expect(onAdd).toHaveBeenCalledTimes(1);
         expect(
-            screen.getByRole("button", { name: "Creating..." }),
+            screen.getByRole("button", { name: "Creando..." }),
         ).toBeDisabled();
 
         finishAdd?.();
@@ -288,19 +288,19 @@ describe("NewTRModal", () => {
         const onClose = vi.fn();
         render(<NewTRModal open onClose={onClose} onAdd={onAdd} />);
 
-        fireEvent.change(screen.getByLabelText("Review name"), {
+        fireEvent.change(screen.getByLabelText("Nombre de la revisión"), {
             target: { value: "Shared review" },
         });
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
-        fireEvent.click(screen.getByRole("button", { name: "Create" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+        fireEvent.click(screen.getByRole("button", { name: "Crear" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "Review created, but access was not granted to colleague@firm.test: That address is not in your organization.",
         );
         expect(onClose).not.toHaveBeenCalled();
 
-        fireEvent.click(screen.getByRole("button", { name: "Create" }));
+        fireEvent.click(screen.getByRole("button", { name: "Crear" }));
         await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
         expect(onAdd).toHaveBeenCalledTimes(2);
     });
@@ -317,17 +317,17 @@ describe("NewTRModal", () => {
             );
         render(<NewTRModal open onClose={vi.fn()} onAdd={onAdd} />);
 
-        fireEvent.change(screen.getByLabelText("Review name"), {
+        fireEvent.change(screen.getByLabelText("Nombre de la revisión"), {
             target: { value: "Shared review" },
         });
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
-        expect(screen.getByRole("button", { name: "Back" })).toBeEnabled();
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+        expect(screen.getByRole("button", { name: "Atrás" })).toBeEnabled();
 
-        fireEvent.click(screen.getByRole("button", { name: "Create" }));
+        fireEvent.click(screen.getByRole("button", { name: "Crear" }));
         await screen.findByRole("alert");
 
-        expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Atrás" })).toBeDisabled();
     });
 
     it("stores uploads from a project review in that project", async () => {
@@ -359,11 +359,11 @@ describe("NewTRModal", () => {
             />,
         );
 
-        fireEvent.change(screen.getByLabelText("Review name"), {
+        fireEvent.change(screen.getByLabelText("Nombre de la revisión"), {
             target: { value: "Project review" },
         });
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
 
         const file = new File(["agreement"], "New agreement.pdf", {
             type: "application/pdf",
@@ -414,10 +414,10 @@ describe("NewTRModal", () => {
             />,
         );
 
-        fireEvent.change(screen.getByLabelText("Review name"), {
+        fireEvent.change(screen.getByLabelText("Nombre de la revisión"), {
             target: { value: "Project review" },
         });
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
 
         const rows = await screen.findAllByRole("listitem");
         expect(getProjectPeople).toHaveBeenCalledWith("project-1");
@@ -448,11 +448,11 @@ describe("NewTRModal", () => {
                 projectName="Acquisition"
             />,
         );
-        fireEvent.change(screen.getByLabelText("Review name"), {
+        fireEvent.change(screen.getByLabelText("Nombre de la revisión"), {
             target: { value: "Project review" },
         });
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
         const input =
             document.querySelector<HTMLInputElement>('input[type="file"]');
         fireEvent.change(input!, {
@@ -496,11 +496,11 @@ describe("NewTRModal", () => {
                 projectName="Acquisition"
             />,
         );
-        fireEvent.change(screen.getByLabelText("Review name"), {
+        fireEvent.change(screen.getByLabelText("Nombre de la revisión"), {
             target: { value: "Project review" },
         });
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
         const supported = new File(["body"], "Too big.pdf", {
             type: "application/pdf",
         });
@@ -579,7 +579,7 @@ describe("NewTRModal", () => {
 
         await waitFor(() =>
             expect(screen.getByRole("alert")).toHaveTextContent(
-                "The selected files could not be uploaded. Please try again.",
+                "No se pudieron subir los archivos seleccionados. Inténtalo de nuevo.",
             ),
         );
         expect(screen.queryByText(/Failed to fetch/)).not.toBeInTheDocument();
@@ -637,9 +637,9 @@ describe("NewTRModal load failures", () => {
         );
 
         await user.click(
-            screen.getByRole("switch", { name: "Create under a project" }),
+            screen.getByRole("switch", { name: "Crear dentro de un proyecto" }),
         );
-        await user.click(screen.getByText("Select project..."));
+        await user.click(screen.getByText("Seleccionar proyecto..."));
         await user.click(await screen.findByText("Acquisition"));
 
         const alert = await screen.findByRole("alert");
@@ -682,9 +682,9 @@ describe("NewTRModal load failures", () => {
         );
 
         await user.click(
-            screen.getByRole("switch", { name: "Create under a project" }),
+            screen.getByRole("switch", { name: "Crear dentro de un proyecto" }),
         );
-        await user.click(screen.getByText("Select project..."));
+        await user.click(screen.getByText("Seleccionar proyecto..."));
         await user.click(await screen.findByText("Acquisition"));
         await user.click(screen.getByText("Acquisition"));
         await user.click(await screen.findByText("Merger"));

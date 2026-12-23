@@ -7,11 +7,12 @@ import type {
     TabularReviewRow,
 } from "../shared/types";
 import { preprocessCitations } from "./citation-utils";
+import { t } from "@/app/lib/i18n";
 
 function formatCellForExport(cell: TabularCell | undefined): string {
     if (!cell) return "";
     if (cell.status === "pending" || cell.status === "generating") return "";
-    if (cell.status === "error") return "Error";
+    if (cell.status === "error") return t("Error");
     const summary = cell.content?.summary;
     if (!summary) return "";
     const { processed } = preprocessCitations(summary);
@@ -28,7 +29,7 @@ function sanitizeFilename(name: string): string {
             .replace(/[\\/:*?"<>|]/g, "")
             .replace(/\s+/g, " ")
             .trim()
-            .slice(0, 80) || "Tabular Review"
+            .slice(0, 80) || t("Tabular Review")
     );
 }
 
@@ -47,10 +48,10 @@ export async function exportTabularReviewToExcel(params: {
     }
 
     const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet("Review");
+    const ws = wb.addWorksheet(t("Review"));
 
     ws.columns = [
-        { header: "Folder / document", width: 40 },
+        { header: t("Folder / document"), width: 40 },
         ...sortedCols.map((c) => ({ header: c.name, width: 40 })),
     ];
 

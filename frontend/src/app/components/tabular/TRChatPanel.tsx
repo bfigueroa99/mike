@@ -83,6 +83,7 @@ import {
     providerLabel,
     type ModelProvider,
 } from "@/app/lib/modelAvailability";
+import { t } from "@/app/lib/i18n";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -298,7 +299,7 @@ function TRAssistantMessage({
         if (event.type === "thinking") {
             return (
                 <EventBlock key={key} showConnector={showConnector} isStreaming>
-                    <span>Thinking...</span>
+                    <span>{t("Thinking...")}</span>
                 </EventBlock>
             );
         }
@@ -2214,7 +2215,7 @@ export function TRChatPanel({
                     : args.settings.retry;
             notifyError(err, {
                 action: "finish this answer",
-                fallback: `${TURN_INTERRUPTED_MESSAGE} Anything already shown is kept.`,
+                fallback: `${TURN_INTERRUPTED_MESSAGE} ${t("Anything already shown is kept.")}`,
                 dedupeKey: `tr-chat-stream:${reviewId}`,
                 onRetry: retry,
             });
@@ -2316,11 +2317,11 @@ export function TRChatPanel({
                                 }}
                                 items={[
                                     {
-                                        label: "Rename",
+                                        label: t("Rename"),
                                         icon: Pencil,
                                         onSelect: () =>
                                             setTitleDraft(
-                                                currentChatTitle ?? "New Chat",
+                                                currentChatTitle ?? t("New Chat"),
                                             ),
                                         disabled:
                                             !canSend ||
@@ -2329,7 +2330,7 @@ export function TRChatPanel({
                                             isLoading,
                                     },
                                     {
-                                        label: "Delete",
+                                        label: t("Delete"),
                                         icon: Trash2,
                                         onSelect: () => {
                                             if (currentChatId)
@@ -2429,18 +2430,29 @@ export function TRChatPanel({
             </div>
             <WarningPopup
                 open={messageLoadWarning}
-                title="Chat unavailable"
-                message="This chat’s messages could not be loaded. Please try again."
+                title={t("Chat unavailable")}
+                message={t(
+                    "This chat’s messages could not be loaded. Please try again.",
+                )}
                 onClose={() => setMessageLoadWarning(false)}
             />
             <ApiKeyMissingPopup
                 open={rejectedApiKey !== null}
-                title="API key rejected"
-                message={`${
+                title={t("API key rejected")}
+                message={
                     rejectedApiKey?.provider
-                        ? `The ${providerLabel(rejectedApiKey.provider)} API key`
-                        : "That API key"
-                } was rejected. If it is your own key, check it in Settings; otherwise contact your administrator.`}
+                        ? t(
+                              "The {provider} API key was rejected. If it is your own key, check it in Settings; otherwise contact your administrator.",
+                              {
+                                  provider: providerLabel(
+                                      rejectedApiKey.provider,
+                                  ),
+                              },
+                          )
+                        : t(
+                              "That API key was rejected. If it is your own key, check it in Settings; otherwise contact your administrator.",
+                          )
+                }
                 onClose={() => setRejectedApiKey(null)}
             />
         </div>

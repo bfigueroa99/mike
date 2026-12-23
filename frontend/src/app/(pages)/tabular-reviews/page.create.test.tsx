@@ -183,7 +183,7 @@ const createdReview = {
 // test is the dialog's submit button.
 function createButton() {
     const submit = screen
-        .getAllByRole("button", { name: "Create" })
+        .getAllByRole("button", { name: "Crear" })
         .find((button) => button.getAttribute("type") === "submit");
     if (!submit) throw new Error("dialog Create button not found");
     return submit;
@@ -191,13 +191,13 @@ function createButton() {
 
 async function openDialogAndReachCreate() {
     render(<TabularReviewsPage />);
-    fireEvent.click(screen.getByRole("button", { name: "New tabular review" }));
-    fireEvent.change(await screen.findByLabelText("Review name"), {
+    fireEvent.click(screen.getByRole("button", { name: "Nueva revisión tabular" }));
+    fireEvent.change(await screen.findByLabelText("Nombre de la revisión"), {
         target: { value: "Diligence" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
     fireEvent.click(screen.getByRole("button", { name: "add recipient" }));
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
     return createButton();
 }
 
@@ -220,7 +220,7 @@ describe("Tabular reviews page creation", () => {
     it("reloads project choices and closes the old workspace's create dialog on a switch", async () => {
         const { rerender } = render(<TabularReviewsPage />);
         await waitFor(() => expect(listProjects).toHaveBeenLastCalledWith({ workspace: "personal" }));
-        fireEvent.click(screen.getByRole("button", { name: "New tabular review" }));
+        fireEvent.click(screen.getByRole("button", { name: "Nueva revisión tabular" }));
         expect(screen.getByRole("dialog")).toBeInTheDocument();
         workspaceOrg.id = "org-1";
         rerender(<TabularReviewsPage />);
@@ -271,7 +271,7 @@ describe("Tabular reviews page creation", () => {
 
         expect(
             await screen.findByText(
-                "Review created, but access was not granted to colleague@firm.test: That address is not in your organization.",
+                "La revisión se creó, pero no se dio acceso a colleague@firm.test: That address is not in your organization.",
             ),
         ).toBeInTheDocument();
         expect(createTabularReview).toHaveBeenCalledTimes(1);
@@ -300,14 +300,14 @@ describe("Tabular reviews page creation", () => {
         );
 
         const create = await openDialogAndReachCreate();
-        expect(screen.getByRole("button", { name: "Upload" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Subir" })).toBeEnabled();
 
         fireEvent.click(create);
-        await screen.findByText(/Review created, but access was not granted/);
+        await screen.findByText(/La revisión se creó, pero no se dio acceso/);
 
-        expect(screen.getByRole("button", { name: "Upload" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Subir" })).toBeDisabled();
         expect(
-            screen.getByText(/documents can no longer be changed here/),
+            screen.getByText(/aquí no se pueden cambiar sus documentos/),
         ).toBeInTheDocument();
     });
 
@@ -321,7 +321,7 @@ describe("Tabular reviews page creation", () => {
         const create = await openDialogAndReachCreate();
         fireEvent.click(create);
         expect(
-            await screen.findByText(/Review created, but access was not granted/),
+            await screen.findByText(/La revisión se creó, pero no se dio acceso/),
         ).toBeInTheDocument();
 
         fireEvent.click(createButton());
@@ -339,16 +339,16 @@ describe("Tabular reviews page creation", () => {
 
         render(<TabularReviewsPage />);
         fireEvent.click(
-            screen.getByRole("button", { name: "New tabular review" }),
+            screen.getByRole("button", { name: "Nueva revisión tabular" }),
         );
-        fireEvent.change(await screen.findByLabelText("Review name"), {
+        fireEvent.change(await screen.findByLabelText("Nombre de la revisión"), {
             target: { value: "Diligence" },
         });
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
         fireEvent.click(
             screen.getByRole("button", { name: "add two recipients" }),
         );
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
+        fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
         fireEvent.click(createButton());
 
         // One refusal must not abandon the recipients behind it: the loop used
@@ -356,7 +356,7 @@ describe("Tabular reviews page creation", () => {
         // and never named.
         expect(
             await screen.findByText(
-                "Review created, but access was not granted to colleague@firm.test, partner@firm.test: No such user.",
+                "La revisión se creó, pero no se dio acceso a colleague@firm.test, partner@firm.test: No such user.",
             ),
         ).toBeInTheDocument();
         expect(grantTabularReviewAccess).toHaveBeenCalledTimes(2);
@@ -378,7 +378,7 @@ describe("Tabular reviews page creation", () => {
 
         const create = await openDialogAndReachCreate();
         fireEvent.click(create);
-        await screen.findByText(/Review created, but access was not granted/);
+        await screen.findByText(/La revisión se creó, pero no se dio acceso/);
 
         fireEvent.click(screen.getByRole("button", { name: "Close" }));
         expect(retry).toHaveBeenCalledTimes(1);
@@ -387,9 +387,9 @@ describe("Tabular reviews page creation", () => {
     it("does not refetch when the dialog is dismissed with nothing created", async () => {
         render(<TabularReviewsPage />);
         fireEvent.click(
-            screen.getByRole("button", { name: "New tabular review" }),
+            screen.getByRole("button", { name: "Nueva revisión tabular" }),
         );
-        await screen.findByLabelText("Review name");
+        await screen.findByLabelText("Nombre de la revisión");
 
         fireEvent.click(screen.getByRole("button", { name: "Close" }));
 
