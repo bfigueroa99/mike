@@ -60,7 +60,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `Document*`, `FileDirectory`, `TableLoadMoreRow`, `RowActions`, `TableToolbar`, `SelectionActionsMenu`, `PersonFilter`, `CreatorLabel` y `AddUserInput` de `components/shared` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
 - [x] **UI-ES-C6** Los visores de documentos — #33
   - Terminada cuando: los visores de `components/shared/views` (Docx, PDF, planillas) están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
-- [ ] **UI-ES-B5** Los restos en inglés del asistente
+- [x] **UI-ES-B5** Los restos en inglés del asistente — #34
   - Terminada cuando: están en español los textos que B1 a B3 dejaron sin envolver: «Download {archivo}», «n files added» y «+ Add» de `AskInputPopup`, los resúmenes de `EditCardsSection` («n tracked changes across…»), los de citas de `EventBlocks` («Recorded», «Removed», «quotes not found in the source», «refused», «from»), `editResolution` («Couldn't save accept — reverted.»), `useResolvedPanelDocument` («Could not load this document.») y «Case n» de `CitationSources`; lo que lee el modelo (las respuestas que arma `AskInputPopup`) sigue en inglés. Lo encontró el barrido del loop 17.
 - [ ] **UI-ES-D** Revisión tabular
   - Terminada cuando: `(pages)/tabular-reviews` y `components/tabular` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); los nombres de columnas que el usuario creó no se traducen, los preajustes que trae mike sí.

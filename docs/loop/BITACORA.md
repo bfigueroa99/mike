@@ -406,3 +406,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #33
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-B5. UI-ES-E se partió en E1 (flujos de trabajo) y E2 (manuales): son unas 15.000 líneas. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 23 · UI-ES-B5 · 2026-12-23 · fusionado (#34)
+- Qué: lo que el asistente todavía decía en inglés queda en español: los pasos de una respuesta con sus conteos, las preguntas que hace antes de seguir, las tarjetas de cambios propuestos, los avisos de una fuente que no responde, los cambios de formato y el detalle del modelo y los tokens. Un caso sin nombre ya no pasa de «Caso» a «Case» cuando termina de cargar.
+- Por qué: UI-ES-B5, la primera tarea abierta: la interfaz en español que pidió el dueño.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 0fd0c5f7d4) (569 s), conteo backend 7088 → 7088, frontend 5243 → 5259. La línea base salió VERDE (823 s).
+  - Mutación dirigida: el revisor aplicó 6 y sobrevivieron las 6; hay pruebas nuevas para todas. Con el título provisional, el aviso de guardar y «+ Agregar» invertidos caen 4 pruebas.
+  - E2E con la pila local: el proyecto `synthetic`, `legal-data-hunter` (7 de 7), `tabular-chat-lifecycle` (1 de 1) y la primera de `assistant-streaming` (el resto de ese archivo no se corrió).
+  - Capturas a 1280 y 390 de una respuesta con pasos y una petición de documentos: no se corta nada. «Completed in 4 steps» y «Working ...» salen de `@mike/ui` y entran con ese paso.
+- Rinde: producto — trabajar con el asistente se lee en español de principio a fin, salvo las piezas de `@mike/ui`.
+- Revisión: subagente (opus). Arreglado: el título en inglés de un caso sin nombre, los textos de formato y de tokens, «Cluster N», las pruebas de las 6 mutaciones y siete comprobaciones negativas que ya no podían fallar.
+- Skills: revision-adversaria (subagente revisor); de turno, react-performance: revisó que ningún texto traducido rompa la memorización de los bloques al transmitir; nada que cambiar. Saltada: cost-aware-llm-pipeline (no toca llamadas a modelos).
+- PR: #34
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-D (la revisión tabular). «Case {id}» y «Page N» de `shared/types.ts` entran en UI-ES-I. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
