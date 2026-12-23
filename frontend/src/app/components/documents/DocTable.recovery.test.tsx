@@ -135,24 +135,54 @@ describe("DocTable failure reporting", () => {
             />,
         );
 
-        await user.click(screen.getByLabelText("Select Lease.pdf"));
-        await user.click(screen.getByLabelText("Select NDA.pdf"));
+        await user.click(screen.getByLabelText("Seleccionar Lease.pdf"));
+        await user.click(screen.getByLabelText("Seleccionar NDA.pdf"));
         await waitFor(() => expect(actions).not.toBeNull());
         await user.click(screen.getByRole("button", { name: "Actions" }));
-        await user.click(screen.getByRole("menuitem", { name: /^Delete/ }));
+        await user.click(
+            screen.getByRole("menuitem", { name: "Eliminar 2 elementos" }),
+        );
 
         // Confirm the destructive action the same way a user would.
-        await user.click(
-            await screen.findByRole("button", { name: /^Delete/ }),
-        );
+        expect(
+            await screen.findByText("Esto eliminará para siempre 2 archivos."),
+        ).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Eliminar" }));
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent("Couldn't delete those documents");
-        expect(alert).toHaveTextContent("Lease.pdf");
+        expect(alert).toHaveTextContent(
+            "No se pudieron eliminar 2 documentos: Lease.pdf, NDA.pdf. Siguen en la lista.",
+        );
         // The optimistically removed row is back in the table.
         expect(screen.getByText("Lease.pdf")).toBeInTheDocument();
         expect(
             screen.getByRole("button", { name: "Retry" }),
+        ).toBeInTheDocument();
+    });
+
+    it("says what a mixed selection deletes, folders and files apart", async () => {
+        const user = userEvent.setup();
+        render(
+            <Harness
+                documents={[makeDoc("doc-1", "Lease.pdf")]}
+                operations={makeOperations()}
+            />,
+        );
+
+        await user.click(
+            screen.getByLabelText("Seleccionar los archivos de Contracts"),
+        );
+        await user.click(screen.getByLabelText("Seleccionar Lease.pdf"));
+        await user.click(screen.getByRole("button", { name: "Actions" }));
+        await user.click(
+            screen.getByRole("menuitem", { name: "Eliminar 2 elementos" }),
+        );
+
+        expect(
+            await screen.findByText(
+                "Esto eliminará para siempre 1 carpeta y 1 archivo.",
+            ),
         ).toBeInTheDocument();
     });
 
@@ -205,7 +235,7 @@ describe("DocTable failure reporting", () => {
             />,
         );
 
-        await user.click(screen.getByLabelText("Select Lease.pdf"));
+        await user.click(screen.getByLabelText("Seleccionar Lease.pdf"));
         await waitFor(() => expect(actions).not.toBeNull());
         await user.click(screen.getByRole("button", { name: "Actions" }));
         await user.click(screen.getByRole("menuitem", { name: "Remove from subfolder" }));
@@ -238,14 +268,14 @@ describe("DocTable failure reporting", () => {
             />,
         );
 
-        await user.click(screen.getByLabelText("Select Lease.pdf"));
-        await user.click(screen.getByLabelText("Select NDA.pdf"));
+        await user.click(screen.getByLabelText("Seleccionar Lease.pdf"));
+        await user.click(screen.getByLabelText("Seleccionar NDA.pdf"));
         await waitFor(() => expect(actions).not.toBeNull());
         await user.click(screen.getByRole("button", { name: "Actions" }));
         await user.click(screen.getByRole("menuitem", { name: "Remove from subfolder" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Lease.pdf",
+            "No se pudo sacar 1 documento de su carpeta: Lease.pdf.",
         );
         moveDocument.mockClear();
         await user.click(screen.getByRole("button", { name: "Retry" }));
@@ -285,7 +315,9 @@ describe("DocTable failure reporting", () => {
             },
         });
 
-        expect(await screen.findByRole("alert")).toHaveTextContent("Lease.pdf");
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+            "No se pudo mover 1 documento: Lease.pdf.",
+        );
         moveDocument.mockClear();
         await user.click(screen.getByRole("button", { name: "Retry" }));
 
@@ -312,8 +344,8 @@ describe("DocTable failure reporting", () => {
             />,
         );
 
-        await user.click(screen.getByLabelText("Select Lease.pdf"));
-        await user.click(screen.getByLabelText("Select NDA.pdf"));
+        await user.click(screen.getByLabelText("Seleccionar Lease.pdf"));
+        await user.click(screen.getByLabelText("Seleccionar NDA.pdf"));
         await waitFor(() => expect(actions).not.toBeNull());
         await user.click(screen.getByRole("button", { name: "Actions" }));
         await user.click(screen.getByRole("menuitem", { name: /^Download/ }));
@@ -402,8 +434,8 @@ describe("DocTable remove-from-folder recovery", () => {
             />,
         );
 
-        await user.click(screen.getByLabelText("Select One.pdf"));
-        await user.click(screen.getByLabelText("Select Two.pdf"));
+        await user.click(screen.getByLabelText("Seleccionar One.pdf"));
+        await user.click(screen.getByLabelText("Seleccionar Two.pdf"));
         await waitFor(() => expect(actions).not.toBeNull());
         await user.click(screen.getByRole("button", { name: "Actions" }));
         await user.click(screen.getByRole("menuitem", { name: "Remove from subfolder" }));

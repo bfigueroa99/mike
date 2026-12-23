@@ -149,6 +149,7 @@ import {
     BULK_REQUEST_CONCURRENCY,
     settleBulkRequests,
 } from "@/app/lib/bulkRequests";
+import { t } from "@/app/lib/i18n";
 
 // Above this many documents the zip is built by a background export job
 // instead of inside the request: a small selection zips in well under a second
@@ -186,11 +187,11 @@ export interface DocTableQuery {
 }
 
 const SORT_KEY_LABELS: Record<DocumentSortKey, string> = {
-    name: "Name",
-    size: "Size",
-    version: "Version",
-    created: "Created",
-    updated: "Updated",
+    name: t("Name"),
+    size: t("Size"),
+    version: t("Version"),
+    created: t("Created"),
+    updated: t("Updated"),
 };
 
 interface DocTableOperations {
@@ -336,27 +337,27 @@ function ProjectTableLoadingHeader({ showCreator }: { showCreator: boolean }) {
                 widthClassName={DOC_NAME_COL_W}
             >
                 <div className="mr-3 h-2.5 w-2.5 rounded bg-gray-100 animate-pulse" />
-                <span className="mr-1">Name</span>
+                <span className="mr-1">{t("Name")}</span>
             </TableStickyCell>
             <TableHeaderCell className="ml-auto flex w-20 items-center gap-1">
-                <span>Type</span>
+                <span>{t("Type")}</span>
             </TableHeaderCell>
             <TableHeaderCell className="flex w-24 items-center gap-1">
-                <span>Size</span>
+                <span>{t("Size")}</span>
             </TableHeaderCell>
             <TableHeaderCell className="flex w-20 items-center gap-1">
-                <span>Version</span>
+                <span>{t("Version")}</span>
             </TableHeaderCell>
             {showCreator && (
                 <TableHeaderCell className="flex w-32 items-center gap-1">
-                    <span>Creator</span>
+                    <span>{t("Creator")}</span>
                 </TableHeaderCell>
             )}
             <TableHeaderCell className="flex w-32 items-center gap-1">
-                <span>Created</span>
+                <span>{t("Created")}</span>
             </TableHeaderCell>
             <TableHeaderCell className="flex w-32 items-center gap-1">
-                <span>Updated</span>
+                <span>{t("Updated")}</span>
             </TableHeaderCell>
             <TableHeaderCell className="w-8" />
         </TableHeaderRow>
@@ -407,8 +408,8 @@ function ProjectTableLoading({ showCreator }: { showCreator: boolean }) {
 
 function UploadingTrailingLabel() {
     return (
-        <span role="status" aria-label="Uploading">
-            <span aria-hidden="true">Uploading</span>
+        <span role="status" aria-label={t("Uploading")}>
+            <span aria-hidden="true">{t("Uploading")}</span>
             <span aria-hidden="true" className="uploading-ellipsis">
                 <span className="uploading-ellipsis-one">.</span>
                 <span className="uploading-ellipsis-two">..</span>
@@ -500,7 +501,7 @@ export function DocTable({
         return (
             <div className="w-32 shrink-0 text-xs text-gray-500">
                 <CreatorLabel
-                    label={mine ? "Me" : row.owner_display_name?.trim() || "Shared"}
+                    label={mine ? t("Me") : row.owner_display_name?.trim() || t("Shared")}
                     photo={mine ? ownProfile?.profilePhoto ?? row.owner_profile_photo : row.owner_profile_photo}
                     name={mine ? ownProfile?.displayName ?? row.owner_display_name : row.owner_display_name}
                 />
@@ -673,16 +674,20 @@ export function DocTable({
      * own). No capability in the matrix expresses this, so it is checked here
      * against the row, and the refusal says which rule it is.
      */
-    function requireDocOwnerForVersions(docId: string, action: string): boolean {
+    function requireDocOwnerForVersions(
+        docId: string,
+        action: string,
+        uploaderOnlyMessage: string,
+    ): boolean {
         const doc = documents.find((d) => d.id === docId);
         if (!doc) {
             // Fail closed. This used to `return true` — a document we cannot
             // find is one we know nothing about, and the one thing we must
             // not do with an unknown is wave it through.
             setOwnerOnlyAction({
-                title: "Document unavailable",
+                title: t("Document unavailable"),
                 message:
-                    "That document is not loaded, so its versions cannot be changed. Reload and try again.",
+                    t("That document is not loaded, so its versions cannot be changed. Reload and try again."),
             });
             return false;
         }
@@ -700,8 +705,8 @@ export function DocTable({
             // account exists, so naming that tier sent people to somebody who
             // could not help. And no "ask …" line, for the same reason.
             setOwnerOnlyAction({
-                title: "Uploader only",
-                message: `Only the person who uploaded this document can ${action}.`,
+                title: t("Uploader only"),
+                message: uploaderOnlyMessage,
             });
             return false;
         }
@@ -751,7 +756,13 @@ export function DocTable({
 
     async function replaceVersionFile(docId: string, versionId: string, file: File, filename: string) {
         if (
-            !requireDocOwnerForVersions(docId, "replace this version's file")
+            !requireDocOwnerForVersions(
+                docId,
+                "replace this version's file",
+                t(
+                    "Only the person who uploaded this document can replace this version's file.",
+                ),
+            )
         )
             return;
         await replaceDocumentVersionFile(docId, versionId, file, filename);
@@ -760,7 +771,7 @@ export function DocTable({
         if (replaced) {
             setViewingDocVersion({
                 id: replaced.id,
-                label: replaced.filename?.trim() || "Version",
+                label: replaced.filename?.trim() || t("Version"),
             });
         }
     }
@@ -821,7 +832,15 @@ export function DocTable({
     }
 
     async function handleDeleteVersion(docId: string, versionId: string) {
-        if (!requireDocOwnerForVersions(docId, "delete document versions"))
+        if (
+            !requireDocOwnerForVersions(
+                docId,
+                "delete document versions",
+                t(
+                    "Only the person who uploaded this document can delete document versions.",
+                ),
+            )
+        )
             return;
         try {
             await deleteDocumentVersion(docId, versionId);
@@ -835,7 +854,7 @@ export function DocTable({
                 nextVersion
                     ? {
                           id: nextVersion.id,
-                          label: nextVersion.filename?.trim() || "Version",
+                          label: nextVersion.filename?.trim() || t("Version"),
                       }
                     : null,
             );
@@ -1292,7 +1311,7 @@ export function DocTable({
             // is the retry; a Retry action here would race it.
             notifyError(err, {
                 action: "delete the folder",
-                fallback: "This folder could not be deleted. Please try again.",
+                fallback: t("This folder could not be deleted. Please try again."),
                 supportNote: `Folder ${pending.folder.name}`,
             });
         }
@@ -1460,7 +1479,9 @@ export function DocTable({
             notifyError(
                 e instanceof MikeApiError && e.status === 404
                     ? new UserVisibleError(
-                          "This document has no file yet, so it can't be renamed.",
+                          t(
+                              "This document has no file yet, so it can't be renamed.",
+                          ),
                           { kind: "not_found", cause: e },
                       )
                     : e,
@@ -1470,7 +1491,7 @@ export function DocTable({
                 {
                     action: "rename the document",
                     fallback:
-                        "This document could not be renamed. Please try again.",
+                        t("This document could not be renamed. Please try again."),
                 },
             );
         }
@@ -1484,7 +1505,7 @@ export function DocTable({
         // permission (it required `doc`, `user.id` AND `doc.user_id` to be
         // present before it would refuse anything).
         if (!canDeleteDocument(doc)) {
-            refuseDocumentDelete("delete it");
+            refuseDocumentDelete();
             return;
         }
         setDeletingDocIds((prev) => new Set([...prev, docId]));
@@ -1520,7 +1541,7 @@ export function DocTable({
                 notifyError(error, {
                     action: "delete the document",
                     fallback:
-                        "This file could not be deleted. Please try again.",
+                        t("This file could not be deleted. Please try again."),
                     supportNote: `Document ${doc.filename}`,
                     // Through the same entry point, so a failed retry is
                     // reported again and a document that has gained versions
@@ -1550,7 +1571,7 @@ export function DocTable({
             // The confirm dialog stays open, so its own button is the retry.
             notifyError(err, {
                 action: "delete the document",
-                fallback: "This file could not be deleted. Please try again.",
+                fallback: t("This file could not be deleted. Please try again."),
                 supportNote: `Document ${pending.filename}`,
             });
         }
@@ -1616,10 +1637,12 @@ export function DocTable({
     );
 
     /** The refusal for a delete: the uploader rule, and nobody to ask. */
-    function refuseDocumentDelete(action: string) {
+    function refuseDocumentDelete() {
         setOwnerOnlyAction({
-            title: "Uploader only",
-            message: `Only the person who uploaded this document can ${action}.`,
+            title: t("Uploader only"),
+            message: t(
+                "Only the person who uploaded this document can delete it.",
+            ),
         });
     }
 
@@ -1671,7 +1694,10 @@ export function DocTable({
         ) {
             notifyError(
                 new UserVisibleError(
-                    `You can upload up to ${MAX_DOCUMENTS_PER_DIRECTORY_UPLOAD} supported documents at a time. Nothing was uploaded.`,
+                    t(
+                        "You can upload up to {max} supported documents at a time. Nothing was uploaded.",
+                        { max: MAX_DOCUMENTS_PER_DIRECTORY_UPLOAD },
+                    ),
                     { kind: "validation" },
                 ),
                 { action: "upload these files" },
@@ -1939,7 +1965,7 @@ export function DocTable({
                 {
                     action: "upload these files",
                     fallback:
-                        "This folder could not be uploaded. Please try again.",
+                        t("This folder could not be uploaded. Please try again."),
                     onRetry:
                         retryEntries.length > 0
                             ? () => {
@@ -1981,7 +2007,9 @@ export function DocTable({
         } catch (error) {
             notifyError(
                 new UserVisibleError(
-                    "This folder could not be read. Try selecting it with Upload folder instead.",
+                    t(
+                        "This folder could not be read. Try selecting it with Upload folder instead.",
+                    ),
                     { kind: "unknown", cause: error },
                 ),
                 { action: "read the dropped folder" },
@@ -2065,7 +2093,7 @@ export function DocTable({
                 const remaining = supported.slice(landed);
                 notifyError(err, {
                     action: "upload the new version",
-                    fallback: "This version could not be uploaded. Try again.",
+                    fallback: t("This version could not be uploaded. Try again."),
                     supportNote: `Document ${doc.filename}`,
                     onRetry: () => {
                         void handleDropDocumentVersions(doc, remaining);
@@ -2106,7 +2134,7 @@ export function DocTable({
                 notifyError(err, {
                     action: "save this document as a new version",
                     fallback:
-                        "This document could not be saved as a new version.",
+                        t("This document could not be saved as a new version."),
                     supportNote: `${sourceDoc.filename} onto ${targetDoc.filename}`,
                     onRetry: () => {
                         void saveExistingDocumentAsNewVersion(targetDoc, sourceDoc);
@@ -2244,7 +2272,7 @@ export function DocTable({
                         <input
                             type="checkbox"
                             disabled
-                            aria-label="Select files in new folder"
+                            aria-label={t("Select files in new folder")}
                             className={`${TABLE_CHECKBOX_CLASS} cursor-default opacity-40`}
                         />
                         <span className="mr-2 flex h-4 w-4 shrink-0 items-center justify-center">
@@ -2254,7 +2282,7 @@ export function DocTable({
                         <input
                             autoFocus
                             className="flex-1 min-w-0 text-xs text-gray-800 bg-transparent outline-none border-b border-gray-300"
-                            placeholder="Folder name"
+                            placeholder={t("Folder name")}
                             value={newFolderName}
                             onChange={(e) => setNewFolderName(e.target.value)}
                             onKeyDown={(e) => {
@@ -2649,7 +2677,7 @@ export function DocTable({
         );
         return {
             onView: () => openFolderView(folderId),
-            viewLabel: "Open",
+            viewLabel: t("Open"),
             ...catalogAddActions(addable),
         };
     }
@@ -2771,7 +2799,7 @@ export function DocTable({
                             filename: doc.filename,
                             fileType: doc.file_type,
                             depth,
-                            statusLabel: "Deleting...",
+                            statusLabel: t("Deleting..."),
                         });
                     }
                     return (
@@ -2846,7 +2874,7 @@ export function DocTable({
                                                                 )
                                                             }
                                                             onClick={(e) => e.stopPropagation()}
-                                                            aria-label={`Select ${doc.filename}`}
+                                                            aria-label={t("Select {name}", { name: doc.filename })}
                                                             className={TABLE_CHECKBOX_CLASS}
                                                         />
                                                     )}
@@ -2950,7 +2978,7 @@ export function DocTable({
                                                                 setRenameDocumentValue(docName);
                                                                 setRenamingDocumentId(doc.id);
                                                             }}
-                                                            renameLabel="Rename document"
+                                                            renameLabel={t("Rename document")}
                                                             onDownload={() => downloadDoc(doc.id)}
                                                             onShowAllVersions={
                                                                 hasVersions && !isVersionsOpen
@@ -3175,15 +3203,15 @@ export function DocTable({
                                                 event.stopPropagation()
                                             }
                                             className={TABLE_CHECKBOX_CLASS}
-                                            aria-label={`Select files in ${folder.name}`}
-                                            title={`Select files in ${folder.name}`}
+                                            aria-label={t("Select files in {folder}", { folder: folder.name })}
+                                            title={t("Select files in {folder}", { folder: folder.name })}
                                         />
                                         <button
                                             type="button"
                                             aria-label={
                                                 isExpanded
-                                                    ? `Collapse ${folder.name}`
-                                                    : `Expand ${folder.name}`
+                                                    ? t("Collapse {name}", { name: folder.name })
+                                                    : t("Expand {name}", { name: folder.name })
                                             }
                                             onClick={(event) => {
                                                 event.stopPropagation();
@@ -3240,7 +3268,7 @@ export function DocTable({
                                     ) : (
                                         <RowActions
                                             onView={() => openFolderView(folder.id)}
-                                            viewLabel="Open"
+                                            viewLabel={t("Open")}
                                             onRename={() => {
                                                 setRenameFolderValue(folder.name);
                                                 setRenamingFolderId(folder.id);
@@ -3356,7 +3384,7 @@ export function DocTable({
             notifyError(error, {
                 action: "download the selected files",
                 fallback:
-                    "The selected files and folders could not be downloaded.",
+                    t("The selected files and folders could not be downloaded."),
                 onRetry: () => {
                     void handleDownloadSelectedDocs();
                 },
@@ -3435,10 +3463,25 @@ export function DocTable({
             targetFolderId === null
                 ? ` out of ${one ? "its folder" : "their folders"}`
                 : "";
+        const names = nameList(failedNames);
         notifyPartialFailure(
-            `${failedIds.length} ${one ? "document" : "documents"} could not be moved${where}${
-                    failedNames.length > 0 ? `: ${failedNames.join(", ")}` : ""
-                }.`,
+            targetFolderId === null
+                ? t.plural(
+                      failedIds.length,
+                      {
+                          one: "{count} document could not be moved out of its folder{names}.",
+                          other: "{count} documents could not be moved out of their folders{names}.",
+                      },
+                      { names },
+                  )
+                : t.plural(
+                      failedIds.length,
+                      {
+                          one: "{count} document could not be moved{names}.",
+                          other: "{count} documents could not be moved{names}.",
+                      },
+                      { names },
+                  ),
             {
                 action: `move ${one ? "the document" : "those documents"}${where}`,
                 onRetry: () => {
@@ -3532,11 +3575,14 @@ export function DocTable({
                 .filter((doc) => failedIdSet.has(doc.id))
                 .map((doc) => doc.filename);
             notifyPartialFailure(
-                `${failedCount} ${failedCount === 1 ? "document" : "documents"} could not be deleted${
-                        failedNames.length > 0
-                            ? `: ${failedNames.join(", ")}`
-                            : ""
-                    }. They are still in the list.`,
+                t.plural(
+                    failedCount,
+                    {
+                        one: "{count} document could not be deleted{names}. It is still in the list.",
+                        other: "{count} documents could not be deleted{names}. They are still in the list.",
+                    },
+                    { names: nameList(failedNames) },
+                ),
                 {
                     action: `delete ${failedCount === 1 ? "the document" : "those documents"}`,
                     // Only the rows that survived, so a retry cannot delete
@@ -3629,11 +3675,14 @@ export function DocTable({
                 .filter((folder) => failedFolderRootIds.includes(folder.id))
                 .map((folder) => folder.name);
             notifyPartialFailure(
-                `${failedFolderRootIds.length} ${failedFolderRootIds.length === 1 ? "folder" : "folders"} could not be deleted${
-                        failedFolderNames.length > 0
-                            ? `: ${failedFolderNames.join(", ")}`
-                            : ""
-                    }. ${failedFolderRootIds.length === 1 ? "It is" : "They are"} still in the list and stay selected.`,
+                t.plural(
+                    failedFolderRootIds.length,
+                    {
+                        one: "{count} folder could not be deleted{names}. It is still in the list and stays selected.",
+                        other: "{count} folders could not be deleted{names}. They are still in the list and stay selected.",
+                    },
+                    { names: nameList(failedFolderNames) },
+                ),
                 {
                     action: `delete ${failedFolderRootIds.length === 1 ? "the folder" : "those folders"}`,
                     dedupeKey: "bulk-delete-folders",
@@ -3842,11 +3891,13 @@ export function DocTable({
     const createdSortDirection = effectiveSort?.key === "created" ? effectiveSort.direction : null;
     const updatedSortDirection = effectiveSort?.key === "updated" ? effectiveSort.direction : null;
     const resetSortLabel = defaultSort
-        ? `Default (${SORT_KEY_LABELS[defaultSort.key]})`
-        : "Default Order";
+        ? t("Default ({column})", {
+              column: SORT_KEY_LABELS[defaultSort.key],
+          })
+        : t("Default Order");
     const nameFilterButton = enableHeaderFilters ? (
         <TableSortFilter
-            label="Sort by name"
+            label={t("Sort by name")}
             value={nameSortDirection}
             allLabel={resetSortLabel}
             align="right"
@@ -3855,9 +3906,9 @@ export function DocTable({
     ) : null;
     const typeFilterButton = enableHeaderFilters ? (
         <TableFilters
-            label="Filter by file type"
+            label={t("Filter by file type")}
             value={typeFilter}
-            allLabel="All Types"
+            allLabel={t("All Types")}
             widthClassName="w-40"
             options={typeOptions}
             onChange={handleTypeFilterChange}
@@ -3875,7 +3926,7 @@ export function DocTable({
                     return {
                         user_id: row.user_id,
                         display_name: mine
-                            ? ownProfile?.displayName ?? owner.owner_display_name ?? "Me"
+                            ? ownProfile?.displayName ?? owner.owner_display_name ?? t("Me")
                             : owner.owner_display_name,
                         profile_photo: mine
                             ? ownProfile?.profilePhoto ?? owner.owner_profile_photo
@@ -3887,8 +3938,8 @@ export function DocTable({
     );
     const creatorFilterButton = enableHeaderFilters && showCreator ? (
         <PersonFilter
-            label="Filter by creator"
-            selectedTitle={(name) => `Created by ${name}`}
+            label={t("Filter by creator")}
+            selectedTitle={(name) => t("Created by {name}", { name })}
             value={
                 creatorPeople.find(
                     (person) => person.user_id === creatorFilter,
@@ -3902,7 +3953,7 @@ export function DocTable({
     ) : null;
     const sizeFilterButton = enableHeaderFilters ? (
         <TableSortFilter
-            label="Sort by size"
+            label={t("Sort by size")}
             value={sizeSortDirection}
             allLabel={resetSortLabel}
             onChange={(direction) => handleSortChange("size", direction)}
@@ -3910,7 +3961,7 @@ export function DocTable({
     ) : null;
     const versionFilterButton = enableHeaderFilters ? (
         <TableSortFilter
-            label="Sort by version"
+            label={t("Sort by version")}
             value={versionSortDirection}
             allLabel={resetSortLabel}
             onChange={(direction) => handleSortChange("version", direction)}
@@ -3918,7 +3969,7 @@ export function DocTable({
     ) : null;
     const createdFilterButton = enableHeaderFilters ? (
         <TableSortFilter
-            label="Sort by created date"
+            label={t("Sort by created date")}
             value={createdSortDirection}
             allLabel={resetSortLabel}
             onChange={(direction) => handleSortChange("created", direction)}
@@ -3926,7 +3977,7 @@ export function DocTable({
     ) : null;
     const updatedFilterButton = enableHeaderFilters ? (
         <TableSortFilter
-            label="Sort by updated date"
+            label={t("Sort by updated date")}
             value={updatedSortDirection}
             allLabel={resetSortLabel}
             onChange={(direction) => handleSortChange("updated", direction)}
@@ -4066,7 +4117,7 @@ export function DocTable({
             notifyError(error, {
                 action: "select every matching file",
                 fallback:
-                    "All matching files could not be selected. Please try again.",
+                    t("All matching files could not be selected. Please try again."),
                 // Through the ref: the search, filter and sort this reads
                 // may have changed while the request was in flight.
                 onRetry: () => retryToggleAllDocumentsRef.current?.(),
@@ -4157,7 +4208,10 @@ export function DocTable({
                             : undefined
                     }
                     onDelete={requestDeleteSelectedItems}
-                    deleteLabel={`Delete ${selectedItemCount} items`}
+                    deleteLabel={t.plural(selectedItemCount, {
+                        one: "Delete {count} item",
+                        other: "Delete {count} items",
+                    })}
                 />
             );
         }
@@ -4175,7 +4229,7 @@ export function DocTable({
                     setRenameDocumentValue(menuDoc.filename);
                     setRenamingDocumentId(menuDoc.id);
                 }}
-                renameLabel="Rename document"
+                renameLabel={t("Rename document")}
                 onDownload={() => downloadDoc(menuDoc.id)}
                 onShowAllVersions={
                     menuDocHasVersions && !menuDocVersionsOpen
@@ -4202,7 +4256,7 @@ export function DocTable({
                         ? () => openFolderView(folderId!)
                         : undefined
                 }
-                viewLabel="Open"
+                viewLabel={t("Open")}
                 newSubfolderDisabled={!allowed("docs.organize")}
                 onNewSubfolder={() => {
                     // Gate the prompt as well as submission in handleCreateFolder.
@@ -4216,7 +4270,7 @@ export function DocTable({
                     }
                 }}
                 newSubfolderLabel={
-                    showFolderActions ? "New subfolder inside" : "New subfolder"
+                    showFolderActions ? t("New subfolder inside") : t("New subfolder")
                 }
                 onRename={
                     showFolderActions && folderId
@@ -4227,13 +4281,13 @@ export function DocTable({
                           }
                         : undefined
                 }
-                renameLabel="Rename folder"
+                renameLabel={t("Rename folder")}
                 onDelete={
                     showFolderActions && folderId
                         ? () => requestDeleteFolder(folderId!)
                         : undefined
                 }
-                deleteLabel="Delete folder"
+                deleteLabel={t("Delete folder")}
             />
         );
     };
@@ -4274,17 +4328,20 @@ export function DocTable({
     const pendingVersionDropMessage = pendingVersionDrop ? (
         <div className="space-y-2">
             <p>
-                You are about to save{" "}
-                <span className="font-medium text-gray-950">{pendingVersionDrop.sourceDoc.filename}</span> as a new
-                version of <span className="font-medium text-gray-950">{pendingVersionDrop.targetDoc.filename}</span>.
+                {t("You are about to save “{source}” as a new version of “{target}”.", {
+                    source: pendingVersionDrop.sourceDoc.filename,
+                    target: pendingVersionDrop.targetDoc.filename,
+                })}
             </p>
             <p>
-                <span className="font-medium text-gray-950">{pendingVersionDrop.sourceDoc.filename}</span> will no
-                longer exist as a separate document
                 {(currentVersionNumber(pendingVersionDrop.sourceDoc) ?? 1) > 1
-                    ? " and its older versions will be deleted"
-                    : ""}
-                .
+                    ? t(
+                          "“{source}” will no longer exist as a separate document and its older versions will be deleted.",
+                          { source: pendingVersionDrop.sourceDoc.filename },
+                      )
+                    : t("“{source}” will no longer exist as a separate document.", {
+                          source: pendingVersionDrop.sourceDoc.filename,
+                      })}
             </p>
         </div>
     ) : undefined;
@@ -4294,43 +4351,62 @@ export function DocTable({
     const pendingDeleteDocMessage = pendingDeleteDoc ? (
         <div className="space-y-2">
             <p>
-                <span className="font-medium text-gray-950">{pendingDeleteDoc.filename}</span> has{" "}
-                {pendingDeleteDocVersionCount} {pendingDeleteDocVersionCount === 1 ? "version" : "versions"}. Deleting
-                this document will delete all of its versions.
+                {t.plural(
+                    pendingDeleteDocVersionCount,
+                    {
+                        one: "“{name}” has {count} version. Deleting this document will delete all of its versions.",
+                        other: "“{name}” has {count} versions. Deleting this document will delete all of its versions.",
+                    },
+                    { name: pendingDeleteDoc.filename },
+                )}
             </p>
         </div>
     ) : undefined;
     const pendingDeleteFolderMessage = pendingDeleteFolder ? (
         <div className="space-y-2">
             <p>
-                This will permanently delete{" "}
-                <span className="font-medium text-gray-950">
-                    {pendingDeleteFolder.folderIds.length}{" "}
-                    {pendingDeleteFolder.folderIds.length === 1 ? "folder" : "folders"}
-                </span>
-                , including <span className="font-medium text-gray-950">{pendingDeleteFolder.folder.name}</span>
-                {pendingDeleteFolder.folderIds.length > 1 ? " and its nested subfolders" : ""}.
+                {pendingDeleteFolder.folderIds.length > 1
+                    ? t(
+                          "This will permanently delete “{name}” and the folders inside it. Total folders: {count}.",
+                          {
+                              name: pendingDeleteFolder.folder.name,
+                              count: pendingDeleteFolder.folderIds.length,
+                          },
+                      )
+                    : t("This will permanently delete the folder “{name}”.", {
+                          name: pendingDeleteFolder.folder.name,
+                      })}
             </p>
             {pendingDeleteFolder.documentCount > 0 && (
                 <p>
-                    {pendingDeleteFolder.documentCount}{" "}
-                    {pendingDeleteFolder.documentCount === 1 ? "document" : "documents"} in the deleted{" "}
-                    {pendingDeleteFolder.folderIds.length === 1 ? "folder" : "folders"} will also be permanently
-                    deleted.
+                    {t.plural(pendingDeleteFolder.documentCount, {
+                        one: "{count} document inside will also be permanently deleted.",
+                        other: "{count} documents inside will also be permanently deleted.",
+                    })}
                 </p>
             )}
         </div>
     ) : undefined;
-    const selectedDeleteSummary = [
-        selectedFolderIds.size > 0
-            ? `${selectedFolderIds.size} ${selectedFolderIds.size === 1 ? "folder" : "folders"}`
-            : null,
-        selectedStandaloneDocIds.length > 0
-            ? `${selectedStandaloneDocIds.length} ${selectedStandaloneDocIds.length === 1 ? "file" : "files"}`
-            : null,
-    ]
-        .filter(Boolean)
-        .join(" and ");
+    const selectedFoldersToDelete = t.plural(selectedFolderIds.size, {
+        one: "{count} folder",
+        other: "{count} folders",
+    });
+    const selectedFilesToDelete = t.plural(selectedStandaloneDocIds.length, {
+        one: "{count} file",
+        other: "{count} files",
+    });
+    const selectedDeleteSummary =
+        selectedFolderIds.size > 0 && selectedStandaloneDocIds.length > 0
+            ? t("This will permanently delete {folders} and {files}.", {
+                  folders: selectedFoldersToDelete,
+                  files: selectedFilesToDelete,
+              })
+            : t("This will permanently delete {items}.", {
+                  items:
+                      selectedFolderIds.size > 0
+                          ? selectedFoldersToDelete
+                          : selectedFilesToDelete,
+              });
 
     return (
         <div
@@ -4373,65 +4449,63 @@ export function DocTable({
             />
             <UploadOverlay
                 open={isDraggingCollectionFiles}
-                label="Drop files or folders here to upload"
+                label={t("Drop files or folders here to upload")}
                 warning={documentUploadWarning}
                 onWarningClose={() => setDocumentUploadWarning(null)}
             />
             <WarningPopup
                 open={!!documentRenameWarning}
                 onClose={() => setDocumentRenameWarning(null)}
-                title="Extension can't be changed"
+                title={t("Extension can't be changed")}
                 message={documentRenameWarning}
             />
             <ConfirmPopup
                 open={!!folderUploadConflict}
-                title="Folder already exists"
+                title={t("Folder already exists")}
                 message={
                     folderUploadConflict
-                        ? `A folder named “${folderUploadConflict.folderName}” already exists. This folder will be uploaded as “${folderUploadConflict.suggestedName}”.`
+                        ? t(
+                              "A folder named “{name}” already exists. This folder will be uploaded as “{suggested}”.",
+                              {
+                                  name: folderUploadConflict.folderName,
+                                  suggested: folderUploadConflict.suggestedName,
+                              },
+                          )
                         : undefined
                 }
-                confirmLabel="Continue"
-                cancelLabel="Cancel"
+                confirmLabel={t("Continue")}
+                cancelLabel={t("Cancel")}
                 onCancel={() => finishFolderUploadConflict("cancel")}
                 onConfirm={() => finishFolderUploadConflict("rename")}
             />
             <ConfirmPopup
                 open={confirmDeleteAllOpen && !!selectionActions}
-                title="Delete selected items?"
+                title={t("Delete selected items?")}
                 message={
                     <div className="space-y-2">
-                        <p>
-                            This will permanently delete{" "}
-                            <span className="font-medium text-gray-950">
-                                {selectedDeleteSummary}
-                            </span>
-                            .
-                        </p>
+                        <p>{selectedDeleteSummary}</p>
                         {selectedFolderIds.size > 0 && (
                             <p>
-                                All nested folders and files contained in the
-                                selected folders will also be deleted.
+                                {t("All nested folders and files contained in the selected folders will also be deleted.")}
                             </p>
                         )}
                         <p>
-                            Files owned by others will be skipped. This action
-                            cannot be undone.
+                            {t("Files owned by others will be skipped. This action cannot be undone.")}
                         </p>
                     </div>
                 }
-                confirmLabel="Delete"
+                confirmLabel={t("Delete")}
                 confirmVariant="danger"
-                cancelLabel="Cancel"
+                cancelLabel={t("Cancel")}
                 onCancel={() => setConfirmDeleteAllOpen(false)}
                 onConfirm={() => void handleDeleteSelectedItems()}
             />
             <ConfirmPopup
                 open={!!pendingVersionDrop}
-                title="Save as new version?"
+                title={t("Save as new version?")}
                 message={pendingVersionDropMessage}
-                confirmLabel="Confirm"
-                cancelLabel="Cancel"
+                confirmLabel={t("Confirm")}
+                cancelLabel={t("Cancel")}
                 onCancel={() => setPendingVersionDrop(null)}
                 onConfirm={() => {
                     const pending = pendingVersionDrop;
@@ -4442,9 +4516,9 @@ export function DocTable({
             />
             <ConfirmPopup
                 open={!!pendingDeleteDoc}
-                title="Delete document?"
+                title={t("Delete document?")}
                 message={pendingDeleteDocMessage}
-                confirmLabel="Delete"
+                confirmLabel={t("Delete")}
                 confirmVariant="danger"
                 confirmStatus={
                     pendingDeleteStatus === "deleting"
@@ -4453,7 +4527,7 @@ export function DocTable({
                           ? "complete"
                           : "idle"
                 }
-                cancelLabel="Cancel"
+                cancelLabel={t("Cancel")}
                 onCancel={() => {
                     if (pendingDeleteStatus === "deleting") return;
                     setPendingDeleteDoc(null);
@@ -4463,9 +4537,9 @@ export function DocTable({
             />
             <ConfirmPopup
                 open={!!pendingDeleteFolder}
-                title="Delete folder?"
+                title={t("Delete folder?")}
                 message={pendingDeleteFolderMessage}
-                confirmLabel="Delete"
+                confirmLabel={t("Delete")}
                 confirmVariant="danger"
                 confirmStatus={
                     pendingDeleteFolderStatus === "deleting"
@@ -4474,7 +4548,7 @@ export function DocTable({
                           ? "complete"
                           : "idle"
                 }
-                cancelLabel="Cancel"
+                cancelLabel={t("Cancel")}
                 onCancel={() => {
                     if (pendingDeleteFolderStatus === "deleting") return;
                     setPendingDeleteFolder(null);
@@ -4517,35 +4591,35 @@ export function DocTable({
                                     }}
                                     onChange={() => void handleToggleAllDocuments()}
                                     className={TABLE_CHECKBOX_CLASS}
-                                    aria-label="Select all files and folders"
+                                    aria-label={t("Select all files and folders")}
                                 />
-                                <span className="mr-1">Name</span>
+                                <span className="mr-1">{t("Name")}</span>
                                 {nameFilterButton}
                             </TableStickyCell>
                             <TableHeaderCell className="ml-auto flex w-20 items-center gap-1">
-                                <span>Type</span>
+                                <span>{t("Type")}</span>
                                 {typeFilterButton}
                             </TableHeaderCell>
                             <TableHeaderCell className="flex w-24 items-center gap-1">
-                                <span>Size</span>
+                                <span>{t("Size")}</span>
                                 {sizeFilterButton}
                             </TableHeaderCell>
                             <TableHeaderCell className="flex w-20 items-center gap-1">
-                                <span>Version</span>
+                                <span>{t("Version")}</span>
                                 {versionFilterButton}
                             </TableHeaderCell>
                             {showCreator && (
                                 <TableHeaderCell className="flex w-32 items-center gap-1">
-                                    <span>Creator</span>
+                                    <span>{t("Creator")}</span>
                                     {creatorFilterButton}
                                 </TableHeaderCell>
                             )}
                             <TableHeaderCell className="flex w-32 items-center gap-1">
-                                <span>Created</span>
+                                <span>{t("Created")}</span>
                                 {createdFilterButton}
                             </TableHeaderCell>
                             <TableHeaderCell className="flex w-32 items-center gap-1">
-                                <span>Updated</span>
+                                <span>{t("Updated")}</span>
                                 {updatedFilterButton}
                             </TableHeaderCell>
                             <TableHeaderCell className="w-8" />
@@ -4590,7 +4664,7 @@ export function DocTable({
                             {viewedFolderIsEmpty ? (
                                 <div className="flex flex-1 items-center justify-center py-24 text-center">
                                     <p className="text-sm text-gray-400">
-                                        Empty folder
+                                        {t("Empty folder")}
                                     </p>
                                 </div>
                             ) : docs.length === 0 &&
@@ -4599,7 +4673,7 @@ export function DocTable({
                             !hasVisibleCollectionUpload ? (
                                 serverQueryActive ? (
                                     <div className="flex-1 flex flex-col items-center justify-center py-24 text-center">
-                                        <p className="text-sm text-gray-400">No matches found</p>
+                                        <p className="text-sm text-gray-400">{t("No matches found")}</p>
                                     </div>
                                 ) : (
                                     <div
@@ -4610,7 +4684,7 @@ export function DocTable({
                                             <EmptyState
                                                 icon={<LibrarySkeuoIcon />}
                                                 title={emptyStateTitle}
-                                                description="Upload documents or drop files and folders here"
+                                                description={t("Upload documents or drop files and folders here")}
                                                 action={
                                                     <div className="flex flex-wrap items-center gap-2">
                                                         <PillButtonUI
@@ -4637,14 +4711,14 @@ export function DocTable({
                                                                     "content.edit",
                                                                 )
                                                                     ? undefined
-                                                                    : "Only an editor can add documents"
+                                                                    : t("Only an editor can add documents")
                                                             }
                                                             onClick={(event) => {
                                                                 event.stopPropagation();
                                                                 openAddDocuments();
                                                             }}
                                                         >
-                                                            Upload
+                                                            {t("Upload")}
                                                         </PillButtonUI>
                                                         {emptyStateSecondaryAction && (
                                                             <PillButtonUI
@@ -4730,7 +4804,7 @@ export function DocTable({
                                                         filename: doc.filename,
                                                         fileType: doc.file_type,
                                                         depth: 0,
-                                                        statusLabel: "Deleting...",
+                                                        statusLabel: t("Deleting..."),
                                                     });
                                                 }
                                                 return (
@@ -4800,7 +4874,7 @@ export function DocTable({
                                                                                 )
                                                                             }
                                                                             onClick={(e) => e.stopPropagation()}
-                                                                            aria-label={`Select ${docName}`}
+                                                                            aria-label={t("Select {name}", { name: docName })}
                                                                             className={TABLE_CHECKBOX_CLASS}
                                                                         />
                                                                     )}
@@ -4910,7 +4984,7 @@ export function DocTable({
                                                                                 setRenameDocumentValue(docName);
                                                                                 setRenamingDocumentId(doc.id);
                                                                             }}
-                                                                            renameLabel="Rename document"
+                                                                            renameLabel={t("Rename document")}
                                                                             onDownload={() => downloadDoc(doc.id)}
                                                                             onShowAllVersions={
                                                                                 hasVersions && !isVersionsOpen
@@ -5067,9 +5141,14 @@ function hasFilenameExtensionChange(previous: string, next: string) {
     );
 }
 
+/** ": a, b" to close a failure message, or nothing when no name is known. */
+function nameList(names: string[]) {
+    return names.length > 0 ? `: ${names.join(", ")}` : "";
+}
+
 function extensionChangeWarning(filename: string) {
     const extension = filenameExtension(filename);
     return extension
-        ? `Keep ${extension} at the end of the name.`
-        : "Keep the file's extension at the end of the name.";
+        ? t("Keep {extension} at the end of the name.", { extension })
+        : t("Keep the file's extension at the end of the name.");
 }

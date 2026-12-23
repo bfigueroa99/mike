@@ -1011,4 +1011,109 @@ export const ES: Catalog = {
     "Previous tip": "Consejo anterior",
     "Tip {number} of {total}": "Consejo {number} de {total}",
     "Next tip": "Consejo siguiente",
+
+    // The documents table (UI-ES-C3)
+    Size: "Tamaño",
+    Version: "Versión",
+    Type: "Tipo",
+    "That document is not loaded, so its versions cannot be changed. Reload and try again.":
+        "Ese documento no está cargado, así que no se pueden cambiar sus versiones. Recarga la página e inténtalo de nuevo.",
+    "Uploader only": "Solo quien lo subió",
+    "Only the person who uploaded this document can replace this version's file.":
+        "Solo la persona que subió este documento puede reemplazar el archivo de esta versión.",
+    "Only the person who uploaded this document can delete document versions.":
+        "Solo la persona que subió este documento puede eliminar sus versiones.",
+    "This folder could not be deleted. Please try again.":
+        "No se pudo eliminar esta carpeta. Inténtalo de nuevo.",
+    "This document has no file yet, so it can't be renamed.":
+        "Este documento todavía no tiene un archivo, así que no se le puede cambiar el nombre.",
+    "This document could not be renamed. Please try again.":
+        "No se pudo cambiar el nombre de este documento. Inténtalo de nuevo.",
+    "Only the person who uploaded this document can delete it.":
+        "Solo la persona que subió este documento puede eliminarlo.",
+    "You can upload up to {max} supported documents at a time. Nothing was uploaded.":
+        "Puedes subir hasta {max} documentos compatibles a la vez. No se subió nada.",
+    "This folder could not be uploaded. Please try again.":
+        "No se pudo subir esta carpeta. Inténtalo de nuevo.",
+    "This folder could not be read. Try selecting it with Upload folder instead.":
+        "No se pudo leer esta carpeta. Prueba a elegirla con Subir carpeta.",
+    "This version could not be uploaded. Try again.":
+        "No se pudo subir esta versión. Inténtalo de nuevo.",
+    "This document could not be saved as a new version.":
+        "No se pudo guardar este documento como una versión nueva.",
+    "Select files in new folder": "Seleccionar los archivos de la carpeta nueva",
+    "Rename document": "Cambiar el nombre del documento",
+    "Select files in {folder}": "Seleccionar los archivos de {folder}",
+    "Collapse {name}": "Contraer {name}",
+    "Expand {name}": "Expandir {name}",
+    "The selected files and folders could not be downloaded.":
+        "No se pudieron descargar los archivos y carpetas seleccionados.",
+    "Default ({column})": "Predeterminado ({column})",
+    "Default Order": "Orden predeterminado",
+    "Sort by name": "Ordenar por nombre",
+    "Filter by file type": "Filtrar por tipo de archivo",
+    "All Types": "Todos los tipos",
+    "Sort by size": "Ordenar por tamaño",
+    "Sort by version": "Ordenar por versión",
+    "Sort by updated date": "Ordenar por fecha de actualización",
+    "All matching files could not be selected. Please try again.":
+        "No se pudieron seleccionar todos los archivos que coinciden. Inténtalo de nuevo.",
+    "New subfolder inside": "Nueva subcarpeta aquí",
+    "Rename folder": "Cambiar el nombre de la carpeta",
+    "You are about to save “{source}” as a new version of “{target}”.":
+        "Vas a guardar «{source}» como una versión nueva de «{target}».",
+    "“{source}” will no longer exist as a separate document and its older versions will be deleted.":
+        "«{source}» dejará de existir como documento aparte y se eliminarán sus versiones anteriores.",
+    "“{source}” will no longer exist as a separate document.":
+        "«{source}» dejará de existir como documento aparte.",
+    "This will permanently delete {folders} and {files}.":
+        "Esto eliminará para siempre {folders} y {files}.",
+    "This will permanently delete {items}.": "Esto eliminará para siempre {items}.",
+    "Drop files or folders here to upload": "Suelta archivos o carpetas aquí para subirlos",
+    "Extension can't be changed": "No se puede cambiar la extensión",
+    "Folder already exists": "La carpeta ya existe",
+    "A folder named “{name}” already exists. This folder will be uploaded as “{suggested}”.":
+        "Ya existe una carpeta llamada «{name}». Esta carpeta se subirá como «{suggested}».",
+    "Delete selected items?": "¿Eliminar los elementos seleccionados?",
+    "All nested folders and files contained in the selected folders will also be deleted.":
+        "También se eliminarán todas las subcarpetas y los archivos que contienen las carpetas seleccionadas.",
+    "Files owned by others will be skipped. This action cannot be undone.":
+        "Se omitirán los archivos de otras personas. Esta acción no se puede deshacer.",
+    "Save as new version?": "¿Guardar como versión nueva?",
+    "Delete document?": "¿Eliminar el documento?",
+    "Select all files and folders": "Seleccionar todos los archivos y carpetas",
+    "Empty folder": "Carpeta vacía",
+    "No matches found": "No se encontraron coincidencias",
+    "Upload documents or drop files and folders here":
+        "Sube documentos o suelta archivos y carpetas aquí",
+    "Only an editor can add documents": "Solo un editor puede agregar documentos",
+    "Keep {extension} at the end of the name.": "Deja {extension} al final del nombre.",
+    "Keep the file's extension at the end of the name.":
+        "Deja la extensión del archivo al final del nombre.",
+    "{count} documents could not be moved out of their folders{names}.": {
+        one: "No se pudo sacar {count} documento de su carpeta{names}.",
+        other: "No se pudieron sacar {count} documentos de sus carpetas{names}.",
+    },
+    "{count} documents could not be moved{names}.": {
+        one: "No se pudo mover {count} documento{names}.",
+        other: "No se pudieron mover {count} documentos{names}.",
+    },
+    "{count} documents could not be deleted{names}. They are still in the list.": {
+        one: "No se pudo eliminar {count} documento{names}. Sigue en la lista.",
+        other: "No se pudieron eliminar {count} documentos{names}. Siguen en la lista.",
+    },
+    "{count} folders could not be deleted{names}. They are still in the list and stay selected.": {
+        one: "No se pudo eliminar {count} carpeta{names}. Sigue en la lista y seleccionada.",
+        other: "No se pudieron eliminar {count} carpetas{names}. Siguen en la lista y seleccionadas.",
+    },
+    "Delete {count} items": {
+        one: "Eliminar {count} elemento",
+        other: "Eliminar {count} elementos",
+    },
+    "“{name}” has {count} versions. Deleting this document will delete all of its versions.": {
+        one: "«{name}» tiene {count} versión. Al eliminar este documento se eliminan todas sus versiones.",
+        other: "«{name}» tiene {count} versiones. Al eliminar este documento se eliminan todas sus versiones.",
+    },
+    "{count} folders": { one: "{count} carpeta", other: "{count} carpetas" },
+    "{count} files": { one: "{count} archivo", other: "{count} archivos" },
 };
