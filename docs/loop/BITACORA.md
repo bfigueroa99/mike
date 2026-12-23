@@ -420,3 +420,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #34
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-D (la revisión tabular). «Case {id}» y «Page N» de `shared/types.ts` entran en UI-ES-I. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 24 · UI-ES-D · 2026-12-23 · fusionado (#35)
+- Qué: las revisiones tabulares quedan en español: la lista, la planilla con sus columnas y celdas, la creación de una revisión, el panel de cada celda, su chat, los avisos y el Excel que se exporta. Las columnas predefinidas se ofrecen con nombre en español y se reconocen igual escritas en español o en inglés; la instrucción que recibe el modelo sigue en inglés.
+- Por qué: UI-ES-D, la primera tarea abierta: la interfaz en español que pidió el dueño.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 8f15d33158) (631 s), con el conteo contra la línea base en verde. La línea base salió VERDE (671 s; backend 7088, frontend 5259).
+  - Mutación dirigida: el revisor aplicó 14 y sobrevivieron 11, casi todas sobre código que ya no tenía prueba antes (las señales, el Excel, la selección de todas las filas, las citas a planillas). Hay pruebas nuevas para ellas; queda sin cubrir la cuenta que muestra la confirmación de eliminar todo.
+  - E2E con la pila local: `accessibility` y `tabular-reviews`, 7 de 8. La que falla («adds a document…») necesita almacenamiento de objetos, que esta pila no tiene.
+  - Capturas a 1280 y 390 de la lista y de una revisión, y a 1280 de la columna nueva, el panel de una celda y la revisión nueva: no se corta nada.
+- Rinde: producto — comparar un lote de contratos en una planilla se hace en español.
+- Revisión: subagente (opus). Arreglado: las columnas predefinidas no se reconocían por su nombre en español (se les cambiaba la instrucción y el formato), una prueba en rojo, seis comprobaciones negativas que ya no podían fallar, un aviso a medias en inglés y la pista de ir a las claves de API que se había perdido.
+- Skills: revision-adversaria (subagente revisor); de turno, ux-copy: una sola palabra para cada cosa («Cambiar el ancho», «Nueva columna», «Señal»).
+- PR: #35
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-E1 (los flujos de trabajo). Los demás textos de `lib/chatTurnFailure.ts` entran en UI-ES-I. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
