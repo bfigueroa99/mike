@@ -78,7 +78,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `login`, `signup`, `forgot-password`, `reset-password`, `verify-mfa`, `auth`, `setup`, `components/auth` (menos `OnboardingInvitations`), `MfaVerificationPopup`, `MfaLoginGate` y la tabla de `lib/authMessages.ts` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-G (loop 31).
 - [x] **UI-ES-G2** Primeros pasos y soporte — #43
   - Terminada cuando: `onboarding`, `support` y `components/auth/OnboardingInvitations` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), con las e2e que buscan sus textos (`e2e/onboarding.ts`).
-- [ ] **UI-ES-H1** Organizaciones: salidas, trabajo archivado y organizaciones eliminadas
+- [x] **UI-ES-H1** Organizaciones: salidas, trabajo archivado y organizaciones eliminadas — #44
   - Terminada cuando: `MemberDepartureDialog`, `OrganizationDepartedMembers`, `OrganizationPrivacyData` y `DeletedOrganizations` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), y sus pruebas comprueban lo que se borra, a quién pasa y el plazo para recuperarlo. Sale de partir UI-ES-H (loop 33).
 - [ ] **UI-ES-H2** Organizaciones: miembros, invitaciones, ajustes y uso
   - Terminada cuando: el resto de `(pages)/organizations` y de `components/organizations`, con `organizationSettingsSearch`, está en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-H (loop 33).
