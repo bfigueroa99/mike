@@ -114,16 +114,23 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: una prueba recorre `frontend/src` y `packages/ui/src` y falla con un texto visible fuera de `t()`, salvo una lista corta y comentada de lo que queda en inglés; se le inyecta un texto sin envolver y falla; corre en la puerta.
 - [ ] **UI-ES-K1** El traductor y los controles compartidos
   - Terminada cuando: el traductor pasa a `@mike/client` con un catálogo compartido, el complemento arma su `t` con `REACT_APP_UI_LANGUAGE`, los textos de `packages/ui` están en español con la regla común de `docs/interface-language.md` («The rule every step meets») y las tres imágenes Docker construyen.
+  - Intento 53: no se empezó el código. Todo cambio en `packages/**` hace correr el paso `imagenes` de la puerta, y la sesión en la nube no puede construirlas: con `dockerd` levantado a mano, `docker pull node:22-slim` funciona, pero dentro del contenedor `npm` falla con `SELF_SIGNED_CERT_IN_CHAIN` (el proxy de la sesión intercepta TLS y su certificado no está en la imagen) y el proxy solo escucha en `127.0.0.1`. El paso saldría ROJO, o `no-evaluado` sin `dockerd`, y sin VERDE no se fusiona.
+  - Frenada: hace falta una sesión donde las tres imágenes construyan (Docker con red y certificados normales, como el PC del dueño o Actions), o que el dueño decida otro camino para el paso `imagenes` en la nube.
 - [ ] **UI-ES-K2** Las frases de `@mike/client`
   - Terminada cuando: los avisos, errores y nombres que escribe `packages/client/src` se leen en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
+  - Frenada: espera UI-ES-K1 (su catálogo compartido), y también toca `packages/**`, que pide construir las imágenes.
 - [ ] **UI-ES-K3** El marco del complemento de Word
   - Terminada cuando: el inicio de sesión, la cabecera, los ajustes y el historial del complemento están en español, con sus e2e.
+  - Frenada: espera UI-ES-K1 (el `t` del complemento y el catálogo compartido).
 - [ ] **UI-ES-K4** El asistente en Word
   - Terminada cuando: el chat, las tarjetas de cambios y los avisos sobre el documento están en español en el complemento, con sus e2e; lo que recibe el modelo no cambia.
+  - Frenada: espera UI-ES-K1 (el `t` del complemento y el catálogo compartido).
 - [ ] **UI-ES-K5** Flujos, documentos y acciones rápidas en Word
   - Terminada cuando: los flujos de trabajo, los documentos, las pautas y las acciones rápidas del complemento están en español, con sus e2e; los valores guardados no cambian.
+  - Frenada: espera UI-ES-K1 (el `t` del complemento y el catálogo compartido).
 - [ ] **UI-ES-K6** Lo que responde el servidor, en Word
   - Terminada cuando: las respuestas del servidor que ya se leen en español en la web se leen igual en el complemento, desde una sola tabla.
+  - Frenada: espera UI-ES-K1 (el `t` del complemento y el catálogo compartido).
 - [ ] **UI-ES-K7** La app de escritorio
   - Terminada cuando: los menús, las páginas propias y los avisos de arranque de `desktop/src` están en español (`UI_LANGUAGE`), con una prueba que falla si un texto no tiene traducción.
 - [ ] **UI-ES-L2** La prueba contra el inglés, también en Word
