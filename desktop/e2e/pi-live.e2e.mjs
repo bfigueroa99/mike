@@ -83,14 +83,14 @@ try {
 
   // 2. The real key, saved through Settings. The field is masked once saved.
   const keyDialog = await saveKey(key);
-  const dismiss = page.getByRole("button", { name: "Dismiss notification" });
+  const dismiss = page.getByRole("button", { name: "Cerrar la notificación" });
   // Adding a router's model takes long enough for the notice to go by itself.
   if (provider.router) await dismiss.click({ timeout: 5_000 }).catch(() => {});
   else await dismiss.click();
   await screenshot(page, "live-02-key-saved");
-  await keyDialog.getByRole("button", { name: "Close" }).click();
+  await keyDialog.getByRole("button", { name: "Cerrar" }).click();
   await page.goto(`${ORIGIN}/assistant`);
-  await page.getByRole("button", { name: "Choose model", exact: true }).click(deadline);
+  await page.getByRole("button", { name: "Elegir modelo", exact: true }).click(deadline);
   await page.getByRole("menuitem", { name: provider.pickName, exact: true }).waitFor(deadline);
   await screenshot(page, "live-03-model-picker");
   await page.keyboard.press("Escape");
@@ -135,16 +135,16 @@ try {
 
   // 6. A question about an uploaded document, answered with citations.
   await newChat();
-  await page.getByRole("button", { name: "Add to message" }).click();
+  await page.getByRole("button", { name: "Agregar al mensaje" }).click();
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("menuitem", { name: "Upload Documents", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Subir documentos", exact: true }).click();
   await (await chooser).setFiles({ name: "services-agreement.pdf", mimeType: "application/pdf", buffer: agreement });
-  await page.getByRole("button", { name: "Remove services-agreement.pdf" }).waitFor(deadline);
+  await page.getByRole("button", { name: "Quitar services-agreement.pdf" }).waitFor(deadline);
   await ask("document question", "What is the liability cap and the governing law in the attached agreement? Quote the clauses.", /250,000/);
   await answer().getByText(/Scotland/).first().waitFor();
-  await answer().getByRole("button", { name: "Citation 1" }).first().waitFor();
+  await answer().getByRole("button", { name: "Cita 1" }).first().waitFor();
   // The model can only quote the file by calling Mike's document tools.
-  await answer().getByRole("button", { name: /^Completed in \d+ steps?$/ }).waitFor();
+  await answer().getByRole("button", { name: /^Terminado en \d+ pasos?$/ }).waitFor();
   const documentChat = page.url();
   await screenshot(page, "live-08-document-citations");
   console.log("A document question was answered with citations.");
@@ -159,24 +159,24 @@ try {
   await send(page, "Write a 1,500 word memo on the history of contract law in England.");
   await page.waitForURL(/\/assistant\/chat\/[^/]+$/, deadline);
   await conversation().locator("p").nth(2).waitFor(live);
-  await page.getByRole("button", { name: "Stop response", exact: true }).click();
-  await page.getByText("Cancelled by user.", { exact: true }).waitFor(deadline);
-  await page.getByRole("button", { name: "Send message", exact: true }).waitFor(deadline);
+  await page.getByRole("button", { name: "Detener la respuesta", exact: true }).click();
+  await page.getByText("Respuesta detenida.", { exact: true }).waitFor(deadline);
+  await page.getByRole("button", { name: "Enviar mensaje", exact: true }).waitFor(deadline);
   await screenshot(page, "live-10-stopped");
   console.log("Stop ended a live answer and kept what was written.");
 
   // 9. A chat inside a project.
   await page.goto(`${ORIGIN}/projects`);
-  await page.getByRole("button", { name: "New project", exact: true }).click(deadline);
-  await page.getByPlaceholder("Add project name").fill("Brightwater matter");
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("dialog", { name: "Access", exact: true }).waitFor();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("dialog", { name: "Add Documents", exact: true })
-    .getByRole("button", { name: "Create project", exact: true }).click(deadline);
+  await page.getByRole("button", { name: "Nuevo proyecto", exact: true }).click(deadline);
+  await page.getByPlaceholder("Agrega el nombre del proyecto").fill("Brightwater matter");
+  await page.getByRole("button", { name: "Siguiente", exact: true }).click();
+  await page.getByRole("dialog", { name: "Acceso", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Siguiente", exact: true }).click();
+  await page.getByRole("dialog", { name: "Agregar documentos", exact: true })
+    .getByRole("button", { name: "Crear proyecto", exact: true }).click(deadline);
   await page.waitForURL(/\/projects\/[^/]+$/, deadline);
   await page.getByRole("button", { name: "Chats", exact: true }).click();
-  await page.getByRole("button", { name: "Create chat" }).click();
+  await page.getByRole("button", { name: "Crear chat" }).click();
   await ask("project chat", "Join the words SUN and FLOWER into one upper-case word. Reply with that word only.", "SUNFLOWER");
   await screenshot(page, "live-11-project-chat");
   console.log("A project chat answered through Pi.");
@@ -189,7 +189,7 @@ try {
   await page.goto(documentChat);
   await answer().getByText(/250,000/).first().waitFor(deadline);
   await answer().getByText(/60 days/).first().waitFor();
-  await answer().getByRole("button", { name: "Citation 1" }).first().waitFor();
+  await answer().getByRole("button", { name: "Cita 1" }).first().waitFor();
   await modelReady(page, model);
   await screenshot(page, "live-12-history-after-relaunch");
   console.log("The conversation, its citations and the chosen model survive a relaunch.");

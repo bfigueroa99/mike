@@ -166,14 +166,15 @@
       <div class="row" id="actions"></div>
       <div class="status" id="status"></div>
     </main>
+    <script src="../i18n.js"></script>
     <script>
       const params = new URLSearchParams(location.search);
       const revisit = params.get("revisit") === "1";
       const api = window.mikeDesktop.fileAccess;
       const status = document.getElementById("status");
       if (revisit) {
-        document.getElementById("title").textContent = "Mike on this Mac";
-        document.title = "Mike on this Mac";
+        document.getElementById("title").textContent = t("Mike on this Mac");
+        document.title = t("Mike on this Mac");
       }
       const link = (id, onClick) => document.getElementById(id).addEventListener("click", (event) => {
         event.preventDefault();
@@ -187,8 +188,8 @@
       const toggle = document.getElementById("open-at-login");
       const loginNote = document.getElementById("login-note");
       const LOGIN_TEXT = {
-        on: "Your workspace starts with your Mac, so it is ready when you need it.",
-        "requires-approval": "macOS needs your approval. Open System Settings, choose General, then Login Items, and allow Mike.",
+        on: t("Your workspace starts with your Mac, so it is ready when you need it."),
+        "requires-approval": t("macOS needs your approval. Open System Settings, choose General, then Login Items, and allow Mike."),
       };
       const showLogin = (state) => {
         toggle.checked = state.openAtLogin;
@@ -208,7 +209,7 @@
         try {
           const state = await api.setOpenAtLogin(wanted);
           showLogin(state);
-          status.textContent = state.openAtLogin === wanted ? "" : "macOS did not change this setting.";
+          status.textContent = state.openAtLogin === wanted ? "" : t("macOS did not change this setting.");
         } finally {
           toggle.disabled = false;
         }
@@ -243,7 +244,7 @@
       const primary = document.createElement("button");
       primary.type = "button";
       primary.className = "primary";
-      primary.textContent = revisit ? "Done" : "Continue";
+      primary.textContent = revisit ? t("Done") : t("Continue");
       primary.addEventListener("click", async () => {
         primary.disabled = true;
         try {

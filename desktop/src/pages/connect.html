@@ -162,6 +162,7 @@
         </div>
       </div>
     </main>
+    <script src="../i18n.js"></script>
     <script>
       const input = document.getElementById("url");
       const status = document.getElementById("status");
@@ -177,23 +178,23 @@
           if (ok) document.getElementById("local").style.display = "block";
         });
         document.getElementById("run-local").addEventListener("click", () => {
-          status.textContent = "Starting local mode…";
+          status.textContent = t("Starting local mode…");
           window.mikeDesktop.startLocal();
         });
       }
       const connect = async (save) => {
-        status.textContent = "Connecting…";
+        status.textContent = t("Connecting…");
         if (save) {
           try {
             await window.mikeDesktop.setServerUrl(input.value);
           } catch {
-            status.textContent = "Enter the HTTP or HTTPS address of a self-hosted Mike server.";
+            status.textContent = t("Enter the HTTP or HTTPS address of a self-hosted Mike server.");
             return;
           }
         }
         await window.mikeDesktop.retry();
         // Still here after a beat → the server is still unreachable.
-        setTimeout(() => (status.textContent = "Still unreachable."), 3500);
+        setTimeout(() => (status.textContent = t("Still unreachable.")), 3500);
       };
       document.getElementById("save").addEventListener("click", () => connect(true));
       document.getElementById("retry").addEventListener("click", () => connect(false));

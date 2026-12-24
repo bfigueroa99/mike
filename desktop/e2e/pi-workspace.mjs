@@ -32,8 +32,8 @@ export async function launchWorkspace(userData, env = {}, args = []) {
 export async function openAssistant(app) {
   const page = await app.firstWindow();
   const setup = page.getByRole("heading", { name: FILE_ACCESS_HEADING });
-  const guest = page.getByRole("button", { name: "Continue on this Mac" });
-  const input = page.getByPlaceholder("How can I help?");
+  const guest = page.getByRole("button", { name: "Continuar en este Mac" });
+  const input = page.getByPlaceholder("¿En qué te ayudo?");
   await setup.or(guest).or(input).first().waitFor({ timeout: 120_000 });
   if (await setup.isVisible()) await continueSetup(page).catch(() => {});
   // A caller may have pressed Continue itself, so the screen can go between
@@ -50,7 +50,7 @@ export async function openAssistant(app) {
 
 /** Choose a model through the product's own picker. */
 export async function chooseModel(page, group, name) {
-  await page.getByRole("button", { name: "Choose model", exact: true }).click(deadline);
+  await page.getByRole("button", { name: "Elegir modelo", exact: true }).click(deadline);
   const section = page.getByRole("menuitem", { name: group, exact: true });
   if ((await section.getAttribute("aria-expanded")) !== "true") await section.click();
   await page.getByRole("menuitem", { name, exact: true }).click();
@@ -60,17 +60,17 @@ export async function chooseModel(page, group, name) {
 
 /** The composer has loaded its models and shows the selected one. */
 export function modelReady(page, name) {
-  return page.getByRole("button", { name: "Choose model", exact: true }).filter({ hasText: name }).waitFor(deadline);
+  return page.getByRole("button", { name: "Elegir modelo", exact: true }).filter({ hasText: name }).waitFor(deadline);
 }
 
 export async function send(page, prompt) {
-  const input = page.getByPlaceholder("How can I help?");
+  const input = page.getByPlaceholder("¿En qué te ayudo?");
   await input.fill(prompt);
   await input.press("Enter");
 }
 
 export function turnFinished(page) {
-  return page.getByRole("button", { name: "Stop response", exact: true }).waitFor({ state: "hidden", ...deadline });
+  return page.getByRole("button", { name: "Detener la respuesta", exact: true }).waitFor({ state: "hidden", ...deadline });
 }
 
 export async function screenshot(page, name) {
@@ -201,7 +201,7 @@ export const reply = (answer) => ({ text, finish }) => { text(answer); finish();
 
 // The labels of a failed search in the conversation (WebActivityBlock.tsx),
 // anchored so the model's own prose about search does not count.
-const SEARCH_UNAVAILABLE = /^Web search (?:failed for|unavailable$)/;
+const SEARCH_UNAVAILABLE = /^(?:No se pudo buscar .* en la web|Búsqueda web no disponible)$/;
 
 /**
  * Wait for a web search turn to end and say how it went: "answered-with-source"
@@ -212,16 +212,16 @@ const SEARCH_UNAVAILABLE = /^Web search (?:failed for|unavailable$)/;
  */
 export async function webSearchOutcome(page, conversation, timeout = 180_000) {
   const sources = conversation.locator('a[href^="http://"], a[href^="https://"]');
-  const searched = conversation.getByText(/^Searched the web/);
+  const searched = conversation.getByText(/^Se buscó en la web/);
   const unavailable = conversation.getByText(SEARCH_UNAVAILABLE);
-  const failed = conversation.getByText("Sorry, something went wrong.", { exact: true });
+  const failed = conversation.getByText("Lo siento, algo salió mal.", { exact: true });
   // The turn's activity is folded away once it finishes, so wait for the
   // answer's Copy button, not for a search label.
-  await conversation.getByRole("button", { name: "Copy response", exact: true }).or(failed).last().waitFor({ timeout });
-  await page.getByRole("button", { name: "Stop response", exact: true }).waitFor({ state: "hidden", timeout });
+  await conversation.getByRole("button", { name: "Copiar respuesta", exact: true }).or(failed).last().waitFor({ timeout });
+  await page.getByRole("button", { name: "Detener la respuesta", exact: true }).waitFor({ state: "hidden", timeout });
   if (await failed.count()) throw new Error("The web search turn failed instead of answering or saying search was unavailable");
   // A finished turn folds its activity away; the search labels are inside.
-  const steps = conversation.getByRole("button", { name: /^Completed in \d+ steps?$/ }).last();
+  const steps = conversation.getByRole("button", { name: /^Terminado en \d+ pasos?$/ }).last();
   if (await steps.count() && (await steps.getAttribute("aria-expanded")) !== "true") await steps.click();
   const seen = {
     sources: await sources.count(),
@@ -230,7 +230,7 @@ export async function webSearchOutcome(page, conversation, timeout = 180_000) {
   };
   if (seen.searched && seen.sources) return { outcome: "answered-with-source", ...seen };
   if (seen.unavailable && !seen.searched) {
-    await page.getByPlaceholder("How can I help?").waitFor(deadline);
+    await page.getByPlaceholder("¿En qué te ayudo?").waitFor(deadline);
     return { outcome: "search-unavailable", ...seen };
   }
   return { outcome: "other", ...seen };

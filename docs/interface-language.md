@@ -6,8 +6,8 @@ split into steps, `UI-ES-A` to `UI-ES-L` in
 the web app, the Word add-in and the desktop shell. This note is the contract those steps follow:
 the mechanism, how the translation lives alongside upstream, what stays in
 English, and the rule every step meets. The web app and the texts the backend
-writes for a person are translated; the Word add-in, the texts that start in
-`packages/` and the desktop shell wait for `UI-ES-K` and stay in English.
+writes for a person are translated; the Word add-in and the texts that
+start in `packages/` wait for `UI-ES-K` and stay in English.
 
 ## Mechanism
 
@@ -51,7 +51,9 @@ when a small shared helper can do the job.
   no interface in between: the headings, labels and names of the files it
   exports, and the page that closes a connector's authorization window
   (`backend/src/lib/uiLanguage.ts`). Set the three to the same value.
-  The Electron shell in `desktop/` takes it from its environment at start. This fork defaults to `es`; `en`
+  The Electron shell in `desktop/` reads the same `UI_LANGUAGE` when it starts
+  and passes it to the local backend; its texts are in `desktop/src/i18n.js`,
+  checked by `desktop/src/i18n.test.js` (`npm test --prefix desktop`). This fork defaults to `es`; `en`
   returns the source text unchanged. A per-user switch is not part of this plan:
   it would need a user setting and a provider, and is a decision for the owner.
 - **A missing entry falls back to English.** `t()` never throws and never

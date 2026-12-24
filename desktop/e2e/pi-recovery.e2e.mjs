@@ -13,7 +13,7 @@ import {
 } from "./pi-workspace.mjs";
 import { printVideos } from "./video.mjs";
 
-const interruptedNotice = "Mike closed before this response finished. You can continue the conversation.";
+const interruptedNotice = "Mike se cerró antes de terminar esta respuesta. Puedes seguir la conversación.";
 const userData = await mkdtemp(path.join(tmpdir(), "Mike recovery "));
 const journalRoot = path.join(userData, "local", "pi-turn-journal");
 const journals = () => (existsSync(journalRoot) ? readdirSync(journalRoot) : []);
@@ -107,12 +107,12 @@ try {
   await send(page, "Write a long memo.");
   await page.getByText("Paragraph one of a long answer.").last().waitFor(deadline);
   await screenshot(page, "recovery-06-stop-available");
-  await page.getByRole("button", { name: "Stop response", exact: true }).click();
-  await page.getByRole("button", { name: "Send message", exact: true }).waitFor(deadline);
+  await page.getByRole("button", { name: "Detener la respuesta", exact: true }).click();
+  await page.getByRole("button", { name: "Enviar mensaje", exact: true }).waitFor(deadline);
   await until(() => journals().length === 0, "the stopped turn's journal to be retired");
   await page.reload();
   await page.getByText("Paragraph one of a long answer.").last().waitFor(deadline);
-  await page.getByText("Cancelled by user.", { exact: true }).waitFor();
+  await page.getByText("Respuesta detenida.", { exact: true }).waitFor();
   await modelReady(page, "Local Fixture");
   await screenshot(page, "recovery-07-stopped-answer-kept");
   console.log("Stop ends the turn and keeps the partial answer.");
@@ -120,8 +120,8 @@ try {
   // 4. The provider refuses, then fails.
   for (const [name, status, error, notice] of [
     ["quota", 429, { message: "You exceeded your current quota.", type: "insufficient_quota", code: "insufficient_quota" },
-      "The Ollama account this server uses is out of credits. Select another model, or contact support."],
-    ["server-error", 500, { message: "The server had an error.", type: "server_error" }, "Sorry, something went wrong."],
+      "La cuenta de Ollama de este servidor no tiene saldo. Elige otro modelo o contacta a soporte."],
+    ["server-error", 500, { message: "The server had an error.", type: "server_error" }, "Lo siento, algo salió mal."],
   ]) {
     fixture.turns.push(({ response }) => {
       response.writeHead(status, { "Content-Type": "application/json" });

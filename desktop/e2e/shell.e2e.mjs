@@ -55,18 +55,18 @@ try {
   const profile = path.join(root, "profile");
   app = await launch(profile);
   let page = await app.firstWindow();
-  await page.getByRole("heading", { name: "Connect to a Mike server" }).waitFor({ timeout: 60_000 });
-  const address = page.getByLabel("Server URL");
+  await page.getByRole("heading", { name: "Conéctate a un servidor de Mike" }).waitFor({ timeout: 60_000 });
+  const address = page.getByLabel("Dirección del servidor");
   assert.equal(await address.inputValue(), "");
-  assert.equal(await page.getByRole("button", { name: "Run locally on this Mac" }).isVisible(), false);
+  assert.equal(await page.getByRole("button", { name: "Usar Mike en este Mac" }).isVisible(), false);
 
   await address.fill("https://app.mikeoss.com");
-  await page.getByRole("button", { name: "Save & Connect" }).click();
-  await page.getByText("Enter the HTTP or HTTPS address of a self-hosted Mike server.").waitFor();
+  await page.getByRole("button", { name: "Guardar y conectar" }).click();
+  await page.getByText("Escribe la dirección HTTP o HTTPS de un servidor de Mike propio.").waitFor();
   assert.equal((await savedSettings(profile)).serverUrl, undefined, "a Mike-hosted address is not saved");
 
   await address.fill(`${origin}/`);
-  await page.getByRole("button", { name: "Save & Connect" }).click();
+  await page.getByRole("button", { name: "Guardar y conectar" }).click();
   await firmWorkspace(page);
   assert.deepEqual(
     (({ mode, serverUrl }) => ({ mode, serverUrl }))(await savedSettings(profile)),
