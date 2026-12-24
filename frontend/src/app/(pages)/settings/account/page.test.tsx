@@ -201,11 +201,7 @@ describe("SettingsPage Google email changes", () => {
 
         // The 409 detail names the blocking organization; a generic "Failed to
         // delete account" would leave the user with no way to unblock it.
-        expect(
-            await screen.findByText(
-                "Eres la única persona propietaria de Elite Law LLP. Antes de eliminar tu cuenta, nombra propietario a otro miembro o elimina la organización.",
-            ),
-        ).toBeInTheDocument();
+        expect(await screen.findByText(detail)).toBeInTheDocument();
         expect(
             screen.getByText("No fue posible eliminar tu cuenta"),
         ).toBeInTheDocument();

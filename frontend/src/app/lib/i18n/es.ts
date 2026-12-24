@@ -4014,8 +4014,10 @@ export const ES: Catalog = {
         "Tipo de archivo no admitido. Solo se pueden subir archivos PDF, Word, Excel y PowerPoint.",
 
     // Server sentences: signing in, the session and the request (serverMessages.ts)
-    "Password must be at least {min} characters.":
-        "La contraseña debe tener al menos {min} caracteres.",
+    "Password must be at least 10 characters.":
+        "La contraseña debe tener al menos 10 caracteres.",
+    "Password must be at most 72 UTF-8 bytes. Accented characters and emoji can use more than one byte.":
+        "La contraseña puede tener como máximo 72 bytes UTF-8. Las letras con tilde y los emoji pueden ocupar más de un byte.",
     "The authentication request is invalid.":
         "La solicitud de autenticación no es válida.",
     "Too many attempts. Wait a few minutes and try again.":
@@ -4026,8 +4028,8 @@ export const ES: Catalog = {
         "Confirma tu número de teléfono antes de iniciar sesión.",
     "An account with this email already exists. Sign in instead.":
         "Ya existe una cuenta con este correo. Inicia sesión.",
-    "This password is too weak. Use at least {min} characters with a mix of letters, numbers and symbols.":
-        "Esta contraseña es muy débil. Usa al menos {min} caracteres, con letras, números y símbolos.",
+    "This password is too weak. Use at least 10 characters with a mix of letters, numbers and symbols.":
+        "Esta contraseña es muy débil. Usa al menos 10 caracteres, con letras, números y símbolos.",
     "The new password must be different from your current one.":
         "La contraseña nueva debe ser distinta de la actual.",
     "This email address can't be used to sign up. Contact support if you think this is a mistake.":
@@ -4097,79 +4099,4 @@ export const ES: Catalog = {
         "La solicitud debe traer un JSON válido.",
     "The request body is too large.":
         "La solicitud es demasiado grande.",
-
-    // Server sentences: the account: profile, preferences, export and deletion (serverMessages.ts)
-    "Set up an authenticator app before requiring verification on login.":
-        "Configura una app de autenticación antes de exigir la verificación al iniciar sesión.",
-    "Supabase has not recorded a password for this account":
-        "Esta cuenta no tiene una contraseña registrada",
-    "Profile not found": "No se encontró el perfil",
-    "Select a valid jurisdiction of practice": "Elige una jurisdicción válida",
-    "Select a valid professional setting": "Elige un ámbito profesional válido",
-    "Select a valid title": "Elige un cargo válido",
-    "Select no more than 20 valid practice areas": "Elige 20 áreas de práctica válidas como máximo",
-    "Custom instructions must be {max} characters or fewer":
-        "Las instrucciones personalizadas pueden tener {max} caracteres como máximo",
-    "Custom instructions are not available yet.":
-        "Las instrucciones personalizadas todavía no están disponibles.",
-    "Response style settings are not available yet.":
-        "Los ajustes de estilo de respuesta todavía no están disponibles.",
-    "Expected at least one response style field":
-        "Falta al menos un ajuste del estilo de respuesta",
-    "Web search settings are not available yet.":
-        "Los ajustes de la búsqueda web todavía no están disponibles.",
-    "The image must be a PNG, JPEG or WebP file.": "La imagen debe ser PNG, JPEG o WebP.",
-    "The image is too large. Use one under 512 KB.":
-        "La imagen es demasiado grande. Usa una de menos de 512 KB.",
-    "You are the only owner of {organizations}. Make another member an owner, or delete the organization, before deleting your account. You are the only owner of {withContent}, and must appoint another owner or explicitly delete the organization before deleting your account.":
-        "Eres la única persona propietaria de {organizations}, que tiene otros miembros, y de {withContent}, que tiene contenido. Antes de eliminar tu cuenta, nombra a otra persona propietaria en cada una o elimina la organización.",
-    "You are the only owner of {organizations}. Make another member an owner, or delete the organization, before deleting your account.":
-        "Eres la única persona propietaria de {organizations}. Antes de eliminar tu cuenta, nombra propietario a otro miembro o elimina la organización.",
-    "You are the only owner of {organizations}, and must appoint another owner or explicitly delete the organization before deleting your account.":
-        "Eres la única persona propietaria de {organizations}. Antes de eliminar tu cuenta, nombra a otra persona propietaria o elimina la organización.",
-    "Export expired": "La exportación expiró",
-    "Export not found": "No se encontró la exportación",
-    "Exports are temporarily unavailable. Please try again later.":
-        "Las exportaciones no están disponibles por ahora. Inténtalo más tarde.",
-    "This organization's owners have not allowed members to export their data.":
-        "Los propietarios de esta organización no permiten que los miembros exporten sus datos.",
-    "This organization's owners have not allowed members to delete their data in bulk.":
-        "Los propietarios de esta organización no permiten que los miembros eliminen sus datos en bloque.",
-    "Only organization owners and admins can export its audit log.":
-        "Solo los propietarios y administradores de la organización pueden exportar su registro de auditoría.",
-    "A supported provider and boolean enabled value are required.":
-        "Falta un proveedor admitido e indicar si queda activado.",
-    "Unsupported provider": "Ese proveedor no está admitido",
-    "A CourtListener API token is required.": "Falta el token de API de CourtListener.",
-    "Manage CourtListener in Settings → Connectors.":
-        "Administra CourtListener en Ajustes → Conectores.",
-    "Connector authorization could not be completed.":
-        "No se pudo completar la autorización del conector.",
-    "Connector authorization could not be started.":
-        "No se pudo empezar la autorización del conector.",
-    "Connector not found": "No se encontró el conector",
-    "Connector settings are invalid or the server could not be reached.":
-        "Los ajustes del conector no son válidos o no se pudo llegar a su servidor.",
-    "Connector tool settings could not be updated.":
-        "No se pudieron cambiar los ajustes de las herramientas del conector.",
-    "Connector tools could not be refreshed.":
-        "No se pudieron actualizar las herramientas del conector.",
-    "Connector validation failed, and the incomplete connector could not be removed. Remove it from Installed before trying again.":
-        "No se pudo comprobar el conector y tampoco quitarlo. Quítalo de Instalados antes de intentarlo de nuevo.",
-    "This connector needs to be authorized again.": "Hay que volver a autorizar este conector.",
-    "Unknown tool.": "Esa herramienta no existe.",
-    "Invalid authorization attempt.": "La autorización no es válida.",
-    "Google Drive authorization could not be completed. Return to Mike and try again.":
-        "No se pudo completar la autorización de Google Drive. Vuelve a Mike e inténtalo de nuevo.",
-    "Google Drive authorization could not be started.":
-        "No se pudo empezar la autorización de Google Drive.",
-    "Google Drive settings could not be saved. Reload and try again.":
-        "No se pudieron guardar los ajustes de Google Drive. Recarga la página e inténtalo de nuevo.",
-    "Google Drive tool settings could not be saved. Reload and try again.":
-        "No se pudieron guardar los ajustes de las herramientas de Google Drive. Recarga la página e inténtalo de nuevo.",
-    "Google authorization could not be completed. Return to Mike and try again.":
-        "No se pudo completar la autorización de Google. Vuelve a Mike e inténtalo de nuevo.",
-    "Google authorization was cancelled or incomplete.":
-        "La autorización de Google se canceló o quedó incompleta.",
-    "Invalid Google Drive authorization attempt.": "La autorización de Google Drive no es válida.",
 };

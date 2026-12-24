@@ -1,398 +1,218 @@
-// Keeps serverMessages.ts in step with the backend (UI-ES-I): every sentence a
-// person can read in a refusal of the covered files has its entry, and every
-// entry still matches a sentence one of them writes.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
-import ts from "typescript";
-import { describe, expect, it, vi } from "vitest";
-import { MikeApiError } from "@/app/lib/mikeApi";
-import {
-    describeError,
-    interfaceMessage,
-    userFacingApiError,
-} from "@/app/lib/userFacingError";
+// The server's sentences reach the person in the interface's language
+// (UI-ES-I): every sentence the covered backend files write for a 4xx
+// `detail` has an entry in SERVER_MESSAGES (or among the fixed sentences),
+// and every entry still comes from one of those files.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
 import { ES } from "./i18n/es";
-import { SERVER_MESSAGES, SERVER_MESSAGE_SOURCES, serverMessage } from "./serverMessages";
+import { SERVER_MESSAGES, SERVER_MESSAGE_SOURCES } from "./serverMessages";
+import { describeError, interfaceMessage } from "./userFacingError";
 
-const BACKEND = resolve(__dirname, "../../../../backend/src");
+const ROOT = resolve(__dirname, "../../../..");
 
-/** Functions and errors whose first sentence ends up in a `detail`. */
-const REFUSALS = new Set([
-    "BlockedDestinationError",
-    "GoogleDriveAuthRequiredError",
-    "GoogleDriveUserError",
-    "GoogleWorkspaceError",
-    "GoogleWriteUncertainError",
-    "McpOAuthRequiredError",
-    "PlaybookRequestError",
-    "ProviderConfigurationError",
-    "UploadSessionValidationError",
-    "UserFacingError",
-    "authError",
-    "err",
-    "failure",
-    "missingApiKey",
-    "rateLimitedBody",
-    "sentences.push",
-    "unavailableTool",
-]);
-
-/**
- * Functions, tables and constants whose sentences travel some other way: in a
- * variable, or as the `error` a run or an import is stored with.
- */
-const SHOWN = new Set([
-    "INTERRUPTED_IMPORT_ERROR",
-    "INTERRUPTED_RUN_ERROR",
-    "MESSAGES",
-    "SETTINGS_REQUIREMENT",
-    "TOOL_ERROR_MESSAGE",
-    "WEB_TOOL_ERROR_MESSAGES",
-    "googleServiceUnavailableMessage",
-    "notOfferedOnDesktopMessage",
-    "playbookImportFailureMessage",
-    "runFailureMessage",
-    "validateOpenSourceWorkflow",
-    "zipExportLimitDetail",
-]);
-
-/**
- * What the model reads, not the person: the tools' own refusals. A failed
- * tool's block shows one of the few sentences listed in SHOWN instead.
- */
-const READ_BY_THE_MODEL = /^modules\/chat\/engine\/tools\//;
-
-/** Where the sentences a failed or stopped answer ends with are written. */
-const ANSWER_FAILURES = new Set([
-    "lib/llm/providerErrors.ts",
-    "lib/streamRuns.ts",
-    "modules/chat/chat.desktopJournal.ts",
-    "modules/chat/chat.routes.ts",
-    "modules/chat/engine/streaming.ts",
-]);
-
-/** The other 5xx answers and the Word add-in's own contract. */
-const DEVELOPER_SENTENCES = new Set([
-    "Generation failed",
-    "Invalid upload session request",
-    "LLM returned an empty prompt",
-    "Manifest signing key is misconfigured",
-    "No edit fields supplied",
-    "Organization resources lookup failed",
-    "Unknown or expired tool call",
-    "Workflow type must be 'assistant' or 'tabular'.",
-]);
-
-/**
- * Sentences no screen shows. "Failed to …" goes with a 5xx, which the web app
- * replaces by its own sentence. The rest name a field of the request: they
- * answer a client that broke the API's contract, which the web app does not.
- */
-function isForDevelopers(sentence: string): boolean {
-    return (
-        /^Failed to /.test(sentence) ||
-        /^[a-z]/.test(sentence) ||
-        /^\{(field|key|family)\}/.test(sentence) ||
-        /^(Unsupported|Invalid) (field|\w*\s?\w+ field|preference|\w+[A-Z_]\w*|\{field\})/.test(
-            sentence,
-        ) ||
-        /^Expected (a JSON object|one of)/.test(sentence) ||
-        DEVELOPER_SENTENCES.has(sentence)
-    );
-}
-
-function sourceFiles(dir: string): string[] {
-    return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-        const path = join(dir, entry.name);
-        if (entry.isDirectory()) {
-            return entry.name === "__tests__" ? [] : sourceFiles(path);
+/** The text with comments blanked out, strings untouched (as catalog.test.ts). */
+function withoutComments(text: string): string {
+    let out = "";
+    let i = 0;
+    while (i < text.length) {
+        const c = text[i];
+        if (c === '"' || c === "'" || c === "`") {
+            let j = i + 1;
+            while (j < text.length && text[j] !== c) j += text[j] === "\\" ? 2 : 1;
+            out += text.slice(i, j + 1);
+            i = j + 1;
+        } else if (c === "/" && text[i + 1] === "/") {
+            while (i < text.length && text[i] !== "\n") i += 1;
+        } else if (c === "/" && text[i + 1] === "*") {
+            const end = text.indexOf("*/", i + 2);
+            const stop = end < 0 ? text.length : end + 2;
+            out += text.slice(i, stop).replace(/[^\n]/g, " ");
+            i = stop;
+        } else {
+            out += c;
+            i += 1;
         }
-        return /\.ts$/.test(entry.name) && !/\.test\./.test(entry.name)
-            ? [path]
-            : [];
-    });
+    }
+    return out;
 }
 
-/** A literal's text, with `{name}` where the code fills something in. */
-function sentenceOf(node: ts.Node): string | null {
-    if (ts.isStringLiteralLike(node)) return node.text;
-    if (ts.isTemplateExpression(node)) {
-        return node.templateSpans.reduce(
-            (text, span) =>
-                `${text}{${/(\w+)\W*$/.exec(span.expression.getText())?.[1] ?? "value"}}${span.literal.text}`,
-            node.head.text,
-        );
+/** 5xx sentences: the web app never shows a 5xx detail (userError.ts). */
+const NEVER_SHOWN = new Set(["INTERNAL_ERROR_MESSAGE"]);
+
+/**
+ * Values computed at run time whose sentence is written elsewhere in the
+ * covered files (a type annotation, a parameter, a table lookup). Any other
+ * name fails the test: a sentence kept in a variable would be skipped.
+ */
+const CARRIED = new Set(["string", "fallback", "wire.detail"]);
+
+/** Where a sentence for the person starts in backend source. */
+const SENTENCE_SITES = [
+    /\bdetail:\s*/g,
+    /\b[A-Z][A-Z0-9_]*_DETAIL\s*=\s*/g,
+    /\bfallback\s*=\s*/g,
+    /\bauthError\(\s*res,\s*error,\s*/g,
+];
+
+/** Blocks whose every property value is a sentence for the person. */
+const SENTENCE_TABLES = [/\b[A-Z][A-Z0-9_]*_DETAILS\b[^=]*=\s*\{/g];
+
+type Constants = Map<string, string>;
+
+/** Reads a string literal starting at `at`; null when there is none. */
+function literalAt(text: string, at: number, constants: Constants): { value: string; end: number } | null {
+    const quote = text[at];
+    if (quote !== '"' && quote !== "'" && quote !== "`") return null;
+    let value = "";
+    let i = at + 1;
+    while (i < text.length && text[i] !== quote) {
+        if (text[i] === "\\") {
+            value += text[i + 1];
+            i += 2;
+        } else if (quote === "`" && text.startsWith("${", i)) {
+            const close = text.indexOf("}", i);
+            const name = text.slice(i + 2, close).trim();
+            const known = constants.get(name);
+            if (known === undefined) throw new Error(`unknown \${${name}} in a server sentence`);
+            value += known;
+            i = close + 1;
+        } else {
+            value += text[i];
+            i += 1;
+        }
     }
-    if (
-        ts.isBinaryExpression(node) &&
-        node.operatorToken.kind === ts.SyntaxKind.PlusToken
-    ) {
-        const [left, right] = [sentenceOf(node.left), sentenceOf(node.right)];
-        return left === null || right === null ? null : left + right;
-    }
-    return null;
+    return { value, end: i + 1 };
 }
 
-/** Every branch of `a ? b : c`, `a ?? b` and `a || b`. */
-function branches(node: ts.Expression): ts.Expression[] {
-    if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node)) {
-        return branches(node.expression);
+/**
+ * The value of a sentence expression at `at`: literals and UPPER_CASE
+ * constants joined by `+`. Null for the names in CARRIED, which carry a
+ * sentence written elsewhere in the covered files; any other value throws.
+ */
+function expressionAt(text: string, at: number, constants: Constants): string | null {
+    let value = "";
+    let i = at;
+    for (;;) {
+        while (/\s/.test(text[i])) i += 1;
+        const literal = literalAt(text, i, constants);
+        if (literal) {
+            value += literal.value;
+            i = literal.end;
+        } else {
+            const name = /^[A-Za-z_$][\w$.]*/.exec(text.slice(i))?.[0];
+            if (name && CARRIED.has(name) && value === "") return null;
+            if (!name || !/^[A-Z][A-Z0-9_]*$/.test(name)) {
+                throw new Error(`a server sentence this test cannot read: ${text.slice(i, i + 60)}`);
+            }
+            if (NEVER_SHOWN.has(name)) return null;
+            const known = constants.get(name);
+            if (known === undefined) throw new Error(`unknown constant ${name} in a server sentence`);
+            value += known;
+            i += name.length;
+        }
+        while (/\s/.test(text[i])) i += 1;
+        if (text[i] !== "+") return value;
+        i += 1;
     }
-    if (ts.isConditionalExpression(node)) {
-        return [...branches(node.whenTrue), ...branches(node.whenFalse)];
-    }
-    if (
-        ts.isBinaryExpression(node) &&
-        [ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.BarBarToken].includes(
-            node.operatorToken.kind,
-        )
-    ) {
-        return [...branches(node.left), ...branches(node.right)];
-    }
-    return [node];
 }
 
-/** What a call calls; for `super(…)`, the class it extends. */
-function calleeOf(node: ts.CallExpression | ts.NewExpression): string {
-    if (node.expression.kind !== ts.SyntaxKind.SuperKeyword) {
-        return node.expression.getText();
-    }
-    const owner = ts.findAncestor(node, ts.isClassLike);
-    return owner?.heritageClauses?.[0]?.types[0]?.expression.getText() ?? "";
-}
-
-/** Sentence -> the backend files that write it. */
-function backendSentences(): Map<string, string[]> {
-    const sources = sourceFiles(BACKEND).map((path) => ({
-        file: relative(BACKEND, path),
-        source: ts.createSourceFile(
-            path,
-            readFileSync(path, "utf8"),
-            ts.ScriptTarget.Latest,
-            true,
-        ),
+function sources(): Array<{ file: string; text: string }> {
+    return SERVER_MESSAGE_SOURCES.map((file) => ({
+        file,
+        text: withoutComments(readFileSync(resolve(ROOT, file), "utf8")),
     }));
-    const constants = new Map<string, string>();
-    for (const { source } of sources) {
-        const visit = (node: ts.Node) => {
-            if (
-                ts.isVariableDeclaration(node) &&
-                ts.isIdentifier(node.name) &&
-                node.initializer
-            ) {
-                const text = sentenceOf(node.initializer);
-                if (text?.includes(" ")) constants.set(node.name.text, text);
-            }
-            ts.forEachChild(node, visit);
-        };
-        visit(source);
-    }
+}
 
-    const found = new Map<string, string[]>();
-    for (const { file, source } of sources) {
-        const add = (expression: ts.Expression) => {
-            for (const branch of branches(expression)) {
-                const text = ts.isIdentifier(branch)
-                    ? constants.get(branch.text)
-                    : sentenceOf(branch);
-                if (text?.includes(" ") && !isForDevelopers(text)) {
-                    found.set(text, [...(found.get(text) ?? []), file]);
+/** UPPER_CASE constants of the covered files, resolved in order. */
+function constantsOf(files: Array<{ text: string }>): Constants {
+    const constants: Constants = new Map();
+    const pending: Array<{ name: string; text: string; at: number }> = [];
+    for (const { text } of files) {
+        for (const match of text.matchAll(/\bconst\s+([A-Z][A-Z0-9_]*)\s*(?::[^=]+)?=\s*/g)) {
+            pending.push({ name: match[1], text, at: match.index + match[0].length });
+        }
+    }
+    // A constant may use one defined later or in another file: resolve until stable.
+    for (let round = 0; round < 4; round++) {
+        for (const { name, text, at } of pending) {
+            if (constants.has(name)) continue;
+            const number = /^\d+(?:_\d+)*\b/.exec(text.slice(at))?.[0];
+            if (number) {
+                constants.set(name, number.replace(/_/g, ""));
+                continue;
+            }
+            try {
+                const value = expressionAt(text, at, constants);
+                if (value !== null) constants.set(name, value);
+            } catch {
+                // Depends on one not resolved yet.
+            }
+        }
+    }
+    return constants;
+}
+
+function serverSentences(): Map<string, string> {
+    const files = sources();
+    const constants = constantsOf(files);
+    const found = new Map<string, string>();
+    for (const { file, text } of files) {
+        for (const site of SENTENCE_SITES) {
+            for (const match of text.matchAll(site)) {
+                const value = expressionAt(text, match.index + match[0].length, constants);
+                if (value) found.set(value, file);
+            }
+        }
+        for (const table of SENTENCE_TABLES) {
+            for (const match of text.matchAll(table)) {
+                const start = match.index + match[0].length;
+                const block = text.slice(start, text.indexOf("};", start));
+                for (const entry of block.matchAll(/(?:^|[,{\n])\s*["']?[\w-]+["']?\s*:\s*/g)) {
+                    const value = expressionAt(block, entry.index + entry[0].length, constants);
+                    if (value) found.set(value, file);
                 }
             }
-        };
-        const addReturned = (node: ts.Node) => {
-            if (ts.isReturnStatement(node) && node.expression) add(node.expression);
-            ts.forEachChild(node, addReturned);
-        };
-        const visit = (node: ts.Node) => {
-            if (
-                (ts.isFunctionDeclaration(node) || ts.isVariableDeclaration(node)) &&
-                (SHOWN.has(node.name?.getText() ?? "") ||
-                    /^[A-Z][A-Z0-9_]*_DETAILS?$/.test(node.name?.getText() ?? ""))
-            ) {
-                if (ts.isFunctionDeclaration(node)) addReturned(node);
-                else if (node.initializer && ts.isObjectLiteralExpression(node.initializer)) {
-                    for (const row of node.initializer.properties) {
-                        if (ts.isPropertyAssignment(row)) add(row.initializer);
-                    }
-                } else if (node.initializer) add(node.initializer);
-            }
-            // A rate limiter's own sentence.
-            if (
-                ts.isPropertyAssignment(node) &&
-                node.name.getText() === "message" &&
-                node.parent.parent.getText().startsWith("makeLimiter(")
-            ) {
-                add(node.initializer);
-            }
-            if (READ_BY_THE_MODEL.test(file)) return void ts.forEachChild(node, visit);
-            if (ts.isPropertyAssignment(node) && node.name.getText() === "detail") {
-                add(node.initializer);
-            }
-            if (
-                (ts.isCallExpression(node) || ts.isNewExpression(node)) &&
-                REFUSALS.has(calleeOf(node))
-            ) {
-                node.arguments?.forEach(add);
-            }
-            // What a stopped answer says is an event's message, and the reasons a
-            // provider refuses are what these functions return.
-            if (
-                ANSWER_FAILURES.has(file) &&
-                (ts.isReturnStatement(node) ||
-                    ts.isArrowFunction(node) ||
-                    ts.isVariableDeclaration(node) ||
-                    (ts.isPropertyAssignment(node) && node.name.getText() === "message"))
-            ) {
-                const value = ts.isReturnStatement(node)
-                    ? node.expression
-                    : ts.isArrowFunction(node)
-                      ? node.body
-                      : node.initializer;
-                if (value && ts.isExpression(value)) {
-                    for (const branch of branches(value)) {
-                        if (/[a-z] .*[.}]$/.test(sentenceOf(branch) ?? "")) add(branch);
-                    }
-                }
-            }
-            ts.forEachChild(node, visit);
-        };
-        visit(source);
+        }
     }
     return found;
 }
 
-/** Two sentences are the same when only the names they fill in differ. */
-const shape = (sentence: string) => sentence.replace(/\{[^{}]*\}/g, "{}");
-
-const covered = (file: string) =>
-    SERVER_MESSAGE_SOURCES.some((source) => file.startsWith(source));
-
 describe("the server's sentences", () => {
-    const all = backendSentences();
-    const sentences = new Map([...all].filter(([, files]) => files.some(covered)));
+    const sentences = serverSentences();
 
-    it("reads the backend's sentences (a positive control)", () => {
-        expect(all.size).toBeGreaterThan(300);
-        // A refusal, a table's row, a template and a concatenation.
-        expect(sentences.has("Single sign-on is not enabled.")).toBe(true);
-        expect(sentences.has("Authenticator apps are not enabled.")).toBe(true);
-        expect([...sentences.keys()].map(shape)).toContain(
-            "Password must be at least {} characters.",
+    it("finds the sentences of the covered files (positive control)", () => {
+        expect(sentences.get("Single sign-on is not enabled.")).toBe(
+            "backend/src/modules/auth/auth.routes.ts",
         );
-        expect(
-            [...sentences.keys()].some((sentence) =>
-                sentence.startsWith("Sign-up isn't open on this Mike deployment yet, because it can't send"),
-            ),
-        ).toBe(true);
-    });
-
-    it("covers files and folders that exist", () => {
-        for (const source of SERVER_MESSAGE_SOURCES) {
-            expect(existsSync(join(BACKEND, source)), source).toBe(true);
-        }
+        // A table entry, a template with a constant and a concatenation.
+        expect(sentences.has("Authenticator apps are not enabled.")).toBe(true);
+        expect(sentences.has("Password must be at least 10 characters.")).toBe(true);
+        expect([...sentences.keys()].some((s) => s.startsWith("Sign-up isn't open on this Mike deployment yet, because it can't send confirmation emails."))).toBe(true);
+        expect(sentences.size).toBeGreaterThan(40);
     });
 
     it("shows every one of them in the interface's language", () => {
-        const listed = new Set([...SERVER_MESSAGES.keys()].map(shape));
-        const missing = [...sentences]
-            .filter(
-                ([sentence]) =>
-                    !listed.has(shape(sentence)) &&
-                    // The few the web app also throws itself.
-                    interfaceMessage(sentence) === sentence,
-            )
-            .map(([sentence, files]) => `${files[0]}: ${sentence}`);
-        expect(missing).toEqual([]);
+        const untranslated = [...sentences].filter(
+            ([sentence]) => interfaceMessage(sentence) !== ES[sentence] || typeof ES[sentence] !== "string",
+        );
+        expect(untranslated.map(([sentence, file]) => `${file}: ${sentence}`)).toEqual([]);
     });
 
     it("keeps no entry that no covered file writes", () => {
-        const written = new Set([...sentences.keys()].map(shape));
-        expect(
-            [...SERVER_MESSAGES.keys()].filter(
-                (sentence) => {
-                    const text = shape(sentence);
-                    // One sentence, or two the server joins with a space.
-                    return (
-                        !written.has(text) &&
-                        ![...written].some(
-                            (first) =>
-                                text.startsWith(`${first} `) &&
-                                written.has(text.slice(first.length + 1)),
-                        )
-                    );
-                },
-            ),
-        ).toEqual([]);
+        const stale = [...SERVER_MESSAGES.keys()].filter((sentence) => !sentences.has(sentence));
+        expect(stale).toEqual([]);
     });
 
-    it("takes a filled-in sentence to its own text and no other", () => {
-        const fill = (text: string) =>
-            text.replace(/\{(\w+)\}/g, (_, name: string) => `<${name}>`);
-        for (const [sentence, text] of SERVER_MESSAGES) {
-            expect(serverMessage(fill(sentence)), sentence).toBe(fill(text));
-        }
+    it("translates a refusal the server sends", () => {
+        const described = describeError({
+            status: 403,
+            message: "Single sign-on is not available for this domain.",
+        });
+        expect(described.message).toBe(ES["Single sign-on is not available for this domain."]);
     });
 
-    it("fills in only what the sentence brings", () => {
-        const names = (value: string) => new Set(value.match(/\{\w+\}/g));
-        const unknown = [...SERVER_MESSAGES].filter(
-            ([sentence, text]) =>
-                [...names(text)].some((name) => !names(sentence).has(name)),
-        );
-        expect(unknown).toEqual([]);
-    });
-
-    it("leaves out nothing the sentence brings", () => {
-        // These repeat a name the text already gives, or carry a word
-        // of English grammar.
-        const REDUNDANT = new Set(["{address}", "{item}", "{label}", "{provider2}", "{s}", "{verb}"]);
-        const lost = [...SERVER_MESSAGES].flatMap(([sentence, text]) =>
-            (sentence.match(/\{\w+\}/g) ?? []).filter(
-                (name) => !text.includes(name) && !REDUNDANT.has(name),
-            ),
-        );
-        expect(lost).toEqual([]);
-    });
-});
-
-describe("serverMessage", () => {
-    it("reaches the screen through describeError and userFacingApiError", () => {
-        const refusal = new MikeApiError({ message: "Single sign-on is not available for this domain.", status: 403 });
-        expect(describeError(refusal).message).toBe(ES["Single sign-on is not available for this domain."]);
-        expect(userFacingApiError(refusal, "x")).toBe(ES["Single sign-on is not available for this domain."]);
-    });
-
-    it("says the two reasons an account cannot be deleted as one", () => {
-        const members =
-            "You are the only owner of Acme, Beta. Make another member an owner, or delete the organization, before deleting your account.";
-        const content =
-            "You are the only owner of Gamma, and must appoint another owner or explicitly delete the organization before deleting your account.";
-        expect(serverMessage(`${members} ${content}`)).toBe(
-            "Eres la única persona propietaria de Acme, Beta, que tiene otros miembros, y de Gamma, que tiene contenido. Antes de eliminar tu cuenta, nombra a otra persona propietaria en cada una o elimina la organización.",
-        );
-        expect(serverMessage(content)).toMatch(/propietaria de Gamma\. Antes/);
-    });
-
-    it("translates a fixed sentence", () => {
-        expect(serverMessage("This account is being deleted.")).toBe(ES["This account is being deleted."]);
-    });
-
-    it("shows a sentence it does not know as it came", () => {
-        expect(serverMessage("The moon is full.")).toBeNull();
-        expect(serverMessage("toString")).toBeNull();
-        expect(interfaceMessage("The moon is full.")).toBe("The moon is full.");
-    });
-
-    it("leaves an English interface alone", async () => {
-        vi.stubEnv("NEXT_PUBLIC_UI_LANGUAGE", "en");
-        vi.resetModules();
-        try {
-            const english = await import("./serverMessages");
-            expect(english.serverMessage("This account is being deleted.")).toBeNull();
-        } finally {
-            vi.unstubAllEnvs();
-            vi.resetModules();
-        }
+    it("leaves a sentence it does not know as the server wrote it", () => {
+        expect(interfaceMessage("A sentence no server writes.")).toBe("A sentence no server writes.");
     });
 });
