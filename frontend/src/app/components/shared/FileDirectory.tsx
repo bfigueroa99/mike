@@ -31,6 +31,7 @@ import {
     LIQUID_GLASS_HOVER_CLASS,
     LIQUID_GLASS_SELECTED_CLASS,
 } from "@/app/components/ui/liquid-surface";
+import { formatBytes } from "@/app/lib/formatBytes";
 import { t } from "@/app/lib/i18n";
 
 type DirectoryFolder = Pick<
@@ -82,13 +83,6 @@ function formatDate(iso: string | null) {
         month: "short",
         year: "numeric",
     });
-}
-
-function formatBytes(bytes: number | null | undefined) {
-    if (bytes == null) return null;
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function versionLabel(doc: Document) {
@@ -653,7 +647,7 @@ function WorkspaceFileDirectory({
                 <FileDirectoryMetaCells
                     version={versionLabel(doc)}
                     created={formatDate(doc.created_at)}
-                    size={formatBytes(doc.size_bytes)}
+                    size={doc.size_bytes == null ? null : formatBytes(doc.size_bytes)}
                 />
             </label>
         );

@@ -612,6 +612,9 @@ export function serverMessage(message: string): string | null {
             if (name.startsWith("provider") || name === "type") {
                 return DESCRIPTIONS.get(value) ?? value;
             }
+            if (name === "max" && /^\d+$/.test(value)) {
+                return Number(value).toLocaleString(t.locale);
+            }
             return name === "remedy" ? (serverMessage(value) ?? value) : value;
         });
     }

@@ -151,9 +151,9 @@ describe("ChatPanelHeader", () => {
         try {
             toggleHistory("Current draft");
             for (const [title, elapsed] of [
-                ["Recent advice", "2m"],
-                ["Earlier draft", "1h"],
-                ["Yesterday's notes", "1d"],
+                ["Recent advice", "2 min"],
+                ["Earlier draft", "1 h"],
+                ["Yesterday's notes", "1 d"],
             ]) {
                 const row = screen.getByRole("menuitem", {
                     name: new RegExp(title),
@@ -201,9 +201,9 @@ describe("ChatPanelHeader", () => {
         );
         try {
             toggleHistory("Current draft");
-            expect(screen.getByText("2m")).toBeVisible();
+            expect(screen.getByText("2 min")).toBeVisible();
             act(() => vi.advanceTimersByTime(60_000));
-            expect(screen.getByText("3m")).toBeVisible();
+            expect(screen.getByText("3 min")).toBeVisible();
             // An open menu hides the rest of the page from assistive
             // technology, so it is closed from inside, with Escape.
             fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
@@ -214,7 +214,7 @@ describe("ChatPanelHeader", () => {
             expect(vi.getTimerCount()).toBe(0);
             act(() => vi.advanceTimersByTime(3_600_000));
             toggleHistory("Current draft");
-            expect(screen.getByText("1h")).toBeVisible();
+            expect(screen.getByText("1 h")).toBeVisible();
         } finally {
             unmount();
             vi.useRealTimers();

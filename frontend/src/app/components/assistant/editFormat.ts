@@ -8,7 +8,7 @@ export function describeEditFont(font: EditFont | undefined): string {
     if (!font) return "";
     const parts: string[] = [];
     if (font.family) parts.push(font.family);
-    if (font.size !== undefined) parts.push(`${font.size} pt`);
+    if (font.size !== undefined) parts.push(`${font.size.toLocaleString(t.locale)} pt`);
     if (font.bold !== undefined) parts.push(font.bold ? t("Bold") : t("Not bold"));
     if (font.italic !== undefined) parts.push(font.italic ? t("Italic") : t("Not italic"));
     if (font.underline !== undefined) parts.push(font.underline ? t("Underlined") : t("Not underlined"));

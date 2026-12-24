@@ -59,6 +59,7 @@ import {
   selectedIdsAfterRangeClick,
   selectedIdsAfterShiftClick,
 } from "../shared/TablePrimitive";
+import { formatBytes } from "@/app/lib/formatBytes";
 import { t } from "@/app/lib/i18n";
 
 /** Every failure on this screen belongs to the workflow it serves. */
@@ -66,13 +67,6 @@ const ASSET_FLOW = { operation: "workflows.run" } as const;
 
 const ASSET_NAME_COL_W =
   "w-[292px] sm:w-[332px] md:w-[392px] lg:w-[452px] shrink-0";
-
-function formatBytes(bytes: number | null) {
-  if (bytes == null) return "—";
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 function formatDate(value: string | null | undefined) {
   if (!value) return "—";
@@ -626,7 +620,7 @@ export const WorkflowAssets = forwardRef<
                   {file.file_type || "—"}
                 </TableCell>
                 <TableCell className="w-24 text-xs text-gray-500">
-                  {formatBytes(file.size_bytes)}
+                  {file.size_bytes === null ? "—" : formatBytes(file.size_bytes)}
                 </TableCell>
                 <TableCell className="w-32 text-xs text-gray-500">
                   {formatDate(file.updated_at)}

@@ -720,7 +720,7 @@ function FindingGroup({
           className={`h-2 w-2 shrink-0 rounded-full ${dot}`}
         />
         {title}
-        <span className="font-normal text-gray-500">{findings.length}</span>
+        <span className="font-normal text-gray-500">{findings.length.toLocaleString(t.locale)}</span>
       </h4>
       {findings.map((finding) => (
         <FindingCard key={finding.id} finding={finding} {...edits} />

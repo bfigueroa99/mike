@@ -297,7 +297,7 @@ describe("TRChatPanel header", () => {
         const row = await screen.findByRole("menuitem", {
             name: /Earlier advice/,
         });
-        expect(within(row).getByText("2m")).toBeVisible();
+        expect(within(row).getByText("2 min")).toBeVisible();
         expect(within(row).queryByRole("button")).toBeNull();
         expect(screen.queryByTitle("Chat options")).toBeNull();
 

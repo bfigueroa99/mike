@@ -563,7 +563,7 @@ export function OrganizationDepartedMembers({
                   <>
                     {" "}
                     <span className="font-normal text-gray-400">
-                      ({departures.length})
+                      ({departures.length.toLocaleString(t.locale)})
                     </span>
                   </>
                 ) : null}
@@ -785,7 +785,7 @@ export function OrganizationDepartedMembers({
                                 <span className="truncate text-xs text-gray-700">
                                   {group.label}{" "}
                                   <span className="text-gray-400">
-                                    ({items.length})
+                                    ({items.length.toLocaleString(t.locale)})
                                   </span>
                                 </span>
                               </span>

@@ -27,11 +27,11 @@ const doc: Document = {
 
 function renderPanel(
     onClose = vi.fn(),
-    options: { readOnly?: boolean; versions?: DocumentVersion[] } = {},
+    options: { readOnly?: boolean; versions?: DocumentVersion[]; doc?: typeof doc } = {},
 ) {
     render(
         <DocumentSidePanel
-            doc={doc}
+            doc={options.doc ?? doc}
             readOnly={options.readOnly ?? true}
             versions={options.versions ?? []}
             versionsLoading={false}
@@ -99,4 +99,12 @@ it("titles the document view and lists the latest version first", () => {
     expect(rowOf(2)).toHaveClass("liquid-glass-flat");
     expect(rowOf(2)).not.toHaveAttribute("aria-current");
     expect(rowOf(3)).toHaveAttribute("aria-current", "true");
+});
+
+it("writes the size and the number of pages in Spanish", () => {
+    renderPanel(vi.fn(), {
+        doc: { ...doc, size_bytes: 1000, page_count: 1250 } as unknown as typeof doc,
+    });
+    expect(screen.getByText("1.000 B")).toBeInTheDocument();
+    expect(screen.getByText("1.250")).toBeInTheDocument();
 });

@@ -575,6 +575,10 @@ describe("serverMessage", () => {
         expect(serverMessage(known.replace("account.", "account!"))).toBeNull();
     });
 
+    it("groups the digits of a limit", () => {
+        expect(serverMessage("Custom instructions must be 8000 characters or fewer")).toContain("8.000");
+    });
+
     it("shows a sentence it does not know as it came", () => {
         expect(serverMessage("The moon is full.")).toBeNull();
         expect(serverMessage("toString")).toBeNull();

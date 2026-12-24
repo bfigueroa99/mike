@@ -4942,4 +4942,9 @@ export const ES: Catalog = {
     "Delete event": "Eliminar evento",
     "Delete one event or occurrence, not an entire recurring series. Google sends cancellation notifications to attendees.":
         "Elimina un evento o una de sus repeticiones, no toda la serie. Google avisa de la cancelación a los invitados.",
+    // Compact elapsed time (lib/formatElapsedTime)
+    now: "ahora",
+    "{count}m": "{count} min",
+    "{count}h": "{count} h",
+    "{count}d": "{count} d",
 };

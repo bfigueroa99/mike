@@ -16,6 +16,7 @@ import { PdfView } from "../shared/views/PdfView";
 import { SpreadsheetView } from "../shared/views/SpreadsheetView";
 import { workflowAddonAssetDisplayUrl } from "@/app/lib/mikeApi";
 import { resolveDocumentViewType } from "@/app/lib/documentViewType";
+import { formatBytes } from "@/app/lib/formatBytes";
 import { t } from "@/app/lib/i18n";
 import { countryLabel, languageLabel } from "@/app/lib/i18n/names";
 import { practiceLabel } from "./practices";
@@ -197,12 +198,8 @@ function MetadataItem({ label, value }: { label: string; value: string }) {
   );
 }
 
-function formatFileSize(size: number | null) {
-  if (size === null) return "—";
-  if (size < 1024) return `${size} B`;
-  if (size < 1024 * 1024) return `${Math.round(size / 1024)} KB`;
-  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
-}
+const fileSize = (size: number | null) =>
+  size === null ? "—" : formatBytes(size);
 
 function AddonAssetViewer({
   addonId,
@@ -342,7 +339,7 @@ function WorkflowAddonPreviewDialog({
               {selectedAsset.file_type}
             </span>
             <span className="shrink-0 text-gray-400">
-              {formatFileSize(selectedAsset.size_bytes)}
+              {fileSize(selectedAsset.size_bytes)}
             </span>
           </div>
           <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -467,7 +464,7 @@ function WorkflowAddonPreviewDialog({
                             {file.file_type}
                           </span>
                           <span className="w-16 shrink-0 text-right text-xs text-gray-400">
-                            {formatFileSize(file.size_bytes)}
+                            {fileSize(file.size_bytes)}
                           </span>
                         </button>
                       ))

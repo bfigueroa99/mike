@@ -5,6 +5,7 @@ describe("describeEditFont", () => {
     it("names only the properties the change sets, on or off", () => {
         expect(describeEditFont({ family: "Times New Roman", size: 14, bold: true, italic: false }))
             .toBe("Times New Roman, 14 pt, Negrita, Sin cursiva");
+        expect(describeEditFont({ size: 10.5 })).toBe("10,5 pt");
         expect(describeEditFont({ underline: true })).toBe("Subrayado");
         expect(describeEditFont({ underline: false, bold: false })).toBe("Sin negrita, Sin subrayado");
     });
