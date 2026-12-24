@@ -16,6 +16,8 @@
      node tools/loop.mjs issues                los issues abiertos, separados por confianza
      node tools/loop.mjs entorno [--instalar]  LISTO o qué falta (0 · 2); --instalar pone las dependencias
      node tools/loop.mjs check                 el validador del propio loop
+     node tools/loop.mjs negativas             las comprobaciones «no está» de la web que buscan un texto ya traducido
+                                               y no pueden fallar (0 · 1 hay alguna · 2 sin catálogo)
      node tools/loop.mjs formato               la plantilla de una entrada de la bitácora
 
    El estado vive en git, porque cada iteración es una sesión nueva que no recuerda nada: qué falta lo dice
@@ -750,6 +752,7 @@ export const PASOS = [
   { id: 'frontera-config', cmd: ['python3', 'tools/frontera.py', '--validar-config'], requiere: PYTHON },
   { id: 'diff-check', cmd: ['git', 'diff', '--check', '@BASE'], lineaBase: 'sin diff que juzgar' },
   { id: 'lockfiles', cmd: ['node', '-e', "for (const d of ['backend','frontend','word-addin']) for (const f of ['package.json','package-lock.json']) JSON.parse(require('fs').readFileSync(d + '/' + f, 'utf8'))"] },
+  { id: 'negativas', cmd: ['node', 'tools/loop.mjs', 'negativas'], entorno: [2], fuera: SOLO_LOOP },
   { id: 'deps-backend', deps: 'backend', fuera: SOLO_LOOP },
   { id: 'backend-publish-images', dir: 'backend', cmd: ['node', '--test', '../scripts/publish-images.test.mjs'], fuera: SOLO_LOOP },
   { id: 'backend-tests', dir: 'backend', cmd: ['npm', 'run', 'test:coverage'], cuenta: 'backend', fuera: SOLO_LOOP },
@@ -1401,7 +1404,7 @@ export function promptDeRutina(texto) {
   return m ? m[1] : '';
 }
 
-const COMANDOS = ['contexto', 'turno', 'reclamar', 'soltar', 'puerta', 'vecinas', 'cierre', 'fusionada', 'salud', 'issues', 'entorno', 'check', 'formato'];
+const COMANDOS = ['contexto', 'turno', 'reclamar', 'soltar', 'puerta', 'vecinas', 'cierre', 'fusionada', 'salud', 'issues', 'entorno', 'check', 'formato', 'negativas'];
 const RUTA_EN_DOC = /`((?:docs|tools|scripts|backend|frontend|word-addin|packages|e2e|\.claude|\.agents|\.codex|\.github)\/[^`\s]+?)`/g;
 
 export function revisarTextos({ backlog, bitacora, veredictos, lecciones, docs }) {
@@ -1506,6 +1509,159 @@ function informar(problemas, noEvaluados) {
   return SALIDA.OK;
 }
 
+// ---------------------------------------------------------------- negativas
+
+/** La web muestra el español del catálogo; las pruebas la leen como la persona. Una comprobación negativa que quedó
+    con el texto en inglés («no está "Delete project"») pasa siempre: ese texto ya no lo dibuja nadie. */
+export const CATALOGO = 'frontend/src/app/lib/i18n/es.ts';
+const FUENTES_WEB = ['frontend/src', 'packages'];
+const CADENA = '"(?:[^"\\\\\\n]|\\\\.)*"';
+const LITERAL = new RegExp(`(${CADENA})|/((?:[^/\\\\\\n]|\\\\.)+)/([a-z]*)`);
+const HUECO = '\u0000';
+
+const descifrar = (cadena) => {
+  try {
+    return JSON.parse(cadena);
+  } catch {
+    return cadena.slice(1, -1);
+  }
+};
+
+/** Los pares inglés → español del catálogo; un plural da su `other` como clave y sus dos formas como valor. */
+export function leerCatalogo(texto) {
+  const pares = [];
+  const entrada = new RegExp(`^    (?:(${CADENA})|([A-Za-z_]\\w*)):\\s*(?:(${CADENA})|\\{\\s*one:\\s*(${CADENA}),\\s*other:\\s*(${CADENA}))`, 'gm');
+  for (const m of texto.matchAll(entrada)) {
+    const clave = m[1] ? descifrar(m[1]) : m[2];
+    pares.push({ clave, valores: [m[3], m[4], m[5]].filter(Boolean).map(descifrar) });
+  }
+  return pares;
+}
+
+/** El índice que sigue al paréntesis que cierra el que está en `i`, sin mirar dentro de cadenas ni expresiones
+    regulares (en `/don't/` el apóstrofo no abre nada). */
+function cerrar(texto, i) {
+  let hondo = 0;
+  let previo = '';
+  for (let k = i; k < texto.length; k += 1) {
+    const c = texto[k];
+    if (c === '"' || c === '`' || c === "'" || (c === '/' && '(,:=[!&|?{;>'.includes(previo))) {
+      let clase = false;
+      for (k += 1; k < texto.length && (texto[k] !== c || clase); k += 1) {
+        if (texto[k] === '\\') k += 1;
+        else if (c === '/' && texto[k] === '[') clase = true;
+        else if (c === '/' && texto[k] === ']') clase = false;
+      }
+    } else if (c === '(') hondo += 1;
+    else if (c === ')' && (hondo -= 1) === 0) return k + 1;
+    if (/\S/.test(c)) previo = c;
+  }
+  return -1;
+}
+
+/** Las comprobaciones negativas de una prueba: qué texto buscan y si basta con que aparezca dentro de otro. */
+export function comprobacionesNegativas(texto) {
+  const halladas = [];
+  for (const m of texto.matchAll(/\bexpect\(/g)) {
+    const fin = cerrar(texto, m.index + m[0].length - 1);
+    if (fin < 0) continue;
+    const sujeto = texto.slice(m.index, fin);
+    const resto = texto.slice(fin, fin + 600);
+    let busca = null;
+    let parte = false;
+    let hasta = fin;
+    const contenido = /^\s*\.not\s*\.(?:toHaveTextContent|toContain|toMatch)\(/.exec(resto);
+    if (contenido) {
+      hasta = cerrar(texto, fin + contenido[0].length - 1);
+      busca = LITERAL.exec(texto.slice(fin + contenido[0].length, hasta).trimStart());
+      parte = true;
+    } else if (/^\s*\.(?:toBeNull\(|toHaveLength\(0\)|toBe\(null\)|toEqual\(\[\]\)|not\s*\.toBe(?:InTheDocument|Truthy|Visible)\()/.test(resto)) {
+      const consulta = [...sujeto.matchAll(/\bquery(?:All)?By(\w+)\(/g)].pop();
+      if (consulta) {
+        const abre = consulta.index + consulta[0].length - 1;
+        const args = sujeto.slice(abre + 1, cerrar(sujeto, abre) - 1);
+        const nombre = consulta[1] === 'Role' ? /\bname:\s*/.exec(args) : /^\s*/.exec(args);
+        if (nombre) busca = LITERAL.exec(args.slice(nombre.index + nombre[0].length));
+      }
+    }
+    if (!busca || busca.index !== 0) continue;
+    let rx = null;
+    if (busca[1] === undefined) {
+      try {
+        rx = new RegExp(busca[2], busca[3].replace(/[gy]/g, ''));
+      } catch {
+        continue;
+      }
+    }
+    halladas.push({ desde: m.index, hasta, linea: texto.slice(0, m.index).split('\n').length, texto: busca[0], valor: busca[1] === undefined ? null : descifrar(busca[1]), rx, parte });
+  }
+  return halladas;
+}
+
+/** Los textos que un archivo podría dibujar tal cual: sus cadenas, sus plantillas y el texto suelto de JSX, sin lo
+    que pasa por t(). Un hueco (`{name}`, `${name}`) vale por cualquier texto. */
+function textosSueltos(codigo) {
+  const sinT = codigo.replace(new RegExp(`\\bt\\(\\s*${CADENA}`, 'g'), 't(')
+    .replace(new RegExp(`\\bone:\\s*${CADENA},\\s*other:\\s*${CADENA}`, 'g'), '');
+  const cadenas = [...sinT.matchAll(new RegExp(CADENA, 'g'))].map((m) => descifrar(m[0]));
+  const plantillas = [...sinT.matchAll(/`((?:[^`\\]|\\.)*)`/g)].map((m) => m[1].replace(/\$\{[^}]*\}/g, HUECO));
+  const jsx = [...sinT.matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)</g)].map((m) => m[1].replace(/\s+/g, ' ').trim());
+  return [...cadenas, ...plantillas, ...jsx];
+}
+
+const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const letras = (s) => (s.match(/\p{L}/gu) || []).length;
+
+/** ¿La comprobación `c` encontraría `texto` si estuviera en pantalla? */
+function encuentra(c, texto) {
+  const conHuecos = texto.replace(/\{\w+\}/g, HUECO);
+  if (c.rx) return c.rx.test(conHuecos);
+  if (c.parte) return conHuecos.includes(c.valor);
+  if (conHuecos === c.valor) return true;
+  if (!conHuecos.includes(HUECO) || letras(conHuecos) < 3) return false;
+  return new RegExp(`^${conHuecos.split(HUECO).map(escapar).join('.+')}$`, 's').test(c.valor);
+}
+
+/** Las comprobaciones negativas que ya no pueden fallar: buscan un texto que la web solo dibuja traducido. No juzga
+    lo dudoso: calla si el texto sigue suelto en el código, si la misma prueba lo usa en otra parte (un componente
+    simulado, un dato, una comprobación positiva) o si también calza con el español. */
+export function negativasCiegas({ catalogo, fuentes, pruebas }) {
+  const pares = leerCatalogo(catalogo).filter((p) => !p.valores.includes(p.clave));
+  const sueltos = [...new Set(fuentes.flatMap(textosSueltos))];
+  const ciegas = [];
+  for (const [ruta, texto] of Object.entries(pruebas)) {
+    const negativas = comprobacionesNegativas(texto);
+    if (!negativas.length) continue;
+    let resto = texto;
+    for (const n of [...negativas].reverse()) resto = resto.slice(0, n.desde) + resto.slice(n.hasta);
+    const propios = textosSueltos(resto);
+    for (const n of negativas) {
+      if (n.valor !== null && letras(n.valor) < 3) continue;
+      if (!pares.some((p) => encuentra(n, p.clave))) continue;
+      if (pares.some((p) => p.valores.some((v) => encuentra(n, v)))) continue;
+      if (sueltos.some((s) => encuentra(n, s)) || propios.some((s) => encuentra(n, s))) continue;
+      ciegas.push({ ruta, linea: n.linea, texto: n.texto });
+    }
+  }
+  return ciegas;
+}
+
+function cmdNegativas() {
+  const archivos = git(['ls-files', '--cached', '--others', '--exclude-standard', '--', ...FUENTES_WEB]).split('\n')
+    .filter((r) => /\.tsx?$/.test(r) && r !== CATALOGO && existsSync(join(RAIZ, r)));
+  const esPrueba = (r) => /\.test\.tsx?$|\/__tests__\/|\/test\//.test(r);
+  const catalogo = leerLocal(CATALOGO);
+  if (!catalogo || !leerCatalogo(catalogo).length) {
+    console.log(`negativas: no pude leer el catálogo (${CATALOGO})`);
+    return SALIDA.ENTORNO;
+  }
+  const pruebas = Object.fromEntries(archivos.filter((r) => /\.test\.tsx?$/.test(r)).map((r) => [r, leerLocal(r)]));
+  const ciegas = negativasCiegas({ catalogo, fuentes: archivos.filter((r) => !esPrueba(r)).map(leerLocal), pruebas });
+  for (const c of ciegas) console.log(`negativas: ${c.ruta}:${c.linea} busca ${c.texto}, que la web solo muestra en español: no puede fallar`);
+  console.log(`negativas: ${ciegas.length ? `${ciegas.length} ciega(s); escribe el texto del catálogo` : `ninguna ciega en ${Object.keys(pruebas).length} archivos de prueba`}`);
+  return ciegas.length ? SALIDA.ROJO : SALIDA.OK;
+}
+
 // ---------------------------------------------------------------- contexto
 
 function seccion(titulo, fn) {
@@ -1550,6 +1706,7 @@ export function main(argv) {
       case 'issues': return cmdIssues();
       case 'entorno': return cmdEntorno(args);
       case 'check': return cmdCheck();
+      case 'negativas': return cmdNegativas();
       case 'formato':
         console.log(plantilla());
         return SALIDA.OK;

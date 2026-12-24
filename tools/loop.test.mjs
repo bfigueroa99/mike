@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   ALARMA_TOPE_H, aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, frenadasSinAviso, fuentesRotas,
-  lineaCanario, cruzarCanario, MUTADOS, mutadosDesfasados, tocaMutacion, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, primeraOrden,
+  lineaCanario, cruzarCanario, MUTADOS, mutadosDesfasados, tocaMutacion, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, comprobacionesNegativas, leerCatalogo, negativasCiegas, parseBacklog, parseBitacora, plantilla, primeraOrden,
   promptDeRutina, revisarPrompt, revisarTextos, sesion, sondeo, sondeoSinNovedad, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
 } from './loop.mjs';
 
@@ -987,6 +987,89 @@ process.exit(codigo);
     const r = loop(a, ['issues'], { env: { LOOP_GH: gh(d, { 'state=open': [0, '[]'], 'state=all': [0, '[]'] }) } });
     assert.equal(r.codigo, SALIDA.ENTORNO);
     assert.match(r.salida, /no comprobado/);
+  });
+});
+
+describe('negativas', () => {
+  const CATALOGO = `export const es = {
+    "Delete project": "Eliminar proyecto",
+    Search: "Buscar",
+    Chat: "Chat",
+    "Download {name}":
+        "Descargar {name}",
+    "Delete {count} files?": {
+        one: "¿Eliminar {count} archivo?",
+        other: "¿Eliminar {count} archivos?",
+    },
+    "Your draft was kept": "Se guardó tu borrador",
+};
+`;
+  const FUENTE = `<button aria-label={t("Delete project")}>{t.plural(n, { one: "Delete {count} file?", other: "Delete {count} files?" })}</button>`;
+  const ciegas = (prueba, fuentes = [FUENTE]) => negativasCiegas({ catalogo: CATALOGO, fuentes, pruebas: { 'a.test.tsx': prueba } }).map((c) => `${c.linea} ${c.texto}`);
+
+  test('el catálogo se lee entero: claves sueltas, valores en la línea siguiente y plurales', () => {
+    assert.deepEqual(leerCatalogo(CATALOGO).map((p) => p.clave), ['Delete project', 'Search', 'Chat', 'Download {name}', 'Delete {count} files?', 'Your draft was kept']);
+    assert.deepEqual(leerCatalogo(CATALOGO)[4].valores, ['¿Eliminar {count} archivo?', '¿Eliminar {count} archivos?']);
+  });
+
+  test('ve cada forma de decir «no está» con el texto en inglés', () => {
+    for (const p of [
+      'expect(screen.queryByText("Delete project")).toBeNull();',
+      'expect(screen.queryByText("Delete project")).not.toBeInTheDocument();',
+      'expect(screen.queryAllByText("Delete project")).toHaveLength(0);',
+      'expect(\n  screen.queryByRole("button", { name: "Delete project" }),\n).toBeNull();',
+      'expect(within(screen.getByRole("dialog", { name: "Otro" })).queryByLabelText("Delete project")).toBeNull();',
+      'expect(screen.queryByText(/^delete project$/i)).toBeNull();',
+      'expect(row).not.toHaveTextContent("Your draft was kept");',
+      'expect(texto).not.toMatch(/draft was kept/);',
+      // Con el hueco lleno, y un plural.
+      'expect(screen.queryByRole("link", { name: "Download a.pdf" })).toBeNull();',
+      'expect(screen.queryByText("Delete 3 files?")).toBeNull();',
+    ]) assert.equal(ciegas(`// una\n${p}`).length, 1, p);
+    assert.deepEqual(ciegas('// una\nexpect(screen.queryByText("Delete project")).toBeNull();'), ['2 "Delete project"']);
+  });
+
+  test('calla cuando la comprobación todavía puede fallar, o no se sabe', () => {
+    for (const p of [
+      'expect(screen.queryByText("Eliminar proyecto")).toBeNull();',
+      'expect(screen.queryByText(/Delete|Eliminar/)).toBeNull();',
+      // Se dice igual en los dos idiomas.
+      'expect(screen.queryByText("Chat")).toBeNull();',
+      // No está en el catálogo: puede ser un dato o un texto sin traducir.
+      'expect(screen.queryByText("Lease.docx")).toBeNull();',
+      // Una comprobación positiva.
+      'expect(screen.getByText("Delete project")).toBeVisible();',
+      'expect(screen.getByRole("button", { name: "Delete project" })).not.toBeDisabled();',
+      // La misma prueba lo dibuja: un componente simulado.
+      'const Falso = () => <button>Delete project</button>;\nexpect(screen.queryByText("Delete project")).toBeNull();',
+    ]) assert.deepEqual(ciegas(p), [], p);
+    // El texto sigue en inglés en alguna parte del código: en un atributo, en JSX o en una plantilla.
+    const p = 'expect(screen.queryByText("Delete project")).toBeNull();';
+    for (const f of ['<b title="Delete project" />', '<b>\n  Delete project\n</b>', 'const x = `Delete ${noun}`;']) assert.deepEqual(ciegas(p, [f]), [], f);
+  });
+
+  test('un paréntesis dentro de una cadena no corta la comprobación', () => {
+    assert.equal(comprobacionesNegativas('expect(screen.queryByText("a) b")).toBeNull();')[0].valor, 'a) b');
+    // Un apóstrofo o una comilla dentro de una expresión regular no abren una cadena.
+    const dos = `expect(screen.queryByText(/can't (be|get)/)).toBeNull();\nexpect(screen.queryByText("it's")).toBeNull();`;
+    assert.deepEqual(comprobacionesNegativas(dos).map((c) => [c.linea, c.texto]), [[1, "/can't (be|get)/"], [2, '"it\'s"']]);
+  });
+
+  test('la orden sale 1 con el archivo y la línea, 0 sin ninguna y 2 sin catálogo; es un paso de la puerta', () => {
+    const { a } = repo();
+    assert.equal(loop(a, ['negativas']).codigo, SALIDA.ENTORNO);
+    const web = join(a, 'frontend/src/app');
+    mkdirSync(join(web, 'lib/i18n'), { recursive: true });
+    writeFileSync(join(web, 'lib/i18n/es.ts'), CATALOGO);
+    writeFileSync(join(web, 'Boton.tsx'), FUENTE);
+    writeFileSync(join(web, 'Boton.test.tsx'), '\nexpect(screen.queryByText("Delete project")).toBeNull();\n');
+    let r = loop(a, ['negativas']);
+    assert.equal(r.codigo, SALIDA.ROJO);
+    assert.match(r.salida, /frontend\/src\/app\/Boton\.test\.tsx:2 busca "Delete project"/);
+    writeFileSync(join(web, 'Boton.test.tsx'), 'expect(screen.queryByText("Eliminar proyecto")).toBeNull();\n');
+    r = loop(a, ['negativas']);
+    assert.equal(r.codigo, SALIDA.OK, r.salida);
+    assert.ok(PASOS.some((p) => p.id === 'negativas'));
   });
 });
 

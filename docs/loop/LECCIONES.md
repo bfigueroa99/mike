@@ -13,6 +13,7 @@ prosa no cambia la conducta de la sesión siguiente (`docs/loop/LOOP.md` §7).
 
 - L-1 · visto 1 · un paso con Docker sale rojo porque Docker Hub responde 429 o porque dentro del contenedor npm no confía en el certificado del proxy (SELF_SIGNED_CERT_IN_CHAIN) → es del entorno, no del código: bajar la imagen oficial de mirror.gcr.io y etiquetarla con su nombre de Docker Hub, y construir con una copia del Dockerfile fuera del repo que solo agrega el certificado; la entrada dice qué corrió así · 2026-12-10, sincronización con upstream
 - L-2 · visto 1 · se detiene una puerta a medio correr (para corregir algo que encontró la revisión) → la corrida siguiente sale roja en backend-tests porque un vitest con cobertura de la anterior todavía tiene tomado `backend/coverage`; antes de relanzar, esperar a que no quede ningún `vitest` vivo (`pgrep -af vitest`), o no detener la puerta y dejarla terminar · 2026-12-11, loop 1
+- L-3 · visto 2 · se traduce una pantalla y una prueba que comprueba que algo «no está» sigue con el texto en inglés → pasa siempre y no protege nada: el paso `negativas` de la puerta la muestra, y se escribe el texto del catálogo o una expresión que calce con los dos idiomas · loops 23 y 24, siete y seis que halló la revisión
 
 ## Cambios del protocolo
 
@@ -53,3 +54,8 @@ Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace M
   había vuelto de huecos de 15 h y de 10 días. Una alarma que suena con la tarea sana enseña a no leerla. El hueco
   tolerado tiene tope de 48 h (`ALARMA_TOPE_H`): sin él, el parón de 10 días del arranque la callaba 10 días (lo vio
   la revisión).
+- 2026-12-24 · META (iteración 26): **el paso `negativas`** (`negativasCiegas`, `node tools/loop.mjs negativas`).
+  Falla: traducir la interfaz deja pruebas del tipo «no está "Delete project"» que ya no pueden fallar, porque ese
+  texto solo existe en español. La revisión halló siete en el loop 23 y seis en el 24, leyendo; quedaban cinco en `dev`
+  tras diez iteraciones de traducción (se corrigen aquí) y el primer commit de cada una traía entre cinco y once. El
+  paso cruza las comprobaciones con el catálogo y calla ante la duda: no ve un texto armado en una variable.

@@ -214,7 +214,7 @@ describe("SettingsPage Google email changes", () => {
         await waitFor(() =>
             expect(state.updateDisplayName).toHaveBeenCalledWith(""),
         );
-        expect(screen.queryByText("Name is required.")).not.toBeInTheDocument();
+        expect(screen.queryByText("El nombre es obligatorio.")).not.toBeInTheDocument();
     });
 
     async function submitEmailChange(rejection: unknown) {
