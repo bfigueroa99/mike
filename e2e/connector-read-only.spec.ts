@@ -72,7 +72,7 @@ for (const width of [390, 1280]) {
         await expect(dialog.getByRole("switch", { name: "Usar Create record" })).toBeEnabled();
         await expect(dialog.getByRole("switch", { name: "Pedir permiso para las acciones de escritura" })).toBeVisible();
         await expect(dialog.getByRole("switch", { name: "Usar Delete record" })).not.toBeChecked();
-        await dialog.getByRole("button", { name: "Close", exact: true }).click();
+        await dialog.getByRole("button", { name: "Cerrar", exact: true }).click();
     });
     }
   }

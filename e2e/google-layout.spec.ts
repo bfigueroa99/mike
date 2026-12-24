@@ -38,7 +38,7 @@ for (const width of [390, 1280]) {
       expect(await card.evaluate((element) => element.getBoundingClientRect().height)).toBe(slackHeight);
       await add.click();
       const warning = page.getByRole("alert").filter({ hasText: "No se pudo agregar el conector" });
-      await expect(warning).toContainText("needs an OAuth client");
+      await expect(warning).toContainText("necesita un cliente OAuth");
       await expect(warning.getByRole("link", { name: "Abrir la guía para configurar el conector" })).toBeVisible();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       const bounds = await warning.evaluate((element) => ({
@@ -210,7 +210,7 @@ for (const addressKind of ["normal", "long"] as const) {
           expect(emailSize.height, `${name} normal email should fit one line`).toBeLessThanOrEqual(emailSize.lineHeight + 1);
         }
         await expect(dialog.getByRole("button", { name: "Eliminar", exact: true })).toBeInViewport();
-        await dialog.getByRole("button", { name: "Close", exact: true }).click();
+        await dialog.getByRole("button", { name: "Cerrar", exact: true }).click();
         await expect(installed.getByRole("button", { name: `Administrar ${name}`, exact: true })).toBeFocused();
       }
     });

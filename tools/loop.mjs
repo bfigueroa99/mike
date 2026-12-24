@@ -19,6 +19,7 @@
      node tools/loop.mjs check                 el validador del propio loop
      node tools/loop.mjs negativas             las comprobaciones «no está» de la web que buscan un texto ya traducido
                                                y no pueden fallar (0 · 1 hay alguna · 2 sin catálogo)
+     node tools/loop.mjs e2e-ingles            las e2e que buscan en inglés un texto ya traducido (0 · 1 · 2, igual)
      node tools/loop.mjs formato               la plantilla de una entrada de la bitácora
 
    El estado vive en git, porque cada iteración es una sesión nueva que no recuerda nada: qué falta lo dice
@@ -755,6 +756,7 @@ export const PASOS = [
   { temprano: true, id: 'diff-check', cmd: ['git', 'diff', '--check', '@BASE'], lineaBase: 'sin diff que juzgar' },
   { temprano: true, id: 'lockfiles', cmd: ['node', '-e', "for (const d of ['backend','frontend','word-addin']) for (const f of ['package.json','package-lock.json']) JSON.parse(require('fs').readFileSync(d + '/' + f, 'utf8'))"] },
   { temprano: true, id: 'negativas', cmd: ['node', 'tools/loop.mjs', 'negativas'], entorno: [2], fuera: SOLO_LOOP },
+  { temprano: true, id: 'e2e-ingles', cmd: ['node', 'tools/loop.mjs', 'e2e-ingles'], entorno: [2], fuera: SOLO_LOOP },
   { id: 'deps-backend', deps: 'backend', fuera: SOLO_LOOP },
   { id: 'backend-publish-images', dir: 'backend', cmd: ['node', '--test', '../scripts/publish-images.test.mjs'], fuera: SOLO_LOOP },
   { id: 'backend-tests', dir: 'backend', cmd: ['npm', 'run', 'test:coverage'], cuenta: 'backend', fuera: SOLO_LOOP },
@@ -1421,7 +1423,7 @@ export function promptDeRutina(texto) {
   return m ? m[1] : '';
 }
 
-const COMANDOS = ['contexto', 'turno', 'reclamar', 'soltar', 'puerta', 'vecinas', 'cierre', 'fusionada', 'salud', 'issues', 'entorno', 'check', 'formato', 'negativas'];
+const COMANDOS = ['contexto', 'turno', 'reclamar', 'soltar', 'puerta', 'vecinas', 'cierre', 'fusionada', 'salud', 'issues', 'entorno', 'check', 'formato', 'negativas', 'e2e-ingles'];
 const RUTA_EN_DOC = /`((?:docs|tools|scripts|backend|frontend|word-addin|packages|e2e|\.claude|\.agents|\.codex|\.github)\/[^`\s]+?)`/g;
 
 /** Las entradas van por número: dos iteraciones a la vez pueden cerrar al revés, y la menor va antes de la mayor. */
@@ -1758,6 +1760,97 @@ function cmdNegativas() {
   return ciegas.length ? SALIDA.ROJO : SALIDA.OK;
 }
 
+// ---------------------------------------------------------------- inglesE2e
+
+/** Las e2e de la web y lo que comparten (helpers, onboarding…). La puerta no las corre: piden el stack local. */
+const PRUEBAS_E2E = 'e2e';
+
+/** El mismo texto con los comentarios en blanco, sin mover las líneas. Un `//` dentro de una cadena no lo es. */
+const sinComentarios = (texto) =>
+  texto.replace(new RegExp(`${CADENA}|'(?:[^'\\\\\\n]|\\\\.)*'|\`(?:[^\`\\\\]|\\\\.)*\`|/\\*[\\s\\S]*?\\*/|(?<=^|\\s)//[^\\n]*`, 'g'), (m) =>
+    /^\/[*/]/.test(m) ? m.replace(/[^\n]/g, ' ') : m);
+
+/** Los textos con que una e2e busca algo en pantalla. `exacto` es el `exact: true` de Playwright: sin él, un texto
+    calza con cualquier parte y sin mirar mayúsculas. */
+export function localizadores(texto) {
+  const hallados = [];
+  const agregar = (desde, hasta, exacto) => {
+    const m = LITERAL.exec(texto.slice(desde, hasta));
+    if (!m || /\S/.test(texto.slice(desde, desde + m.index))) return;
+    let rx = null;
+    if (m[1] === undefined) {
+      try {
+        rx = new RegExp(m[2], m[3].replace(/[gy]/g, ''));
+      } catch {
+        return;
+      }
+    }
+    const inicio = desde + m.index;
+    hallados.push({ desde: inicio, hasta: inicio + m[0].length, linea: texto.slice(0, inicio).split('\n').length, texto: m[0], valor: rx ? null : descifrar(m[1]), rx, exacto });
+  };
+  for (const m of texto.matchAll(/\b(getBy(?:Role|Text|Label|Placeholder|Title|AltText)|to(?:Have|Contain)Text|toHave(?:Title|AccessibleName))\(/g)) {
+    const abre = m.index + m[0].length;
+    const fin = cerrar(texto, abre - 1);
+    if (fin < 0) continue;
+    const args = texto.slice(abre, fin - 1);
+    const exacto = /\bexact:\s*true\b/.test(args) || /^toHave/.test(m[1]);
+    const nombre = m[1] === 'getByRole' ? /\bname:/.exec(args) : null;
+    if (m[1] === 'getByRole' && !nombre) continue;
+    agregar(abre + (nombre ? nombre.index + nombre[0].length : 0), fin - 1, exacto);
+  }
+  for (const m of texto.matchAll(/\bhasText:/g)) agregar(m.index + m[0].length, texto.length, false);
+  return hallados;
+}
+
+/** ¿El localizador `l` encontraría `texto`? Los huecos de `texto` valen por cualquier cosa, pero lo escrito tiene que
+    ser al menos la mitad de lo que se busca: «{title} actions» no explica «Recent Google actions». */
+function localiza(l, texto) {
+  const conHuecos = texto.replace(/\{\w+\}/g, HUECO);
+  if (l.rx) return l.rx.test(conHuecos);
+  const [a, b] = l.exacto ? [conHuecos, l.valor] : [conHuecos.toLowerCase(), l.valor.toLowerCase()];
+  if (a === b || (!l.exacto && a.includes(b))) return true;
+  if (!a.includes(HUECO) || letras(a) * 2 < letras(b)) return false;
+  return new RegExp(`^${a.split(HUECO).map(escapar).join('.+')}$`, 's').test(b);
+}
+
+/** Los localizadores de las e2e que buscan el inglés de un texto que la web ya muestra en español. Calla ante la
+    duda: si también calza con algún texto en español o si la misma prueba escribe ese texto como dato.
+    `leer(ruta)` da el contenido de un archivo del repo, o null. */
+export function e2eEnIngles({ catalogo, leer, pruebas }) {
+  const pares = leerCatalogo(catalogo);
+  const claves = pares.filter((p) => !p.valores.includes(p.clave)).map((p) => p.clave);
+  const espanol = pares.flatMap((p) => p.valores);
+  const halladas = [];
+  for (const ruta of pruebas) {
+    const texto = sinComentarios(leer(ruta) || '');
+    const busca = localizadores(texto);
+    let resto = texto;
+    for (const l of [...busca].sort((a, b) => b.desde - a.desde)) resto = resto.slice(0, l.desde) + resto.slice(l.hasta);
+    const datos = new Set(textosSueltos(resto));
+    for (const l of busca) {
+      if (l.valor !== null && (letras(l.valor) < 3 || datos.has(l.valor))) continue;
+      const clave = claves.find((c) => localiza(l, c));
+      if (clave === undefined || espanol.some((v) => localiza(l, v))) continue;
+      halladas.push({ ruta, linea: l.linea, texto: l.texto, clave });
+    }
+  }
+  return halladas;
+}
+
+function cmdInglesE2e() {
+  const leer = (ruta) => (existsSync(join(RAIZ, ruta)) ? leerLocal(ruta) : null);
+  const catalogo = leer(CATALOGO);
+  if (!catalogo || !leerCatalogo(catalogo).length) {
+    console.log(`e2e-ingles: no pude leer el catálogo (${CATALOGO})`);
+    return SALIDA.ENTORNO;
+  }
+  const pruebas = git(['ls-files', '--cached', '--others', '--exclude-standard', '--', PRUEBAS_E2E]).split('\n').filter((r) => /\.ts$/.test(r) && leer(r) !== null);
+  const halladas = e2eEnIngles({ catalogo, leer, pruebas });
+  for (const h of halladas) console.log(`e2e-ingles: ${h.ruta}:${h.linea} busca ${h.texto}, y la web ya muestra «${h.clave.length > 80 ? `${h.clave.slice(0, 80)}…` : h.clave}» en español`);
+  console.log(`e2e-ingles: ${halladas.length ? `${halladas.length} texto(s) en inglés; escribe el del catálogo` : `ninguno visto en ${pruebas.length} archivos`}`);
+  return halladas.length ? SALIDA.ROJO : SALIDA.OK;
+}
+
 // ---------------------------------------------------------------- contexto
 
 function seccion(titulo, fn) {
@@ -1803,6 +1896,7 @@ export function main(argv) {
       case 'entorno': return cmdEntorno(args);
       case 'check': return cmdCheck();
       case 'negativas': return cmdNegativas();
+      case 'e2e-ingles': return cmdInglesE2e();
       case 'formato':
         console.log(plantilla());
         return SALIDA.OK;

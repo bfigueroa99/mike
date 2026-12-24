@@ -120,8 +120,12 @@ que `AGENTS.md` pide. **GitHub Actions no corre en este fork**: no hay «CI verd
   las pruebas de `frontend/src`; no ve las e2e ni un texto armado en una variable. Si la pantalla todavía está en
   inglés, la comprobación nombra los dos (`/Delete|Eliminar/`): escribir solo el español la dejaría ciega. Al traducir una
   pantalla conviene correrlo solo (`node tools/loop.mjs negativas`, un segundo) antes de la puerta.
+- **`e2e-ingles`**: la puerta no corre las e2e (piden el stack local), así que una que busca «Save» donde la web ya dice
+  «Guardar» se rompe sin que nadie lo vea. El paso cruza cada texto que las e2e de `e2e/` buscan en pantalla con el
+  catálogo y sale rojo con el archivo y la línea; calla si también calza con un texto en español o si la misma
+  prueba lo escribe como dato. No ve un texto armado en una variable ni las e2e de `word-addin/`.
 - **Los pasos que tardan segundos van primero** (`temprano` en `PASOS`: el validador, la frontera, `diff-check`,
-  `negativas`) y corren todos; si alguno sale rojo, la puerta del cambio termina ahí, ROJA, sin las suites. La línea
+  `negativas`, `e2e-ingles`) y corren todos; si alguno sale rojo, la puerta del cambio termina ahí, ROJA, sin las suites. La línea
   base sigue hasta el final: con `dev` roto se quiere saber todo lo que está roto.
 - **Un paso rojo imprime su cola y dice dónde quedó su salida entera**: se lee, no se corre otra vez.
 - **La línea base va antes del cambio** y en otro worktree, en paralelo: `node tools/loop.mjs puerta --linea-base`
