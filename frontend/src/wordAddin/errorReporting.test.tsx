@@ -49,7 +49,7 @@ describe("parseApiErrorBody", () => {
             "<html>502 Bad Gateway</html>",
         ]) {
             const parsed = parseApiErrorBody({ status: 502, body, requestId: "h" });
-            expect(parsed.message).toBe("Something went wrong on our side. Try again.");
+            expect(parsed.message).toBe("Algo falló de nuestro lado. Inténtalo de nuevo.");
             expect(parsed.requestId).toBe("h");
         }
     });
@@ -84,7 +84,7 @@ describe("network failures", () => {
         });
         expect(error).toBeInstanceOf(NetworkUnreachableError);
         expect(error.message).toBe(
-            "Mike couldn't reach the server at http://localhost:3001. Check your connection and that the server is running, then try again.",
+            "Mike no pudo conectarse con el servidor en http://localhost:3001. Revisa tu conexión y que el servidor esté en marcha, e inténtalo de nuevo.",
         );
         const described = describeError(error, { action: "sign in" });
         expect(described.kind).toBe("network");
@@ -92,7 +92,7 @@ describe("network failures", () => {
         expect(described.supportable).toBe(false);
         expect(described.message).toContain("http://localhost:3001");
         expect(described.message).not.toContain("Load failed");
-        expect(described.title).toBe("Couldn't sign in");
+        expect(described.title).toBe("No fue posible sign in");
     });
 
     it("resolves relative URLs against the pane", () => {
@@ -114,7 +114,7 @@ describe("add-in notify", () => {
     });
 
     it("shows Retry and opens a word-addin support email, details on the clipboard", async () => {
-        // "Contact support" is an ACTION now, not a `mailto:` anchor: desktop
+        // "Contactar a soporte" is an ACTION now, not a `mailto:` anchor: desktop
         // Word refuses to follow a link out of the pane, so the old anchor
         // did nothing there and took the request id with it. The destination
         // is still the support mailbox — the web app's /support form posts to
@@ -136,7 +136,7 @@ describe("add-in notify", () => {
             );
         });
         const alert = screen.getByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't apply the edit");
+        expect(alert).toHaveTextContent("No fue posible apply the edit");
         expect(screen.getByRole("button", { name: "Reintentar" })).toBeVisible();
 
         const support = screen.getByRole("button", { name: "Contact support" });
@@ -178,7 +178,7 @@ describe("add-in notify", () => {
         render(<ToastViewportUI />);
         expect(
             userMessage(new MikeApiError({ status: 429, message: "API error: 429" })),
-        ).toMatch(/Too many requests/);
+        ).toMatch(/demasiadas solicitudes/);
         expect(screen.queryByRole("alert")).toBeNull();
     });
 });
@@ -196,7 +196,7 @@ describe("failed toast retries", () => {
             action: "load this document", onRetry,
         }); });
         await act(async () => { screen.getByRole("button", { name: "Reintentar" }).click(); });
-        expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load this document");
+        expect(screen.getByRole("alert")).toHaveTextContent("No fue posible load this document");
         await act(async () => { screen.getByRole("button", { name: "Reintentar" }).click(); });
         expect(onRetry).toHaveBeenCalledTimes(2);
         expect(screen.queryByRole("alert")).toBeNull();

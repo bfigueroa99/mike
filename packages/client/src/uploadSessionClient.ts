@@ -1,4 +1,5 @@
 import { settleWithConcurrency } from "./settleWithConcurrency";
+import { t } from "./i18n";
 import { createSecureUuid } from "./secureUuid";
 
 export type UploadSessionPurpose =
@@ -83,13 +84,15 @@ const MAX_UPLOAD_SESSION_BYTES = 2 * 1024 * 1024 * 1024;
  * the copy below, so a limit change cannot leave a stale number in the UI.
  */
 export const UPLOAD_LIMIT_MESSAGES: Record<string, string> = {
-    too_many_files: `You can upload at most ${MAX_UPLOAD_SESSION_FILES} files at a time.`,
-    upload_file_too_large: `Each uploaded file must be ${Math.round(
-        MAX_UPLOAD_FILE_BYTES / (1024 * 1024),
-    )} MB or smaller.`,
-    upload_batch_too_large: `An upload batch must be ${Math.round(
-        MAX_UPLOAD_SESSION_BYTES / (1024 * 1024 * 1024),
-    )} GB or smaller.`,
+    too_many_files: t("You can upload at most {count} files at a time.", {
+        count: MAX_UPLOAD_SESSION_FILES,
+    }),
+    upload_file_too_large: t("Each uploaded file must be {size} MB or smaller.", {
+        size: Math.round(MAX_UPLOAD_FILE_BYTES / (1024 * 1024)),
+    }),
+    upload_batch_too_large: t("An upload batch must be {size} GB or smaller.", {
+        size: Math.round(MAX_UPLOAD_SESSION_BYTES / (1024 * 1024 * 1024)),
+    }),
 };
 
 /**
@@ -103,18 +106,18 @@ const UPLOAD_FILE_CONTENT_MESSAGES: Record<
 > = {
     invalid_pdf_file: (filenames) =>
         filenames.length === 1
-            ? `${filenames[0]} is not a valid PDF file.`
-            : `${filenames.join(", ")} are not valid PDF files.`,
+            ? t("{filename} is not a valid PDF file.", { filename: filenames[0]! })
+            : t("{filenames} are not valid PDF files.", { filenames: filenames.join(", ") }),
     invalid_docx_package: (filenames) =>
         filenames.length === 1
-            ? `${filenames[0]} is not a valid DOCX file.`
-            : `${filenames.join(", ")} are not valid DOCX files.`,
+            ? t("{filename} is not a valid DOCX file.", { filename: filenames[0]! })
+            : t("{filenames} are not valid DOCX files.", { filenames: filenames.join(", ") }),
     // Well formed, but past the parser's time or memory budget; the same
     // bytes would hit the same budget again.
     document_too_large: (filenames) =>
         filenames.length === 1
-            ? `${filenames[0]} is too large or complex to process.`
-            : `${filenames.join(", ")} are too large or complex to process.`,
+            ? t("{filename} is too large or complex to process.", { filename: filenames[0]! })
+            : t("{filenames} are too large or complex to process.", { filenames: filenames.join(", ") }),
 };
 
 /**
@@ -143,7 +146,7 @@ export function uploadOutcomeNeedsRetry(
  */
 export function failedUploadMessage<T>(
     outcomes: UploadOutcome<T>[],
-    fallback = "Documents could not be uploaded. Please try again.",
+    fallback = t("Documents could not be uploaded. Please try again."),
 ): string {
     const failures = outcomes.filter((outcome) => outcome.status === "error");
     if (failures.length === 0) return fallback;
@@ -157,9 +160,11 @@ export function failedUploadMessage<T>(
         if (contentMessage) return contentMessage(filenames);
     }
     if (filenames.length === 1) {
-        return `${filenames[0]} could not be uploaded. Please try again.`;
+        return t("{filename} could not be uploaded. Please try again.", { filename: filenames[0]! });
     }
-    return `${filenames.join(", ")} could not be uploaded. Please try again.`;
+    return t("{filenames} could not be uploaded. Please try again.", {
+        filenames: filenames.join(", "),
+    });
 }
 
 /**
@@ -180,7 +185,7 @@ export function firstUploadResult<T>(outcomes: UploadOutcome<T>[]): T {
         throw new UploadBatchError(
             refused
                 ? failedUploadMessage(outcomes)
-                : "The file could not be processed.",
+                : t("The file could not be processed."),
             outcomes,
             { userVisible: refused },
         );
@@ -488,7 +493,7 @@ export async function uploadFilesWithSessionCore<T>(args: {
             throw new UploadBatchError(
                 error instanceof Error
                     ? error.message
-                    : "Some documents could not be uploaded.",
+                    : t("Some documents could not be uploaded."),
                 accounting(),
             );
         }

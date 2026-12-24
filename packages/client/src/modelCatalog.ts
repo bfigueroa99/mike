@@ -10,6 +10,8 @@
 // - key-based availability, and the messages for an empty picker or an
 //   unavailable model.
 
+import { t } from "./i18n";
+
 /** A provider group in the picker, such as "Anthropic". */
 export type ModelToggleGroup = string;
 
@@ -507,7 +509,7 @@ const PROVIDER_NAMES: Record<
   "azure-foundry": { name: "Azure AI Foundry" },
   vertex: { name: "Google Vertex AI" },
   xai: { name: "xAI" },
-  custom: { name: "OpenAI-compatible endpoint" },
+  custom: { name: t("OpenAI-compatible endpoint") },
   ollama: { name: "Local", product: "Ollama" },
 };
 
@@ -531,15 +533,18 @@ export function unavailableModelMessage(
   modelId: string,
   keys: ProviderKeyStates,
 ): string {
-  const provider = getModelProvider(modelId);
-  const label = provider
-    ? providerLabel(provider, { withProduct: false })
-    : "model provider";
-  if (provider && keys[provider]?.enabled === false) {
-    return `${label} is turned off. Turn it back on in API Keys before using this model.`;
+  const id = getModelProvider(modelId);
+  if (!id) return t("Add a model provider API key before using this model.");
+  const provider = providerLabel(id, { withProduct: false });
+  if (keys[id]?.enabled === false) {
+    return t(
+      "{provider} is turned off. Turn it back on in API Keys before using this model.",
+      { provider },
+    );
   }
-  const article = /^[aeiou]/i.test(label) ? "an" : "a";
-  return `Add ${article} ${label} API key before using this model.`;
+  return /^[aeiou]/i.test(provider)
+    ? t("Add an {provider} API key before using this model.", { provider })
+    : t("Add a {provider} API key before using this model.", { provider });
 }
 
 // ---------------------------------------------------------------------------
@@ -602,18 +607,24 @@ export function noModelsReason(
 }
 
 export const NO_MODELS_MESSAGES: Record<NoModelsReason, string> = {
-  "router-models":
+  "router-models": t(
     "Your router is connected, but it has no saved models. Open your provider in API Keys and add a model under Model Selections.",
-  "providers-disabled":
+  ),
+  "providers-disabled": t(
     "Your saved API keys are all turned off. Turn a provider back on in API Keys to select a model.",
-  "api-keys":
+  ),
+  "api-keys": t(
     "Add an API key in API Keys before selecting a model.",
-  "org-router-models":
+  ),
+  "org-router-models": t(
     "Your organization has not added any models for its provider yet. Ask an organization admin to add them in Organization.",
-  "org-providers-disabled":
+  ),
+  "org-providers-disabled": t(
     "Your organization has turned its model providers off. Ask an organization admin to turn one back on in Organization.",
-  "org-api-keys":
+  ),
+  "org-api-keys": t(
     "Your organization has not set up a model provider yet. Ask an organization admin to add one in Organization.",
+  ),
 };
 
 /** Whether the fix for an empty picker sits with the organization's admins. */

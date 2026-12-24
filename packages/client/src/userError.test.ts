@@ -46,7 +46,7 @@ describe("describeError", () => {
         );
         expect(described).toMatchObject({
             kind: "validation",
-            title: "Couldn't update your password",
+            title: "No fue posible update your password",
             message: "Password must be at most 72 characters.",
             retryable: false,
             supportable: false,
@@ -59,15 +59,15 @@ describe("describeError", () => {
     it("drops trailing punctuation from the action title, in linear time", () => {
         const failure = new FakeApiError({ status: 500, message: "boom" });
         expect(describeError(failure, { action: " save the draft!.! " }).title).toBe(
-            "Couldn't save the draft",
+            "No fue posible save the draft",
         );
-        expect(describeError(failure, { action: "..." }).title).not.toMatch(/^Couldn't/);
+        expect(describeError(failure, { action: "..." }).title).not.toMatch(/^No fue posible/);
         // A long run of "!" followed by anything else made /[.!]+$/ retry from
         // every "!" (~15 s here); vitest cannot time out a synchronous test,
         // so bound the elapsed time instead.
         const shouted = `${"!".repeat(100_000)}x`;
         const started = performance.now();
-        expect(describeError(failure, { action: shouted }).title).toBe(`Couldn't ${shouted}`);
+        expect(describeError(failure, { action: shouted }).title).toBe(`No fue posible ${shouted}`);
         expect(performance.now() - started).toBeLessThan(1_000);
     });
 
@@ -82,7 +82,7 @@ describe("describeError", () => {
         );
         expect(described.kind).toBe("server");
         expect(described.message).not.toMatch(/TypeError/);
-        expect(described.message).toMatch(/Try again/);
+        expect(described.message).toMatch(/Inténtalo de nuevo/);
         expect(described.retryable).toBe(true);
         expect(described.supportable).toBe(true);
         expect(described.requestId).toBe("req-500");
@@ -94,8 +94,8 @@ describe("describeError", () => {
         });
         expect(isNetworkError(new TypeError("Failed to fetch"))).toBe(true);
         expect(described.kind).toBe("network");
-        expect(described.title).toBe("Couldn't load documents");
-        expect(described.message).toMatch(/Check your connection/);
+        expect(described.title).toBe("No fue posible load documents");
+        expect(described.message).toMatch(/Revisa tu conexión/);
         expect(described.retryable).toBe(true);
     });
 
@@ -103,7 +103,7 @@ describe("describeError", () => {
         vi.stubGlobal("navigator", { onLine: false, userAgent: "vitest" });
         const described = describeError(new TypeError("Failed to fetch"));
         expect(described.kind).toBe("offline");
-        expect(described.message).toMatch(/offline/i);
+        expect(described.message).toMatch(/no tiene conexión/i);
     });
 
     it("does not call an ordinary TypeError a network error", () => {
@@ -124,14 +124,14 @@ describe("describeError", () => {
     });
 
     it.each([
-        [401, "unauthenticated", /session has expired/i],
-        [403, "forbidden", /permission/i],
-        [404, "not_found", /no longer exists/i],
-        [409, "conflict", /changed somewhere else/i],
-        [413, "payload_too_large", /too large/i],
-        [429, "rate_limited", /Too many requests/i],
-        [503, "unavailable", /temporarily unavailable/i],
-        [504, "timeout", /took too long/i],
+        [401, "unauthenticated", /sesión venció/i],
+        [403, "forbidden", /permiso/i],
+        [404, "not_found", /ya no existe/i],
+        [409, "conflict", /cambió desde otro lugar/i],
+        [413, "payload_too_large", /demasiado grande/i],
+        [429, "rate_limited", /demasiadas solicitudes/i],
+        [503, "unavailable", /no está disponible/i],
+        [504, "timeout", /tardó demasiado/i],
     ] as const)(
         "maps HTTP %i with a bare status message to %s",
         (status, kind, pattern) => {
@@ -269,8 +269,8 @@ describe("buildSupportMailto", () => {
     it("addresses support and carries the diagnostic fields", () => {
         const href = buildSupportMailto(
             {
-                title: "Couldn't save the document",
-                message: "Something went wrong on our side. Try again.",
+                title: "No fue posible save the document",
+                message: "Algo falló de nuestro lado. Inténtalo de nuevo.",
                 kind: "server",
                 status: 500,
                 code: "internal_error",
@@ -286,7 +286,7 @@ describe("buildSupportMailto", () => {
         const url = new URL(href);
         const params = new URLSearchParams(url.search);
         expect(params.get("subject")).toBe(
-            "Mike support: Couldn't save the document",
+            "Soporte de Mike: No fue posible save the document",
         );
         const body = params.get("body") ?? "";
         expect(body).toContain("Request ID: req-42");
@@ -301,7 +301,7 @@ describe("buildSupportMailto", () => {
 
     it("omits unknown fields instead of writing null", () => {
         const href = buildSupportMailto({
-            title: "Connection problem",
+            title: "Problema de conexión",
             message: "m",
             kind: "network",
             status: null,

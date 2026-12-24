@@ -261,7 +261,7 @@ describe("WorkflowAssets", () => {
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent("No fue posible subir 1 de 2 archivos");
         expect(alert).toHaveTextContent(
-            "Bad.pdf could not be uploaded. Please try again.",
+            "No se pudo subir Bad.pdf. Inténtalo de nuevo.",
         );
         // Good.pdf came back without a size.
         expect(
@@ -314,7 +314,7 @@ describe("WorkflowAssets", () => {
         await screen.findByText("Precedent.docx");
         act(() => { ref.current?.uploadFiles([refused]); });
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Notes.pdf is not a valid PDF file.");
+        expect(alert).toHaveTextContent("Notes.pdf no es un archivo PDF válido.");
         expect(screen.queryByRole("button", {name: "Reintentar"})).toBeNull();
         expect(uploadWorkflowAssets).toHaveBeenCalledTimes(1);
     });

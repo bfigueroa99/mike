@@ -832,3 +832,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #66
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-K2 (las frases de `@mike/client`).
+
+## Loop 56 · UI-ES-K2 · 2026-12-24 · fusionado (#67)
+- Qué: las frases que escribe `@mike/client` (errores, avisos de carga, motivos por los que un modelo no está disponible, espacios de trabajo) están en español en la web y en Word; la web deja de tener su propia tabla de esas frases.
+- Por qué: las dos aplicaciones las muestran y seguían en inglés en Word.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 963b495ef0) (889 s); el conteo, backend 7115 → 7115 y frontend 5510 → 5510. La línea base salió VERDE (703 s).
+  - La suite de navegador del complemento pasa entera sobre este paso (222).
+  - 134 pruebas de la web que un paso posterior toca pasan también aquí.
+- Rinde: producto — un error, una carga o un modelo sin clave se explican en español en Word.
+- Revisión: subagente (opus), 8 mutaciones: una pasaba sin verse (una comprobación «no está» en `userError.test.ts`) y ahora cae. Encontró cinco pruebas de Word que buscaban el inglés; corregidas.
+- Skills: revision-adversaria (subagente revisor); de turno, auth-and-authorization: nada que cambiar, 401 y 403 se distinguen por estado y código, no por la frase, y la frase no revela si existe algo oculto
+- PR: #67
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-K3 (el marco del complemento). Propuesta: el `detail` de la pasarela de la web sale en español también para quien no usa la interfaz.

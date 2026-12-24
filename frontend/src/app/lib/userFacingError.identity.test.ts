@@ -222,13 +222,13 @@ describe("uploadBatchFault", () => {
             operation: "documents.upload",
         });
 
-        expect(described?.message).toBe("a.pdf is not a valid PDF file.");
+        expect(described?.message).toBe("a.pdf no es un archivo PDF válido.");
         expect(described?.kind).toBe("validation");
         expect(described?.retryable).toBe(false);
         expect(described?.supportable).toBe(false);
         expect(reporting.reportError).not.toHaveBeenCalled();
         expect(getSnapshot().map((toast) => toast.message)).toEqual([
-            "a.pdf is not a valid PDF file.",
+            "a.pdf no es un archivo PDF válido.",
         ]);
     });
 
@@ -243,7 +243,7 @@ describe("uploadBatchFault", () => {
             action: "upload a new version",
             operation: "documents.upload",
         });
-        expect(described?.message).not.toContain("not a valid PDF");
+        expect(described?.message).not.toContain("PDF válido");
         expect(described?.retryable).toBe(true);
         expect(reporting.reportError).toHaveBeenCalledOnce();
     });
@@ -254,8 +254,8 @@ describe("uploadBatchFault", () => {
     });
 
     it.each([
-        ["invalid_docx_package", "a.docx is not a valid DOCX file."],
-        ["document_too_large", "a.docx is too large or complex to process."],
+        ["invalid_docx_package", "a.docx no es un archivo DOCX válido."],
+        ["document_too_large", "a.docx es demasiado grande o complejo para procesarlo."],
     ])("treats a DOCX refused with %s as the user's to fix: named, no Retry, no report", (code, message) => {
         // PR #574's worker refuses these terminally; re-sending the same
         // bytes fails the same way, so neither Retry path may re-send them.

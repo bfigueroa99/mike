@@ -8,9 +8,11 @@
 // already open; it never grants access, and the server re-checks membership
 // on every request (backend/src/lib/workspace.ts).
 
+import { t } from "./i18n";
+
 /** The workspace id of the caller's own, non-organization content. */
 export const PERSONAL_WORKSPACE = "personal";
-export const PERSONAL_WORKSPACE_LABEL = "Personal";
+export const PERSONAL_WORKSPACE_LABEL = t("Personal");
 
 /** Kept byte-for-byte: existing web users keep their remembered workspace. */
 export const WORKSPACE_STORAGE_PREFIX = "mike.activeWorkspace.";
