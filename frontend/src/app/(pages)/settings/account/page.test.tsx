@@ -89,12 +89,18 @@ describe("SettingsPage Google email changes", () => {
         };
     });
 
+    it("names the free plan in Spanish", () => {
+        render(<SettingsPage />);
+        expect(screen.getByText("Gratis")).toBeVisible();
+        expect(screen.queryByText("Free")).not.toBeInTheDocument();
+    });
+
     it("keeps onboarding organisation out of account settings and places the photo below the name", () => {
         render(<SettingsPage />);
-        expect(screen.queryByLabelText(/^(Organisation|Organización)$/)).not.toBeInTheDocument();
+        expect(screen.queryByLabelText("Organización")).not.toBeInTheDocument();
         expect(screen.queryByDisplayValue("Example LLP")).not.toBeInTheDocument();
-        const name = screen.getByLabelText("Display Name");
-        const photo = screen.getByText("Profile photo");
+        const name = screen.getByLabelText("Nombre visible");
+        const photo = screen.getByText("Foto de perfil");
         expect(name.compareDocumentPosition(photo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(state.updateOrganisation).not.toHaveBeenCalled();
     });
@@ -103,20 +109,20 @@ describe("SettingsPage Google email changes", () => {
         const user = userEvent.setup();
         render(<SettingsPage />);
 
-        const email = screen.getByPlaceholderText("Enter your email");
+        const email = screen.getByPlaceholderText("Escribe tu correo");
         expect(email).toBeDisabled();
         await user.click(
-            screen.getByRole("button", { name: "Update" }),
+            screen.getByRole("button", { name: "Actualizar" }),
         );
 
-        const dialog = screen.getByRole("dialog", { name: "Change email" });
+        const dialog = screen.getByRole("dialog", { name: "Cambiar correo" });
         expect(dialog).toHaveTextContent(
-            "Your account was created with Google. To change your email, first add a password in Settings > Security > Password.",
+            "Tu cuenta se creó con Google. Para cambiar tu correo, primero agrega una contraseña en Ajustes > Seguridad > Contraseña.",
         );
         expect(state.updateEmail).not.toHaveBeenCalled();
 
         await user.click(
-            screen.getByRole("button", { name: "Go to Security" }),
+            screen.getByRole("button", { name: "Ir a Seguridad" }),
         );
         expect(state.push).toHaveBeenCalledWith("/settings/security");
     });
@@ -126,10 +132,10 @@ describe("SettingsPage Google email changes", () => {
         const user = userEvent.setup();
         render(<SettingsPage />);
 
-        const email = screen.getByPlaceholderText("Enter your email");
+        const email = screen.getByPlaceholderText("Escribe tu correo");
         await user.clear(email);
         await user.type(email, "new@example.com");
-        const emailSection = screen.getByRole("heading", { name: "Email" })
+        const emailSection = screen.getByRole("heading", { name: "Correo" })
             .parentElement!;
         await user.click(
             emailSection.querySelector<HTMLButtonElement>("button")!,
@@ -139,7 +145,7 @@ describe("SettingsPage Google email changes", () => {
             expect(state.updateEmail).toHaveBeenCalledWith("new@example.com"),
         );
         expect(
-            screen.queryByRole("dialog", { name: "Change email" }),
+            screen.queryByRole("dialog", { name: "Cambiar correo" }),
         ).not.toBeInTheDocument();
     });
 
@@ -147,7 +153,7 @@ describe("SettingsPage Google email changes", () => {
         const user = userEvent.setup();
         render(<SettingsPage />);
 
-        const name = screen.getByPlaceholderText("Enter your name");
+        const name = screen.getByPlaceholderText("Escribe tu nombre");
         await user.clear(name);
         await user.type(name, "Alex Chen");
         await user.tab();
@@ -165,14 +171,14 @@ describe("SettingsPage Google email changes", () => {
         const user = userEvent.setup();
         render(<SettingsPage />);
 
-        const name = screen.getByPlaceholderText("Enter your name");
+        const name = screen.getByPlaceholderText("Escribe tu nombre");
         await user.clear(name);
         await user.type(name, "Alex Chen");
         await user.tab();
         await waitFor(() =>
             expect(state.updateDisplayName).toHaveBeenCalledWith("Alex Chen"),
         );
-        expect(screen.queryByText(/not saved|no se guardó|sin guardar/i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Sin guardar/i)).not.toBeInTheDocument();
     });
 
     it("keeps the session and shows the reason when deletion is refused", async () => {
@@ -189,9 +195,9 @@ describe("SettingsPage Google email changes", () => {
         render(<><SettingsPage /><ToastViewportUI /></>);
 
         await user.click(
-            screen.getByRole("button", { name: "Delete account" }),
+            screen.getByRole("button", { name: "Eliminar cuenta" }),
         );
-        await user.click(screen.getByRole("button", { name: "Delete" }));
+        await user.click(screen.getByRole("button", { name: "Eliminar" }));
 
         // The 409 detail names the blocking organization; a generic "Failed to
         // delete account" would leave the user with no way to unblock it.
@@ -207,14 +213,14 @@ describe("SettingsPage Google email changes", () => {
         const user = userEvent.setup();
         render(<SettingsPage />);
 
-        const name = screen.getByPlaceholderText("Enter your name");
+        const name = screen.getByPlaceholderText("Escribe tu nombre");
         await user.clear(name);
         await user.tab();
 
         await waitFor(() =>
             expect(state.updateDisplayName).toHaveBeenCalledWith(""),
         );
-        expect(screen.queryByText(/Name is required|El nombre es obligatorio/)).not.toBeInTheDocument();
+        expect(screen.queryByText("El nombre es obligatorio.")).not.toBeInTheDocument();
     });
 
     async function submitEmailChange(rejection: unknown) {
@@ -223,10 +229,10 @@ describe("SettingsPage Google email changes", () => {
         const user = userEvent.setup();
         render(<SettingsPage />);
 
-        const email = screen.getByPlaceholderText("Enter your email");
+        const email = screen.getByPlaceholderText("Escribe tu correo");
         await user.clear(email);
         await user.type(email, "new@example.com");
-        const emailSection = screen.getByRole("heading", { name: "Email" })
+        const emailSection = screen.getByRole("heading", { name: "Correo" })
             .parentElement!;
         await user.click(
             emailSection.querySelector<HTMLButtonElement>("button")!,
@@ -243,7 +249,7 @@ describe("SettingsPage Google email changes", () => {
         );
 
         expect(
-            await screen.findByText("An account with this email already exists."),
+            await screen.findByText("Ya existe una cuenta con este correo."),
         ).toBeInTheDocument();
     });
 
@@ -273,9 +279,9 @@ describe("SettingsPage Google email changes", () => {
         );
 
         await user.click(
-            screen.getByRole("button", { name: "Delete account" }),
+            screen.getByRole("button", { name: "Eliminar cuenta" }),
         );
-        await user.click(screen.getByRole("button", { name: "Delete" }));
+        await user.click(screen.getByRole("button", { name: "Eliminar" }));
 
         const toast = await screen.findByRole("alert");
         expect(toast).toHaveTextContent("Couldn't delete your account");
@@ -302,18 +308,18 @@ describe("SettingsPage Google email changes", () => {
         );
 
         await user.click(
-            screen.getByRole("button", { name: "Delete account" }),
+            screen.getByRole("button", { name: "Eliminar cuenta" }),
         );
-        await user.click(screen.getByRole("button", { name: "Delete" }));
+        await user.click(screen.getByRole("button", { name: "Eliminar" }));
         expect(deleteAccount).toHaveBeenCalledTimes(1);
 
         await user.click(await screen.findByRole("button", { name: "Retry" }));
 
         // Retry re-opens the confirmation instead of deleting outright.
         expect(deleteAccount).toHaveBeenCalledTimes(1);
-        expect(await screen.findByText("Delete account?")).toBeInTheDocument();
+        expect(await screen.findByText("¿Eliminar la cuenta?")).toBeInTheDocument();
 
-        await user.click(screen.getByRole("button", { name: "Delete" }));
+        await user.click(screen.getByRole("button", { name: "Eliminar" }));
         expect(deleteAccount).toHaveBeenCalledTimes(2);
         clearToasts();
     });

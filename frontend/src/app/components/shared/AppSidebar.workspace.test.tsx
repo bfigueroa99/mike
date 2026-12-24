@@ -369,10 +369,7 @@ describe("AppSidebar workspace switcher", () => {
     await openAccountMenu(user);
     expect(screen.getByRole("menuitem", { name: "Ajustes" })).toBeVisible();
     expect(
-      screen.queryByRole("menuitem", { name: "Organization" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("menuitem", { name: "Organizations" }),
+      screen.queryByRole("menuitem", { name: /^Organi[sz]a/ }),
     ).not.toBeInTheDocument();
   });
 

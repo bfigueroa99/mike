@@ -27,12 +27,12 @@ describe("AppearancePage", () => {
         const { container } = render(<AppearancePage />);
 
         expect(
-            screen.getByRole("heading", { name: "Appearance" }),
+            screen.getByRole("heading", { name: "Apariencia" }),
         ).toBeVisible();
-        expect(screen.getByText("Dark mode")).toBeVisible();
+        expect(screen.getByText("Modo oscuro")).toBeVisible();
         expect(container.querySelector("svg")).toBeNull();
 
-        const toggle = screen.getByRole("switch", { name: "Dark mode" });
+        const toggle = screen.getByRole("switch", { name: "Modo oscuro" });
         expect(toggle).toHaveAttribute("aria-checked", "false");
 
         await user.click(toggle);
@@ -44,10 +44,10 @@ describe("AppearancePage", () => {
         updateDarkMode.mockRejectedValue(new Error("pg: connection refused"));
         render(<AppearancePage />);
 
-        await user.click(screen.getByRole("switch", { name: "Dark mode" }));
+        await user.click(screen.getByRole("switch", { name: "Modo oscuro" }));
         await waitFor(() =>
             expect(screen.getByRole("alert")).toHaveTextContent(
-                "Could not update the appearance setting.",
+                "No se pudo cambiar la apariencia.",
             ),
         );
         expect(screen.queryByText(/connection refused/i)).not.toBeInTheDocument();

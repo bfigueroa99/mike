@@ -32,6 +32,7 @@ import {
   type WebSearchSettingsResponse,
 } from "@/app/lib/mikeApi";
 import { notifyError } from "@/app/lib/userFacingError";
+import { t } from "@/app/lib/i18n";
 
 const SEARCH_SERVICES: Record<
   WebSearchBackend,
@@ -39,18 +40,18 @@ const SEARCH_SERVICES: Record<
 > = {
   brave: {
     label: "Brave Search",
-    description: "Mike searches with Brave Search. Works with any model.",
-    keyLabel: "Brave Search API Key",
+    description: t("Mike searches with Brave Search. Works with any model."),
+    keyLabel: t("{name} API Key", { name: "Brave Search" }),
   },
   tavily: {
     label: "Tavily",
-    description: "Tavily searches and reads pages. Works with any model.",
-    keyLabel: "Tavily API Key",
+    description: t("Tavily searches and reads pages. Works with any model."),
+    keyLabel: t("{name} API Key", { name: "Tavily" }),
   },
   deepseek: {
     label: "DeepSeek Search",
-    description: "DeepSeek searches and reads pages. Works with any model.",
-    keyLabel: "DeepSeek API Key",
+    description: t("DeepSeek searches and reads pages. Works with any model."),
+    keyLabel: t("{name} API Key", { name: "DeepSeek" }),
   },
 };
 
@@ -65,7 +66,7 @@ const DUCKDUCKGO_OPTION: SettingsSelectOption = {
   value: "duckduckgo",
   label: "DuckDuckGo",
   description:
-    "Mike searches DuckDuckGo from this computer. No API key needed. Works with any model.",
+    t("Mike searches DuckDuckGo from this computer. No API key needed. Works with any model."),
 };
 
 type Field = keyof WebSearchSettings;
@@ -79,19 +80,19 @@ const PROVIDER_FAMILIES: Array<{
 }> = [
   {
     family: "claude",
-    label: "Claude models",
-    provider: { label: "Anthropic Search", runs: "Anthropic", key: "Claude" },
+    label: t("{name} models", { name: "Claude" }),
+    provider: { label: t("{name} Search", { name: "Anthropic" }), runs: "Anthropic", key: "Claude" },
   },
   {
     family: "openai",
-    label: "OpenAI models",
-    provider: { label: "OpenAI Search", runs: "OpenAI", key: "OpenAI" },
+    label: t("{name} models", { name: "OpenAI" }),
+    provider: { label: t("{name} Search", { name: "OpenAI" }), runs: "OpenAI", key: "OpenAI" },
   },
   // Offered only by the desktop backend, which lists it in its choices.
   {
     family: "openrouter",
-    label: "OpenRouter models",
-    provider: { label: "OpenRouter Search", runs: "OpenRouter", key: "OpenRouter" },
+    label: t("{name} models", { name: "OpenRouter" }),
+    provider: { label: t("{name} Search", { name: "OpenRouter" }), runs: "OpenRouter", key: "OpenRouter" },
   },
 ];
 
@@ -114,8 +115,8 @@ export interface WebSearchStore {
 
 const OFF_OPTION = {
   value: "off",
-  label: "Off",
-  description: "These models won't search the web.",
+  label: t("Off"),
+  description: t("These models won't search the web."),
 };
 
 /** The options for the choices a backend sent, in its order. */
@@ -264,7 +265,16 @@ function WebSearchCard({ store }: { store: WebSearchStore }) {
     const providerOption = {
       value: "provider",
       label: provider.label,
-      description: `${provider.runs} runs the search. Billed to ${store.owner} ${provider.key} API key.`,
+      description:
+        store.owner === "your"
+          ? t("{name} runs the search. Billed to your {key} API key.", {
+              name: provider.runs,
+              key: provider.key,
+            })
+          : t(
+              "{name} runs the search. Billed to the organization's {key} API key.",
+              { name: provider.runs, key: provider.key },
+            ),
     };
     const offered = choices?.[family];
     return {
@@ -283,7 +293,7 @@ function WebSearchCard({ store }: { store: WebSearchStore }) {
     ...providerFamilies,
     {
       family: "other",
-      label: providerFamilies.length > 0 ? "Other models" : "All models",
+      label: providerFamilies.length > 0 ? t("Other models") : t("All models"),
       options: choices
         ? optionsFor(choices.other)
         : [...SEARCH_SERVICE_OPTIONS, OFF_OPTION],
@@ -298,12 +308,14 @@ function WebSearchCard({ store }: { store: WebSearchStore }) {
 
   return (
     <section className="space-y-3" aria-labelledby="web-search-heading">
-      <SettingsHeading id="web-search-heading">Web Search</SettingsHeading>
+      <SettingsHeading id="web-search-heading">{t("Web Search")}</SettingsHeading>
       <GlassCardUI>
         {loadError ? (
           <SettingsRow>
             <p className="text-sm text-red-600" role="alert">
-              Could not load {store.owner} web search settings.
+              {store.owner === "your"
+                ? t("Could not load your web search settings.")
+                : t("Could not load the organization's web search settings.")}
             </p>
             <PillButtonUI
               tone="white"
@@ -313,17 +325,16 @@ function WebSearchCard({ store }: { store: WebSearchStore }) {
                 setLoadVersion((current) => current + 1);
               }}
             >
-              Retry
+              {t("Retry")}
             </PillButtonUI>
           </SettingsRow>
         ) : (
           <>
             <SettingsRow>
               <div className="min-w-0 space-y-1">
-                <SettingsLabel>Enable web search</SettingsLabel>
+                <SettingsLabel>{t("Enable web search")}</SettingsLabel>
                 <SettingsDescription>
-                  Let Mike search the web and read pages when an answer needs
-                  current or public information.
+                  {t("Let Mike search the web and read pages when an answer needs current or public information.")}
                 </SettingsDescription>
               </div>
               {settings ? (
@@ -331,7 +342,7 @@ function WebSearchCard({ store }: { store: WebSearchStore }) {
                   checked={settings.enabled}
                   disabled={saving}
                   aria-busy={saving}
-                  aria-label="Enable web search"
+                  aria-label={t("Enable web search")}
                   onCheckedChange={(enabled) => void toggleWebSearch(enabled)}
                 />
               ) : (

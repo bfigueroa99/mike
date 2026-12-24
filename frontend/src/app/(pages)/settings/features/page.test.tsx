@@ -34,7 +34,7 @@ describe("FeaturesPage response details", () => {
         const user = userEvent.setup();
         render(<FeaturesPage />);
 
-        const toggle = screen.getByRole("switch", { name: "Response details" });
+        const toggle = screen.getByRole("switch", { name: "Detalles de la respuesta" });
         expect(toggle).toHaveAttribute("aria-checked", "false");
         await user.click(toggle);
         await waitFor(() =>

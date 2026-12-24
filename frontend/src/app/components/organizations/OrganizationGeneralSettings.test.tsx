@@ -575,7 +575,7 @@ describe("the organization's logo", () => {
 
     expect(await screen.findByText("Logo not updated")).toBeInTheDocument();
     expect(
-      screen.getByText("Choose a PNG, JPEG or WebP image."),
+      screen.getByText("Elige una imagen PNG, JPEG o WebP."),
     ).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "Logo" })).not.toBeInTheDocument();
     expect(mocks.saveOrgLogo).not.toHaveBeenCalled();
@@ -590,7 +590,7 @@ describe("the organization's logo", () => {
     });
 
     expect(
-      await screen.findByText("Choose an image under 10 MB."),
+      await screen.findByText("Elige una imagen de menos de 10 MB."),
     ).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "Logo" })).not.toBeInTheDocument();
   });

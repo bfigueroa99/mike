@@ -30,7 +30,7 @@ const GROUPS = [
         sections: [
             {
                 id: "memory",
-                label: "Memory",
+                label: "Memoria",
                 description: "What Mike remembers.",
                 href: "/settings/memory",
                 icon: () => null,
@@ -41,7 +41,7 @@ const GROUPS = [
 
 const shell = () => (
     <SettingsShell
-        title="Settings"
+        title="Ajustes"
         rootHref="/settings"
         groups={GROUPS as never}
         search={<SettingsSearch entries={SETTINGS_SEARCH_ENTRIES} />}
@@ -60,7 +60,7 @@ describe("SettingsShell", () => {
     it("heads the overview in its centre column, the search beneath, with no page header", () => {
         const { container } = renderShell();
 
-        const heading = screen.getByRole("heading", { level: 1, name: "Settings" });
+        const heading = screen.getByRole("heading", { level: 1, name: "Ajustes" });
         const block = container.querySelector(
             '[data-slot="settings-overview-heading"]',
         );
@@ -69,7 +69,7 @@ describe("SettingsShell", () => {
         expect(block).toHaveClass("items-center", "text-center");
         expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
         expect(
-            screen.queryByRole("button", { name: "Back to Settings" }),
+            screen.queryByRole("button", { name: "Volver a Ajustes" }),
         ).not.toBeInTheDocument();
     });
 
@@ -78,16 +78,16 @@ describe("SettingsShell", () => {
         navigation.pathname = "/settings/memory";
         const { container } = renderShell();
 
-        expect(screen.getAllByText("Memory").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Memoria").length).toBeGreaterThan(0);
         expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
         expect(
-            screen.queryByRole("button", { name: "Search settings" }),
+            screen.queryByRole("button", { name: "Buscar en los ajustes" }),
         ).not.toBeInTheDocument();
         expect(
             container.querySelector('[data-slot="settings-overview-heading"]'),
         ).toBeNull();
         await user.click(
-            screen.getAllByRole("button", { name: "Back to Settings" })[0],
+            screen.getAllByRole("button", { name: "Volver a Ajustes" })[0],
         );
         expect(navigation.push).toHaveBeenCalledWith("/settings");
     });
@@ -116,7 +116,7 @@ describe("a section chosen in the search", () => {
 
     async function choosePassword(user = userEvent.setup()) {
         await user.type(screen.getByRole("searchbox"), "password");
-        await user.click(screen.getByRole("button", { name: /^Password/ }));
+        await user.click(screen.getByRole("button", { name: /^Contraseña/ }));
         expect(navigation.push).toHaveBeenCalledWith("/settings/security#password");
     }
 

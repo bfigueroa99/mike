@@ -63,13 +63,13 @@ describe("SettingsLayout", () => {
     });
 
     const WORKSPACE_SECTIONS = [
-        "Memory",
-        "Connectors",
-        "Features",
-        "Model Preferences",
-        "API Keys",
-        "Usage",
-        "Privacy & Data",
+        "Memoria",
+        "Conectores",
+        "Funciones",
+        "Preferencias de modelos",
+        "Claves de API",
+        "Uso",
+        "Privacidad y datos",
     ];
 
     // Settings' own address is its overview: every section as a card.
@@ -90,7 +90,7 @@ describe("SettingsLayout", () => {
 
     it("shows the caller's own keys in Personal", () => {
         renderOverview();
-        expect(sectionNames("Workspace")).toEqual(WORKSPACE_SECTIONS);
+        expect(sectionNames("Espacio de trabajo")).toEqual(WORKSPACE_SECTIONS);
     });
 
     it("shows the organization's Features and Model Preferences to its owners and admins, but not its keys", () => {
@@ -98,9 +98,9 @@ describe("SettingsLayout", () => {
         renderOverview();
         // An organization's keys and their usage are managed only in its own
         // settings.
-        expect(sectionNames("Workspace")).toEqual(
+        expect(sectionNames("Espacio de trabajo")).toEqual(
             WORKSPACE_SECTIONS.filter(
-                (section) => section !== "API Keys" && section !== "Usage",
+                (section) => section !== "Claves de API" && section !== "Uso",
             ),
         );
     });
@@ -108,10 +108,10 @@ describe("SettingsLayout", () => {
     it("does not show Features, Model Preferences or keys in an organization's workspace the caller does not manage", () => {
         settingsScope.current = { kind: "managed", orgName: "Acme LLP" };
         renderOverview();
-        expect(sectionNames("Workspace")).toEqual([
-            "Memory",
-            "Connectors",
-            "Privacy & Data",
+        expect(sectionNames("Espacio de trabajo")).toEqual([
+            "Memoria",
+            "Conectores",
+            "Privacidad y datos",
         ]);
     });
 
@@ -127,26 +127,26 @@ describe("SettingsLayout", () => {
         // The person's own settings come first.
         expect(
             screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
-        ).toEqual(["Personal", "Workspace"]);
-        expect(sectionNames("Workspace")).toEqual(WORKSPACE_SECTIONS);
+        ).toEqual(["Personal", "Espacio de trabajo"]);
+        expect(sectionNames("Espacio de trabajo")).toEqual(WORKSPACE_SECTIONS);
         expect(sectionNames("Personal")).toEqual([
-            "Account",
-            "Personalisation",
-            "Appearance",
-            "Security",
-            "My Activity",
-            "Organizations",
+            "Cuenta",
+            "Personalización",
+            "Apariencia",
+            "Seguridad",
+            "Mi actividad",
+            "Organizaciones",
         ]);
         for (const link of screen.getAllByRole("link")) {
             // The icon is decoration beside the name.
             expect(link.querySelector('img[aria-hidden="true"]')).not.toBeNull();
             expect(link).toHaveAccessibleDescription(/\w/);
         }
-        expect(screen.getByRole("link", { name: "Account" })).toHaveAttribute(
+        expect(screen.getByRole("link", { name: "Cuenta" })).toHaveAttribute(
             "href",
             "/settings/account",
         );
-        expect(screen.getByRole("link", { name: "Memory" })).toHaveAttribute(
+        expect(screen.getByRole("link", { name: "Memoria" })).toHaveAttribute(
             "href",
             "/settings/memory",
         );
@@ -155,7 +155,7 @@ describe("SettingsLayout", () => {
     it("names only Settings in the header on the overview", () => {
         renderOverview();
         expect(
-            screen.queryByRole("button", { name: "Back to Settings" }),
+            screen.queryByRole("button", { name: "Volver a Ajustes" }),
         ).toBeNull();
     });
 
@@ -163,7 +163,7 @@ describe("SettingsLayout", () => {
         dataActions.canDelete = false;
         renderOverview();
         expect(
-            screen.getByRole("link", { name: "Privacy & Data" }),
+            screen.getByRole("link", { name: "Privacidad y datos" }),
         ).toBeInTheDocument();
     });
 
@@ -171,9 +171,9 @@ describe("SettingsLayout", () => {
         dataActions.canExport = false;
         dataActions.canDelete = false;
         renderOverview();
-        expect(screen.queryByRole("link", { name: "Privacy & Data" })).toBeNull();
-        expect(sectionNames("Workspace")).toEqual(
-            WORKSPACE_SECTIONS.filter((section) => section !== "Privacy & Data"),
+        expect(screen.queryByRole("link", { name: "Privacidad y datos" })).toBeNull();
+        expect(sectionNames("Espacio de trabajo")).toEqual(
+            WORKSPACE_SECTIONS.filter((section) => section !== "Privacidad y datos"),
         );
     });
 
@@ -187,9 +187,9 @@ describe("SettingsLayout", () => {
         );
 
         expect(screen.getByText("Memory content")).toBeVisible();
-        expect(screen.getAllByText("Memory").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Memoria").length).toBeGreaterThan(0);
         const back = screen
-            .getAllByTitle("Back to Settings")
+            .getAllByTitle("Volver a Ajustes")
             .find((element) => element.tagName === "BUTTON");
         expect(back).toBeDefined();
         await user.click(back!);
@@ -205,7 +205,7 @@ describe("SettingsLayout", () => {
         );
 
         expect(screen.getByText("Activity table")).toBeVisible();
-        expect(screen.queryByRole("heading", { name: "Settings" })).toBeNull();
+        expect(screen.queryByRole("heading", { name: "Ajustes" })).toBeNull();
     });
 
     it("shows the pending invitation count beside Organizations", async () => {
@@ -217,11 +217,11 @@ describe("SettingsLayout", () => {
 
         await waitFor(() =>
             expect(
-                screen.getByRole("link", { name: /Organizations/ }),
-            ).toHaveAccessibleName("Organizations 2 pending invitations"),
+                screen.getByRole("link", { name: /Organizaciones/ }),
+            ).toHaveAccessibleName("Organizaciones 2 invitaciones pendientes"),
         );
         expect(
-            screen.getByRole("link", { name: /Organizations/ }),
+            screen.getByRole("link", { name: /Organizaciones/ }),
         ).toHaveAttribute("href", "/settings/organizations");
     });
 });

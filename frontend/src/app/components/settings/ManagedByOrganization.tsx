@@ -1,4 +1,5 @@
 import { EmptyState } from "@/app/components/ui/empty-state";
+import { t } from "@/app/lib/i18n";
 
 /**
  * Shown to a member of an organization who opens one of the settings its
@@ -9,14 +10,17 @@ export function ManagedByOrganization({
     subject,
     orgName,
 }: {
-    /** What the page sets, as a plural noun phrase: "Features". */
+    /** What the page sets, as its section is named: "Features". */
     subject: string;
     orgName: string;
 }) {
     return (
         <EmptyState
-            title="Managed by your organization"
-            description={`${subject} in ${orgName} are set by its owners and admins for everyone working there.`}
+            title={t("Managed by your organization")}
+            description={t(
+                "{subject} in {organization} are set by its owners and admins for everyone working there.",
+                { subject, organization: orgName },
+            )}
         />
     );
 }

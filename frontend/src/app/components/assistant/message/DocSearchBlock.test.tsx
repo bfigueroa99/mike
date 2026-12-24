@@ -15,7 +15,7 @@ describe("document search disclosure", () => {
         fireEvent.click(button);
         expect(button).toHaveAttribute("aria-expanded", "true");
         expect(screen.getByText(text)).toBeVisible();
-        expect(screen.queryByText(/coverage|extraction|more results|results 11/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/coverage|cobertura|extraction|extracción|more results|más resultados|results 11/)).not.toBeInTheDocument();
         fireEvent.click(button);
         expect(screen.queryByText(text)).not.toBeInTheDocument();
     });

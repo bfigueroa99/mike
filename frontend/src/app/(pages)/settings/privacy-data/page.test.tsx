@@ -99,7 +99,7 @@ describe("privacy-data async exports", () => {
         // All three export buttons are labeled "Export"; render order is
         // chats, tabular reviews, account (see the page's Export data section).
         const exportButtons = screen.getAllByRole("button", {
-            name: "Export",
+            name: "Exportar",
         });
         await userEvent.click(exportButtons[2]);
 
@@ -128,14 +128,14 @@ describe("privacy-data async exports", () => {
             </>,
         );
         const exportButtons = screen.getAllByRole("button", {
-            name: "Export",
+            name: "Exportar",
         });
         await userEvent.click(exportButtons[0]);
 
         const toast = await screen.findByRole("alert");
         expect(toast).toHaveTextContent("Couldn't export your chats");
         expect(toast).toHaveTextContent(
-            "Mike couldn't build the export. Try again, and contact support if it keeps happening.",
+            "Mike no pudo preparar la exportación. Inténtalo de nuevo y, si sigue pasando, contacta a soporte.",
         );
         expect(
             screen.getByRole("button", { name: "Retry" }),
@@ -163,7 +163,7 @@ describe("privacy-data async exports", () => {
 
         render(<PrivacyDataPage />);
         await userEvent.click(
-            screen.getByRole("button", { name: "Export memory" }),
+            screen.getByRole("button", { name: "Exportar memoria" }),
         );
 
         await waitFor(() =>
@@ -179,18 +179,17 @@ describe("privacy-data async exports", () => {
 
         render(<PrivacyDataPage />);
         await userEvent.click(
-            screen.getByRole("button", { name: "Delete all memory" }),
+            screen.getByRole("button", { name: "Eliminar toda la memoria" }),
         );
 
         // With only Personal there is no other workspace to tell it from.
-        expect(screen.getByText("Delete all memory?")).toBeVisible();
-        expect(screen.queryByText(/Deletes data in/)).toBeNull();
-        expect(screen.queryByText(/other workspaces/)).toBeNull();
+        expect(screen.getByText("¿Eliminar toda la memoria?")).toBeVisible();
+        expect(screen.queryByText(/Personal/)).toBeNull();
         expect(
-            screen.getAllByText(/private projects you created/i),
+            screen.getAllByText(/proyectos privados que creaste/),
         ).toHaveLength(2);
         const confirmButtons = screen.getAllByRole("button", {
-            name: "Delete",
+            name: "Eliminar",
         });
         await userEvent.click(confirmButtons.at(-1)!);
 
@@ -206,13 +205,13 @@ describe("privacy-data async exports", () => {
         render(<PrivacyDataPage />);
         // Settings lists the page under Workspace, so the page itself does
         // not say that it covers this workspace only.
-        expect(screen.queryByText(/Personal only/)).toBeNull();
+        expect(screen.queryByText(/Personal/)).toBeNull();
         await userEvent.click(
-            screen.getByRole("button", { name: "Delete all memory" }),
+            screen.getByRole("button", { name: "Eliminar toda la memoria" }),
         );
-        expect(screen.getByText("Delete all memory in Personal?")).toBeVisible();
+        expect(screen.getByText("¿Eliminar toda la memoria de Personal?")).toBeVisible();
         expect(
-            screen.getByText(/This permanently deletes your Personal memory/),
+            screen.getByText(/tu memoria de Personal y las memorias/),
         ).toBeVisible();
     });
 
@@ -228,27 +227,50 @@ describe("privacy-data async exports", () => {
         mockedDeleteChats.mockResolvedValue();
 
         render(<PrivacyDataPage />);
-        expect(screen.queryByText(/Acme LLP only/)).toBeNull();
+        expect(screen.queryByText(/Acme LLP/)).toBeNull();
         // The rows describe what is deleted here, not Personal's private projects.
         expect(
-            screen.getByText("Permanently delete your memory."),
+            screen.getByText("Elimina para siempre tu memoria."),
         ).toBeVisible();
         expect(
-            screen.queryByText(/private projects you created/i),
+            screen.queryByText(/proyectos privados que creaste/),
         ).not.toBeInTheDocument();
 
         await userEvent.click(
-            screen.getAllByRole("button", { name: "Delete" })[0],
+            screen.getAllByRole("button", { name: "Eliminar" })[0],
         );
-        expect(screen.getByText("Delete all chats in Acme LLP?")).toBeVisible();
-        expect(screen.queryByText(/other workspaces/)).toBeNull();
+        expect(screen.getByText("¿Eliminar todos los chats de Acme LLP?")).toBeVisible();
         await userEvent.click(
-            screen.getAllByRole("button", { name: "Delete" }).at(-1)!,
+            screen.getAllByRole("button", { name: "Eliminar" }).at(-1)!,
         );
 
         await waitFor(() =>
             expect(mockedDeleteChats).toHaveBeenCalledWith("org-1"),
         );
+    });
+
+    it.each([
+        [2, "org-1", "¿Eliminar todos los proyectos de Acme LLP?", /que creaste en Acme LLP.*Tus colegas también los perderán\. Esta acción no se puede deshacer\.$/],
+        [1, "org-1", "¿Eliminar todas las revisiones tabulares de Acme LLP?", /todas las revisiones tabulares.*Esta acción no se puede deshacer\.$/],
+        [2, "personal", "¿Eliminar todos los proyectos de Personal?", /de los que eres propietario en Personal/],
+    ])("says what deletion %i reaches in %s", async (row, workspaceId, title, consequence) => {
+        const organization = {
+            id: "org-1",
+            name: "Acme LLP",
+            role: "member",
+            allow_member_deletes: true,
+        };
+        workspaceState.workspaceId = workspaceId;
+        workspaceState.activeOrganization =
+            workspaceId === "personal" ? null : organization;
+        workspaceState.organizations = [organization];
+
+        render(<PrivacyDataPage />);
+        await userEvent.click(
+            screen.getAllByRole("button", { name: /^Eliminar/ })[row],
+        );
+        expect(screen.getByText(title)).toBeVisible();
+        expect(screen.getByText(consequence)).toBeVisible();
     });
 
     it("re-asks for confirmation when Retry follows a failed deletion", async () => {
@@ -265,10 +287,10 @@ describe("privacy-data async exports", () => {
             </>,
         );
         await userEvent.click(
-            screen.getByRole("button", { name: "Delete all memory" }),
+            screen.getByRole("button", { name: "Eliminar toda la memoria" }),
         );
         await userEvent.click(
-            screen.getAllByRole("button", { name: "Delete" }).at(-1)!,
+            screen.getAllByRole("button", { name: "Eliminar" }).at(-1)!,
         );
         await waitFor(() => expect(mockedDeleteMemories).toHaveBeenCalledOnce());
 
@@ -278,7 +300,7 @@ describe("privacy-data async exports", () => {
 
         // Nothing is erased straight from the toast; the dialog comes back.
         expect(mockedDeleteMemories).toHaveBeenCalledOnce();
-        expect(await screen.findByText("Delete all memory?")).toBeVisible();
+        expect(await screen.findByText("¿Eliminar toda la memoria?")).toBeVisible();
         clearToasts();
     });
 
@@ -296,13 +318,13 @@ describe("privacy-data async exports", () => {
         vi.spyOn(console, "error").mockImplementation(() => {});
 
         render(<PrivacyDataPage />);
-        expect(screen.getByText("Export data")).toBeVisible();
-        expect(screen.queryByText(/Acme LLP only/)).toBeNull();
+        expect(screen.getByText("Exportar datos")).toBeVisible();
+        expect(screen.queryByText(/Acme LLP/)).toBeNull();
         // Bulk deletion is not this member's to do here.
-        expect(screen.queryByText("Delete data")).toBeNull();
+        expect(screen.queryByText("Eliminar datos")).toBeNull();
 
         await userEvent.click(
-            screen.getAllByRole("button", { name: "Export" })[0],
+            screen.getAllByRole("button", { name: "Exportar" })[0],
         );
         await waitFor(() =>
             expect(mockedStart).toHaveBeenCalledWith("chats", {
@@ -322,9 +344,9 @@ describe("privacy-data async exports", () => {
 
         render(<PrivacyDataPage />);
 
-        expect(screen.getByText("Managed by your organization")).toBeVisible();
-        expect(screen.queryByRole("button", { name: "Export" })).toBeNull();
-        expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+        expect(screen.getByText("Lo administra tu organización")).toBeVisible();
+        expect(screen.queryByRole("button", { name: "Exportar" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Eliminar" })).toBeNull();
     });
 
     it("offers an organization's owners everything", async () => {
@@ -338,7 +360,7 @@ describe("privacy-data async exports", () => {
 
         render(<PrivacyDataPage />);
 
-        expect(screen.getByText("Export data")).toBeVisible();
-        expect(screen.getByText("Delete data")).toBeVisible();
+        expect(screen.getByText("Exportar datos")).toBeVisible();
+        expect(screen.getByText("Eliminar datos")).toBeVisible();
     });
 });

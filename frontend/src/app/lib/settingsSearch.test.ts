@@ -19,46 +19,46 @@ describe("searchSettings", () => {
     it("gives nothing for an empty or meaningless query", () => {
         expect(searchSettings("")).toEqual([]);
         expect(searchSettings("   ")).toEqual([]);
-        expect(searchSettings("the settings for my")).toEqual([]);
+        expect(searchSettings("los ajustes de mi")).toEqual([]);
     });
 
     it("matches a section by its exact name, ignoring case and punctuation", () => {
-        const results = searchSettings("Bring your own keys!");
+        const results = searchSettings("¡Usa tus propias claves!");
         expect(ids(results)[0]).toBe("byok");
         expect(results[0].kind).toBe("exact");
     });
 
     it("counts a whole phrase inside a name as exact, not a fragment of a word", () => {
-        expect(kinds(searchSettings("dark"))["appearance-dark-mode"]).toBe(
+        expect(kinds(searchSettings("oscuro"))["appearance-dark-mode"]).toBe(
             "exact",
         );
-        // "ark" is inside "dark" but is not a word of it.
-        expect(kinds(searchSettings("ark"))["appearance-dark-mode"]).toBeUndefined();
+        // "scu" is inside "oscuro" but is not a word of it.
+        expect(kinds(searchSettings("scu"))["appearance-dark-mode"]).toBeUndefined();
     });
 
     it("finds API Keys from the words people use for it", () => {
-        for (const query of ["api key", "anthropic", "openai key", "where do I add my claude key", "BYOK"]) {
+        for (const query of ["clave de api", "api key", "anthropic", "clave openai", "¿dónde pongo mi clave de claude?", "BYOK"]) {
             expect(ids(searchSettings(query)), query).toContain("byok");
         }
-        expect(ids(searchSettings("api key"))[0]).toBe("byok");
+        expect(ids(searchSettings("clave de api"))[0]).toBe("byok");
     });
 
     it("finds Security from 2FA and authenticator jargon", () => {
-        for (const query of ["2fa", "two factor", "authenticator app", "totp"]) {
+        for (const query of ["2fa", "doble factor", "app de autenticación", "autenticacion", "totp"]) {
             expect(ids(searchSettings(query))[0], query).toBe("security-mfa");
         }
     });
 
     it("ranks an exact title hit above a keyword hit on another entry", () => {
-        // "Memory" is a title; it is also a keyword of the memory-model entry.
-        const results = searchSettings("memory");
+        // "Memoria" is a title; it is also a keyword of the memory-model entry.
+        const results = searchSettings("memoria");
         expect(results[0].entry.id).toBe("memory");
         expect(results[0].kind).toBe("exact");
         expect(ids(results)).toContain("models-memory");
     });
 
     it("puts exact matches before related ones whatever their score", () => {
-        const results = searchSettings("delete");
+        const results = searchSettings("eliminar");
         const firstRelated = results.findIndex((r) => r.kind === "related");
         const lastExact = results.map((r) => r.kind).lastIndexOf("exact");
         expect(lastExact).toBeGreaterThanOrEqual(0);
@@ -69,13 +69,13 @@ describe("searchSettings", () => {
     });
 
     it("survives a typo", () => {
-        expect(ids(searchSettings("pasword"))).toContain("security-password");
-        expect(ids(searchSettings("apearance"))).toContain("appearance-dark-mode");
-        expect(ids(searchSettings("conectors"))).toContain("connectors-installed");
+        expect(ids(searchSettings("contrsaeña"))).toContain("security-password");
+        expect(ids(searchSettings("aparienca"))).toContain("appearance-dark-mode");
+        expect(ids(searchSettings("conectoes"))).toContain("connectors-installed");
     });
 
     it("does not treat a known word as a typo of another", () => {
-        expect(ids(searchSettings("model"))).not.toContain("appearance-dark-mode");
+        expect(ids(searchSettings("modelo"))).not.toContain("appearance-dark-mode");
     });
 
     it("orders exact keyword hits by how much of the keyword the query fills", () => {
@@ -88,22 +88,52 @@ describe("searchSettings", () => {
 
     it("keeps a query with one unknown word", () => {
         expect(ids(searchSettings("gpt-4"))).toEqual(["byok"]);
-        expect(ids(searchSettings("exporting"))).toContain("privacy-export");
+        expect(ids(searchSettings("exportando"))).toContain("privacy-export");
     });
 
-    it("folds plurals and British spelling into one word", () => {
-        expect(ids(searchSettings("organisations"))[0]).toBe("organizations");
-        expect(ids(searchSettings("connector"))).toContain("connectors-discover");
-        expect(ids(searchSettings("invitations"))[0]).toBe("organizations-invitations");
+    it("folds plurals and accents into one word", () => {
+        expect(ids(searchSettings("organizacion"))[0]).toBe("organizations");
+        expect(ids(searchSettings("conector"))).toContain("connectors-discover");
+        expect(ids(searchSettings("invitación"))[0]).toBe("organizations-invitations");
+    });
+
+    it("finds a password by the word Chile uses for it, one or many", () => {
+        expect(ids(searchSettings("cambiar mi clave"))).toContain("security-password");
+        expect(ids(searchSettings("claves"))).toEqual(ids(searchSettings("clave")));
+        expect(ids(searchSettings("olvide mi contrasena"))[0]).toBe("security-password");
+    });
+
+    it.each([
+        ["cómo borro mi cuenta", "account-delete"],
+        ["cómo cierro mi cuenta", "account-delete"],
+        ["cómo borro mis chats", "privacy-delete"],
+    ])("puts what is asked for first: %s", (query, id) => {
+        expect(ids(searchSettings(query))[0]).toBe(id);
+    });
+
+    it("skips the small words of organization settings, which are in English", () => {
+        const entries = [
+            { ...SETTINGS_SEARCH_ENTRIES[0], id: "members", title: "Members", tab: "People", description: "Add and remove the people here.", keywords: ["add member"] },
+        ];
+        expect(ids(searchSettings("how do i add members", entries))).toEqual(["members"]);
+        expect(searchSettings("the", entries)).toEqual([]);
     });
 
     it("matches a word typed only part way", () => {
-        expect(ids(searchSettings("pass"))).toContain("security-password");
+        expect(ids(searchSettings("contra"))).toContain("security-password");
         expect(ids(searchSettings("expo"))).toContain("privacy-export");
     });
 
+    it("folds an English plural into the word it resembles", () => {
+        expect(ids(searchSettings("memories"))).toContain("memory");
+    });
+
+    it("matches a longer form of a word it knows", () => {
+        expect(ids(searchSettings("exportarlos"))[0]).toBe("privacy-export");
+    });
+
     it("does not return every entry for a vague multi-word query", () => {
-        const results = searchSettings("google drive connector");
+        const results = searchSettings("conector de google drive");
         expect(results[0].entry.id).toBe("connectors-discover");
         expect(results.length).toBeLessThan(SETTINGS_SEARCH_ENTRIES.length / 2);
     });
@@ -112,7 +142,7 @@ describe("searchSettings", () => {
         const subset = SETTINGS_SEARCH_ENTRIES.filter(
             (entry) => entry.tabId !== "privacy-data",
         );
-        expect(ids(searchSettings("export", subset))).not.toContain(
+        expect(ids(searchSettings("exportar", subset))).not.toContain(
             "privacy-export",
         );
     });

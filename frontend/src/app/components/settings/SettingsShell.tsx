@@ -9,6 +9,7 @@ import {
     SettingsAreaContext,
     type SettingsSectionGroup,
 } from "@/app/components/settings/settingsSections";
+import { t } from "@/app/lib/i18n";
 
 /**
  * The frame every settings area shares. A section has the page header, its
@@ -60,7 +61,7 @@ export function SettingsShell({
                                 {
                                     label: title,
                                     onClick: () => router.push(rootHref),
-                                    title: `Back to ${title}`,
+                                    title: t("Back to {area}", { area: title }),
                                 },
                                 current
                                     ? { label: current.label, cursor: "text" }

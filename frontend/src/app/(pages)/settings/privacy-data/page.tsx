@@ -35,6 +35,7 @@ import {
   type UserExportType,
 } from "@/app/lib/mikeApi";
 import { UserVisibleError, notifyError } from "@/app/lib/userFacingError";
+import { t } from "@/app/lib/i18n";
 
 type DeleteDataAction = "chats" | "tabular-reviews" | "projects" | "memory";
 type ExportDataAction =
@@ -61,33 +62,85 @@ function deleteDataCopy(
   personal: boolean,
   workspaceName: string | null,
 ): { title: string; message: string } {
-  const where = workspaceName ? ` in ${workspaceName}` : "";
-  const undo = "This action cannot be undone.";
+  const workspace = workspaceName;
+  const undo = t("This action cannot be undone.");
+  const titleAndMessage = (title: string, consequence: string) => ({
+    title,
+    message: `${consequence} ${undo}`,
+  });
   switch (action) {
     case "chats":
-      return {
-        title: `Delete all chats${where}?`,
-        message: `This will permanently delete your assistant and tabular review chat history${where}. ${undo}`,
-      };
+      return workspace
+        ? titleAndMessage(
+            t("Delete all chats in {workspace}?", { workspace }),
+            t(
+              "This will permanently delete your assistant and tabular review chat history in {workspace}.",
+              { workspace },
+            ),
+          )
+        : titleAndMessage(
+            t("Delete all chats?"),
+            t(
+              "This will permanently delete your assistant and tabular review chat history.",
+            ),
+          );
     case "tabular-reviews":
-      return {
-        title: `Delete all tabular reviews${where}?`,
-        message: `This will permanently delete all tabular reviews you own${where}, including their cells and review chats. ${undo}`,
-      };
+      return workspace
+        ? titleAndMessage(
+            t("Delete all tabular reviews in {workspace}?", { workspace }),
+            t(
+              "This will permanently delete all tabular reviews you own in {workspace}, including their cells and review chats.",
+              { workspace },
+            ),
+          )
+        : titleAndMessage(
+            t("Delete all tabular reviews?"),
+            t(
+              "This will permanently delete all tabular reviews you own, including their cells and review chats.",
+            ),
+          );
     case "projects":
-      return {
-        title: `Delete all projects${where}?`,
-        message: personal
-          ? `This will permanently delete all projects you own${where}, including their documents, chats, and tabular reviews. ${undo}`
-          : `This will permanently delete all projects you created${where}, including their documents, chats, and tabular reviews. Colleagues lose them too. ${undo}`,
-      };
+      if (!workspace) {
+        return titleAndMessage(
+          t("Delete all projects?"),
+          t(
+            "This will permanently delete all projects you own, including their documents, chats, and tabular reviews.",
+          ),
+        );
+      }
+      return titleAndMessage(
+        t("Delete all projects in {workspace}?", { workspace }),
+        personal
+          ? t(
+              "This will permanently delete all projects you own in {workspace}, including their documents, chats, and tabular reviews.",
+              { workspace },
+            )
+          : t(
+              "This will permanently delete all projects you created in {workspace}, including their documents, chats, and tabular reviews. Colleagues lose them too.",
+              { workspace },
+            ),
+      );
     case "memory":
-      return {
-        title: `Delete all memory${where}?`,
-        message: personal
-          ? `This permanently deletes your ${workspaceName ? `${workspaceName} memory` : "app memory"} and memories for private projects you created. Project collaborators will also lose those memories. Memory remains enabled and can be rebuilt from future conversations. ${undo}`
-          : `This permanently deletes your memory${where}. Project memories there are not affected. Memory remains enabled and can be rebuilt from future conversations. ${undo}`,
-      };
+      if (!workspace) {
+        return titleAndMessage(
+          t("Delete all memory?"),
+          t(
+            "This permanently deletes your app memory and memories for private projects you created. Project collaborators will also lose those memories. Memory remains enabled and can be rebuilt from future conversations.",
+          ),
+        );
+      }
+      return titleAndMessage(
+        t("Delete all memory in {workspace}?", { workspace }),
+        personal
+          ? t(
+              "This permanently deletes your {workspace} memory and memories for private projects you created. Project collaborators will also lose those memories. Memory remains enabled and can be rebuilt from future conversations.",
+              { workspace },
+            )
+          : t(
+              "This permanently deletes your memory in {workspace}. Project memories there are not affected. Memory remains enabled and can be rebuilt from future conversations.",
+              { workspace },
+            ),
+      );
   }
 }
 
@@ -111,8 +164,17 @@ export default function PrivacyDataPage() {
   if (!canExport && !canDelete) {
     return (
       <EmptyState
-        title="Managed by your organization"
-        description={`Exporting and bulk-deleting your data in ${activeOrganization?.name ?? "this organization"} is managed by its owners and is not available to members.`}
+        title={t("Managed by your organization")}
+        description={
+          activeOrganization?.name
+            ? t(
+                "Exporting and bulk-deleting your data in {organization} is managed by its owners and is not available to members.",
+                { organization: activeOrganization.name },
+              )
+            : t(
+                "Exporting and bulk-deleting your data in this organization is managed by its owners and is not available to members.",
+              )
+        }
       />
     );
   }
@@ -185,7 +247,9 @@ function PrivacyData({
       const status = await getUserExportStatus(export_id);
       if (status.status === "failed") {
         throw new UserVisibleError(
-          "Mike couldn't build the export. Try again, and contact support if it keeps happening.",
+          t(
+            "Mike couldn't build the export. Try again, and contact support if it keeps happening.",
+          ),
           { retryable: true },
         );
       }
@@ -196,7 +260,9 @@ function PrivacyData({
       }
     }
     throw new UserVisibleError(
-      "The export is taking longer than expected. It may still be building, so try again in a few minutes.",
+      t(
+        "The export is taking longer than expected. It may still be building, so try again in a few minutes.",
+      ),
       { retryable: true },
     );
   };
@@ -386,13 +452,13 @@ function PrivacyData({
     <div className="space-y-8">
       {canExport && (
         <section className="space-y-3">
-          <SettingsHeading id="export-data">Export data</SettingsHeading>
+          <SettingsHeading id="export-data">{t("Export data")}</SettingsHeading>
           <GlassCardUI>
             <SettingsRow>
               <div className="space-y-1">
-                <SettingsLabel>Export chats</SettingsLabel>
+                <SettingsLabel>{t("Export chats")}</SettingsLabel>
                 <SettingsDescription>
-                  Download assistant and tabular review chat history as JSON.
+                  {t("Download assistant and tabular review chat history as JSON.")}
                 </SettingsDescription>
               </div>
               <PillButtonUI
@@ -404,15 +470,14 @@ function PrivacyData({
                 className="shrink-0"
               >
                 <Download className="h-4 w-4 shrink-0" />
-                {isExportingChats ? "Exporting..." : "Export"}
+                {isExportingChats ? t("Exporting...") : t("Export")}
               </PillButtonUI>
             </SettingsRow>
             <SettingsRow>
               <div className="space-y-1">
-                <SettingsLabel>Export tabular reviews</SettingsLabel>
+                <SettingsLabel>{t("Export tabular reviews")}</SettingsLabel>
                 <SettingsDescription>
-                  Download all owned tabular reviews, cells, and review chat
-                  records as JSON.
+                  {t("Download all owned tabular reviews, cells, and review chat records as JSON.")}
                 </SettingsDescription>
               </div>
               <PillButtonUI
@@ -424,16 +489,16 @@ function PrivacyData({
                 className="shrink-0"
               >
                 <Download className="h-4 w-4 shrink-0" />
-                {isExportingTabularReviews ? "Exporting..." : "Export"}
+                {isExportingTabularReviews ? t("Exporting...") : t("Export")}
               </PillButtonUI>
             </SettingsRow>
             <SettingsRow>
               <div className="space-y-1">
-                <SettingsLabel>Export account JSON</SettingsLabel>
+                <SettingsLabel>{t("Export account JSON")}</SettingsLabel>
                 <SettingsDescription>
                   {workspace === PERSONAL_WORKSPACE
-                    ? "Download account metadata, projects, document metadata, workflows, playbooks, and review data as JSON."
-                    : "Download your projects, document metadata, workflows, playbooks, and review data here as JSON."}
+                    ? t("Download account metadata, projects, document metadata, workflows, playbooks, and review data as JSON.")
+                    : t("Download your projects, document metadata, workflows, playbooks, and review data here as JSON.")}
                 </SettingsDescription>
               </div>
               <PillButtonUI
@@ -445,28 +510,27 @@ function PrivacyData({
                 className="shrink-0"
               >
                 <Download className="h-4 w-4 shrink-0" />
-                {isExportingAccount ? "Exporting..." : "Export"}
+                {isExportingAccount ? t("Exporting...") : t("Export")}
               </PillButtonUI>
             </SettingsRow>
             <SettingsRow>
               <div className="space-y-1">
-                <SettingsLabel>Export memory</SettingsLabel>
+                <SettingsLabel>{t("Export memory")}</SettingsLabel>
                 <SettingsDescription>
-                  Download your app memory and every project memory you can
-                  access as Markdown files in a ZIP archive.
+                  {t("Download your app memory and every project memory you can access as Markdown files in a ZIP archive.")}
                 </SettingsDescription>
               </div>
               <PillButtonUI
                 tone="black"
                 size="sm"
-                aria-label="Export memory"
+                aria-label={t("Export memory")}
                 onClick={handleExportMemoryData}
                 disabled={isExportingMemory}
                 loading={isExportingMemory}
                 className="shrink-0"
               >
                 <Download className="h-4 w-4 shrink-0" />
-                {isExportingMemory ? "Exporting..." : "Export"}
+                {isExportingMemory ? t("Exporting...") : t("Export")}
               </PillButtonUI>
             </SettingsRow>
           </GlassCardUI>
@@ -475,14 +539,13 @@ function PrivacyData({
 
       {canDelete && (
         <section className="space-y-3">
-          <SettingsHeading id="delete-data">Delete data</SettingsHeading>
+          <SettingsHeading id="delete-data">{t("Delete data")}</SettingsHeading>
           <GlassCardUI>
             <SettingsRow>
               <div className="space-y-1">
-                <SettingsLabel>Delete all chats</SettingsLabel>
+                <SettingsLabel>{t("Delete all chats")}</SettingsLabel>
                 <SettingsDescription>
-                  Permanently delete your assistant and tabular review chat
-                  history.
+                  {t("Permanently delete your assistant and tabular review chat history.")}
                 </SettingsDescription>
               </div>
               <PillButtonUI
@@ -494,15 +557,14 @@ function PrivacyData({
                 className="w-full shrink-0 sm:w-auto"
               >
                 <Trash2 className="h-4 w-4 shrink-0" />
-                Delete
+                {t("Delete")}
               </PillButtonUI>
             </SettingsRow>
             <SettingsRow>
               <div className="space-y-1">
-                <SettingsLabel>Delete all tabular reviews</SettingsLabel>
+                <SettingsLabel>{t("Delete all tabular reviews")}</SettingsLabel>
                 <SettingsDescription>
-                  Permanently delete all tabular reviews you own, including
-                  cells and review chats.
+                  {t("Permanently delete all tabular reviews you own, including cells and review chats.")}
                 </SettingsDescription>
               </div>
               <PillButtonUI
@@ -514,16 +576,16 @@ function PrivacyData({
                 className="w-full shrink-0 sm:w-auto"
               >
                 <Trash2 className="h-4 w-4 shrink-0" />
-                Delete
+                {t("Delete")}
               </PillButtonUI>
             </SettingsRow>
             <SettingsRow>
               <div className="space-y-1">
-                <SettingsLabel>Delete all projects</SettingsLabel>
+                <SettingsLabel>{t("Delete all projects")}</SettingsLabel>
                 <SettingsDescription>
                   {personal
-                    ? "Permanently delete all projects you own, including documents, chats, and tabular reviews."
-                    : "Permanently delete all projects you created here, including documents, chats, and tabular reviews."}
+                    ? t("Permanently delete all projects you own, including documents, chats, and tabular reviews.")
+                    : t("Permanently delete all projects you created here, including documents, chats, and tabular reviews.")}
                 </SettingsDescription>
               </div>
               <PillButtonUI
@@ -535,29 +597,29 @@ function PrivacyData({
                 className="w-full shrink-0 sm:w-auto"
               >
                 <Trash2 className="h-4 w-4 shrink-0" />
-                Delete
+                {t("Delete")}
               </PillButtonUI>
             </SettingsRow>
             <SettingsRow>
               <div className="space-y-1">
-                <SettingsLabel>Delete all memory</SettingsLabel>
+                <SettingsLabel>{t("Delete all memory")}</SettingsLabel>
                 <SettingsDescription>
                   {personal
-                    ? "Permanently delete your app memory and memories for private projects you created."
-                    : "Permanently delete your memory."}
+                    ? t("Permanently delete your app memory and memories for private projects you created.")
+                    : t("Permanently delete your memory.")}
                 </SettingsDescription>
               </div>
               <PillButtonUI
                 tone="danger"
                 size="sm"
-                aria-label="Delete all memory"
+                aria-label={t("Delete all memory")}
                 onClick={() => setPendingDeleteAction("memory")}
                 disabled={!!deletingAction}
                 loading={deletingAction === "memory"}
                 className="w-full shrink-0 sm:w-auto"
               >
                 <Trash2 className="h-4 w-4 shrink-0" />
-                Delete
+                {t("Delete")}
               </PillButtonUI>
             </SettingsRow>
           </GlassCardUI>
@@ -567,10 +629,10 @@ function PrivacyData({
         open={!!pendingDeleteAction}
         title={pendingDeleteCopy?.title}
         message={pendingDeleteCopy?.message}
-        confirmLabel="Delete"
+        confirmLabel={t("Delete")}
         confirmVariant="danger"
         confirmStatus={deletingAction ? "loading" : "idle"}
-        cancelLabel="Cancel"
+        cancelLabel={t("Cancel")}
         onCancel={() => {
           if (deletingAction) return;
           setPendingDeleteAction(null);
@@ -584,8 +646,8 @@ function PrivacyData({
         open={!!pendingMfaAction}
         onCancel={() => setPendingMfaAction(null)}
         onVerified={() => void handleMfaVerified()}
-        title="Two-factor verification required"
-        message="This action is sensitive. Enter a code from your authenticator app to continue."
+        title={t("Two-factor verification required")}
+        message={t("This action is sensitive. Enter a code from your authenticator app to continue.")}
       />
     </div>
   );

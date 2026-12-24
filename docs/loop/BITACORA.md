@@ -474,3 +474,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #38
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-F1 (los ajustes generales). Quedan «file/files» en `FileDirectory` para UI-ES-I. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 28 · UI-ES-F1 · 2026-12-24 · fusionado (#39)
+- Qué: el marco de los ajustes, su buscador y las páginas General, Cuenta, Apariencia, Funciones y Datos y privacidad quedan en español, con la búsqueda web y los avisos de borrar y exportar. El buscador entiende lo que se escribe en español («borro mi cuenta»).
+- Por qué: UI-ES-F1, la primera tarea abierta, tras partir UI-ES-F en tres: la interfaz en español que pidió el dueño.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol db11665bf3) (775 s); el conteo, backend 7088 → 7088 y frontend 5324 → 5335. Antes salió roja dos veces: tres pruebas de otras páginas leían en inglés los textos compartidos de los ajustes, y la cobertura de `lib` bajó del piso por dos ramas de la búsqueda; las dos quedaron corregidas. La línea base salió VERDE (554 s).
+  - Mutación dirigida: el revisor aplicó 14 y sobrevivieron 11. Hay pruebas nuevas para lo que avisa borrar proyectos, revisiones y la cuenta, el nombre del plan y las palabras del buscador; no repetí las mutaciones.
+  - e2e: `settings-search` 7 de 7 y `settings-search-latency` 1 de 1. Capturas a 1280 de General, Cuenta, Funciones y Privacidad, y a 390 de Privacidad: nada se corta.
+- Rinde: producto — la cuenta, sus datos y lo que se pierde al borrarlos se leen en español.
+- Revisión: subagente (opus). Arreglado: dos e2e buscaban títulos en inglés, el buscador de organizaciones contaba como letras del nombre palabras que solo conocía en inglés, y seguían en inglés la tarjeta de búsqueda web, el plan «Free» y los errores al subir una foto.
+- Skills: revision-adversaria (subagente revisor); de turno, auth-and-authorization: los avisos antes de borrar o exportar nombran la protección igual que la página de Seguridad.
+- PR: #39
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-F2 (personalización, contraseña y seguridad). La e2e de la app de escritorio busca textos en inglés: va en UI-ES-K. «Búsqueda web» no sale en el buscador de los ajustes, tampoco antes. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.

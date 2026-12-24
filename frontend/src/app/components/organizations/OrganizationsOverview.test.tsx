@@ -386,12 +386,12 @@ describe("OrganizationsOverview", () => {
     );
 
     expect(await screen.findByRole("link", {
-      name: "Organizations 1 pending invitation",
+      name: "Organizaciones 1 invitación pendiente",
     })).toBeVisible();
     await user.click(await screen.findByRole("button", {
       name: `${action} Inviting Chambers`,
     }));
-    expect(await screen.findByRole("link", { name: "Organizations" })).toBeVisible();
+    expect(await screen.findByRole("link", { name: "Organizaciones" })).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Invitations" })).not.toBeInTheDocument();
   });
 

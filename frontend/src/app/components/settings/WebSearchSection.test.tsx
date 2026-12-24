@@ -45,7 +45,7 @@ const OFF = {
   other: "off",
 } as const;
 
-const toggle = () => screen.getByRole("switch", { name: "Enable web search" });
+const toggle = () => screen.getByRole("switch", { name: "Activar la búsqueda en la web" });
 
 const trigger = (name: string) => screen.getByRole("button", { name });
 
@@ -65,10 +65,10 @@ describe("WebSearchSection", () => {
     fireEvent.click(toggle());
 
     expect(updateWebSearchSettings).toHaveBeenCalledWith({ enabled: true });
-    expect(trigger("Claude models")).toHaveTextContent("Anthropic Search");
-    expect(trigger("Other models")).toHaveTextContent("Off");
-    expect(screen.queryByRole("button", { name: "OpenAI models" })).toBeNull();
-    expect(screen.queryByLabelText("Brave Search API Key")).toBeNull();
+    expect(trigger("Modelos de Claude")).toHaveTextContent("Búsqueda de Anthropic");
+    expect(trigger("Otros modelos")).toHaveTextContent("Desactivada");
+    expect(screen.queryByRole("button", { name: "Modelos de OpenAI" })).toBeNull();
+    expect(screen.queryByLabelText("Clave de API de Brave Search")).toBeNull();
   });
 
   it("asks for a key for each search service chosen", async () => {
@@ -80,10 +80,10 @@ describe("WebSearchSection", () => {
     });
     render(<WebSearchSection />);
 
-    expect(await screen.findByLabelText("Brave Search API Key")).toBeInTheDocument();
-    expect(screen.getByLabelText("Tavily API Key")).toBeInTheDocument();
-    expect(screen.queryByLabelText("DeepSeek API Key")).toBeNull();
-    expect(trigger("Other models")).toHaveTextContent("Tavily");
+    expect(await screen.findByLabelText("Clave de API de Brave Search")).toBeInTheDocument();
+    expect(screen.getByLabelText("Clave de API de Tavily")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Clave de API de DeepSeek")).toBeNull();
+    expect(trigger("Otros modelos")).toHaveTextContent("Tavily");
   });
 
   it("puts the switch back and raises a notice when the save fails", async () => {
@@ -126,18 +126,18 @@ describe("WebSearchSection on the desktop app", () => {
   it("uses the provider's own search by default, and DuckDuckGo for other models", async () => {
     render(<WebSearchSection />);
 
-    expect(await screen.findByRole("button", { name: "Claude models" })).toHaveTextContent(
-      "Anthropic Search",
+    expect(await screen.findByRole("button", { name: "Modelos de Claude" })).toHaveTextContent(
+      "Búsqueda de Anthropic",
     );
     expect(toggle()).toHaveAttribute("aria-checked", "true");
-    expect(trigger("Other models")).toHaveTextContent("DuckDuckGo");
-    expect(screen.queryByLabelText(/API Key/)).toBeNull();
+    expect(trigger("Otros modelos")).toHaveTextContent("DuckDuckGo");
+    expect(screen.queryByLabelText(/Clave de API/)).toBeNull();
 
-    const options = await menuOf("Claude models");
+    const options = await menuOf("Modelos de Claude");
     expect(options).toHaveLength(6);
-    expect(options[0]).toContain("Anthropic Search");
+    expect(options[0]).toContain("Búsqueda de Anthropic");
     expect(
-      screen.getByText("Anthropic runs the search. Billed to your Claude API key."),
+      screen.getByText("Anthropic hace la búsqueda. Se cobra a tu clave de API de Claude."),
     ).toBeInTheDocument();
     expect(options[1]).toContain("DuckDuckGo");
   });
@@ -146,22 +146,22 @@ describe("WebSearchSection on the desktop app", () => {
     keys.configured = ["claude", "openai", "openrouter"];
     render(<WebSearchSection />);
 
-    expect(await screen.findByRole("button", { name: "OpenRouter models" })).toHaveTextContent(
-      "OpenRouter Search",
+    expect(await screen.findByRole("button", { name: "Modelos de OpenRouter" })).toHaveTextContent(
+      "Búsqueda de OpenRouter",
     );
-    expect(trigger("OpenAI models")).toHaveTextContent("OpenAI Search");
-    const options = await menuOf("OpenRouter models");
-    expect(options[0]).toContain("OpenRouter Search");
+    expect(trigger("Modelos de OpenAI")).toHaveTextContent("Búsqueda de OpenAI");
+    const options = await menuOf("Modelos de OpenRouter");
+    expect(options[0]).toContain("Búsqueda de OpenRouter");
     expect(
-      screen.getByText("OpenRouter runs the search. Billed to your OpenRouter API key."),
+      screen.getByText("OpenRouter hace la búsqueda. Se cobra a tu clave de API de OpenRouter."),
     ).toBeInTheDocument();
   });
 
   it("does not list OpenRouter models without an OpenRouter key", async () => {
     render(<WebSearchSection />);
 
-    await screen.findByRole("button", { name: "Claude models" });
-    expect(screen.queryByRole("button", { name: "OpenRouter models" })).toBeNull();
+    await screen.findByRole("button", { name: "Modelos de Claude" });
+    expect(screen.queryByRole("button", { name: "Modelos de OpenRouter" })).toBeNull();
   });
 
   it("saves a change to the OpenRouter models' search", async () => {
@@ -171,13 +171,13 @@ describe("WebSearchSection on the desktop app", () => {
       openrouter: "duckduckgo",
     } as never);
     render(<WebSearchSection />);
-    await screen.findByRole("button", { name: "OpenRouter models" });
+    await screen.findByRole("button", { name: "Modelos de OpenRouter" });
 
-    await menuOf("OpenRouter models");
+    await menuOf("Modelos de OpenRouter");
     fireEvent.click(screen.getByRole("menuitemradio", { name: /DuckDuckGo/ }));
 
     expect(updateWebSearchSettings).toHaveBeenCalledWith({ openrouter: "duckduckgo" });
-    await waitFor(() => expect(trigger("OpenRouter models")).toHaveTextContent("DuckDuckGo"));
+    await waitFor(() => expect(trigger("Modelos de OpenRouter")).toHaveTextContent("DuckDuckGo"));
   });
 
   it("still asks for a key when a keyed service is chosen", async () => {
@@ -187,8 +187,8 @@ describe("WebSearchSection on the desktop app", () => {
     } as never);
     render(<WebSearchSection />);
 
-    expect(await screen.findByLabelText("Brave Search API Key")).toBeInTheDocument();
-    expect(trigger("Claude models")).toHaveTextContent("Anthropic Search");
+    expect(await screen.findByLabelText("Clave de API de Brave Search")).toBeInTheDocument();
+    expect(trigger("Modelos de Claude")).toHaveTextContent("Búsqueda de Anthropic");
   });
 });
 
@@ -201,13 +201,13 @@ describe("WebSearchSection on a web deployment", () => {
     keys.configured = ["claude", "openrouter"];
     render(<WebSearchSection />);
 
-    expect(await screen.findByRole("button", { name: "Claude models" })).toHaveTextContent(
-      "Anthropic Search",
+    expect(await screen.findByRole("button", { name: "Modelos de Claude" })).toHaveTextContent(
+      "Búsqueda de Anthropic",
     );
-    expect(screen.queryByRole("button", { name: "OpenRouter models" })).toBeNull();
-    const options = await menuOf("Other models");
+    expect(screen.queryByRole("button", { name: "Modelos de OpenRouter" })).toBeNull();
+    const options = await menuOf("Otros modelos");
     expect(options.join(" ")).not.toContain("DuckDuckGo");
-    expect(options.join(" ")).not.toContain("OpenRouter Search");
+    expect(options.join(" ")).not.toContain("Búsqueda de OpenRouter");
   });
 });
 

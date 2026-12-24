@@ -28,6 +28,7 @@ import {
 } from "@/app/components/settings/SettingsText";
 import { SettingsHeading } from "@/app/components/settings/SettingsHeading";
 import { SettingsRow } from "@/app/components/settings/SettingsRow";
+import { t } from "@/app/lib/i18n";
 
 const isDev = process.env.NODE_ENV !== "production";
 const devLog = (...args: Parameters<typeof console.log>) => {
@@ -44,9 +45,9 @@ interface EmailWarning {
 // differs here, because a validation failure on this screen can only mean
 // the address itself.
 const EMAIL_ERROR_MESSAGES = authMessages({
-  validation_failed: "Enter a valid email address.",
-  invalid_request: "Enter a valid email address.",
-  reauthentication_needed: "Log in again before changing your email.",
+  validation_failed: t("Enter a valid email address."),
+  invalid_request: t("Enter a valid email address."),
+  reauthentication_needed: t("Log in again before changing your email."),
 });
 
 const EMAIL_TAKEN_CODES = new Set(["email_exists", "user_already_exists"]);
@@ -56,6 +57,11 @@ const EMAIL_RATE_LIMIT_CODES = new Set([
 ]);
 
 /** Settings > Account. Composes authenticated account settings, including profile-photo editing and account security controls. */
+/** The server names the free plan in English; a paid one is a product name. */
+function planName(tier: string | undefined): string {
+  return !tier || tier === "Free" ? t("Free") : tier;
+}
+
 export default function SettingsPage() {
   const router = useRouter();
   const { user, signOut, updateEmail } = useAuth();
@@ -98,8 +104,8 @@ export default function SettingsPage() {
     }
     setEmailStatus(
       user.pendingEmail
-        ? "One confirmation was accepted. Confirm the email change from both your current and new addresses to finish."
-        : "Email updated.",
+        ? t("One confirmation was accepted. Confirm the email change from both your current and new addresses to finish.")
+        : t("Email updated."),
     );
     window.history.replaceState({}, "", "/settings");
   }, [user]);
@@ -164,8 +170,11 @@ export default function SettingsPage() {
       setEmailSaved(true);
       setEmailStatus(
         pendingEmail
-          ? `Confirmation sent to your current address and ${pendingEmail}. Confirm both messages to finish the change. Your current email remains ${updatedUser.email} until then.`
-          : "Email updated.",
+          ? t(
+              "Confirmation sent to your current address and {pendingEmail}. Confirm both messages to finish the change. Your current email remains {currentEmail} until then.",
+              { pendingEmail, currentEmail: updatedUser.email },
+            )
+          : t("Email updated."),
       );
       setTimeout(() => setEmailSaved(false), 2000);
     } catch (error: unknown) {
@@ -175,14 +184,14 @@ export default function SettingsPage() {
       const described = describeError(error, {
         action: "update your email",
         codeMessages: EMAIL_ERROR_MESSAGES,
-        fallback: "Unable to update your email. Try again.",
+        fallback: t("Unable to update your email. Try again."),
       });
 
       if (described.code && EMAIL_TAKEN_CODES.has(described.code)) {
         setEmail(user?.pendingEmail || user?.email || "");
         setEmailWarning({
-          title: "Email already registered",
-          message: "An account with this email already exists.",
+          title: t("Email already registered"),
+          message: t("An account with this email already exists."),
         });
         return;
       }
@@ -193,9 +202,9 @@ export default function SettingsPage() {
       ) {
         setEmail(user?.pendingEmail || user?.email || "");
         setEmailWarning({
-          title: "Email change unavailable",
+          title: t("Email change unavailable"),
           message:
-            "You can’t change your email this often. Wait a few minutes before trying again.",
+            t("You can’t change your email this often. Wait a few minutes before trying again."),
         });
         return;
       }
@@ -227,20 +236,20 @@ export default function SettingsPage() {
     <div className="space-y-8">
       {/* Profile Settings */}
       <section className="space-y-3">
-        <SettingsHeading id="profile">Profile</SettingsHeading>
+        <SettingsHeading id="profile">{t("Profile")}</SettingsHeading>
         <GlassCardUI>
           <SettingsRow layout="stacked">
             <div>
               <div className="flex items-start justify-between gap-3">
-                <FieldLabel htmlFor="display-name">Display Name</FieldLabel>
+                <FieldLabel htmlFor="display-name">{t("Display Name")}</FieldLabel>
                 <span
                   className="text-xs text-gray-400"
                   aria-live="polite"
                 >
                   {isSavingName
-                    ? "Saving..."
+                    ? t("Saving...")
                     : saved
-                      ? "Saved"
+                      ? t("Saved")
                       : ""}
                 </span>
               </div>
@@ -253,7 +262,7 @@ export default function SettingsPage() {
                   setSaved(false);
                 }}
                 onBlur={() => void handleSaveDisplayName()}
-                placeholder="Enter your name"
+                placeholder={t("Enter your name")}
               />
             </div>
           </SettingsRow>
@@ -263,12 +272,12 @@ export default function SettingsPage() {
 
       {/* Email */}
       <section className="space-y-3">
-        <SettingsHeading id="email">Email</SettingsHeading>
+        <SettingsHeading id="email">{t("Email")}</SettingsHeading>
         <GlassCardUI>
           <SettingsRow layout="stacked">
             <div className="space-y-2">
               <SettingsTextInput
-                aria-label="Email address"
+                aria-label={t("Email address")}
                 type="email"
                 value={email}
                 disabled={requiresPasswordForEmailChange}
@@ -278,18 +287,20 @@ export default function SettingsPage() {
                   setEmailWarning(null);
                   setEmailSaved(false);
                 }}
-                placeholder="Enter your email"
+                placeholder={t("Enter your email")}
               />
               {emailStatus ? (
                 <p className="text-xs text-gray-500">{emailStatus}</p>
               ) : user.pendingEmail ? (
                 <p className="text-xs text-gray-500">
-                  Pending confirmation: {user.pendingEmail}
+                  {t("Pending confirmation: {email}", {
+                    email: user.pendingEmail,
+                  })}
                 </p>
               ) : null}
               {emailStatus && (
                 <p className="text-xs text-gray-400">
-                  Current email: {user.email}
+                  {t("Current email: {email}", { email: user.email })}
                 </p>
               )}
               <div className="flex justify-end">
@@ -307,12 +318,12 @@ export default function SettingsPage() {
                   className="text-xs font-medium text-gray-700 transition-colors hover:text-gray-950 disabled:cursor-not-allowed disabled:text-gray-400"
                 >
                   {requiresPasswordForEmailChange
-                    ? "Update"
+                    ? t("Update")
                     : isSavingEmail
-                      ? "Saving..."
+                      ? t("Saving...")
                       : emailSaved
-                        ? "Saved"
-                        : "Save"}
+                        ? t("Saved")
+                        : t("Save")}
                 </button>
               </div>
             </div>
@@ -322,11 +333,11 @@ export default function SettingsPage() {
 
       {/* Plan */}
       <section className="space-y-3">
-        <SettingsHeading id="usage-plan">Usage Plan</SettingsHeading>
+        <SettingsHeading id="usage-plan">{t("Usage Plan")}</SettingsHeading>
         <GlassCardUI>
           <SettingsRow layout="stacked">
             <p className="text-base font-medium text-gray-500 capitalize">
-              {profile?.tier || "Free"}
+              {planName(profile?.tier)}
             </p>
           </SettingsRow>
         </GlassCardUI>
@@ -334,13 +345,13 @@ export default function SettingsPage() {
 
       {/* Danger Zone */}
       <section className="space-y-3">
-        <SettingsHeading id="danger-zone" tone="danger">Danger Zone</SettingsHeading>
+        <SettingsHeading id="danger-zone" tone="danger">{t("Danger Zone")}</SettingsHeading>
         <GlassCardUI>
           <SettingsRow>
             <div className="min-w-0 space-y-1">
-              <SettingsLabel>Delete account</SettingsLabel>
+              <SettingsLabel>{t("Delete account")}</SettingsLabel>
               <SettingsDescription>
-                Permanently delete your account and personal workspace. Organization work follows the member removal policy.
+                {t("Permanently delete your account and personal workspace. Organization work follows the member removal policy.")}
               </SettingsDescription>
             </div>
             <PillButtonUI
@@ -352,19 +363,19 @@ export default function SettingsPage() {
               className="w-full shrink-0 sm:w-auto"
             >
               <Trash2 className="h-4 w-4 shrink-0" />
-              Delete account
+              {t("Delete account")}
             </PillButtonUI>
           </SettingsRow>
         </GlassCardUI>
       </section>
       <ConfirmPopup
         open={deleteConfirm}
-        title="Delete account?"
-        message="This permanently deletes your account and personal workspace. In each organization, shared work without another owner transfers to a remaining organization owner. Unshared private work is retained for 30 days for organization owners to recover or delete. You must appoint another owner or delete any organization you solely own first."
-        confirmLabel="Delete"
+        title={t("Delete account?")}
+        message={t("This permanently deletes your account and personal workspace. In each organization, shared work without another owner transfers to a remaining organization owner. Unshared private work is retained for 30 days for organization owners to recover or delete. You must appoint another owner or delete any organization you solely own first.")}
+        confirmLabel={t("Delete")}
         confirmVariant="danger"
         confirmStatus={isDeleting ? "loading" : "idle"}
-        cancelLabel="Cancel"
+        cancelLabel={t("Cancel")}
         onCancel={() => {
           if (isDeleting) return;
           setDeleteConfirm(false);
@@ -380,11 +391,11 @@ export default function SettingsPage() {
       <Modal
         open={googleEmailModalOpen}
         onClose={() => setGoogleEmailModalOpen(false)}
-        breadcrumbs={["Account", "Change email"]}
+        breadcrumbs={[t("Account"), t("Change email")]}
         size="sm"
         className="h-auto"
         primaryAction={{
-          label: "Go to Security",
+          label: t("Go to Security"),
           onClick: () => {
             setGoogleEmailModalOpen(false);
             router.push("/settings/security");
@@ -392,8 +403,7 @@ export default function SettingsPage() {
         }}
       >
         <p className="pb-5 text-sm leading-relaxed text-gray-600">
-          Your account was created with Google. To change your email, first add
-          a password in Settings &gt; Security &gt; Password.
+          {t("Your account was created with Google. To change your email, first add a password in Settings > Security > Password.")}
         </p>
       </Modal>
       <MfaVerificationPopup
@@ -404,8 +414,8 @@ export default function SettingsPage() {
           setAccountDeleteMfaOpen(false);
           void handleDeleteAccount();
         }}
-        title="Two-factor verification required"
-        message="Account deletion is sensitive. Enter a code from your authenticator app to continue."
+        title={t("Two-factor verification required")}
+        message={t("Account deletion is sensitive. Enter a code from your authenticator app to continue.")}
       />
       <MfaVerificationPopup
         open={emailMfaOpen}
@@ -415,8 +425,8 @@ export default function SettingsPage() {
           setEmailMfaOpen(false);
           void handleSaveEmail();
         }}
-        title="Two-factor verification required"
-        message="Email changes are sensitive. Enter a code from your authenticator app to continue."
+        title={t("Two-factor verification required")}
+        message={t("Email changes are sensitive. Enter a code from your authenticator app to continue.")}
       />
     </div>
   );

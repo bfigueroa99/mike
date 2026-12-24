@@ -6,8 +6,8 @@
  * Key source facts used by these selectors:
  *  - SettingsShell.tsx: the search is a field under the overview's heading;
  *    a section's page header has none, only breadcrumbs back to the overview.
- *  - SettingsSearch.tsx: an input of role "searchbox" named "Search settings";
- *    results sit in a group named "Settings search results", split into
+ *  - SettingsSearch.tsx: an input of role "searchbox" named "Buscar en los ajustes";
+ *    results sit in a group named "Resultados de la búsqueda en los ajustes", split into
  *    groups "Matches" and "Related", opening from three characters; each
  *    result shows "<tab> › <title>" and is named "<title>, <tab>" (the tab is
  *    left off when it repeats the title); Enter opens the first result; the
@@ -20,17 +20,17 @@ import { test, expect, type Page } from "./fixtures";
 // The search is on the overview, above its sections.
 async function openSettings(page: Page) {
     await page.goto("/settings");
-    await expect(page.getByRole("heading", { name: "Settings" })).toBeAttached({
+    await expect(page.getByRole("heading", { name: "Ajustes" })).toBeAttached({
         timeout: 10_000,
     });
-    const search = page.getByRole("searchbox", { name: "Search settings" });
+    const search = page.getByRole("searchbox", { name: "Buscar en los ajustes" });
     await search.click();
     await expect(search).toBeFocused();
     return search;
 }
 
 const results = (page: Page) =>
-    page.getByRole("group", { name: "Settings search results" });
+    page.getByRole("group", { name: "Resultados de la búsqueda en los ajustes" });
 
 test.describe("Settings search", () => {
     test("sits above the overview and moves nothing when it opens", async ({
@@ -68,7 +68,7 @@ test.describe("Settings search", () => {
         // REGRESSION: fails if the related-match vocabulary stops working.
         await search.fill("byok");
         const byok = results(page).getByRole("button", {
-            name: /^API Keys$/,
+            name: /^Claves de API$/,
         });
         await expect(byok).toBeVisible();
 
@@ -79,32 +79,32 @@ test.describe("Settings search", () => {
         ).toBeVisible({ timeout: 10_000 });
         // A section has no search, only breadcrumbs back to the overview.
         await expect(
-            page.getByRole("searchbox", { name: "Search settings" }),
+            page.getByRole("searchbox", { name: "Buscar en los ajustes" }),
         ).toHaveCount(0);
-        await page.getByRole("button", { name: "Settings", exact: true }).click();
+        await page.getByRole("button", { name: "Ajustes", exact: true }).click();
         await expect(page).toHaveURL(/\/settings$/, { timeout: 10_000 });
     });
 
     test("lists exact matches before related ones", async ({ page }) => {
         const search = await openSettings(page);
-        await search.fill("memory");
+        await search.fill("memoria");
 
-        const matches = results(page).getByRole("group", { name: "Matches" });
-        const related = results(page).getByRole("group", { name: "Related" });
+        const matches = results(page).getByRole("group", { name: "Coincidencias" });
+        const related = results(page).getByRole("group", { name: "Relacionados" });
         await expect(matches).toBeVisible();
         await expect(related).toBeVisible();
         // REGRESSION: fails if a keyword hit on another entry outranks the
-        // section actually called Memory.
+        // section actually called Memoria.
         await expect(
             matches.getByRole("button").first(),
-        ).toHaveAccessibleName("Memory");
+        ).toHaveAccessibleName("Memoria");
         // A title that merely starts with the word is still a name hit; a
         // section that only mentions it in its description is related.
         await expect(
-            matches.getByRole("button", { name: /^Memory curation model,/ }),
+            matches.getByRole("button", { name: /^Modelo que cuida la memoria,/ }),
         ).toBeVisible();
         await expect(
-            related.getByRole("button", { name: /^Export data,/ }),
+            related.getByRole("button", { name: /^Exportar datos,/ }),
         ).toBeVisible();
         const matchesBox = await matches.boundingBox();
         const relatedBox = await related.boundingBox();
@@ -117,9 +117,9 @@ test.describe("Settings search", () => {
         page,
     }) => {
         const search = await openSettings(page);
-        await search.fill("password");
+        await search.fill("contraseña");
         await expect(
-            results(page).getByRole("button", { name: /^Password, Security$/ }),
+            results(page).getByRole("button", { name: /^Contraseña, Seguridad$/ }),
         ).toBeVisible();
         await search.press("Enter");
 
@@ -130,7 +130,7 @@ test.describe("Settings search", () => {
         // for the heading and then scrolls to it and focuses it.
         // REGRESSION: fails if a section id is renamed without the index, or
         // if the deferred scroll-and-focus stops working.
-        const heading = page.getByRole("heading", { name: "Password" });
+        const heading = page.getByRole("heading", { name: /^(Contraseña|Password)$/ });
         await expect(heading).toBeFocused({ timeout: 10_000 });
         await expect(heading).toBeInViewport();
     });
@@ -139,12 +139,12 @@ test.describe("Settings search", () => {
         page,
     }) => {
         const search = await openSettings(page);
-        await search.fill("delete");
+        await search.fill("eliminar");
         const first = results(page).getByRole("button", {
-            name: /^Delete data, Privacy & Data$/,
+            name: /^Eliminar datos, Privacidad y datos$/,
         });
         const second = results(page).getByRole("button", {
-            name: /^Delete account, Account$/,
+            name: /^Eliminar cuenta, Cuenta$/,
         });
         await expect(first).toBeVisible();
         await expect(second).toBeVisible();
@@ -167,13 +167,13 @@ test.describe("Settings search", () => {
         page,
     }) => {
         const search = await openSettings(page);
-        await search.fill("apearance");
+        await search.fill("aparienca");
         await expect(
-            results(page).getByRole("button", { name: /^Dark mode, Appearance$/ }),
+            results(page).getByRole("button", { name: /^Modo oscuro, Apariencia$/ }),
         ).toBeVisible();
 
         await search.fill("qzxv");
-        await expect(results(page)).toContainText("No settings match");
+        await expect(results(page)).toContainText("Ningún ajuste coincide");
     });
 });
 
@@ -189,7 +189,7 @@ test.describe("Settings search on a phone", () => {
         await search.fill("2fa");
         const list = results(page);
         const mfa = list.getByRole("button", {
-            name: /^Multi-Factor Authentication, Security$/,
+            name: /^Autenticación multifactor, Seguridad$/,
         });
         await expect(mfa).toBeVisible();
         const box = (await list.boundingBox())!;
@@ -203,7 +203,7 @@ test.describe("Settings search on a phone", () => {
             { timeout: 10_000 },
         );
         await expect(
-            page.getByRole("heading", { name: "Multi-Factor Authentication" }),
+            page.getByRole("heading", { name: /^(Autenticación multifactor|Multi-Factor Authentication)$/ }),
         ).toBeFocused({ timeout: 10_000 });
     });
 });

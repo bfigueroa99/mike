@@ -335,7 +335,7 @@ describe("the search", () => {
       "api key",
     );
     // A member sees how their own keys were used, never the keys themselves.
-    const results = screen.getByLabelText("Settings search results");
+    const results = screen.getByLabelText("Resultados de la búsqueda en los ajustes");
     expect(within(results).queryByText("Organization providers")).toBeNull();
     expect(within(results).getByText("Usage")).toBeInTheDocument();
   });
@@ -369,7 +369,7 @@ describe("the settings title", () => {
     // The header keeps hidden copies of its crumbs to measure them.
     await user.click(
       screen
-        .getAllByTitle("Back to Organization Settings")
+        .getAllByTitle("Volver a Organization Settings")
         .find((element) => element.tagName === "BUTTON")!,
     );
     expect(mocks.push).toHaveBeenCalledWith("/organizations/org-1/settings");

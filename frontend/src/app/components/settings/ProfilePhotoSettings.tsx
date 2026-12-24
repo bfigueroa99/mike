@@ -10,6 +10,7 @@ import { ORG_LOGO_ACCEPT, OrgLogoImageError, validateOrgLogoFile } from "@/app/l
 import { userFacingApiError } from "@/app/lib/userFacingError";
 import { SettingsRow } from "./SettingsRow";
 import { SettingsDescription, SettingsLabel } from "./SettingsText";
+import { t } from "@/app/lib/i18n";
 
 /** Lets the current user choose, crop, replace, or remove a profile photo and displays recoverable save errors. */
 export function ProfilePhotoSettings() {
@@ -31,7 +32,7 @@ export function ProfilePhotoSettings() {
       setFile(null);
       setEditing(false);
     } catch (cause) {
-      setError(userFacingApiError(cause, "Could not save your profile photo. Try again."));
+      setError(userFacingApiError(cause, t("Could not save your profile photo. Try again.")));
     } finally {
       setSaving(null);
     }
@@ -42,13 +43,13 @@ export function ProfilePhotoSettings() {
       <div className="flex min-w-0 items-center gap-3">
         <UserAvatar photo={profile?.profilePhoto} name={profile?.displayName} email={user?.email} className="h-11 w-11 text-base" />
         <div className="min-w-0 space-y-1">
-          <SettingsLabel>Profile photo</SettingsLabel>
-          <SettingsDescription>Shown beside your name when you share or work with others.</SettingsDescription>
+          <SettingsLabel>{t("Profile photo")}</SettingsLabel>
+          <SettingsDescription>{t("Shown beside your name when you share or work with others.")}</SettingsDescription>
           {error && !editing ? <p role="alert" className="text-xs text-red-600">{error}</p> : null}
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-3">
-        <input ref={input} type="file" accept={ORG_LOGO_ACCEPT} className="hidden" aria-label="Upload profile photo" onChange={(event) => {
+        <input ref={input} type="file" accept={ORG_LOGO_ACCEPT} className="hidden" aria-label={t("Upload profile photo")} onChange={(event) => {
           const picked = event.target.files?.[0];
           event.target.value = "";
           if (!picked) return;
@@ -58,7 +59,7 @@ export function ProfilePhotoSettings() {
             setFile(picked);
             setEditing(true);
           } catch (cause) {
-            setError(cause instanceof OrgLogoImageError ? cause.message : "Choose another image.");
+            setError(cause instanceof OrgLogoImageError ? cause.message : t("Choose another image."));
           }
         }} />
         <PillButtonUI size="sm" tone={profile?.profilePhoto ? "blue" : "white"} disabled={loading || saving !== null} onClick={() => {
@@ -66,13 +67,13 @@ export function ProfilePhotoSettings() {
           if (profile?.profilePhoto) setEditing(true);
           else input.current?.click();
         }}>
-          {profile?.profilePhoto ? "Edit" : "Upload photo"}
+          {profile?.profilePhoto ? t("Edit") : t("Upload photo")}
         </PillButtonUI>
       </div>
       {editing ? <ImageCropModal
         file={file ?? undefined}
         imageUrl={profile?.profilePhoto}
-        name={profile?.displayName || user?.email || "You"}
+        name={profile?.displayName || user?.email || t("You")}
         variant="photo"
         saving={saving === "save"}
         removing={saving === "remove"}

@@ -18,13 +18,14 @@ import {
     type SettingsSearchMatchKind,
     type SettingsSearchResult,
 } from "@/app/lib/settingsSearch";
+import { t } from "@/app/lib/i18n";
 
 /** Characters typed before the results open. */
 const MIN_QUERY_LENGTH = 3;
 
 const GROUP_LABEL: Record<SettingsSearchMatchKind, string> = {
-    exact: "Matches",
-    related: "Related",
+    exact: t("Matches"),
+    related: t("Related"),
 };
 
 /**
@@ -35,7 +36,7 @@ const GROUP_LABEL: Record<SettingsSearchMatchKind, string> = {
  */
 export function SettingsSearch({
     entries,
-    label = "Search settings",
+    label = t("Search settings"),
 }: {
     entries: readonly SettingsSearchEntry[];
     /** The box's name and placeholder. */
@@ -136,7 +137,7 @@ export function SettingsSearch({
                             setQuery("");
                             input.current?.focus();
                         }}
-                        aria-label="Clear search"
+                        aria-label={t("Clear search")}
                         className="shrink-0 rounded-full p-0.5 text-gray-400 transition-colors hover:bg-black/5 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
                     >
                         <X aria-hidden="true" className="h-3.5 w-3.5" />
@@ -145,9 +146,10 @@ export function SettingsSearch({
             </div>
             <span role="status" className="sr-only">
                 {showResults
-                    ? results.length === 1
-                        ? "1 setting found"
-                        : `${results.length} settings found`
+                    ? t.plural(results.length, {
+                          one: "{count} setting found",
+                          other: "{count} settings found",
+                      })
                     : ""}
             </span>
             {showResults ? (
@@ -164,7 +166,7 @@ export function SettingsSearch({
                     <div
                         ref={list}
                         role="group"
-                        aria-label="Settings search results"
+                        aria-label={t("Settings search results")}
                         className={`max-h-80 overflow-y-auto overscroll-contain ${DROPDOWN_ROWS_CLASS}`}
                         onKeyDown={(event) => {
                             if (event.key === "Escape") {
@@ -205,7 +207,9 @@ export function SettingsSearch({
                     >
                         {groups.length === 0 ? (
                             <p className="px-3 py-4 text-center text-xs text-gray-500">
-                                No settings match &ldquo;{query.trim()}&rdquo;.
+                                {t("No settings match “{query}”.", {
+                                    query: query.trim(),
+                                })}
                             </p>
                         ) : (
                             groups.map((group) => (

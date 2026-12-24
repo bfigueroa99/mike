@@ -12,9 +12,15 @@
  *   entry's vocabulary (its description and keywords), word prefixes, and a
  *   character-bigram similarity so a mistyped word still lands.
  *
+ * The names and the words come from the catalog, in the interface language;
+ * a list of words is one text there, separated by commas, so a language can
+ * have as many as it needs.
+ *
  * Everything runs in the browser against this static list, so results are
  * instant and need no key or network.
  */
+
+import { t } from "@/app/lib/i18n";
 
 export type SettingsSearchEntry = {
     /** Stable id, also the React key. */
@@ -41,42 +47,63 @@ export type SettingsSearchResult = {
     score: number;
 };
 
+/** A comma-separated list as the catalog holds it, one text per list. */
+function words(list: string): string[] {
+    return list.split(", ");
+}
+
 export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     // Account
     {
         id: "account-profile",
         tabId: "account",
-        tab: "Account",
-        title: "Profile",
-        description: "Your display name and profile photo.",
-        keywords: ["name", "display name", "photo", "picture", "avatar", "upload photo", "username", "nickname"],
+        tab: t("Account"),
+        title: t("Profile"),
+        description: t("Your display name and profile photo."),
+        keywords: words(
+            t(
+                "name, display name, photo, picture, avatar, upload photo, username, nickname",
+            ),
+        ),
         href: "/settings/account#profile",
     },
     {
         id: "account-email",
         tabId: "account",
-        tab: "Account",
-        title: "Email",
-        description: "The email address you sign in with, and how to change it.",
-        keywords: ["email address", "change email", "update email", "login email", "sign in", "mail"],
+        tab: t("Account"),
+        title: t("Email"),
+        description: t("The email address you sign in with, and how to change it."),
+        keywords: words(
+            t(
+                "email address, change email, update email, login email, sign in, mail",
+            ),
+        ),
         href: "/settings/account#email",
     },
     {
         id: "account-plan",
         tabId: "account",
-        tab: "Account",
-        title: "Usage Plan",
-        description: "The plan your account is on.",
-        keywords: ["plan", "subscription", "billing", "free", "pro", "tier", "upgrade", "pricing", "usage"],
+        tab: t("Account"),
+        title: t("Usage Plan"),
+        description: t("The plan your account is on."),
+        keywords: words(
+            t(
+                "plan, subscription, billing, free, pro, tier, upgrade, pricing, usage",
+            ),
+        ),
         href: "/settings/account#usage-plan",
     },
     {
         id: "account-delete",
         tabId: "account",
-        tab: "Account",
-        title: "Delete account",
-        description: "Permanently delete your account and personal workspace.",
-        keywords: ["danger zone", "remove account", "close account", "deactivate", "cancel account", "erase"],
+        tab: t("Account"),
+        title: t("Delete account"),
+        description: t("Permanently delete your account and personal workspace."),
+        keywords: words(
+            t(
+                "danger zone, remove account, close account, deactivate, cancel account, erase",
+            ),
+        ),
         href: "/settings/account#danger-zone",
     },
 
@@ -84,19 +111,29 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     {
         id: "personalisation-background",
         tabId: "personalisation",
-        tab: "Personalisation",
-        title: "Your background",
-        description: "Your title, professional setting, jurisdiction and practice areas, so responses fit your context.",
-        keywords: ["role", "job title", "profession", "jurisdiction", "country", "practice area", "practice areas", "law firm", "in-house", "lawyer", "solicitor", "attorney", "context", "personalization", "profile", "about me"],
+        tab: t("Personalisation"),
+        title: t("Your background"),
+        description: t(
+            "Your title, professional setting, jurisdiction and practice areas, so responses fit your context.",
+        ),
+        keywords: words(
+            t(
+                "role, job title, profession, jurisdiction, country, practice area, practice areas, law firm, in-house, lawyer, solicitor, attorney, context, personalization, profile, about me",
+            ),
+        ),
         href: "/settings/personalisation#your-background",
     },
     {
         id: "personalisation-response-style",
         tabId: "personalisation",
-        tab: "Personalisation",
-        title: "Response style",
-        description: "How Mike shapes its answers: verbosity, tone and language.",
-        keywords: ["verbosity", "concise", "detailed", "tone", "language", "formal", "casual", "length", "short answers", "long answers", "writing style", "output style", "translate", "locale"],
+        tab: t("Personalisation"),
+        title: t("Response style"),
+        description: t("How Mike shapes its answers: verbosity, tone and language."),
+        keywords: words(
+            t(
+                "verbosity, concise, detailed, tone, language, formal, casual, length, short answers, long answers, writing style, output style, translate, locale",
+            ),
+        ),
         href: "/settings/personalisation#response-style-heading",
     },
 
@@ -104,19 +141,29 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     {
         id: "memory",
         tabId: "memory",
-        tab: "Memory",
-        title: "Memory",
-        description: "Whether Mike remembers durable information from your conversations.",
-        keywords: ["remember", "forget", "memories", "recall", "context", "history", "learn", "retain", "memorise", "memorize"],
+        tab: t("Memory"),
+        title: t("Memory"),
+        description: t(
+            "Whether Mike remembers durable information from your conversations.",
+        ),
+        keywords: words(
+            t(
+                "remember, forget, memories, recall, context, history, learn, retain, memorise, memorize",
+            ),
+        ),
         href: "/settings/memory#app-memory-settings-heading",
     },
     {
         id: "memory-file",
         tabId: "memory",
-        tab: "Memory",
-        title: "Memory file",
-        description: "Read and edit what Mike has remembered about you.",
-        keywords: ["edit memory", "memory notes", "what mike knows", "saved facts", "clear memory", "memory contents"],
+        tab: t("Memory"),
+        title: t("Memory file"),
+        description: t("Read and edit what Mike has remembered about you."),
+        keywords: words(
+            t(
+                "edit memory, memory notes, what mike knows, saved facts, clear memory, memory contents",
+            ),
+        ),
         href: "/settings/memory#app-memory-file-heading",
     },
 
@@ -124,10 +171,14 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     {
         id: "appearance-dark-mode",
         tabId: "appearance",
-        tab: "Appearance",
-        title: "Dark mode",
-        description: "Use a darker color palette throughout Mike.",
-        keywords: ["theme", "dark", "light mode", "night mode", "colour", "color", "palette", "display", "look", "contrast", "black background"],
+        tab: t("Appearance"),
+        title: t("Dark mode"),
+        description: t("Use a darker color palette throughout Mike."),
+        keywords: words(
+            t(
+                "theme, dark, light mode, night mode, colour, color, palette, display, look, contrast, black background",
+            ),
+        ),
         href: "/settings/appearance#appearance",
     },
 
@@ -135,19 +186,29 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     {
         id: "features-quick-actions",
         tabId: "features",
-        tab: "Features",
-        title: "Quick actions",
-        description: "Show the quick actions row on the assistant start screen.",
-        keywords: ["shortcuts", "start screen", "home screen", "suggestions", "prompt suggestions", "assistant", "buttons"],
+        tab: t("Features"),
+        title: t("Quick actions"),
+        description: t("Show the quick actions row on the assistant start screen."),
+        keywords: words(
+            t(
+                "shortcuts, start screen, home screen, suggestions, prompt suggestions, assistant, buttons",
+            ),
+        ),
         href: "/settings/features#assistant-features",
     },
     {
         id: "features-response-details",
         tabId: "features",
-        tab: "Features",
-        title: "Response details",
-        description: "Show the model, reasoning effort and token count under each response and subagent.",
-        keywords: ["token count", "tokens", "usage", "model name", "reasoning effort", "metadata", "debug", "stats", "show model", "cost"],
+        tab: t("Features"),
+        title: t("Response details"),
+        description: t(
+            "Show the model, reasoning effort and token count under each response and subagent.",
+        ),
+        keywords: words(
+            t(
+                "token count, tokens, usage, model name, reasoning effort, metadata, debug, stats, show model, cost",
+            ),
+        ),
         href: "/settings/features#assistant-features",
     },
 
@@ -155,19 +216,27 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     {
         id: "privacy-export",
         tabId: "privacy-data",
-        tab: "Privacy & Data",
-        title: "Export data",
-        description: "Download your chats, tabular reviews, account JSON and memory.",
-        keywords: ["download", "backup", "export chats", "export reviews", "json", "take my data", "data portability", "gdpr", "archive", "copy of my data"],
+        tab: t("Privacy & Data"),
+        title: t("Export data"),
+        description: t("Download your chats, tabular reviews, account JSON and memory."),
+        keywords: words(
+            t(
+                "download, backup, export chats, export reviews, json, take my data, data portability, gdpr, archive, copy of my data",
+            ),
+        ),
         href: "/settings/privacy-data#export-data",
     },
     {
         id: "privacy-delete",
         tabId: "privacy-data",
-        tab: "Privacy & Data",
-        title: "Delete data",
-        description: "Delete all your chats, tabular reviews, projects or memory.",
-        keywords: ["delete chats", "delete all chats", "clear history", "delete projects", "delete reviews", "delete memory", "wipe", "erase", "purge", "remove data", "clear everything", "gdpr"],
+        tab: t("Privacy & Data"),
+        title: t("Delete data"),
+        description: t("Delete all your chats, tabular reviews, projects or memory."),
+        keywords: words(
+            t(
+                "delete chats, delete all chats, clear history, delete projects, delete reviews, delete memory, wipe, erase, purge, remove data, clear everything, gdpr",
+            ),
+        ),
         href: "/settings/privacy-data#delete-data",
     },
 
@@ -175,10 +244,14 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     {
         id: "my-activity",
         tabId: "my-activity",
-        tab: "My Activity",
-        title: "My Activity",
-        description: "A log of what you have done in Mike.",
-        keywords: ["activity log", "audit", "audit log", "history", "events", "recent actions", "what did i do", "timeline", "sessions"],
+        tab: t("My Activity"),
+        title: t("My Activity"),
+        description: t("A log of what you have done in Mike."),
+        keywords: words(
+            t(
+                "activity log, audit, audit log, history, events, recent actions, what did i do, timeline, sessions",
+            ),
+        ),
         href: "/settings/my-activity",
     },
 
@@ -186,19 +259,29 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     {
         id: "security-mfa",
         tabId: "security",
-        tab: "Security",
-        title: "Multi-Factor Authentication",
-        description: "Add an authenticator app to protect sensitive actions, and ask for a code on every login.",
-        keywords: ["mfa", "2fa", "two factor", "two-factor", "two step", "authenticator", "authenticator app", "totp", "verification code", "login verification", "one time code", "otp", "google authenticator", "authy", "secure account", "protect account"],
+        tab: t("Security"),
+        title: t("Multi-Factor Authentication"),
+        description: t(
+            "Add an authenticator app to protect sensitive actions, and ask for a code on every login.",
+        ),
+        keywords: words(
+            t(
+                "mfa, 2fa, two factor, two-factor, two step, authenticator, authenticator app, totp, verification code, login verification, one time code, otp, google authenticator, authy, secure account, protect account",
+            ),
+        ),
         href: "/settings/security#multi-factor-authentication",
     },
     {
         id: "security-password",
         tabId: "security",
-        tab: "Security",
-        title: "Password",
-        description: "Set a password or send yourself a password-reset link.",
-        keywords: ["change password", "reset password", "forgot password", "new password", "passcode", "credentials", "login", "sign in"],
+        tab: t("Security"),
+        title: t("Password"),
+        description: t("Set a password or send yourself a password-reset link."),
+        keywords: words(
+            t(
+                "change password, reset password, forgot password, new password, passcode, credentials, login, sign in",
+            ),
+        ),
         href: "/settings/security#password",
     },
 
@@ -206,37 +289,57 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     {
         id: "models-chat-title",
         tabId: "models",
-        tab: "Model Preferences",
-        title: "Chat title generation",
-        description: "Which model names your chats.",
-        keywords: ["chat titles", "conversation name", "auto title", "naming", "cheap model", "low cost model"],
+        tab: t("Model Preferences"),
+        title: t("Chat title generation"),
+        description: t("Which model names your chats."),
+        keywords: words(
+            t(
+                "chat titles, conversation name, auto title, naming, cheap model, low cost model",
+            ),
+        ),
         href: "/settings/models#model-preferences",
     },
     {
         id: "models-tabular",
         tabId: "models",
-        tab: "Model Preferences",
-        title: "Tabular review model",
-        description: "The model preselected when you create a tabular review.",
-        keywords: ["tabular", "review model", "table review", "spreadsheet", "extraction model", "default model"],
+        tab: t("Model Preferences"),
+        title: t("Tabular review model"),
+        description: t("The model preselected when you create a tabular review."),
+        keywords: words(
+            t(
+                "tabular, review model, table review, spreadsheet, extraction model, default model",
+            ),
+        ),
         href: "/settings/models#model-preferences",
     },
     {
         id: "models-memory",
         tabId: "models",
-        tab: "Model Preferences",
-        title: "Memory curation model",
-        description: "The model that decides what is worth remembering after a conversation.",
-        keywords: ["memory model", "curation", "remember", "default model"],
+        tab: t("Model Preferences"),
+        title: t("Memory curation model"),
+        description: t(
+            "The model that decides what is worth remembering after a conversation.",
+        ),
+        keywords: words(
+            t(
+                "memory model, curation, remember, default model",
+            ),
+        ),
         href: "/settings/models#model-preferences",
     },
     {
         id: "models-subagents",
         tabId: "models",
-        tab: "Model Preferences",
-        title: "Subagents",
-        description: "The default model and reasoning effort for the subagents Mike hands work to.",
-        keywords: ["subagent", "sub-agent", "agents", "reasoning", "reasoning effort", "thinking", "delegate", "parallel", "worker model", "effort level"],
+        tab: t("Model Preferences"),
+        title: t("Subagents"),
+        description: t(
+            "The default model and reasoning effort for the subagents Mike hands work to.",
+        ),
+        keywords: words(
+            t(
+                "subagent, sub-agent, agents, reasoning, reasoning effort, thinking, delegate, parallel, worker model, effort level",
+            ),
+        ),
         href: "/settings/models#subagents-heading",
     },
 
@@ -244,19 +347,31 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     {
         id: "byok",
         tabId: "byok",
-        tab: "API Keys",
-        title: "API Keys",
-        description: "Add your own API keys for model providers such as Anthropic, OpenAI, Google and Azure.",
-        keywords: ["byok", "bring your own keys", "api key", "api keys", "key", "keys", "token", "secret", "credentials", "provider", "providers", "model provider", "anthropic", "claude", "openai", "chatgpt", "gpt", "gemini", "google", "mistral", "xai", "grok", "bedrock", "aws", "azure", "vertex", "openrouter", "vercel", "ai gateway", "custom endpoint", "base url", "own model", "connect model", "llm", "add key", "add provider", "enable provider", "disable provider", "no models", "missing key"],
+        tab: t("API Keys"),
+        title: t("API Keys"),
+        description: t(
+            "Add your own API keys for model providers such as Anthropic, OpenAI, Google and Azure.",
+        ),
+        keywords: words(
+            t(
+                "byok, bring your own keys, api key, api keys, key, keys, token, secret, credentials, provider, providers, model provider, anthropic, claude, openai, chatgpt, gpt, gemini, google, mistral, xai, grok, bedrock, aws, azure, vertex, openrouter, vercel, ai gateway, custom endpoint, base url, own model, connect model, llm, add key, add provider, enable provider, disable provider, no models, missing key",
+            ),
+        ),
         href: "/settings/byok",
     },
     {
         id: "usage",
         tabId: "usage",
-        tab: "Usage",
-        title: "Usage",
-        description: "Requests and tokens by day, model, provider and feature, with estimates at list price.",
-        keywords: ["usage", "api usage", "tokens", "requests", "cost", "costs", "spend", "spending", "price", "list price", "estimate", "how much", "consumption", "metering", "statistics", "stats", "model usage", "by model", "by provider", "daily"],
+        tab: t("Usage"),
+        title: t("Usage"),
+        description: t(
+            "Requests and tokens by day, model, provider and feature, with estimates at list price.",
+        ),
+        keywords: words(
+            t(
+                "usage, api usage, tokens, requests, cost, costs, spend, spending, price, list price, estimate, how much, consumption, metering, statistics, stats, model usage, by model, by provider, daily",
+            ),
+        ),
         href: "/settings/usage#api-key-usage",
     },
 
@@ -264,19 +379,29 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     {
         id: "connectors-installed",
         tabId: "connectors",
-        tab: "Connectors",
-        title: "Installed connectors",
-        description: "The data sources and tools connected to this workspace.",
-        keywords: ["connector", "integration", "integrations", "mcp", "mcp server", "plugin", "plugins", "tools", "data source", "connected apps", "remove connector", "disconnect"],
+        tab: t("Connectors"),
+        title: t("Installed connectors"),
+        description: t("The data sources and tools connected to this workspace."),
+        keywords: words(
+            t(
+                "connector, integration, integrations, mcp, mcp server, plugin, plugins, tools, data source, connected apps, remove connector, disconnect",
+            ),
+        ),
         href: "/settings/connectors#installed-connectors-heading",
     },
     {
         id: "connectors-discover",
         tabId: "connectors",
-        tab: "Connectors",
-        title: "Discover connectors",
-        description: "Connect Google Drive, Gmail, Calendar, CourtListener, Chilean law, or a custom MCP server.",
-        keywords: ["google drive", "gmail", "google calendar", "calendar", "drive", "courtlistener", "court listener", "case law", "chile", "chilean law", "ley chile", "bcn", "tribunal constitucional", "jurisprudencia", "legislación", "add connector", "custom connector", "mcp", "oauth", "connect google", "link account", "integration"],
+        tab: t("Connectors"),
+        title: t("Discover connectors"),
+        description: t(
+            "Connect Google Drive, Gmail, Calendar, CourtListener, Chilean law, or a custom MCP server.",
+        ),
+        keywords: words(
+            t(
+                "google drive, gmail, google calendar, calendar, drive, courtlistener, court listener, case law, chile, chilean law, ley chile, bcn, tribunal constitucional, jurisprudencia, legislación, add connector, custom connector, mcp, oauth, connect google, link account, integration",
+            ),
+        ),
         href: "/settings/connectors#discover-connectors-heading",
     },
 
@@ -284,30 +409,45 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     {
         id: "organizations",
         tabId: "organizations",
-        tab: "Organizations",
-        title: "My organizations",
-        description: "The organizations you belong to, and each one's settings.",
-        keywords: ["organisation", "organization", "org", "team", "workspace", "company", "firm", "members", "admin", "switch organization", "leave organization", "create organization"],
+        tab: t("Organizations"),
+        title: t("My organizations"),
+        description: t("The organizations you belong to, and each one's settings."),
+        keywords: words(
+            t(
+                "organisation, organization, org, team, workspace, company, firm, members, admin, switch organization, leave organization, create organization",
+            ),
+        ),
         href: "/settings/organizations#my-organizations-heading",
     },
     {
         id: "organizations-invitations",
         tabId: "organizations",
-        tab: "Organizations",
-        title: "Invitations",
-        description: "Organizations that have invited you to join.",
-        keywords: ["invite", "invitation", "invited", "join", "join team", "pending invitations", "accept invitation", "decline"],
+        tab: t("Organizations"),
+        title: t("Invitations"),
+        description: t("Organizations that have invited you to join."),
+        keywords: words(
+            t(
+                "invite, invitation, invited, join, join team, pending invitations, accept invitation, decline",
+            ),
+        ),
         href: "/settings/organizations#my-invitations-heading",
     },
 ];
 
+const ENGLISH_STOP_WORDS =
+    "a, an, the, and, or, of, to, for, in, on, my, me, i, is, it, do, how, can, where, find, change, set, setting, settings, want, with, up";
+
 // Words that carry no meaning on their own; a query of only these matches
 // nothing rather than everything.
-const STOP_WORDS = new Set([
-    "a", "an", "the", "and", "or", "of", "to", "for", "in", "on", "my", "me",
-    "i", "is", "it", "do", "how", "can", "where", "find", "change", "set",
-    "setting", "settings", "want", "with", "up",
-]);
+const STOP_WORDS = new Set(
+    tokens(
+        // Organization settings are searched with this list too, and their
+        // names stay in English until they are translated.
+        `${ENGLISH_STOP_WORDS}, ${t(
+            "a, an, the, and, or, of, to, for, in, on, my, me, i, is, it, do, how, can, where, find, change, set, setting, settings, want, with, up",
+        )}`,
+    ),
+);
 
 function normalise(text: string): string {
     return text
@@ -324,6 +464,8 @@ function stem(word: string): string {
     if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
     else if (w.length > 3 && w.endsWith("es") && !w.endsWith("ses")) w = w.slice(0, -2);
     else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w = w.slice(0, -1);
+    // "claves" is now "clav"; "clave" has to be the same word.
+    if (w.length > 4 && w.endsWith("e")) w = w.slice(0, -1);
     return w;
 }
 

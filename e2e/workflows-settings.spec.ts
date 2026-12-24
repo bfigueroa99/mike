@@ -216,18 +216,18 @@ test.describe("Settings", () => {
         // tech; the page header's breadcrumbs are its visible title)
         // REGRESSION: fails if the settings page or its layout is broken
         await expect(
-            page.getByRole("heading", { name: "Settings" }),
+            page.getByRole("heading", { name: "Ajustes" }),
         ).toBeAttached({ timeout: 10_000 });
 
         // The Profile section has its own h2
         await expect(
-            page.getByRole("heading", { name: "Profile" }),
+            page.getByRole("heading", { name: "Perfil" }),
         ).toBeVisible({ timeout: 10_000 });
 
         // The email is rendered in the (editable) Email input, so assert its
         // value rather than page text.
         // REGRESSION: fails if user auth context is not propagated to the settings page
-        await expect(page.getByPlaceholder("Enter your email")).toHaveValue(
+        await expect(page.getByPlaceholder("Escribe tu correo")).toHaveValue(
             e2eAccount.email,
             { timeout: 10_000 },
         );
@@ -244,11 +244,11 @@ test.describe("Settings", () => {
         test.setTimeout(120_000);
         await page.goto("/settings/account");
         await expect(
-            page.getByRole("heading", { name: "Settings" }),
+            page.getByRole("heading", { name: "Ajustes" }),
         ).toBeAttached({ timeout: 10_000 });
 
-        // The Display Name Input has placeholder "Enter your name"
-        const nameInput = page.getByPlaceholder("Enter your name");
+        // The Display Name Input has placeholder "Escribe tu nombre"
+        const nameInput = page.getByPlaceholder("Escribe tu nombre");
         await expect(nameInput).toBeVisible({ timeout: 10_000 });
 
         const newName = `E2E Test User ${Date.now()}`;
@@ -268,7 +268,7 @@ test.describe("Settings", () => {
         //  late overwrite slipped a stale value in, the persist check fails and
         //  the block re-runs after auth has settled.
         //
-        // REGRESSION: a broken profile PATCH / save handler never reaches "Saved" and never
+        // REGRESSION: a broken profile PATCH / save handler never reaches "Guardado" and never
         // persists newName, so every attempt fails and toPass exhausts → the test fails.
         await expect(async () => {
             // Reload at the START of each attempt so a failed or stale profile GET
@@ -293,7 +293,7 @@ test.describe("Settings", () => {
             await expect(nameInput).toHaveValue(newName, { timeout: 2_000 });
 
             await nameInput.press("Tab");
-            await expect(nameStatus).toHaveText("Saved", { timeout: 8_000 });
+            await expect(nameStatus).toHaveText("Guardado", { timeout: 8_000 });
 
             // Navigate away and back; the freshly fetched profile must show newName.
             await page.goto("/assistant");
@@ -314,7 +314,7 @@ test.describe("Settings", () => {
 
         // The shared settings layout still renders "Settings"
         await expect(
-            page.getByRole("heading", { name: "Settings" }),
+            page.getByRole("heading", { name: "Ajustes" }),
         ).toBeAttached({ timeout: 10_000 });
 
         // The h2 "Saved Providers" and "Available Providers" sections are present

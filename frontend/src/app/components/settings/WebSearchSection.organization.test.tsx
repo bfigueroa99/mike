@@ -78,9 +78,9 @@ describe("OrganizationWebSearchSection", () => {
     render(<OrganizationWebSearchSection orgId="org-1" save={save} />);
 
     expect(
-      await screen.findByRole("button", { name: "OpenAI models" }),
-    ).toHaveTextContent("OpenAI Search");
-    expect(screen.queryByRole("button", { name: "Claude models" })).toBeNull();
+      await screen.findByRole("button", { name: "Modelos de OpenAI" }),
+    ).toHaveTextContent("Búsqueda de OpenAI");
+    expect(screen.queryByRole("button", { name: "Modelos de Claude" })).toBeNull();
     expect(getOrgPreferences).toHaveBeenCalledWith(
       "org-1",
       expect.any(AbortSignal),
@@ -91,7 +91,7 @@ describe("OrganizationWebSearchSection", () => {
   it("saves a change as the organization's", async () => {
     render(<OrganizationWebSearchSection orgId="org-1" save={save} />);
     const toggle = await screen.findByRole("switch", {
-      name: "Enable web search",
+      name: "Activar la búsqueda en la web",
     });
 
     fireEvent.click(toggle);
@@ -106,9 +106,9 @@ describe("OrganizationWebSearchSection", () => {
     vi.mocked(saveOrgApiKey).mockResolvedValue({} as never);
     render(<OrganizationWebSearchSection orgId="org-1" save={save} />);
 
-    const field = await screen.findByLabelText("Brave Search API Key");
+    const field = await screen.findByLabelText("Clave de API de Brave Search");
     fireEvent.change(field, { target: { value: " brave-key " } });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Save|Guardar)$/ }));
 
     await waitFor(() =>
       expect(saveOrgApiKey).toHaveBeenCalledWith("org-1", "brave", "brave-key"),
@@ -123,16 +123,16 @@ describe("OrganizationWebSearchSection", () => {
     const { unmount } = render(
       <OrganizationWebSearchSection orgId="org-1" save={save} />,
     );
-    await screen.findByLabelText("Brave Search API Key");
-    expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
+    await screen.findByLabelText("Clave de API de Brave Search");
+    expect(screen.queryByRole("button", { name: /^(Remove|Quitar)$/ })).toBeNull();
     unmount();
 
     workspace.orgApiKeys = {
       keys: { brave: true, sources: { brave: "org" } },
     };
     render(<OrganizationWebSearchSection orgId="org-1" save={save} />);
-    await screen.findByLabelText("Brave Search API Key");
-    expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
+    await screen.findByLabelText("Clave de API de Brave Search");
+    expect(screen.getByRole("button", { name: /^(Remove|Quitar)$/ })).toBeInTheDocument();
   });
 });
 
@@ -158,12 +158,12 @@ describe("OrganizationWebSearchSection on the desktop app", () => {
   it("offers the choices the server sends, without the provider's search", async () => {
     render(<OrganizationWebSearchSection orgId="org-1" save={save} />);
 
-    const openai = await screen.findByRole("button", { name: "OpenAI models" });
+    const openai = await screen.findByRole("button", { name: "Modelos de OpenAI" });
     expect(openai).toHaveTextContent("DuckDuckGo");
-    expect(screen.getByRole("button", { name: "Other models" })).toHaveTextContent(
+    expect(screen.getByRole("button", { name: "Otros modelos" })).toHaveTextContent(
       "DuckDuckGo",
     );
-    expect(screen.queryByLabelText(/API Key/)).toBeNull();
+    expect(screen.queryByLabelText(/Clave de API/)).toBeNull();
 
     fireEvent(
       openai,
@@ -174,6 +174,6 @@ describe("OrganizationWebSearchSection on the desktop app", () => {
     );
     expect(options).toHaveLength(5);
     expect(options[0]).toContain("DuckDuckGo");
-    expect(options.join(" ")).not.toContain("OpenAI Search");
+    expect(options.join(" ")).not.toContain("Búsqueda de OpenAI");
   });
 });
