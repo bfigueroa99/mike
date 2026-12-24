@@ -568,3 +568,15 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #45
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-I, que se parte en seis (I1 a I6). Propuestas: tras crear una organización con invitaciones fallidas, el botón «Abrir la organización» solo cierra la ventana y recarga la lista; «Invitación enviada de nuevo a…» solo extiende el plazo, porque el repo no manda correos y la invitación aparece dentro de la aplicación; en `OrganizationMembers.load`, pedir los miembros a la vez que la organización ahorra una ida y vuelta al servidor; solo las invitaciones necesitan saber antes el rol.
+
+## Loop 35 · UI-ES-I1 · 2026-12-24 · fusionado (#46)
+- Qué: la ventana de compartir, las ventanas comunes (elegir proyecto, cambiar el nombre, recortar una imagen) y las confirmaciones quedan en español, con los nombres de los roles y lo que cada uno puede hacer.
+- Por qué: UI-ES-I no cabía en una iteración; se partió en seis (I1 a I6) y esta es la primera. Compartir es donde se decide quién ve un documento.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 1194ad8a87) (573 s); el conteo, backend 7088 → 7088 y frontend 5351 → 5357. La línea base salió VERDE (492 s).
+  - Capturas a 1280 y 390 de compartir un proyecto y de crear uno: todo en español y sin textos cortados. e2e: `project-management` 4 de 4.
+- Rinde: producto — quien comparte un proyecto lee en español qué rol entrega.
+- Revisión: subagente (opus), antes de abrir la iteración; lo que encontró quedó arreglado en este cambio.
+- Skills: revision-adversaria (subagente revisor); de turno, react-performance: se miró si los textos nuevos cuestan algo en las listas (uno por fila visible, solo una búsqueda en el catálogo) y no hubo nada que cambiar. Saltada: cost-aware-llm-pipeline (nada de esto llega a un modelo).
+- PR: #46
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-I2, los avisos de error y de permiso.

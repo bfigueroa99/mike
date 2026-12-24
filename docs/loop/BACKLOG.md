@@ -82,7 +82,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `MemberDepartureDialog`, `OrganizationDepartedMembers`, `OrganizationPrivacyData` y `DeletedOrganizations` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), y sus pruebas comprueban lo que se borra, a quién pasa y el plazo para recuperarlo. Sale de partir UI-ES-H (loop 33).
 - [x] **UI-ES-H2** Organizaciones: miembros, invitaciones, ajustes y uso — #45
   - Terminada cuando: el resto de `(pages)/organizations` y de `components/organizations`, con `organizationSettingsSearch`, está en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-H (loop 33).
-- [ ] **UI-ES-I1** Lo común: compartir, ventanas y confirmaciones
+- [x] **UI-ES-I1** Lo común: compartir, ventanas y confirmaciones — #46
   - Terminada cuando: `components/modals`, `components/popups` y las ventanas de compartir y de permisos de `components/shared` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-I (loop 35).
 - [ ] **UI-ES-I2** Lo común: los avisos de error y de permiso
   - Terminada cuando: las frases de `lib/userFacingError.ts` y de `packages/client/src/userError.ts` (las que lee la persona, no los códigos), los avisos (`toastStore`, `errorNotifier`) y lo que dice la interfaz cuando falta un permiso están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); `packages/` no se toca: la web traduce lo que recibe. Sale de partir UI-ES-I (loop 35).
