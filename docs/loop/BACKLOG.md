@@ -72,7 +72,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: el marco de `(pages)/settings` (`layout`, `SettingsShell`), su búsqueda (`lib/settingsSearch.ts`, `SettingsSearch`, `e2e/settings-search.spec.ts`) y las páginas de cuenta, apariencia, funciones (con la búsqueda web, `WebSearchSection`) y privacidad están en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-F (loop 28).
 - [x] **UI-ES-F2** Ajustes: la personalización y la seguridad — #40
   - Terminada cuando: `(pages)/settings/personalisation` y `(pages)/settings/security` y las secciones que muestran (estilo de respuesta, instrucciones, contraseña, verificación en dos pasos) están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), y lo que se guarda sigue igual.
-- [ ] **UI-ES-F3** Ajustes: los conectores, los modelos y el uso
+- [x] **UI-ES-F3** Ajustes: los conectores, los modelos y el uso — #41
   - Terminada cuando: `(pages)/settings/connectors`, `models` y `byok`, lo que queda de `components/settings` y `components/usage` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), con las e2e que buscan sus textos (`google-*`, `legal-data-hunter`, `connector-read-only`, `workflows-settings`).
 - [ ] **UI-ES-G** Acceso y primeros pasos
   - Terminada cuando: `login`, `signup`, `forgot-password`, `reset-password`, `verify-mfa`, `auth`, `onboarding`, `setup`, `support`, `components/auth`, `MfaLoginGate` y la tabla de `lib/authMessages.ts` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).

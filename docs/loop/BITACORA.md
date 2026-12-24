@@ -500,3 +500,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #40
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-F3 (conectores, modelos y uso). Un área escrita a mano como «Tributario» ahora se guarda como `Tax`, la de la lista. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 30 · UI-ES-F3 · 2026-12-24 · fusionado (#41)
+- Qué: Conectores, Preferencias de modelos, Claves de API y Uso quedan en español, y con eso los ajustes completos. Los niveles de razonamiento, los grupos de modelos y los del uso que no son una marca se nombran en español al mostrarlos; lo que se guarda no cambia.
+- Por qué: UI-ES-F3, la primera tarea abierta: la interfaz en español que pidió el dueño.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 9b22c1b7c1) (622 s); el conteo, backend 7088 → 7088 y frontend 5339 → 5341. La línea base salió VERDE (711 s).
+  - Mutación dirigida: el revisor aplicó 10 y sobrevivieron 6. Con las pruebas corregidas caen las dos que importan: tomar como error que la persona cancele la autorización de Google o la reconexión de un conector.
+  - e2e: 42 de 42 (conectores de solo lectura, Google, Legal Data Hunter y el buscador de ajustes, en claro y oscuro). Capturas a 1280 y 390 de Conectores y Modelos: nada se corta, salvo una opción larga del menú a 390, que ya se cortaba y se lee entera al abrirlo.
+- Rinde: producto — la persona conecta sus servicios, elige modelos y ve lo que gasta en español.
+- Revisión: subagente (opus). Arreglado: dos pruebas buscaban un aviso que la pantalla nunca muestra, y seguían en inglés los niveles de razonamiento, «Configured», «Former member» y el nombre del endpoint propio en Uso.
+- Skills: revision-adversaria (subagente revisor); de turno, validate-data: revisé las cifras de Uso, su moneda, sus totales y sus porcentajes, y no hubo nada que cambiar.
+- PR: #41
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-G (acceso y primeros pasos), que conviene partir en dos. Propuesta al dueño: Uso corta los días en hora UTC, así que lo que se usa en Chile después de las 21:00 cuenta para el día siguiente. El menú de modelos del chat viene de `packages/ui` y sigue mostrando los niveles en inglés: va en UI-ES-K. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
