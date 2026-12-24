@@ -75,20 +75,66 @@ import {
   LIQUID_GLASS_SUBTLE_CLASS,
   ToggleSwitchUI,
 } from "@mike/ui";
+import { t } from "@/app/lib/i18n";
 
-/** What the user was doing, for "Couldn't ..." and honest retry text. */
-const CONNECTOR_ACTION_LABELS = {
-  create: "add this connector",
-  save: "save this connector",
-  "clear-token": "clear the stored token",
-  delete: "delete this connector",
-  refresh: "refresh this connector",
-  "connector-enabled": "change this connector",
-  "tool-enabled": "change this tool",
-  "google-add": "add this connector",
-  "native-update": "update this connector",
-  "write-approval": "change write approval for this connector",
-  "read-only": "change this connector's read-only setting",
+/**
+ * Each action twice: `action` is what the user was doing, for the shared error
+ * wording ("Couldn't ..."); `failed` is the whole sentence shown when nothing
+ * more is known, and the page notice's title.
+ */
+const CONNECTOR_ACTIONS = {
+  load: {
+    action: "load your connectors",
+    failed: t("Couldn't load your connectors"),
+  },
+  open: {
+    action: "load this connector",
+    failed: t("Couldn't load this connector"),
+  },
+  create: {
+    action: "add this connector",
+    failed: t("Couldn't add this connector"),
+  },
+  save: {
+    action: "save this connector",
+    failed: t("Couldn't save this connector"),
+  },
+  "clear-token": {
+    action: "clear the stored token",
+    failed: t("Couldn't clear the stored token"),
+  },
+  delete: {
+    action: "delete this connector",
+    failed: t("Couldn't delete this connector"),
+  },
+  refresh: {
+    action: "refresh this connector",
+    failed: t("Couldn't refresh this connector"),
+  },
+  "connector-enabled": {
+    action: "change this connector",
+    failed: t("Couldn't change this connector"),
+  },
+  "tool-enabled": {
+    action: "change this tool",
+    failed: t("Couldn't change this tool"),
+  },
+  "google-add": {
+    action: "add this connector",
+    failed: t("Couldn't add this connector"),
+  },
+  "native-update": {
+    action: "update this connector",
+    failed: t("Couldn't update this connector"),
+  },
+  "write-approval": {
+    action: "change write approval for this connector",
+    failed: t("Couldn't change write approval for this connector"),
+  },
+  "read-only": {
+    action: "change this connector's read-only setting",
+    failed: t("Couldn't change this connector's read-only setting"),
+  },
 } as const;
 
 /**
@@ -98,13 +144,21 @@ const CONNECTOR_ACTION_LABELS = {
  * `describeError` untouched, and `oauth_required` from Refresh is handled
  * by re-running the authorization, never shown.
  */
-function connectorMessage(error: unknown, action: string): string {
+function connectorMessage(
+  error: unknown,
+  type: keyof typeof CONNECTOR_ACTIONS,
+): string {
+  const { action, failed } = CONNECTOR_ACTIONS[type];
   return reportFault(error, {
     action,
-    fallback: `Mike couldn't ${action}. Try again.`,
+    fallback: t("{failure}. Try again.", { failure: failed }),
     operation: "settings.connectors",
   }).message;
 }
+
+/** The same warning for every connector whose state could not be read. */
+const loadFailedMessage = (name: string) =>
+  t("Could not load {name}. Reload this page and try again.", { name });
 
 type ConnectorAction =
   | { type: "create"; draft: AddDraft; surface: CreateSurface }
@@ -524,8 +578,8 @@ function WorkspaceConnectors({
       setConnectors(await listMcpConnectors(workspace));
     } catch (err) {
       setError({
-        title: "Couldn't load your connectors",
-        message: connectorMessage(err, "load your connectors"),
+        title: CONNECTOR_ACTIONS.load.failed,
+        message: connectorMessage(err, "load"),
       });
     } finally {
       setLoading(false);
@@ -626,7 +680,7 @@ function WorkspaceConnectors({
         current && current.id !== connectorId ? current : fresh,
       );
     } catch (err) {
-      setDetailError(connectorMessage(err, "load this connector"));
+      setDetailError(connectorMessage(err, "open"));
     } finally {
       setLoadingConnectorId((current) =>
         current === connectorId ? null : current,
@@ -652,10 +706,10 @@ function WorkspaceConnectors({
         // Refresh from the details modal on a Slack/Google connector
         // whose OAuth client is not configured on this server: show
         // the operator guidance where the user is looking.
-        setDetailSetupNotice(connectorMessage(err, CONNECTOR_ACTION_LABELS[action.type]));
+        setDetailSetupNotice(connectorMessage(err, action.type));
         return;
       }
-      const message = connectorMessage(err, CONNECTOR_ACTION_LABELS[action.type]);
+      const message = connectorMessage(err, action.type);
       if (action.type === "google-add") {
         setAddErrorGuideUrl(
           isConnectorSetupError(err)
@@ -679,7 +733,7 @@ function WorkspaceConnectors({
         setDetailError(message);
       else
         setError({
-          title: `Couldn't ${CONNECTOR_ACTION_LABELS[action.type]}`,
+          title: CONNECTOR_ACTIONS[action.type].failed,
           message,
         });
     }
@@ -694,17 +748,22 @@ function WorkspaceConnectors({
     if (!connector) return;
     if (connector.loadFailed) {
       setAddErrorGuideUrl(null);
-      setAddError(
-        `Could not load ${connector.name}. Reload this page and try again.`,
-      );
+      setAddError(loadFailedMessage(connector.name));
       return;
     }
     if (connector.status?.schemaReady === false) {
       setAddErrorGuideUrl(googleSetupGuideUrl(provider));
       setAddError(
-        `An administrator needs to apply the ${
-          provider === "google-drive" ? "Google Drive" : "Gmail and Calendar"
-        } database migration and restart the server before you can add ${connector.name}.`,
+        t(
+          "An administrator needs to apply the {service} database migration and restart the server before you can add {name}.",
+          {
+            service:
+              provider === "google-drive"
+                ? "Google Drive"
+                : t("Gmail and Calendar"),
+            name: connector.name,
+          },
+        ),
       );
       return;
     }
@@ -977,7 +1036,7 @@ function WorkspaceConnectors({
         if (needsAuthorization) {
           if (surface === "modal") {
             setAddAuthMessage(
-              "Complete authorization in the popup to finish connecting this MCP server.",
+              t("Complete authorization in the popup to finish connecting this MCP server."),
             );
             setAddStep("auth");
           }
@@ -1001,7 +1060,7 @@ function WorkspaceConnectors({
           const discarded = await discardCreatedConnector();
           if (!discarded) {
             setAddError(
-              "Authorization was cancelled, but the incomplete connector could not be removed. Remove it from Installed before trying again.",
+              t("Authorization was cancelled, but the incomplete connector could not be removed. Remove it from Installed before trying again."),
             );
           }
           return;
@@ -1019,7 +1078,7 @@ function WorkspaceConnectors({
           // the incomplete connector from Installed is immediately actionable.
           await loadConnectors();
         }
-        const message = connectorMessage(err, "add this connector");
+        const message = connectorMessage(err, "create");
         const discarded = await discardCreatedConnector();
         setAddErrorGuideUrl(
           isConnectorSetupError(err)
@@ -1029,7 +1088,7 @@ function WorkspaceConnectors({
         setAddError(
           discarded
             ? message
-            : `${message} The incomplete connector could not be removed; remove it from Installed before trying again.`,
+            : `${message} ${t("The incomplete connector could not be removed; remove it from Installed before trying again.")}`,
         );
       } finally {
         setBusyKey(null);
@@ -1362,17 +1421,17 @@ function WorkspaceConnectors({
       <section aria-labelledby="installed-connectors-heading">
         <div className="mb-4 flex items-center justify-between gap-3">
           <SettingsHeading id="installed-connectors-heading">
-            Installed
+            {t("Installed")}
           </SettingsHeading>
           <PillButtonUI
             tone="white"
             size="xs"
             onClick={() => setAddOpen(true)}
-            aria-label="Add custom connector"
+            aria-label={t("Add custom connector")}
             className={`h-7 ${LIQUID_GLASS_SUBTLE_CLASS}`}
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            Custom
+            {t("Custom")}
           </PillButtonUI>
         </div>
         {error && (
@@ -1382,7 +1441,7 @@ function WorkspaceConnectors({
             title={error.title}
             message={error.message}
             onDismiss={() => setError(null)}
-            dismissLabel="Dismiss warning"
+            dismissLabel={t("Dismiss warning")}
           />
         )}
         <div
@@ -1469,7 +1528,7 @@ function WorkspaceConnectors({
             !courtListener.installed &&
             !chileLegal.installed && (
               <div className="@min-[32rem]:col-span-2">
-                <SettingsDescription>No connectors yet.</SettingsDescription>
+                <SettingsDescription>{t("No connectors yet.")}</SettingsDescription>
               </div>
             )}
         </div>
@@ -1477,7 +1536,7 @@ function WorkspaceConnectors({
       <section className="mt-6" aria-labelledby="discover-connectors-heading">
         <div className="mb-4">
           <SettingsHeading id="discover-connectors-heading">
-            Discover
+            {t("Discover")}
           </SettingsHeading>
         </div>
         {!initialLoading &&
@@ -1486,7 +1545,7 @@ function WorkspaceConnectors({
           !discoverChileLegal &&
           discoverPresets.length === 0 && (
             <SettingsDescription>
-              Every available connector is installed.
+              {t("Every available connector is installed.")}
             </SettingsDescription>
           )}
         <div
@@ -1521,9 +1580,7 @@ function WorkspaceConnectors({
               onAdd={() => {
                 if (courtListener.loadFailed) {
                   setAddErrorGuideUrl(null);
-                  setAddError(
-                    `Could not load ${COURTLISTENER_NAME}. Reload this page and try again.`,
-                  );
+                  setAddError(loadFailedMessage(COURTLISTENER_NAME));
                   return;
                 }
                 // With the organization's token or the bulk index there is
@@ -1551,9 +1608,7 @@ function WorkspaceConnectors({
               onAdd={() => {
                 if (chileLegal.loadFailed) {
                   setAddErrorGuideUrl(null);
-                  setAddError(
-                    `Could not load ${CHILE_LEGAL_NAME}. Reload this page and try again.`,
-                  );
+                  setAddError(loadFailedMessage(CHILE_LEGAL_NAME));
                   return;
                 }
                 // Public sources, nothing to enter: adding turns it on.
@@ -1640,8 +1695,8 @@ function WorkspaceConnectors({
               showToken={showDetailToken}
               tokenPlaceholder={
                 selectedConnector.hasAuthConfig
-                  ? "Saved token encrypted"
-                  : "Bearer token"
+                  ? t("Saved token encrypted")
+                  : t("Bearer token")
               }
               tokenAction={
                 selectedConnector.hasAuthConfig ||
@@ -1649,8 +1704,8 @@ function WorkspaceConnectors({
                   ? {
                       label:
                         clearedBearerTokenConnectorId === selectedConnector.id
-                          ? "Cleared"
-                          : "Clear",
+                          ? t("Cleared")
+                          : t("Clear"),
                       loading:
                         busyKey === `clear-token:${selectedConnector.id}`,
                       cleared:
@@ -1723,7 +1778,7 @@ function WorkspaceConnectors({
                 }
               >
                 <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                Add files from Google Drive
+                {t("Add files from Google Drive")}
               </PillButtonUI>
               <p role="status" className="text-xs text-gray-500">
                 {drivePicker.message}
@@ -1763,7 +1818,7 @@ function WorkspaceConnectors({
 
       <WarningPopup
         open={!!addError}
-        title="Could not add connector"
+        title={t("Could not add connector")}
         message={addError}
         onClose={() => {
           setAddError(null);
@@ -1776,13 +1831,13 @@ function WorkspaceConnectors({
       </WarningPopup>
       <WarningPopup
         open={!!detailError}
-        title="Connector update failed"
+        title={t("Connector update failed")}
         message={detailError}
         onClose={() => setDetailError(null)}
       />
       <WarningPopup
         open={!!detailSetupNotice}
-        title="Administrator setup required"
+        title={t("Administrator setup required")}
         message={detailSetupNotice}
         onClose={() => setDetailSetupNotice(null)}
       >
@@ -1824,7 +1879,7 @@ function ConnectorRow({
           checked={enabled}
           disabled={busy}
           aria-busy={busy}
-          aria-label={`${name} connector`}
+          aria-label={t("{name} connector", { name })}
           onCheckedChange={onEnabledChange}
         />
       }
@@ -1874,11 +1929,11 @@ function DiscoverCard({
           loading={adding}
           aria-label={
             authorizing
-              ? `Cancel ${name} authorization`
-              : `Add ${name} connector`
+              ? t("Cancel the {name} authorization", { name })
+              : t("Add the {name} connector", { name })
           }
         >
-          {authorizing ? "Cancel" : adding ? "Adding..." : "Add"}
+          {authorizing ? t("Cancel") : adding ? t("Adding...") : t("Add")}
         </PillButtonUI>
       }
     />

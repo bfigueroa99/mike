@@ -59,10 +59,10 @@ describe("ApiKeyField", () => {
         });
 
         await user.type(screen.getByLabelText("Anthropic API key"), "sk-test");
-        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Mike couldn't save the organization's Anthropic API key. The key was not changed.",
+            "Mike no pudo guardar «Anthropic API key» de la organización. La clave no cambió.",
         );
     });
 
@@ -77,12 +77,12 @@ describe("ApiKeyField", () => {
         renderField({ onSave });
 
         await user.type(screen.getByLabelText("Anthropic API key"), "sk-test");
-        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
 
         const toast = await screen.findByRole("alert");
         expect(toast).toHaveTextContent("Couldn't save your Anthropic API key");
         expect(toast).toHaveTextContent(
-            "Mike couldn't save your Anthropic API key. The key was not changed.",
+            "Mike no pudo guardar tu «Anthropic API key». La clave no cambió.",
         );
         expect(alertSpy).not.toHaveBeenCalled();
 
@@ -102,7 +102,7 @@ describe("ApiKeyField", () => {
         renderField({ onSave });
 
         await user.type(screen.getByLabelText("Anthropic API key"), "sk-test");
-        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "Mike couldn't reach the server. Check your connection and try again.",
@@ -118,7 +118,7 @@ describe("ApiKeyField", () => {
 
         const input = screen.getByLabelText("Anthropic API key");
         await user.type(input, "sk-typo");
-        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
         expect(await screen.findByRole("alert")).toBeInTheDocument();
 
         // The user fixes the key before reaching for the toast.
@@ -131,7 +131,7 @@ describe("ApiKeyField", () => {
         expect(onSave).toHaveBeenCalledWith("sk-typo");
         // ...and the user is told why nothing happened.
         expect(await screen.findByRole("status")).toHaveTextContent(
-            "has changed since that attempt",
+            "cambió después de ese intento",
         );
         expect(input).toHaveValue("sk-correct");
     });
@@ -145,7 +145,7 @@ describe("ApiKeyField", () => {
         renderField({ onSave });
 
         await user.type(screen.getByLabelText("Anthropic API key"), "sk-same");
-        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
         await user.click(await screen.findByRole("button", { name: "Retry" }));
 
         expect(onSave).toHaveBeenCalledTimes(2);
@@ -157,10 +157,10 @@ describe("ApiKeyField", () => {
         const user = userEvent.setup();
         renderField({ onRemove, hasSavedKey: true });
 
-        await user.click(screen.getByRole("button", { name: "Remove" }));
+        await user.click(screen.getByRole("button", { name: "Quitar" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Mike couldn't remove your Anthropic API key. The key is still saved.",
+            "Mike no pudo quitar tu «Anthropic API key». La clave sigue guardada.",
         );
     });
 });
@@ -205,7 +205,7 @@ describe("ApiKeyField saved-key mask", () => {
         expect(input.readOnly).toBe(false);
 
         await user.type(input, "new-key");
-        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
 
         expect(onSave).toHaveBeenCalledWith("new-key");
     });
@@ -231,7 +231,7 @@ describe("ApiKeyField saved-key mask", () => {
                 .mockRejectedValue(new Error("network unavailable")),
         });
 
-        await user.click(screen.getByRole("button", { name: "Remove" }));
+        await user.click(screen.getByRole("button", { name: "Quitar" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "Couldn't remove your Anthropic API key",

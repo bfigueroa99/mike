@@ -43,7 +43,7 @@ describe("useGoogleDrivePicker", () => {
       { id: "3", name: "c.pdf", mimeType: "application/pdf" },
     ]);
     expect(await addFiles()).toBe(
-      "Added 3 files. Mike can now search and read them.",
+      "Se agregaron 3 archivos. Mike ya puede buscar en ellos y leerlos.",
     );
     expect(mocks.open).toHaveBeenCalledWith(session);
   });
@@ -56,7 +56,7 @@ describe("useGoogleDrivePicker", () => {
 
   it("says nothing was added when the Picker is closed", async () => {
     mocks.open.mockResolvedValue([]);
-    expect(await addFiles()).toBe("No files added.");
+    expect(await addFiles()).toBe("No se agregaron archivos.");
   });
 
   it("shows intentional 4xx text but never a raw failure", async () => {
@@ -71,7 +71,7 @@ describe("useGoogleDrivePicker", () => {
     );
     mocks.open.mockRejectedValueOnce(new Error("gapi exploded at line 42"));
     expect(await addFiles()).toBe(
-      "Google Drive could not be opened. Try again.",
+      "No se pudo abrir Google Drive. Inténtalo de nuevo.",
     );
   });
 });

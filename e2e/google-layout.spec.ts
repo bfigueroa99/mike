@@ -27,19 +27,19 @@ for (const width of [390, 1280]) {
       return route.fulfill({ json: [] });
     });
     await page.goto("/settings/connectors");
-    const discover = page.getByRole("region", { name: "Discover", exact: true });
-    const slack = discover.getByRole("region", { name: "Slack connector", exact: true });
-    await expect(slack.getByRole("button", { name: "Add Slack connector" })).toBeEnabled();
+    const discover = page.getByRole("region", { name: "Descubrir", exact: true });
+    const slack = discover.getByRole("region", { name: "Conector Slack", exact: true });
+    await expect(slack.getByRole("button", { name: "Agregar el conector Slack" })).toBeEnabled();
     const slackHeight = await slack.evaluate((element) => element.getBoundingClientRect().height);
     for (const name of ["Google Drive", "Gmail", "Google Calendar"]) {
-      const card = discover.getByRole("region", { name: `${name} connector`, exact: true });
-      const add = card.getByRole("button", { name: `Add ${name} connector`, exact: true });
+      const card = discover.getByRole("region", { name: `Conector ${name}`, exact: true });
+      const add = card.getByRole("button", { name: `Agregar el conector ${name}`, exact: true });
       await expect(add).toBeEnabled();
       expect(await card.evaluate((element) => element.getBoundingClientRect().height)).toBe(slackHeight);
       await add.click();
-      const warning = page.getByRole("alert").filter({ hasText: "Could not add connector" });
+      const warning = page.getByRole("alert").filter({ hasText: "No se pudo agregar el conector" });
       await expect(warning).toContainText("needs an OAuth client");
-      await expect(warning.getByRole("link", { name: "Open connector setup guide" })).toBeVisible();
+      await expect(warning.getByRole("link", { name: "Abrir la guía para configurar el conector" })).toBeVisible();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       const bounds = await warning.evaluate((element) => ({
         left: element.getBoundingClientRect().left,
@@ -54,7 +54,7 @@ for (const width of [390, 1280]) {
       await expect(add).toBeEnabled();
     }
     expect(oauthStarts).toBe(3);
-    await expect(page.getByRole("region", { name: "Installed", exact: true }).getByText("No connectors yet.")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Instalados", exact: true }).getByText("Todavía no hay conectores.")).toBeVisible();
   });
 }
 
@@ -128,12 +128,12 @@ for (const addressKind of ["normal", "long"] as const) {
         return route.fulfill({ json: [] });
       });
       await page.goto("/settings/connectors");
-      const installed = page.getByRole("region", { name: "Installed", exact: true });
-      await expect(installed.getByRole("button", { name: "Manage Gmail", exact: true })).toBeEnabled();
+      const installed = page.getByRole("region", { name: "Instalados", exact: true });
+      await expect(installed.getByRole("button", { name: "Administrar Gmail", exact: true })).toBeEnabled();
       await expect(page.getByText("Recent Google actions")).toHaveCount(0);
       for (const name of ["Google Drive", "Gmail", "Google Calendar"]) {
-        await expect(installed.getByRole("region", { name: `${name} connector`, exact: true })).toBeVisible();
-        await expect(installed.getByRole("switch", { name: `${name} connector`, exact: true })).toHaveAttribute("aria-checked", "true");
+        await expect(installed.getByRole("region", { name: `Conector ${name}`, exact: true })).toBeVisible();
+        await expect(installed.getByRole("switch", { name: `Conector ${name}`, exact: true })).toHaveAttribute("aria-checked", "true");
       }
       for (const provider of ["google-drive", "gmail", "google-calendar"]) {
         const logo = installed.locator(`img[src="/icons/integrations/${provider}.png"]`);
@@ -145,12 +145,12 @@ for (const addressKind of ["normal", "long"] as const) {
         region.evaluate((element) => element.getBoundingClientRect().height);
       const discoverHeight = await heightOf(
         page
-          .getByRole("region", { name: "Discover", exact: true })
-          .getByRole("region", { name: "Slack connector", exact: true }),
+          .getByRole("region", { name: "Descubrir", exact: true })
+          .getByRole("region", { name: "Conector Slack", exact: true }),
       );
       for (const name of ["Google Drive", "Gmail", "Google Calendar"]) {
         expect(
-          await heightOf(installed.getByRole("region", { name: `${name} connector`, exact: true })),
+          await heightOf(installed.getByRole("region", { name: `Conector ${name}`, exact: true })),
           `${name} installed card height`,
         ).toBe(discoverHeight);
       }
@@ -158,9 +158,9 @@ for (const addressKind of ["normal", "long"] as const) {
       await page.screenshot({ path: testInfo.outputPath("google-cards.png"), fullPage: true, animations: "disabled" });
       for (const region of [
         ...["Google Drive", "Gmail", "Google Calendar"].map((name) =>
-          installed.getByRole("region", { name: `${name} connector`, exact: true }),
+          installed.getByRole("region", { name: `Conector ${name}`, exact: true }),
         ),
-        page.getByRole("region", { name: "Discover", exact: true }),
+        page.getByRole("region", { name: "Descubrir", exact: true }),
       ]) {
         const size = await region.evaluate((element) => {
           const bounds = element.getBoundingClientRect();
@@ -178,7 +178,7 @@ for (const addressKind of ["normal", "long"] as const) {
         ).toBeLessThanOrEqual(1);
       }
       for (const name of ["Google Drive", "Gmail", "Google Calendar"]) {
-        await installed.getByRole("button", { name: `Manage ${name}`, exact: true }).click();
+        await installed.getByRole("button", { name: `Administrar ${name}`, exact: true }).click();
         const dialog = page.getByRole("dialog", { name, exact: true });
         await expect(dialog).toBeVisible();
         const bounds = await dialog.evaluate((element) => ({
@@ -192,7 +192,7 @@ for (const addressKind of ["normal", "long"] as const) {
         await page.screenshot({ path: testInfo.outputPath(`${name.toLowerCase().replaceAll(" ", "-")}-details.png`), animations: "disabled" });
         await expect(dialog.getByText(accountEmail, { exact: true })).toBeVisible();
         await expect(
-          dialog.getByRole("switch", { name: "Ask for permission for write actions" }),
+          dialog.getByRole("switch", { name: "Pedir permiso para las acciones de escritura" }),
         ).toHaveAttribute("aria-checked", "true");
         for (const text of await dialog.locator("p").all()) {
           const overflow = await text.evaluate((element) => ({
@@ -209,9 +209,9 @@ for (const addressKind of ["normal", "long"] as const) {
           }));
           expect(emailSize.height, `${name} normal email should fit one line`).toBeLessThanOrEqual(emailSize.lineHeight + 1);
         }
-        await expect(dialog.getByRole("button", { name: "Delete", exact: true })).toBeInViewport();
+        await expect(dialog.getByRole("button", { name: "Eliminar", exact: true })).toBeInViewport();
         await dialog.getByRole("button", { name: "Close", exact: true }).click();
-        await expect(installed.getByRole("button", { name: `Manage ${name}`, exact: true })).toBeFocused();
+        await expect(installed.getByRole("button", { name: `Administrar ${name}`, exact: true })).toBeFocused();
       }
     });
   }

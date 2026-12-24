@@ -65,6 +65,31 @@ describe("toApiKeyUsage", () => {
         expect(usage.byProvider[0]).toMatchObject({ key: "", label: "" });
     });
 
+    it("reads in Spanish the groups that are not a brand or a person", () => {
+        const usage = toApiKeyUsage({
+            ...wire,
+            by_provider: [
+                { ...row("custom"), label: "OpenAI-compatible endpoint" },
+                { ...row("openai"), label: "OpenAI" },
+            ],
+            by_key_source: [{ ...row("org"), label: "Organization key" }],
+            by_feature: [{ ...row("chat"), label: "Assistant" }],
+            by_member: [
+                { ...row("user-2"), label: "Former member" },
+                { ...row("user-3"), label: "Former member", email: "f@example.com" },
+            ],
+        } as unknown as ApiKeyUsageWire);
+        const labels = (list: { label: string }[]) => list.map((r) => r.label);
+        expect(labels(usage.byProvider)).toEqual([
+            "Endpoint compatible con OpenAI",
+            "OpenAI",
+        ]);
+        expect(labels(usage.byKeySource)).toEqual(["Clave de la organización"]);
+        expect(labels(usage.byFeature)).toEqual(["Asistente"]);
+        // Someone may have taken that name; an account with an email is someone.
+        expect(labels(usage.byMember)).toEqual(["Exmiembro", "Former member"]);
+    });
+
     it("identifies a member by the row's key when the answer gives no user id or email", () => {
         const usage = toApiKeyUsage({
             ...wire,
@@ -127,29 +152,29 @@ describe("everyDay", () => {
 describe("formatting", () => {
     it.each([
         [950, "950"],
-        [4_800, "4.8K"],
-        [1_250_000, "1.3M"],
-        [250_000, "250K"],
+        [4_800, "4,8 mil"],
+        [1_250_000, "1,3 M"],
+        [250_000, "250 mil"],
     ])("writes %i tokens as %s", (tokens, text) => {
         expect(formatTokens(tokens)).toBe(text);
     });
 
     it("writes micro-dollars as dollars", () => {
-        expect(formatMicros(2_500_000)).toBe("$2.50");
-        expect(formatMicros(4)).toBe("< $0.01");
-        expect(formatMicros(0)).toBe("$0.00");
+        expect(formatMicros(2_500_000)).toBe("US$2,50");
+        expect(formatMicros(4)).toBe("< US$0,01");
+        expect(formatMicros(0)).toBe("US$0,00");
     });
 
     it("counts one request in the singular", () => {
         const usage = toApiKeyUsage(wire);
-        expect(activityText(usage.byDay[0])).toBe("1 request, 120 tokens");
-        expect(activityText(usage.totals)).toBe("2 requests, 120 tokens");
+        expect(activityText(usage.byDay[0])).toBe("1 solicitud, 120 tokens");
+        expect(activityText(usage.totals)).toBe("2 solicitudes, 120 tokens");
     });
 
     it("writes a list price only for usage that has one", () => {
         const [priced, unpriced] = toApiKeyUsage(wire).byModel;
         expect(listPriceText({ ...priced, costMicros: 2_500_000 })).toBe(
-            "$2.50 at list price",
+            "US$2,50 a precio de lista",
         );
         expect(listPriceText(unpriced)).toBeNull();
     });
@@ -158,7 +183,7 @@ describe("formatting", () => {
         const [priced, unpriced] = toApiKeyUsage(wire).byModel;
         expect(
             listPriceText({ ...priced, costMicros: 2_500_000, costPartial: true }),
-        ).toBe("at least $2.50 at list price");
+        ).toBe("al menos US$2,50 a precio de lista");
         // Nothing priced at all is still no amount, whatever it is marked.
         expect(listPriceText({ ...unpriced, costPartial: true })).toBeNull();
     });
@@ -168,29 +193,20 @@ describe("formatting", () => {
         const partial = (costMicros: number) =>
             listPriceText({ ...priced, costMicros, costPartial: true });
         // "At least < $0.01" would put a floor on a ceiling.
-        expect(partial(6_000)).toBe("< $0.01 at list price for priced models only");
-        expect(partial(9_999)).toBe("< $0.01 at list price for priced models only");
-        expect(partial(0)).toBe("$0.00 at list price for priced models only");
+        expect(partial(6_000)).toBe("< US$0,01 a precio de lista, solo por los modelos con precio");
+        expect(partial(9_999)).toBe("< US$0,01 a precio de lista, solo por los modelos con precio");
+        expect(partial(0)).toBe("US$0,00 a precio de lista, solo por los modelos con precio");
         // From a cent up the amount is a floor again.
-        expect(partial(10_000)).toBe("at least $0.01 at list price");
+        expect(partial(10_000)).toBe("al menos US$0,01 a precio de lista");
         // Wholly priced usage under a cent keeps its plain amount.
         expect(listPriceText({ ...priced, costMicros: 6_000 })).toBe(
-            "< $0.01 at list price",
+            "< US$0,01 a precio de lista",
         );
     });
 
     it("writes a day in UTC, from a date or a timestamp", () => {
         const label = formatUsageDay("2026-12-09");
-        // The reader's own locale writes it ("9 Dec", "Dec 9", "9. Dez.",
-        // "٩ ديسمبر"), so the expected label is formatted here the same way:
-        // neither the month's name nor the day's digits are spelled.
-        expect(label).toBe(
-            new Date(Date.UTC(2026, 11, 9)).toLocaleDateString(undefined, {
-                day: "numeric",
-                month: "short",
-                timeZone: "UTC",
-            }),
-        );
+        expect(label).toBe("9 dic");
         // Late in the UTC day is still that day, wherever the reader is.
         expect(formatUsageDay("2026-12-09T23:30:00Z")).toBe(label);
     });

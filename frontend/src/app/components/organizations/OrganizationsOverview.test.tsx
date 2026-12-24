@@ -133,7 +133,7 @@ async function settleModalFocus() {
 
 describe("OrganizationsOverview", () => {
   const card = (name: string) =>
-    screen.getByRole("region", { name: `${name} organization` });
+    screen.getByRole("region", { name: `Organización ${name}` });
 
   it("lists organizations as settings cards, with the person's role and the size of each", async () => {
     mocks.listOrgs.mockResolvedValue([ORG, JOINED_ORG]);
@@ -171,12 +171,12 @@ describe("OrganizationsOverview", () => {
 
     expect(
       screen
-        .getAllByRole("region", { name: / organization$/ })
+        .getAllByRole("region", { name: /^Organización / })
         .map((region) => region.getAttribute("aria-label")),
     ).toEqual([
-      "Community Legal organization",
-      "Alpha LLP organization",
-      "Zeta LLP organization",
+      "Organización Community Legal",
+      "Organización Alpha LLP",
+      "Organización Zeta LLP",
     ]);
   });
 
@@ -332,7 +332,7 @@ describe("OrganizationsOverview", () => {
       await screen.findByRole("heading", { name: "Invitations" }),
     ).toBeInTheDocument();
     const invitation = screen.getByRole("region", {
-      name: "Inviting Chambers invitation",
+      name: "Invitación de Inviting Chambers",
     });
     expect(
       within(invitation).getByText("Invited you as Member"),

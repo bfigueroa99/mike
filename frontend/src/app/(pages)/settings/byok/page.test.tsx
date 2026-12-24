@@ -64,16 +64,16 @@ describe("BYOK page cloud-platform keys", () => {
     it("saves a Bedrock key with its region", async () => {
         const user = userEvent.setup();
         render(<ByokPage />);
-        await user.click(screen.getByRole("button", { name: "Add Amazon Bedrock" }));
-        const bedrockSave = screen.getByRole("button", { name: "Save" });
+        await user.click(screen.getByRole("button", { name: "Agregar Amazon Bedrock" }));
+        const bedrockSave = screen.getByRole("button", { name: "Guardar" });
         expect(bedrockSave.closest("footer")).not.toBeNull();
         expect(bedrockSave).toBeDisabled();
 
         await user.type(
-            screen.getByLabelText("Amazon Bedrock API Key"),
+            screen.getByLabelText("Clave de API de Amazon Bedrock"),
             "bedrock-key",
         );
-        await user.type(screen.getByLabelText("AWS region"), "us-east-1");
+        await user.type(screen.getByLabelText("Región de AWS"), "us-east-1");
         await user.click(bedrockSave);
 
         expect(updateApiKey).toHaveBeenCalledWith("bedrock", "bedrock-key", {
@@ -84,15 +84,15 @@ describe("BYOK page cloud-platform keys", () => {
     it("toggles a provider with a saved key without opening its modal or removing the key", async () => {
         const user = userEvent.setup();
         render(<ByokPage />);
-        const toggle = screen.getByRole("switch", { name: "Azure OpenAI provider" });
+        const toggle = screen.getByRole("switch", { name: "Proveedor Azure OpenAI" });
         expect(toggle).toBeChecked();
-        expect(screen.queryByRole("switch", { name: "OpenAI provider" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("switch", { name: "Proveedor OpenAI" })).not.toBeInTheDocument();
         await user.click(toggle);
         expect(updateApiKeyEnabled).toHaveBeenLastCalledWith("azure", false);
         expect(toggle).not.toBeChecked();
         // Switched off, the provider keeps its key and its place under Saved.
         expect(
-            within(screen.getByRole("region", { name: "Saved Providers" })).getByRole("button", { name: "Manage Azure OpenAI" }),
+            within(screen.getByRole("region", { name: "Proveedores guardados" })).getByRole("button", { name: "Administrar Azure OpenAI" }),
         ).toBeVisible();
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         expect(updateApiKey).not.toHaveBeenCalled();
@@ -104,11 +104,11 @@ describe("BYOK page cloud-platform keys", () => {
     it("opens the provider from anywhere on its card, and offers the switch in the modal too", async () => {
         const user = userEvent.setup();
         render(<ByokPage />);
-        const card = screen.getByRole("button", { name: "Manage Azure OpenAI" });
+        const card = screen.getByRole("button", { name: "Administrar Azure OpenAI" });
         // The card itself is the target, not only its text.
         await user.click(card);
         const dialog = screen.getByRole("dialog", { name: "Azure OpenAI" });
-        const modalToggle = within(dialog).getByRole("switch", { name: "Use Azure OpenAI" });
+        const modalToggle = within(dialog).getByRole("switch", { name: "Usar Azure OpenAI" });
         expect(modalToggle).toBeChecked();
         await user.click(modalToggle);
         expect(updateApiKeyEnabled).toHaveBeenLastCalledWith("azure", false);
@@ -122,7 +122,7 @@ describe("BYOK page cloud-platform keys", () => {
         await user.keyboard("{Escape}");
 
         // A provider without a saved key has no switch, in the card or the modal.
-        await user.click(screen.getByRole("button", { name: "Add OpenAI" }));
+        await user.click(screen.getByRole("button", { name: "Agregar OpenAI" }));
         expect(
             within(screen.getByRole("dialog", { name: "OpenAI" })).queryByRole("switch"),
         ).not.toBeInTheDocument();
@@ -131,14 +131,14 @@ describe("BYOK page cloud-platform keys", () => {
     it("offers an Add button on available providers that opens the provider", async () => {
         const user = userEvent.setup();
         render(<ByokPage />);
-        const available = screen.getByRole("region", { name: "Available Providers" });
-        expect(within(available).getAllByRole("button", { name: /^Add / })).toHaveLength(12);
+        const available = screen.getByRole("region", { name: "Proveedores disponibles" });
+        expect(within(available).getAllByRole("button", { name: /^Agregar / })).toHaveLength(12);
         expect(
-            within(screen.getByRole("region", { name: "Saved Providers" })).queryByRole("button", { name: /^Add / }),
+            within(screen.getByRole("region", { name: "Proveedores guardados" })).queryByRole("button", { name: /^Agregar / }),
         ).not.toBeInTheDocument();
-        await user.click(within(available).getByRole("button", { name: "Add xAI" }));
+        await user.click(within(available).getByRole("button", { name: "Agregar xAI" }));
         expect(screen.getByRole("dialog", { name: "xAI" })).toBeVisible();
-        expect(screen.getByLabelText("xAI API Key")).toBeVisible();
+        expect(screen.getByLabelText("Clave de API de xAI")).toBeVisible();
     });
 
     it("shows only the provider name on a card, like a connector card", () => {
@@ -151,23 +151,23 @@ describe("BYOK page cloud-platform keys", () => {
         updateApiKeyEnabled.mockResolvedValueOnce(false);
         const user = userEvent.setup();
         render(<ByokPage />);
-        await user.click(screen.getByRole("switch", { name: "Azure OpenAI provider" }));
-        expect(screen.getByRole("switch", { name: "Azure OpenAI provider" })).toBeChecked();
-        expect(await screen.findByText("The provider could not be updated. Please try again.")).toBeVisible();
+        await user.click(screen.getByRole("switch", { name: "Proveedor Azure OpenAI" }));
+        expect(screen.getByRole("switch", { name: "Proveedor Azure OpenAI" })).toBeChecked();
+        expect(await screen.findByText("No se pudo actualizar el proveedor. Inténtalo de nuevo.")).toBeVisible();
     });
 
     it("shows the saved Azure endpoint and changes it without a new key", async () => {
         const user = userEvent.setup();
         render(<ByokPage />);
-        await user.click(screen.getByRole("button", { name: "Manage Azure OpenAI" }));
+        await user.click(screen.getByRole("button", { name: "Administrar Azure OpenAI" }));
         const endpoint = screen.getByLabelText(
-            "Azure OpenAI resource name or endpoint",
+            "Nombre del recurso o endpoint de Azure OpenAI",
         );
         expect(endpoint).toHaveValue("contoso-openai");
 
         await user.clear(endpoint);
         await user.type(endpoint, "https://contoso.openai.azure.com");
-        const azureSave = screen.getByRole("button", { name: "Save" });
+        const azureSave = screen.getByRole("button", { name: "Guardar" });
         await user.click(azureSave);
 
         expect(updateApiKey).toHaveBeenCalledWith("azure", null, {
@@ -177,15 +177,15 @@ describe("BYOK page cloud-platform keys", () => {
     it("rejects a Vertex key that is not a service-account file, then saves one with its location", async () => {
         const user = userEvent.setup();
         render(<ByokPage />);
-        await user.click(screen.getByRole("button", { name: "Add Google Vertex AI" }));
-        const key = screen.getByLabelText("Google Vertex AI service-account key");
-        expect(screen.getByText("Service-account key (JSON)")).toBeVisible();
+        await user.click(screen.getByRole("button", { name: "Agregar Google Vertex AI" }));
+        const key = screen.getByLabelText("Clave de cuenta de servicio de Google Vertex AI");
+        expect(screen.getByText("Clave de cuenta de servicio (JSON)")).toBeVisible();
         await user.type(key, "AIzaSy-not-a-key-file");
-        await user.type(screen.getByLabelText("Vertex AI location"), "US-Central1");
-        const save = screen.getByRole("button", { name: "Save" });
+        await user.type(screen.getByLabelText("Ubicación de Vertex AI"), "US-Central1");
+        const save = screen.getByRole("button", { name: "Guardar" });
         await user.click(save);
         expect(
-            screen.getByText(/full contents of a Google Cloud service-account key file/),
+            screen.getByText(/contenido completo de un archivo de clave de cuenta de servicio/),
         ).toBeVisible();
         expect(updateApiKey).not.toHaveBeenCalled();
 
@@ -208,39 +208,39 @@ describe("BYOK page cloud-platform keys", () => {
         const user = userEvent.setup();
         render(<ByokPage />);
         await user.click(
-            screen.getByRole("button", { name: "Add OpenAI-compatible endpoint" }),
+            screen.getByRole("button", { name: "Agregar Endpoint compatible con OpenAI" }),
         );
         await user.type(
-            screen.getByLabelText("OpenAI-compatible endpoint API Key"),
+            screen.getByLabelText("Clave de API del endpoint compatible con OpenAI"),
             "sk-custom",
         );
-        const baseUrl = screen.getByLabelText("Base URL");
+        const baseUrl = screen.getByLabelText("URL base");
         await user.type(baseUrl, "http://localhost:4000/v1");
-        await user.click(screen.getByRole("button", { name: "Save" }));
-        expect(screen.getByText(/public https base URL/)).toBeVisible();
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
+        expect(screen.getByText(/URL base pública/)).toBeVisible();
         expect(updateApiKey).not.toHaveBeenCalled();
         await user.clear(baseUrl);
         await user.type(baseUrl, "https://llm.example.com/v1/");
-        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
         expect(updateApiKey).toHaveBeenCalledWith("custom", "sk-custom", {
             baseUrl: "https://llm.example.com/v1",
         });
         await user.keyboard("{Escape}");
 
-        await user.click(screen.getByRole("button", { name: "Add xAI" }));
-        expect(screen.queryByLabelText("Base URL")).not.toBeInTheDocument();
-        await user.type(screen.getByLabelText("xAI API Key"), "xai-key");
-        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(screen.getByRole("button", { name: "Agregar xAI" }));
+        expect(screen.queryByLabelText("URL base")).not.toBeInTheDocument();
+        await user.type(screen.getByLabelText("Clave de API de xAI"), "xai-key");
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
         expect(updateApiKey).toHaveBeenCalledWith("xai", "xai-key", undefined);
         await user.keyboard("{Escape}");
 
-        await user.click(screen.getByRole("button", { name: "Add Azure AI Foundry" }));
-        await user.type(screen.getByLabelText("Azure AI Foundry API Key"), "foundry-key");
+        await user.click(screen.getByRole("button", { name: "Agregar Azure AI Foundry" }));
+        await user.type(screen.getByLabelText("Clave de API de Azure AI Foundry"), "foundry-key");
         await user.type(
-            screen.getByLabelText("Azure AI Foundry resource name or endpoint"),
+            screen.getByLabelText("Nombre del recurso o endpoint de Azure AI Foundry"),
             "contoso-foundry",
         );
-        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
         expect(updateApiKey).toHaveBeenCalledWith("azure-foundry", "foundry-key", {
             endpoint: "https://contoso-foundry.services.ai.azure.com",
         });
@@ -248,19 +248,19 @@ describe("BYOK page cloud-platform keys", () => {
 
     it("lists providers with a saved key as active and the rest as available", () => {
         render(<ByokPage />);
-        const active = screen.getByRole("region", { name: "Saved Providers" });
-        const available = screen.getByRole("region", { name: "Available Providers" });
+        const active = screen.getByRole("region", { name: "Proveedores guardados" });
+        const available = screen.getByRole("region", { name: "Proveedores disponibles" });
         expect(
-            within(active).getAllByRole("button", { name: /^Manage / }),
+            within(active).getAllByRole("button", { name: /^Administrar / }),
         ).toHaveLength(1);
         expect(
-            within(active).getByRole("button", { name: "Manage Azure OpenAI" }),
+            within(active).getByRole("button", { name: "Administrar Azure OpenAI" }),
         ).toBeVisible();
         expect(
-            within(available).getAllByRole("button", { name: /^Add / }),
+            within(available).getAllByRole("button", { name: /^Agregar / }),
         ).toHaveLength(12);
         expect(
-            within(available).queryByRole("button", { name: "Manage Azure OpenAI" }),
+            within(available).queryByRole("button", { name: "Administrar Azure OpenAI" }),
         ).not.toBeInTheDocument();
     });
 
@@ -269,8 +269,8 @@ describe("BYOK page cloud-platform keys", () => {
         render(<ByokPage />);
         expect(
             within(
-                screen.getByRole("region", { name: "Saved Providers" }),
-            ).getByRole("button", { name: "Manage Azure OpenAI" }),
+                screen.getByRole("region", { name: "Proveedores guardados" }),
+            ).getByRole("button", { name: "Administrar Azure OpenAI" }),
         ).toBeVisible();
     });
 
@@ -278,8 +278,8 @@ describe("BYOK page cloud-platform keys", () => {
         updateApiKey.mockResolvedValueOnce(false);
         const user = userEvent.setup();
         render(<ByokPage />);
-        await user.click(screen.getByRole("button", { name: "Manage Azure OpenAI" }));
-        await user.click(screen.getByRole("button", { name: "Clear" }));
+        await user.click(screen.getByRole("button", { name: "Administrar Azure OpenAI" }));
+        await user.click(screen.getByRole("button", { name: "Borrar" }));
         expect(screen.getByRole("dialog", { name: "Azure OpenAI" })).toBeVisible();
     });
 
@@ -287,13 +287,13 @@ describe("BYOK page cloud-platform keys", () => {
         const user = userEvent.setup();
         render(<ByokPage />);
         // Only a saved provider's card opens as a whole; the rest open from Add.
-        expect(screen.getAllByRole("button", { name: /^Manage / })).toHaveLength(1);
-        expect(screen.getAllByRole("button", { name: /^Add / })).toHaveLength(12);
-        expect(screen.queryByLabelText("OpenAI API Key")).not.toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: "Add OpenAI" }));
+        expect(screen.getAllByRole("button", { name: /^Administrar / })).toHaveLength(1);
+        expect(screen.getAllByRole("button", { name: /^Agregar / })).toHaveLength(12);
+        expect(screen.queryByLabelText("Clave de API de OpenAI")).not.toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Agregar OpenAI" }));
         expect(screen.getByRole("dialog", { name: "OpenAI" })).toBeVisible();
-        expect(screen.getByLabelText("OpenAI API Key")).toBeVisible();
-        expect(screen.queryByLabelText("Amazon Bedrock API Key")).not.toBeInTheDocument();
+        expect(screen.getByLabelText("Clave de API de OpenAI")).toBeVisible();
+        expect(screen.queryByLabelText("Clave de API de Amazon Bedrock")).not.toBeInTheDocument();
         expect(screen.queryByTestId("model-selections")).not.toBeInTheDocument();
         await user.keyboard("{Escape}");
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -303,17 +303,17 @@ describe("BYOK page cloud-platform keys", () => {
         const user = userEvent.setup();
         render(<ByokPage />);
         expect(screen.queryByTestId("model-selections")).not.toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: "Manage Azure OpenAI" }));
+        await user.click(screen.getByRole("button", { name: "Administrar Azure OpenAI" }));
         expect(screen.getByTestId("model-selections")).toHaveTextContent("azure");
-        const clear = screen.getByRole("button", { name: "Clear" });
+        const clear = screen.getByRole("button", { name: "Borrar" });
         expect(clear.closest("footer")).not.toBeNull();
         await user.click(clear);
         expect(updateApiKey).toHaveBeenCalledWith("azure", null);
         // Clearing the key closes the modal.
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: "Add Amazon Bedrock" }));
+        await user.click(screen.getByRole("button", { name: "Agregar Amazon Bedrock" }));
         expect(screen.queryByTestId("model-selections")).not.toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Borrar" })).not.toBeInTheDocument();
     });
 
 });

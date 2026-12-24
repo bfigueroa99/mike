@@ -56,7 +56,7 @@ vi.mock("./ApiKeyField", () => ({
                 {hasSavedKey ? "own" : "none"}
             </div>,
             {
-                label: "Save",
+                label: "Guardar",
                 onClick: async () => {
                     // The real field reports a thrown failure itself.
                     await onSave(" new-token ").catch(() => undefined);
@@ -65,7 +65,7 @@ vi.mock("./ApiKeyField", () => ({
             },
             hasSavedKey
                 ? {
-                      label: "Remove",
+                      label: "Quitar",
                       onClick: async () => {
                           await onRemove().catch(() => undefined);
                       },
@@ -188,8 +188,8 @@ describe("CourtListenerTokenModal", () => {
         await renderModal({ workspace: "org-1", onClose });
 
         expect(screen.getByTestId("courtlistener-key-state")).toHaveTextContent("none");
-        expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
-        await user.click(screen.getByRole("button", { name: "Save" }));
+        expect(screen.queryByRole("button", { name: "Eliminar" })).toBeNull();
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
 
         expect(api.saveToken).toHaveBeenCalledWith("new-token", "org-1");
         await waitFor(() => expect(onClose).toHaveBeenCalled());
@@ -201,7 +201,7 @@ describe("CourtListenerTokenModal", () => {
         const user = userEvent.setup();
         await renderModal({ onClose });
 
-        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
         expect(api.saveToken).toHaveBeenCalled();
         expect(onClose).not.toHaveBeenCalled();
     });
@@ -215,7 +215,7 @@ describe("CourtListenerTokenModal", () => {
         await renderModal({ workspace: "org-1", onClose });
 
         expect(screen.getByTestId("courtlistener-key-state")).toHaveTextContent("own");
-        await user.click(screen.getByRole("button", { name: "Delete" }));
+        await user.click(screen.getByRole("button", { name: "Eliminar" }));
         expect(api.deleteToken).toHaveBeenCalledWith("org-1");
         await waitFor(() => expect(onClose).toHaveBeenCalled());
     });
@@ -229,31 +229,31 @@ describe("CourtListenerTokenModal", () => {
         });
         expect(
             screen.getByText(
-                "Acme LLP provides a CourtListener token, so your own token is optional.",
+                "Acme LLP entrega un token de CourtListener, así que el tuyo es opcional.",
             ),
         ).toBeTruthy();
         expect(screen.getByTestId("courtlistener-key-state")).toHaveAttribute(
             "data-key-label",
-            "Your API token (optional)",
+            "Tu token de API (opcional)",
         );
         // Nothing of the user's own to delete.
-        expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Eliminar" })).toBeNull();
     });
 
     it("does not mention an organization's token when it has none", async () => {
         await renderModal({ onClose: vi.fn() });
-        expect(screen.queryByText(/provides a CourtListener token/)).toBeNull();
+        expect(screen.queryByText(/entrega un token de CourtListener/)).toBeNull();
     });
 
     it("notes the deployment's bulk data only when it is in use", async () => {
         await renderModal({ onClose: vi.fn() });
-        expect(screen.queryByText("Bulk data installed and in use")).toBeNull();
+        expect(screen.queryByText("La base de datos completa está instalada y en uso")).toBeNull();
     });
 
     it("notes the deployment's bulk data when it is in use", async () => {
         api.get.mockResolvedValue(status({ installed: true, bulkData: true }));
         await renderModal({ onClose: vi.fn() });
-        expect(screen.getByText("Bulk data installed and in use")).toBeTruthy();
+        expect(screen.getByText("La base de datos completa está instalada y en uso")).toBeTruthy();
     });
 
     it("does not call the bulk data in use while CourtListener is off", async () => {
@@ -261,7 +261,7 @@ describe("CourtListenerTokenModal", () => {
             status({ installed: true, bulkData: true, enabled: false, ownToken: true }),
         );
         await renderModal({ onClose: vi.fn() });
-        expect(screen.queryByText("Bulk data installed and in use")).toBeNull();
+        expect(screen.queryByText("La base de datos completa está instalada y en uso")).toBeNull();
     });
 
     it("renders nothing while closed", async () => {

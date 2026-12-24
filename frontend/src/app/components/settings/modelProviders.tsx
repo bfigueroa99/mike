@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Plug, type LucideIcon } from "lucide-react";
 import type { ApiKeyProvider } from "@/app/lib/mikeApi";
+import { t } from "@/app/lib/i18n";
 
 // The model providers a key can be saved for, in the order they are listed.
 // Shared by a person's API Keys page and an organization's Model
@@ -17,85 +18,87 @@ export type ModelApiKeyField = {
     keyLabel?: string;
 };
 
+const apiKeyLabel = (name: string) => t("{name} API Key", { name });
+
 export const MODEL_API_KEY_FIELDS: readonly ModelApiKeyField[] = [
     {
         provider: "claude",
         name: "Anthropic (Claude)",
         logo: "anthropic",
-        label: "Anthropic (Claude) API Key",
+        label: apiKeyLabel("Anthropic (Claude)"),
     },
     {
         provider: "gemini",
         name: "Google (Gemini)",
         logo: "gemini-color",
-        label: "Google (Gemini) API Key",
+        label: apiKeyLabel("Google (Gemini)"),
     },
     {
         provider: "openai",
         name: "OpenAI",
         logo: "openai",
-        label: "OpenAI API Key",
+        label: apiKeyLabel("OpenAI"),
     },
     {
         provider: "mistral",
         name: "Mistral AI",
         logo: "mistral-color",
-        label: "Mistral AI API Key",
+        label: apiKeyLabel("Mistral AI"),
     },
     {
         provider: "xai",
         name: "xAI",
         logo: "xai",
-        label: "xAI API Key",
+        label: apiKeyLabel("xAI"),
     },
     {
         provider: "bedrock",
         name: "Amazon Bedrock",
         logo: "bedrock-color",
-        label: "Amazon Bedrock API Key",
+        label: apiKeyLabel("Amazon Bedrock"),
     },
     {
         provider: "azure",
         name: "Azure OpenAI",
         logo: "azure-color",
-        label: "Azure OpenAI API Key",
+        label: apiKeyLabel("Azure OpenAI"),
     },
     {
         provider: "azure-foundry",
         name: "Azure AI Foundry",
         logo: "azureai-color",
-        label: "Azure AI Foundry API Key",
+        label: apiKeyLabel("Azure AI Foundry"),
     },
     {
         provider: "vertex",
         name: "Google Vertex AI",
         logo: "vertexai-color",
-        label: "Google Vertex AI service-account key",
-        keyLabel: "Service-account key (JSON)",
+        label: t("Google Vertex AI service-account key"),
+        keyLabel: t("Service-account key (JSON)"),
     },
     {
         provider: "openrouter",
         name: "OpenRouter",
         logo: "openrouter-color",
-        label: "OpenRouter API Key",
+        label: apiKeyLabel("OpenRouter"),
     },
     {
         provider: "vercel",
         name: "Vercel AI Gateway",
         logo: "vercel",
-        label: "Vercel AI Gateway API Key",
+        label: apiKeyLabel("Vercel AI Gateway"),
     },
     {
         provider: "opencode-go",
         name: "OpenCode Go",
         logo: "opencode",
-        label: "OpenCode Go API Key",
+        label: apiKeyLabel("OpenCode Go"),
     },
     {
         provider: "custom",
-        name: "OpenAI-compatible endpoint",
+        name: t("OpenAI-compatible endpoint"),
         icon: Plug,
-        label: "OpenAI-compatible endpoint API Key",
+        label: t("OpenAI-compatible endpoint API key"),
     },
 ];
 

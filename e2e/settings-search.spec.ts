@@ -75,7 +75,7 @@ test.describe("Settings search", () => {
         await byok.click();
         await expect(page).toHaveURL(/\/settings\/byok$/, { timeout: 10_000 });
         await expect(
-            page.getByRole("heading", { name: "Available Providers" }),
+            page.getByRole("heading", { name: "Proveedores disponibles" }),
         ).toBeVisible({ timeout: 10_000 });
         // A section has no search, only breadcrumbs back to the overview.
         await expect(

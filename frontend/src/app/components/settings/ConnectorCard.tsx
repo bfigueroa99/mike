@@ -4,6 +4,15 @@ import type { ReactNode } from "react";
 import { GlassCardUI } from "@mike/ui";
 import { SkeletonLine } from "@/app/components/shared/TablePrimitive";
 import { SettingsLabel } from "./SettingsText";
+import { t } from "@/app/lib/i18n";
+
+/** A tile's accessible name, by what it holds. */
+const TILE_NAMES = {
+  connector: (name: string) => t("{name} connector", { name }),
+  provider: (name: string) => t("{name} provider", { name }),
+  organization: (name: string) => t("{name} organization", { name }),
+  invitation: (name: string) => t("{name} invitation", { name }),
+};
 
 /**
  * One settings tile, shared by the connector lists (Installed and Discover)
@@ -24,7 +33,7 @@ export function ConnectorCard({
   /** A second line under the name, for a tile with more to say about itself. */
   detail?: ReactNode;
   /** What the tile holds, for its accessible name ("Slack connector"). */
-  kind?: string;
+  kind?: keyof typeof TILE_NAMES;
   /** Brand icon; without one a small coloured shape is shown. */
   icon?: ReactNode;
   placeholderClassName?: string;
@@ -66,14 +75,14 @@ export function ConnectorCard({
     </div>
   );
   return (
-    <section aria-label={`${name} ${kind}`} className="min-w-0">
+    <section aria-label={TILE_NAMES[kind](name)} className="min-w-0">
       <GlassCardUI>
         {onOpen ? (
           <div
             className="cursor-pointer rounded-xl px-4 py-3 transition-colors hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
             role="button"
             tabIndex={0}
-            aria-label={`Manage ${name}`}
+            aria-label={t("Manage {name}", { name })}
             onClick={onOpen}
             onKeyDown={(event) => {
               if (event.target !== event.currentTarget) return;

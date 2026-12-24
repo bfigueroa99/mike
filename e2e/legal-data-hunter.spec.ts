@@ -47,13 +47,13 @@ test("LDH Discover preset uses the shared OAuth popup and Installed controls", a
     });
     await page.goto("/settings/connectors");
     const popupPromise = page.waitForEvent("popup");
-    await page.getByRole("button", { name: "Add Legal Data Hunter connector", exact: true }).click();
+    await page.getByRole("button", { name: "Agregar el conector Legal Data Hunter", exact: true }).click();
     const popup = await popupPromise;
     await popup.getByRole("button", { name: "Authorize test connection" }).click();
-    await page.getByRole("button", { name: "Manage Legal Data Hunter", exact: true }).click();
+    await page.getByRole("button", { name: "Administrar Legal Data Hunter", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Legal Data Hunter", exact: true });
-    await expect(dialog.getByRole("switch", { name: "Read-only", exact: true })).toBeVisible();
-    await expect(dialog.getByRole("switch", { name: "Get document enabled" })).toBeChecked();
+    await expect(dialog.getByRole("switch", { name: "Solo lectura", exact: true })).toBeVisible();
+    await expect(dialog.getByRole("switch", { name: "Usar Get document" })).toBeChecked();
     expect(connected).toBe(true);
     await page.screenshot({ path: testInfo.outputPath("ldh-connected.png"), animations: "disabled" });
 });

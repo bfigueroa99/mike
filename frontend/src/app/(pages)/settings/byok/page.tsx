@@ -9,6 +9,7 @@ import {
     useWorkspaceSettingsScope,
 } from "@/app/hooks/useWorkspaceSettingsScope";
 import { WorkspaceScopePending } from "@/app/components/settings/WorkspaceScopePending";
+import { t } from "@/app/lib/i18n";
 
 /**
  * Settings > API Keys: the caller's own keys, for personal work.
@@ -30,7 +31,7 @@ export default function ByokPage() {
     if (scope.kind === "managed")
         return (
             <ManagedByOrganization
-                subject="Model provider keys"
+                subject={t("Model provider keys")}
                 orgName={scope.orgName}
             />
         );

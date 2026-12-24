@@ -97,7 +97,7 @@ describe("ModelPreferencesPage in an organization's workspace", () => {
         // The organization's memory curation model; the caller's own tabular
         // default does not appear.
         expect(screen.getByText("GPT-6 Luna")).toBeInTheDocument();
-        expect(screen.getByText("No default model")).toBeInTheDocument();
+        expect(screen.getByText("Sin modelo por omisión")).toBeInTheDocument();
     });
 
     it("saves a change to the organization, not to the caller's profile", async () => {
@@ -172,7 +172,7 @@ describe("ModelPreferencesPage in an organization's workspace", () => {
 
         expect(
             screen.getByText(
-                "Los propietarios y administradores de Acme LLP configuran la sección «Model preferences» para todas las personas que trabajan ahí.",
+                "Los propietarios y administradores de Acme LLP configuran la sección «Preferencias de modelos» para todas las personas que trabajan ahí.",
             ),
         ).toBeInTheDocument();
         expect(screen.queryByRole("button")).toBeNull();

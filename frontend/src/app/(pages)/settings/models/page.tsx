@@ -11,7 +11,6 @@ import {
   DropdownSeparator,
   DropdownTrigger,
   REASONING_LEVELS,
-  REASONING_LEVEL_LABELS,
   orderedModelGroups,
   GlassCardUI,
   PillButtonUI,
@@ -46,6 +45,8 @@ import { useWorkspaceSettingsScope } from "@/app/hooks/useWorkspaceSettingsScope
 import { WorkspaceScopePending } from "@/app/components/settings/WorkspaceScopePending";
 import { ManagedByOrganization } from "@/app/components/settings/ManagedByOrganization";
 import { notifyError } from "@/app/lib/userFacingError";
+import { t } from "@/app/lib/i18n";
+import { REASONING_LEVEL_NAMES, modelListLabel } from "@/app/lib/i18n/modelNames";
 
 /** A preference's saved value, by field; `null` until they have loaded. */
 type PreferenceValues = Record<PreferenceField, string | null>;
@@ -80,7 +81,7 @@ export default function ModelPreferencesPage() {
   if (scope.kind === "managed")
     return (
       <ManagedByOrganization
-        subject="Model preferences"
+        subject={t("Model preferences")}
         orgName={scope.orgName}
       />
     );
@@ -137,10 +138,10 @@ function OrganizationModelPreferences({ orgId }: { orgId: string }) {
       <GlassCardUI>
         <SettingsRow>
           <p className="text-sm text-red-600" role="alert">
-            Could not load the organization&apos;s model preferences.
+            {t("Could not load the organization's model preferences.")}
           </p>
           <PillButtonUI tone="white" size="sm" onClick={retry}>
-            Retry
+            {t("Retry")}
           </PillButtonUI>
         </SettingsRow>
       </GlassCardUI>
@@ -234,14 +235,13 @@ function ModelPreferencesView({
   return (
     <div className="space-y-8">
       <section className="space-y-3">
-        <SettingsHeading id="model-preferences">Model Preferences</SettingsHeading>
+        <SettingsHeading id="model-preferences">{t("Model Preferences")}</SettingsHeading>
         <GlassCardUI>
           <SettingsRow layout="stacked">
             <div className="space-y-1">
-              <SettingsLabel>Chat title generation</SettingsLabel>
+              <SettingsLabel>{t("Chat title generation")}</SettingsLabel>
               <SettingsDescription>
-                By default, titles use a low cost model from the chat
-                provider. Choose a model here to override that.
+                {t("By default, titles use a low cost model from the chat provider. Choose a model here to override that.")}
               </SettingsDescription>
             </div>
             <ModelPreferenceDropdown
@@ -256,16 +256,15 @@ function ModelPreferencesView({
               apiKeys={apiKeys}
               isSaving={savingField === "titleModel"}
               isSaved={savedField === "titleModel"}
-              emptyOptionLabel="Automatic — same provider as chat"
+              emptyOptionLabel={t("Automatic — same provider as chat")}
               onChange={(id) => handlePreferenceChange("titleModel", id)}
             />
           </SettingsRow>
           <SettingsRow layout="stacked">
             <div className="space-y-1">
-              <SettingsLabel>Tabular review model</SettingsLabel>
+              <SettingsLabel>{t("Tabular review model")}</SettingsLabel>
               <SettingsDescription>
-                Preselected when creating a review. Each review stores its own
-                model and can be changed separately.
+                {t("Preselected when creating a review. Each review stores its own model and can be changed separately.")}
               </SettingsDescription>
             </div>
             <ModelPreferenceDropdown
@@ -280,17 +279,15 @@ function ModelPreferencesView({
               apiKeys={apiKeys}
               isSaving={savingField === "tabularModel"}
               isSaved={savedField === "tabularModel"}
-              emptyOptionLabel="No default model"
+              emptyOptionLabel={t("No default model")}
               onChange={(id) => handlePreferenceChange("tabularModel", id)}
             />
           </SettingsRow>
           <SettingsRow layout="stacked">
             <div className="space-y-1">
-              <SettingsLabel>Memory curation model</SettingsLabel>
+              <SettingsLabel>{t("Memory curation model")}</SettingsLabel>
               <SettingsDescription>
-                Used after conversations to identify durable information worth
-                keeping. By default, memory uses the model selected for the
-                chat.
+                {t("Used after conversations to identify durable information worth keeping. By default, memory uses the model selected for the chat.")}
               </SettingsDescription>
             </div>
             <ModelPreferenceDropdown
@@ -307,7 +304,7 @@ function ModelPreferencesView({
               apiKeys={apiKeys}
               isSaving={savingField === "memoryCuratorModel"}
               isSaved={savedField === "memoryCuratorModel"}
-              emptyOptionLabel="Automatic — use chat model"
+              emptyOptionLabel={t("Automatic — use chat model")}
               onChange={(id) =>
                 handlePreferenceChange("memoryCuratorModel", id)
               }
@@ -317,19 +314,16 @@ function ModelPreferencesView({
       </section>
 
       <section className="space-y-3" aria-labelledby="subagents-heading">
-        <SettingsHeading id="subagents-heading">Subagents</SettingsHeading>
+        <SettingsHeading id="subagents-heading">{t("Subagents")}</SettingsHeading>
         <SettingsDescription>
-          Mike can hand parts of a task to subagents that work on them
-          separately and report back. These are the defaults it follows unless
-          you ask for something else in the chat.
+          {t("Mike can hand parts of a task to subagents that work on them separately and report back. These are the defaults it follows unless you ask for something else in the chat.")}
         </SettingsDescription>
         <GlassCardUI>
           <SettingsRow layout="stacked">
             <div className="space-y-1">
-              <SettingsLabel>Model</SettingsLabel>
+              <SettingsLabel>{t("Model")}</SettingsLabel>
               <SettingsDescription>
-                The model each subagent runs on. Chosen per task lets Mike
-                match the model to the work.
+                {t("The model each subagent runs on. Chosen per task lets Mike match the model to the work.")}
               </SettingsDescription>
             </div>
             <ModelPreferenceDropdown
@@ -344,15 +338,15 @@ function ModelPreferencesView({
               apiKeys={apiKeys}
               isSaving={savingField === "subagentModel"}
               isSaved={savedField === "subagentModel"}
-              emptyOptionLabel="Chosen per task"
+              emptyOptionLabel={t("Chosen per task")}
               onChange={(id) => handlePreferenceChange("subagentModel", id)}
             />
           </SettingsRow>
           <SettingsRow layout="stacked">
             <div className="space-y-1">
-              <SettingsLabel>Reasoning</SettingsLabel>
+              <SettingsLabel>{t("Reasoning")}</SettingsLabel>
               <SettingsDescription>
-                How much each subagent thinks before it answers.
+                {t("How much each subagent thinks before it answers.")}
               </SettingsDescription>
             </div>
             <ReasoningPreferenceDropdown
@@ -363,7 +357,7 @@ function ModelPreferencesView({
               }
               isSaving={savingField === "subagentReasoning"}
               isSaved={savedField === "subagentReasoning"}
-              emptyOptionLabel="Chosen per task"
+              emptyOptionLabel={t("Chosen per task")}
               onChange={(level) =>
                 handlePreferenceChange("subagentReasoning", level)
               }
@@ -415,7 +409,7 @@ function ModelPreferenceDropdown({
     <Dropdown onOpenChange={setIsOpen}>
       <PreferenceTrigger
         label={
-          !value ? emptyOptionLabel : (selected?.label ?? "Select a model")
+          !value ? emptyOptionLabel : (selected?.label ?? t("Select a model"))
         }
         isOpen={isOpen}
         isSaving={isSaving}
@@ -438,7 +432,7 @@ function ModelPreferenceDropdown({
             <div key={group} className={DROPDOWN_ROWS_CLASS}>
               {groupIndex > 0 && <DropdownSeparator />}
               <DropdownLabel>
-                {group}
+                {modelListLabel(group)}
               </DropdownLabel>
               {items.map((m) => {
                 return (
@@ -453,7 +447,7 @@ function ModelPreferenceDropdown({
                         `${m.group}\u0000${m.label.toLocaleLowerCase()}`,
                       ) ?? 0) > 1 && (
                         <span className="text-[9px] font-medium text-gray-400">
-                          {m.source}
+                          {modelListLabel(m.source)}
                         </span>
                       )}
                     {m.id === value && (
@@ -524,7 +518,7 @@ function ReasoningPreferenceDropdown({
   return (
     <Dropdown onOpenChange={setIsOpen}>
       <PreferenceTrigger
-        label={selected ? REASONING_LEVEL_LABELS[selected] : emptyOptionLabel}
+        label={selected ? REASONING_LEVEL_NAMES[selected] : emptyOptionLabel}
         isOpen={isOpen}
         isSaving={isSaving}
         isSaved={isSaved}
@@ -547,7 +541,7 @@ function ReasoningPreferenceDropdown({
             className="cursor-pointer"
             onSelect={() => onChange(level)}
           >
-            <span className="flex-1">{REASONING_LEVEL_LABELS[level]}</span>
+            <span className="flex-1">{REASONING_LEVEL_NAMES[level]}</span>
             {level === selected && (
               <Check className="h-3.5 w-3.5 text-gray-600 ml-1" />
             )}

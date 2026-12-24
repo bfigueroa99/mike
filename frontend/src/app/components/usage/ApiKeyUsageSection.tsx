@@ -37,6 +37,7 @@ import {
   type ApiKeyUsageRow,
   type UsagePeriod,
 } from "@/app/lib/apiKeyUsage";
+import { t } from "@/app/lib/i18n";
 
 /** API key usage is drawn in violet throughout. */
 const BAR_CLASS = "bg-violet-500";
@@ -76,7 +77,7 @@ export function ApiKeyUsageSection({
       (error: unknown) => {
         if (controller.signal.aborted) return;
         const described = describeError(error, {
-          fallback: "Could not load usage.",
+          fallback: t("Could not load usage."),
         });
         setRead({
           request,
@@ -94,16 +95,17 @@ export function ApiKeyUsageSection({
   return (
     <section aria-labelledby="api-key-usage" className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <SettingsHeading id="api-key-usage">API key usage</SettingsHeading>
+        <SettingsHeading id="api-key-usage">{t("API key usage")}</SettingsHeading>
         <UsagePeriodMenu value={period} onChange={setPeriod} />
       </div>
       <SettingsDescription>
-        Billed by the key&rsquo;s provider. Amounts are estimates at list
-        price.
+        {t(
+          "Billed by the key’s provider. Amounts are estimates at list price.",
+        )}
         {usage?.totals.costPartial
-          ? " Some models here have no list price, so amounts that include their usage count the priced models only."
+          ? " " + t("Some models here have no list price, so amounts that include their usage count the priced models only.")
           : ""}
-        {usage?.ownOnly ? " Only your own usage in this organization is shown." : ""}
+        {usage?.ownOnly ? " " + t("Only your own usage in this organization is shown.") : ""}
       </SettingsDescription>
       {current?.error ? (
         <GlassCardUI>
@@ -118,7 +120,7 @@ export function ApiKeyUsageSection({
                 size="sm"
                 onClick={() => setAttempt((value) => value + 1)}
               >
-                Retry
+                {t("Retry")}
               </PillButtonUI>
             ) : null}
           </SettingsRow>
@@ -147,7 +149,7 @@ function UsagePeriodMenu({
       <DropdownTrigger asChild>
         <button
           type="button"
-          aria-label={`Usage period: ${selected.label}`}
+          aria-label={t("Usage period: {period}", { period: selected.label })}
           className={pillButtonUIClassName({
             tone: "white",
             size: "xs",
@@ -188,24 +190,34 @@ export function ApiKeyUsageCards({
       {hasUsage ? (
         <>
           <BreakdownList
-            title="By model"
+            title={t("By model")}
             rows={usage.byModel.map((row) => ({
               ...row,
               label: modelDisplayName(row.key) || row.label,
             }))}
           />
-          <BreakdownList title="By provider" rows={usage.byProvider} />
+          <BreakdownList title={t("By provider")} rows={usage.byProvider} />
           {usage.byKeySource.length > 1 ? (
-            <BreakdownList title="By key" rows={usage.byKeySource} />
+            <BreakdownList title={t("By key")} rows={usage.byKeySource} />
           ) : null}
-          <BreakdownList title="By feature" rows={usage.byFeature} />
+          <BreakdownList title={t("By feature")} rows={usage.byFeature} />
           {usage.orgId && !usage.ownOnly ? (
-            <BreakdownList title="By member" rows={usage.byMember} />
+            <BreakdownList title={t("By member")} rows={usage.byMember} />
           ) : null}
         </>
       ) : null}
     </div>
   );
+}
+
+/** The daily card's sentence: what was used, and what it would cost. */
+function usageSummary(total: ApiKeyUsageRow): string {
+  const activity = activityText(total);
+  const amount = listPriceText(total);
+  if (!amount) return t("{activity} in total.", { activity });
+  return total.costPartial
+    ? t("{activity} in total, {amount}.", { activity, amount })
+    : t("{activity} in total, about {amount}.", { activity, amount });
 }
 
 /**
@@ -219,25 +231,24 @@ function DailyUsage({ usage, now = new Date() }: { usage: ApiKeyUsage; now?: Dat
   const first = days[0];
   const last = days[days.length - 1];
   const today = now.toISOString().slice(0, 10);
-  const cost = listPriceText(total);
   return (
     <GlassCardUI>
       <SettingsRow layout="stacked">
-        <SettingsLabel>Daily usage</SettingsLabel>
+        <SettingsLabel>{t("Daily usage")}</SettingsLabel>
         <SettingsDescription>
           {total.requests > 0
-            ? `${activityText(total)} in total${cost ? `, ${total.costPartial ? cost : `about ${cost}`}` : ""}.`
-            : "No usage in this period yet."}
+            ? usageSummary(total)
+            : t("No usage in this period yet.")}
         </SettingsDescription>
         {first && last ? (
           <>
-            <ol aria-label="API key usage by day" className="flex h-24 items-end gap-1">
+            <ol aria-label={t("API key usage by day")} className="flex h-24 items-end gap-1">
               {days.map((day) => {
                 const height = percentOf(totalTokens(day), peak);
                 const ahead = day.key.slice(0, 10) > today;
                 const amount = listPriceText(day);
                 const label = ahead
-                  ? `${formatUsageDay(day.key)}: still to come`
+                  ? t("{day}: still to come", { day: formatUsageDay(day.key) })
                   : `${formatUsageDay(day.key)}: ${activityText(day)}${amount ? `, ${amount}` : ""}`;
                 return (
                   <li
@@ -287,7 +298,7 @@ function BreakdownList({ title, rows }: { title: string; rows: ApiKeyUsageRow[] 
                     {row.label}
                   </span>
                   <span className="text-sm tabular-nums text-gray-500">
-                    {formatTokens(totalTokens(row))} tokens
+                    {t("{count} tokens", { count: formatTokens(totalTokens(row)) })}
                     {amount ? `, ${amount}` : ""}
                   </span>
                 </div>

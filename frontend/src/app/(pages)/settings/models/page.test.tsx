@@ -55,9 +55,9 @@ describe("model preferences page legacy ids", () => {
         // Without the LEGACY_MODEL_IDS mapping the stored title value
         // matches no option and the dropdown falls back to "Select a model".
         expect(screen.getByText("Gemini 3.5 Flash-Lite")).toBeInTheDocument();
-        expect(screen.getByText("Memory curation model")).toBeInTheDocument();
+        expect(screen.getByText("Modelo que cuida la memoria")).toBeInTheDocument();
         expect(screen.getByText("GPT-6 Luna")).toBeInTheDocument();
-        expect(screen.queryByText("Select a model")).not.toBeInTheDocument();
+        expect(screen.queryByText("Elige un modelo")).not.toBeInTheDocument();
     });
 
     it("saves a selected memory curation model", async () => {
@@ -76,16 +76,16 @@ describe("model preferences page legacy ids", () => {
     it("saves subagent defaults from rows that start as chosen per task", async () => {
         const user = userEvent.setup();
         render(<ModelPreferencesPage />);
-        const subagents = screen.getByRole("region", { name: "Subagents" });
+        const subagents = screen.getByRole("region", { name: "Subagentes" });
         const [modelRow, reasoningRow] = within(subagents).getAllByRole(
             "button",
-            { name: "Chosen per task" },
+            { name: "Según la tarea" },
         );
 
         await user.click(modelRow);
         await user.click(screen.getByText("GPT-6.1 Sol"));
         await user.click(reasoningRow);
-        await user.click(screen.getByText("Medium"));
+        await user.click(screen.getByText("Medio"));
 
         expect(updateModelPreference).toHaveBeenCalledWith(
             "subagentModel",
@@ -110,5 +110,20 @@ describe("model preferences page legacy ids", () => {
             screen.getByRole("button", { name: "Private endpoint" }),
         ).toBeInTheDocument();
         expect(screen.queryByText("GPT-6 Luna")).not.toBeInTheDocument();
+    });
+
+    it("names in Spanish the group and the source that are not a brand", async () => {
+        const user = userEvent.setup();
+        configuredModels.push(
+            { id: "own-1", label: "Own model", group: "Configured", source: "Configured" },
+            { id: "own-2", label: "Own model", group: "Configured", source: "Configured" },
+        );
+        render(<ModelPreferencesPage />);
+
+        await user.click(screen.getByRole("button", { name: "GPT-6 Luna" }));
+
+        // The group's heading, and the source beside each of the two.
+        expect(screen.getAllByText("Configurado")).toHaveLength(3);
+        expect(screen.queryByText("Configured")).not.toBeInTheDocument();
     });
 });

@@ -47,9 +47,9 @@ describe("PersonalProviderKeys as a step", () => {
     it("holds the menu shut and lists nothing as saved while the profile loads", () => {
         mocks.loading = true;
         render(<PersonalProviderKeys variant="step" />);
-        expect(screen.getByRole("button", { name: "Add a provider" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Agregar un proveedor" })).toBeDisabled();
         expect(
-            screen.queryByRole("region", { name: "Saved providers" }),
+            screen.queryByRole("region", { name: "Proveedores guardados" }),
         ).not.toBeInTheDocument();
     });
 
@@ -60,10 +60,10 @@ describe("PersonalProviderKeys as a step", () => {
         render(<PersonalProviderKeys variant="step" />);
         expect(
             within(
-                screen.getByRole("region", { name: "Saved providers" }),
+                screen.getByRole("region", { name: "Proveedores guardados" }),
             ).getAllByRole("switch"),
         ).toHaveLength(1);
-        await user.click(screen.getByRole("button", { name: "Add a provider" }));
+        await user.click(screen.getByRole("button", { name: "Agregar un proveedor" }));
         const items = within(screen.getByRole("menu")).getAllByRole("menuitem");
         expect(items.map((item) => item.textContent)).toEqual([
             "Anthropic (Claude)",
@@ -73,7 +73,7 @@ describe("PersonalProviderKeys as a step", () => {
     it("keeps focus in the dialog a pick opens, and returns it to the menu's button when the dialog closes", async () => {
         const user = userEvent.setup();
         render(<PersonalProviderKeys variant="step" />);
-        const add = screen.getByRole("button", { name: "Add a provider" });
+        const add = screen.getByRole("button", { name: "Agregar un proveedor" });
 
         add.focus();
         await user.keyboard("{Enter}");
@@ -95,7 +95,7 @@ describe("PersonalProviderKeys as a step", () => {
     it("returns focus to the menu's button when the menu is closed without a pick", async () => {
         const user = userEvent.setup();
         render(<PersonalProviderKeys variant="step" />);
-        const add = screen.getByRole("button", { name: "Add a provider" });
+        const add = screen.getByRole("button", { name: "Agregar un proveedor" });
 
         await user.click(add);
         await screen.findByRole("menu");
@@ -112,16 +112,16 @@ describe("PersonalProviderKeys as a step", () => {
         render(<PersonalProviderKeys />);
         expect(
             within(
-                screen.getByRole("region", { name: "Saved Providers" }),
-            ).getByRole("switch", { name: "OpenAI provider" }),
+                screen.getByRole("region", { name: "Proveedores guardados" }),
+            ).getByRole("switch", { name: "Proveedor OpenAI" }),
         ).toBeChecked();
         expect(
             within(
-                screen.getByRole("region", { name: "Available Providers" }),
-            ).getAllByRole("button", { name: /^Add / }),
+                screen.getByRole("region", { name: "Proveedores disponibles" }),
+            ).getAllByRole("button", { name: /^Agregar / }),
         ).toHaveLength(12);
         expect(
-            screen.queryByRole("button", { name: "Add a provider" }),
+            screen.queryByRole("button", { name: "Agregar un proveedor" }),
         ).not.toBeInTheDocument();
     });
 });

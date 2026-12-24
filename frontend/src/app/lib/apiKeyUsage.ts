@@ -2,6 +2,7 @@ import type {
     ApiKeyUsage as ApiKeyUsageWire,
     ApiKeyUsageRow as ApiKeyUsageRowWire,
 } from "@mike/contracts";
+import { t } from "@/app/lib/i18n";
 
 // Model usage on API keys, as the Usage pages show it: the server's answer
 // (GET /usage) in the app's own shape, and the small formatting helpers the
@@ -65,6 +66,42 @@ function toRow(row: ApiKeyUsageRowWire): ApiKeyUsageRow {
 const rows = (value: ApiKeyUsageRowWire[] | undefined) =>
     Array.isArray(value) ? value.map(toRow) : [];
 
+/** The server's fixed groups, by key; one it adds later keeps its own label. */
+const KEY_SOURCE_LABELS: Record<string, string> = {
+    user: t("Personal key"),
+    org: t("Organization key"),
+    env: t("Deployment key"),
+};
+
+/** The providers that are not a brand. */
+const PROVIDER_LABELS: Record<string, string> = {
+    custom: t("OpenAI-compatible endpoint"),
+    "openai-compatible": t("Configured endpoint"),
+};
+
+const FEATURE_LABELS: Record<string, string> = {
+    chat: t("Assistant"),
+    project_chat: t("Project chats"),
+    word_chat: t("Word add-in"),
+    tabular_chat: t("Tabular review chats"),
+    subagent: t("Subagents"),
+    tabular_extract: t("Tabular review"),
+    tabular_prompt: t("Column prompts"),
+    playbook_review: t("Playbook reviews"),
+    playbook_import: t("Playbook imports"),
+    memory: t("Memory"),
+    chat_title: t("Chat titles"),
+};
+
+const named = (
+    value: ApiKeyUsageRowWire[] | undefined,
+    labels: Record<string, string>,
+) =>
+    rows(value).map((row) => ({
+        ...row,
+        label: Object.hasOwn(labels, row.key) ? labels[row.key]! : row.label,
+    }));
+
 export function toApiKeyUsage(wire: ApiKeyUsageWire): ApiKeyUsage {
     return {
         orgId: wire.org_id ?? null,
@@ -74,12 +111,17 @@ export function toApiKeyUsage(wire: ApiKeyUsageWire): ApiKeyUsage {
         totals: toRow(wire.totals),
         byDay: rows(wire.by_day),
         byModel: rows(wire.by_model),
-        byProvider: rows(wire.by_provider),
-        byKeySource: rows(wire.by_key_source),
-        byFeature: rows(wire.by_feature),
+        byProvider: named(wire.by_provider, PROVIDER_LABELS),
+        byKeySource: named(wire.by_key_source, KEY_SOURCE_LABELS),
+        byFeature: named(wire.by_feature, FEATURE_LABELS),
         byMember: Array.isArray(wire.by_member)
             ? wire.by_member.map((row) => ({
                   ...toRow(row),
+                  // Sent without an email: nobody holds the account any more.
+                  label:
+                      row.label === "Former member" && !row.email
+                          ? t("Former member")
+                          : toRow(row).label,
                   userId: String(row.user_id ?? row.key ?? ""),
                   email: row.email ?? null,
               }))
@@ -101,14 +143,14 @@ export function totalTokens(
     );
 }
 
-/** "4.8K", "1.2M", "950". */
+/** "4,8 mil", "1,2 M", "950" in Spanish; "4.8K", "1.2M" in English. */
 export function formatTokens(tokens: number): string {
     const trim = (value: number) =>
-        value >= 100
-            ? String(Math.round(value))
-            : value.toFixed(1).replace(/\.0$/, "");
-    if (tokens >= 1_000_000) return `${trim(tokens / 1_000_000)}M`;
-    if (tokens >= 1_000) return `${trim(tokens / 1_000)}K`;
+        value.toLocaleString(t.locale, {
+            maximumFractionDigits: value >= 100 ? 0 : 1,
+        });
+    if (tokens >= 1_000_000) return t("{count}M", { count: trim(tokens / 1_000_000) });
+    if (tokens >= 1_000) return t("{count}K", { count: trim(tokens / 1_000) });
     return String(Math.round(tokens));
 }
 
@@ -117,9 +159,9 @@ const ONE_CENT_MICROS = 10_000;
 
 /** "$2.50", or "< $0.01" for an amount that would round to nothing. */
 export function formatMicros(micros: number): string {
-    const dollars = micros / 1_000_000;
-    if (micros > 0 && micros < ONE_CENT_MICROS) return "< $0.01";
-    return dollars.toLocaleString("en-US", {
+    if (micros > 0 && micros < ONE_CENT_MICROS)
+        return `< ${formatMicros(ONE_CENT_MICROS)}`;
+    return (micros / 1_000_000).toLocaleString(t.locale, {
         style: "currency",
         currency: "USD",
         minimumFractionDigits: 2,
@@ -129,8 +171,15 @@ export function formatMicros(micros: number): string {
 
 /** "1 request, 4.8K tokens". */
 export function activityText(row: ApiKeyUsageRow): string {
-    const requests = row.requests === 1 ? "1 request" : `${row.requests} requests`;
-    return `${requests}, ${formatTokens(totalTokens(row))} tokens`;
+    const tokens = formatTokens(totalTokens(row));
+    return t.plural(
+        row.requests,
+        {
+            one: "{count} request, {tokens} tokens",
+            other: "{count} requests, {tokens} tokens",
+        },
+        { tokens },
+    );
 }
 
 /**
@@ -143,18 +192,18 @@ export function activityText(row: ApiKeyUsageRow): string {
  */
 export function listPriceText(row: ApiKeyUsageRow): string | null {
     if (row.costMicros === null) return null;
-    const amount = `${formatMicros(row.costMicros)} at list price`;
-    if (!row.costPartial) return amount;
+    const amount = formatMicros(row.costMicros);
+    if (!row.costPartial) return t("{amount} at list price", { amount });
     return row.costMicros < ONE_CENT_MICROS
-        ? `${amount} for priced models only`
-        : `at least ${amount}`;
+        ? t("{amount} at list price for priced models only", { amount })
+        : t("at least {amount} at list price", { amount });
 }
 
 /** A UTC day as the chart's axis writes it: "9 Dec". */
 export function formatUsageDay(day: string): string {
     const date = new Date(day.length === 10 ? `${day}T00:00:00Z` : day);
     if (Number.isNaN(date.getTime())) return day;
-    return date.toLocaleDateString(undefined, {
+    return date.toLocaleDateString(t.locale, {
         day: "numeric",
         month: "short",
         timeZone: "UTC",
@@ -206,10 +255,10 @@ export function everyDay(usage: ApiKeyUsage): ApiKeyUsageRow[] {
 export type UsagePeriod = "month" | "7" | "30" | "90";
 
 export const USAGE_PERIODS: { value: UsagePeriod; label: string }[] = [
-    { value: "month", label: "This period" },
-    { value: "7", label: "Last 7 days" },
-    { value: "30", label: "Last 30 days" },
-    { value: "90", label: "Last 90 days" },
+    { value: "month", label: t("This period") },
+    { value: "7", label: t("Last 7 days") },
+    { value: "30", label: t("Last 30 days") },
+    { value: "90", label: t("Last 90 days") },
 ];
 
 /**

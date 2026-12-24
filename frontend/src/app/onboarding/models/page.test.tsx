@@ -73,8 +73,8 @@ describe("OnboardingModelsPage", () => {
         expect(screen.getByRole("heading", { name: "Connect a model" })).toBeVisible();
         expect(screen.getByText(DEFAULT_COPY)).toBeVisible();
         // Nothing is saved yet, so there is no Saved list to show.
-        expect(screen.queryByRole("region", { name: "Saved providers" })).not.toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: "Add a provider" }));
+        expect(screen.queryByRole("region", { name: "Proveedores guardados" })).not.toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Agregar un proveedor" }));
         expect(within(screen.getByRole("menu")).getAllByRole("menuitem")).toHaveLength(13);
         await user.keyboard("{Escape}");
 
@@ -89,11 +89,11 @@ describe("OnboardingModelsPage", () => {
     it("saves a key through the same provider dialog as settings", async () => {
         const user = userEvent.setup();
         render(<OnboardingModelsPage />);
-        await user.click(screen.getByRole("button", { name: "Add a provider" }));
+        await user.click(screen.getByRole("button", { name: "Agregar un proveedor" }));
         await user.click(screen.getByRole("menuitem", { name: "OpenAI" }));
         const dialog = await screen.findByRole("dialog", { name: "OpenAI" });
-        await user.type(within(dialog).getByLabelText("OpenAI API Key"), "sk-test");
-        await user.click(within(dialog).getByRole("button", { name: "Save" }));
+        await user.type(within(dialog).getByLabelText("Clave de API de OpenAI"), "sk-test");
+        await user.click(within(dialog).getByRole("button", { name: "Guardar" }));
         expect(mocks.updateApiKey).toHaveBeenCalledWith("openai", "sk-test", undefined);
         expect(mocks.completeOnboarding).not.toHaveBeenCalled();
     });
@@ -103,10 +103,10 @@ describe("OnboardingModelsPage", () => {
         const user = userEvent.setup();
         render(<OnboardingModelsPage />);
         expect(screen.getByText(/Your key is saved/)).toBeVisible();
-        const saved = screen.getByRole("region", { name: "Saved providers" });
-        expect(within(saved).getByRole("switch", { name: "OpenAI provider" })).toBeChecked();
+        const saved = screen.getByRole("region", { name: "Proveedores guardados" });
+        expect(within(saved).getByRole("switch", { name: "Proveedor OpenAI" })).toBeChecked();
 
-        await user.click(screen.getByRole("button", { name: "Add a provider" }));
+        await user.click(screen.getByRole("button", { name: "Agregar un proveedor" }));
         const menu = screen.getByRole("menu");
         expect(within(menu).getAllByRole("menuitem")).toHaveLength(12);
         expect(within(menu).queryByRole("menuitem", { name: "OpenAI" })).not.toBeInTheDocument();
@@ -116,10 +116,10 @@ describe("OnboardingModelsPage", () => {
         mocks.apiKeys.openai = { configured: true, enabled: true, source: "user" };
         const user = userEvent.setup();
         render(<OnboardingModelsPage />);
-        await user.click(screen.getByRole("button", { name: "Manage OpenAI" }));
+        await user.click(screen.getByRole("button", { name: "Administrar OpenAI" }));
         const dialog = await screen.findByRole("dialog", { name: "OpenAI" });
-        expect(within(dialog).getByRole("switch", { name: "Use OpenAI" })).toBeChecked();
-        expect(within(dialog).getByRole("button", { name: "Clear" })).toBeEnabled();
+        expect(within(dialog).getByRole("switch", { name: "Usar OpenAI" })).toBeChecked();
+        expect(within(dialog).getByRole("button", { name: "Borrar" })).toBeEnabled();
     });
 
     it("switches a saved provider off from its row", async () => {
@@ -127,7 +127,7 @@ describe("OnboardingModelsPage", () => {
         mocks.updateApiKeyEnabled.mockResolvedValue(true);
         const user = userEvent.setup();
         render(<OnboardingModelsPage />);
-        await user.click(screen.getByRole("switch", { name: "OpenAI provider" }));
+        await user.click(screen.getByRole("switch", { name: "Proveedor OpenAI" }));
         expect(mocks.updateApiKeyEnabled).toHaveBeenCalledExactlyOnceWith("openai", false);
         // The switch is its own control: it does not open the dialog.
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -141,8 +141,8 @@ describe("OnboardingModelsPage", () => {
             .closest<HTMLElement>(".liquid-glass-flat")!;
         // The Back button is glass too; no other surface sits in the card.
         expect(card.querySelectorAll(".liquid-glass-flat:not(button)")).toHaveLength(0);
-        expect(card).toContainElement(screen.getByRole("region", { name: "Saved providers" }));
-        expect(card).toContainElement(screen.getByRole("button", { name: "Add a provider" }));
+        expect(card).toContainElement(screen.getByRole("region", { name: "Proveedores guardados" }));
+        expect(card).toContainElement(screen.getByRole("button", { name: "Agregar un proveedor" }));
         expect(card).toContainElement(screen.getByRole("button", { name: "Finish" }));
         // The narrow card every other step uses.
         expect(card.parentElement).toHaveClass("max-w-md");
@@ -153,8 +153,8 @@ describe("OnboardingModelsPage", () => {
             mocks.apiKeys[provider] = { configured: true, enabled: true, source: "user" };
         }
         render(<OnboardingModelsPage />);
-        expect(screen.getByText("Every provider has a key saved.")).toBeVisible();
-        expect(screen.queryByRole("button", { name: "Add a provider" })).not.toBeInTheDocument();
+        expect(screen.getByText("Todos los proveedores tienen una clave guardada.")).toBeVisible();
+        expect(screen.queryByRole("button", { name: "Agregar un proveedor" })).not.toBeInTheDocument();
         expect(screen.getAllByRole("switch")).toHaveLength(13);
     });
 
@@ -163,7 +163,7 @@ describe("OnboardingModelsPage", () => {
         render(<OnboardingModelsPage />);
         expect(screen.getByText(/This deployment already provides models/)).toBeVisible();
         // An environment key is not the person's own: nothing is Saved yet.
-        expect(screen.queryByRole("region", { name: "Saved providers" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("region", { name: "Proveedores guardados" })).not.toBeInTheDocument();
     });
 
     it("names the organization just joined when it has models", async () => {

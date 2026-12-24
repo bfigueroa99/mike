@@ -1,5 +1,6 @@
 import { modelDisplayName } from "@mike/client";
-import { REASONING_LEVEL_LABELS, REASONING_LEVELS } from "@mike/ui";
+import { REASONING_LEVELS } from "@mike/ui";
+import { REASONING_LEVEL_NAMES } from "@/app/lib/i18n/modelNames";
 import { t } from "@/app/lib/i18n";
 import type { AssistantEvent } from "../../shared/types";
 
@@ -21,7 +22,7 @@ const unbroken = (text: string) => text.replaceAll(" ", "\u00a0");
 function reasoningLabel(level: string | undefined): string | null {
     const known = REASONING_LEVELS.find((l) => l === level);
     if (!known) return null;
-    return known === "none" ? t("No reasoning") : REASONING_LEVEL_LABELS[known];
+    return REASONING_LEVEL_NAMES[known];
 }
 
 function runText(run: {

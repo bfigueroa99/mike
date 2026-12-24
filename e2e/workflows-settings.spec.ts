@@ -317,28 +317,28 @@ test.describe("Settings", () => {
             page.getByRole("heading", { name: "Ajustes" }),
         ).toBeAttached({ timeout: 10_000 });
 
-        // The h2 "Saved Providers" and "Available Providers" sections are present
+        // The h2 "Proveedores guardados" and "Proveedores disponibles" sections are present
         // REGRESSION: fails if the /settings/byok page is broken or its provider sections are removed
         await expect(
-            page.getByRole("heading", { name: "Saved Providers" }),
+            page.getByRole("heading", { name: "Proveedores guardados" }),
         ).toBeVisible({ timeout: 10_000 });
 
         for (const [provider, label] of [
-            ["Anthropic (Claude)", "Anthropic (Claude) API Key"],
-            ["Google (Gemini)", "Google (Gemini) API Key"],
-            ["OpenAI", "OpenAI API Key"],
-            ["Amazon Bedrock", "Amazon Bedrock API Key"],
-            ["Azure OpenAI", "Azure OpenAI API Key"],
-            ["Azure AI Foundry", "Azure AI Foundry API Key"],
-            ["Google Vertex AI", "Google Vertex AI service-account key"],
-            ["xAI", "xAI API Key"],
-            ["OpenAI-compatible endpoint", "OpenAI-compatible endpoint API Key"],
+            ["Anthropic (Claude)", "Clave de API de Anthropic (Claude)"],
+            ["Google (Gemini)", "Clave de API de Google (Gemini)"],
+            ["OpenAI", "Clave de API de OpenAI"],
+            ["Amazon Bedrock", "Clave de API de Amazon Bedrock"],
+            ["Azure OpenAI", "Clave de API de Azure OpenAI"],
+            ["Azure AI Foundry", "Clave de API de Azure AI Foundry"],
+            ["Google Vertex AI", "Clave de cuenta de servicio de Google Vertex AI"],
+            ["xAI", "Clave de API de xAI"],
+            ["Endpoint compatible con OpenAI", "Clave de API del endpoint compatible con OpenAI"],
         ]) {
             // No key is saved here, so each provider opens from its Add
             // button. Exact: "Add OpenAI" is also the start of the
             // OpenAI-compatible endpoint's button name.
             const card = page.getByRole("button", {
-                name: `Add ${provider}`,
+                name: `Agregar ${provider}`,
                 exact: true,
             });
             await expect(card).toBeVisible();
