@@ -40,6 +40,13 @@ function withoutComments(text: string): string {
 /** 5xx sentences: the web app never shows a 5xx detail (userError.ts). */
 const NEVER_SHOWN = new Set(["INTERNAL_ERROR_MESSAGE"]);
 
+/**
+ * Values computed at run time whose sentence is written elsewhere in the
+ * covered files (a type annotation, a parameter, a table lookup). Any other
+ * name fails the test: a sentence kept in a variable would be skipped.
+ */
+const CARRIED = new Set(["string", "fallback", "wire.detail"]);
+
 /** Where a sentence for the person starts in backend source. */
 const SENTENCE_SITES = [
     /\bdetail:\s*/g,
@@ -80,9 +87,8 @@ function literalAt(text: string, at: number, constants: Constants): { value: str
 
 /**
  * The value of a sentence expression at `at`: literals and UPPER_CASE
- * constants joined by `+`. Null for anything computed at run time (a
- * parameter, a member such as `wire.detail`, a type annotation): those carry
- * a sentence written elsewhere in the covered files.
+ * constants joined by `+`. Null for the names in CARRIED, which carry a
+ * sentence written elsewhere in the covered files; any other value throws.
  */
 function expressionAt(text: string, at: number, constants: Constants): string | null {
     let value = "";
@@ -95,7 +101,10 @@ function expressionAt(text: string, at: number, constants: Constants): string | 
             i = literal.end;
         } else {
             const name = /^[A-Za-z_$][\w$.]*/.exec(text.slice(i))?.[0];
-            if (!name || !/^[A-Z][A-Z0-9_]*$/.test(name)) return null;
+            if (name && CARRIED.has(name) && value === "") return null;
+            if (!name || !/^[A-Z][A-Z0-9_]*$/.test(name)) {
+                throw new Error(`a server sentence this test cannot read: ${text.slice(i, i + 60)}`);
+            }
             if (NEVER_SHOWN.has(name)) return null;
             const known = constants.get(name);
             if (known === undefined) throw new Error(`unknown constant ${name} in a server sentence`);

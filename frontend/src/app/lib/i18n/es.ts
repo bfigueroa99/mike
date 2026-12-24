@@ -4024,7 +4024,7 @@ export const ES: Catalog = {
     "Unable to verify authentication. Please sign in again.":
         "No se pudo verificar tu sesión. Vuelve a iniciar sesión.",
     "MFA verification required":
-        "Se necesita la verificación en dos pasos",
+        "Se requiere la autenticación multifactor",
     "The request origin is not allowed.":
         "El origen de la solicitud no está permitido.",
     "Invalid or expired session": "La sesión no es válida o venció",
