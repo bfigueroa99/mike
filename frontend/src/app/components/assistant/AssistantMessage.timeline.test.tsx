@@ -281,6 +281,29 @@ describe("AssistantMessage timeline", () => {
         ).toBeInTheDocument();
     });
 
+    it.each([
+        { type: "mcp_tool_call", connector_name: "Gmail", tool_name: "gmail_send", openai_tool_name: "gmail_send", status: "error" },
+        { type: "courtlistener_search_case_law", query: "lease" },
+        { type: "courtlistener_get_cases", cluster_ids: [7] },
+        { type: "courtlistener_find_in_case", cluster_id: 7, query: "rent" },
+        { type: "courtlistener_find_in_case", cluster_id: 7, query: "rent", searches: [{ cluster_id: 7, query: "rent" }] },
+        { type: "courtlistener_read_case", cluster_id: 7 },
+        { type: "courtlistener_verify_citations", citation_count: 1 },
+    ])("shows in Spanish why $type failed (%#)", (event) => {
+        render(
+            <AssistantMessage
+                events={[
+                    { ...event, error: "This tool could not complete its request." } as AssistantEvent,
+                ]}
+            />,
+        );
+
+        expect(
+            screen.getByText(/Esta herramienta no pudo completar su solicitud\./),
+        ).toBeInTheDocument();
+        expect(screen.queryByText(/could not complete its request/)).toBeNull();
+    });
+
     describe("subagents", () => {
         const delegation = (
             overrides: Partial<Extract<AssistantEvent, { type: "delegation" }>> = {},

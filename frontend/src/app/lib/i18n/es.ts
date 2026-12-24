@@ -4700,7 +4700,7 @@ export const ES: Catalog = {
     "The outcome is uncertain. Check {service} before trying again; Mike will not retry it.":
         "No se sabe si la acción se hizo. Revisa {service} antes de intentarlo de nuevo: Mike no la repetirá.",
     "This Drive file could not be read within the processing limits. Open it in Google Drive.":
-        "Este archivo es demasiado grande para leerlo aquí. Ábrelo en Google Drive.",
+        "Este archivo superó los límites de lectura. Ábrelo en Google Drive.",
     "This Drive file exceeds this server's {max} MiB download limit. Open it in Google Drive.":
         "Este archivo supera el máximo de {max} MiB de este servidor. Ábrelo en Google Drive.",
     "This Drive file is in Trash. Restore it before changing it.":
@@ -4803,9 +4803,9 @@ export const ES: Catalog = {
     "The model returned an empty response. Try again, or pick a different model.":
         "El modelo no respondió nada. Inténtalo de nuevo o elige otro modelo.",
     "The request timed out because it stopped responding. Please try again.":
-        "La respuesta se detuvo porque dejó de avanzar. Inténtalo de nuevo.",
+        "La solicitud se detuvo porque dejó de avanzar. Inténtalo de nuevo.",
     "The request ran longer than the maximum allowed time and was stopped.":
-        "La respuesta superó el tiempo máximo y se detuvo.",
+        "La solicitud superó el tiempo máximo y se detuvo.",
     "The response could not be completed. Please try again.":
         "No se pudo completar la respuesta. Inténtalo de nuevo.",
     "{provider} stopped responding, so the request was ended. Please try again, or select another model.":

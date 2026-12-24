@@ -736,7 +736,7 @@ describe("TRChatPanel server-owned turns", () => {
         );
 
         expect(await screen.findByText(
-            "La respuesta se detuvo porque dejó de avanzar. Inténtalo de nuevo.",
+            "La solicitud se detuvo porque dejó de avanzar. Inténtalo de nuevo.",
             { selector: "p.mt-2" },
         )).toBeInTheDocument();
     });

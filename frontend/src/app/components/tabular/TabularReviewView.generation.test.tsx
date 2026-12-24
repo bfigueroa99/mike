@@ -279,7 +279,7 @@ describe("TabularReviewView server-owned generation", () => {
         await screen.findByTitle("Ejecutar la revisión");
         expect(
             await screen.findByText(
-                "La respuesta se detuvo porque dejó de avanzar. Inténtalo de nuevo.",
+                "La solicitud se detuvo porque dejó de avanzar. Inténtalo de nuevo.",
             ),
         ).toBeInTheDocument();
     });
