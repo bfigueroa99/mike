@@ -519,7 +519,7 @@ describe("playbook runs", () => {
     api.listPlaybookRuns
       .mockRejectedValueOnce(new Error("offline"))
       .mockResolvedValue([
-        run({ error: "The model timed out.", findings: [] }),
+        run({ error: "The review failed. Try again.", findings: [] }),
       ]);
     render(
       <PlaybookRuns playbookId="pb" latestRun={null} {...resultsProps()} />,
@@ -532,7 +532,7 @@ describe("playbook runs", () => {
     expect(
       await screen.findByRole("button", { name: /Supply agreement/ }),
     ).toBeVisible();
-    expect(screen.getByText("The model timed out.")).toBeVisible();
+    expect(screen.getByText("La revisión falló. Inténtalo de nuevo.")).toBeVisible();
   });
 
   it.each([

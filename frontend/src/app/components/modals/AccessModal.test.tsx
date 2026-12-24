@@ -378,7 +378,7 @@ describe("AccessModal — per-recipient roles", () => {
 
         expect(
             await screen.findByText(
-                "The project creator already has owner access",
+                "Quien creó el proyecto ya es propietario",
             ),
         ).toBeInTheDocument();
     });
@@ -433,7 +433,7 @@ describe("AccessModal — per-recipient roles", () => {
         await user.click(screen.getByRole("menuitem", { name: "Propietario" }));
         expect(
             await screen.findByText(
-                "Only a project owner can change who has access.",
+                "Solo un propietario del proyecto puede cambiar quién tiene acceso.",
             ),
         ).toBeInTheDocument();
     });

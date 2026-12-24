@@ -731,7 +731,11 @@ describe("playbooks page", () => {
     // The error notice carries the server's sentence, not a generic one.
     expect(getToastSnapshot()).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ tone: "error", message: detail }),
+        expect.objectContaining({
+          tone: "error",
+          message:
+            "Este manual se está reemplazando. Espera a que termine la importación.",
+        }),
       ]),
     );
     clearToasts();
@@ -1918,7 +1922,7 @@ describe("playbooks page", () => {
       importAttempt({
         status: "failed",
         playbookId: "pb-a",
-        error: "The selected model did not finish within 5 minutes.",
+        error: "The selected model did not finish within 5 minutes. Try again or select another model.",
       }),
     );
     await pollImports();
@@ -1966,7 +1970,7 @@ describe("playbooks page", () => {
       importAttempt({
         name: "Vendor standards",
         status: "failed",
-        error: "The selected model did not finish within 5 minutes.",
+        error: "The selected model did not finish within 5 minutes. Try again or select another model.",
       }),
     );
     render(<PlaybooksPage />);
@@ -1979,7 +1983,7 @@ describe("playbooks page", () => {
       expect(showToast).toHaveBeenCalledWith(
         expect.objectContaining({
           tone: "error",
-          message: "The selected model did not finish within 5 minutes.",
+          message: "El modelo elegido no terminó dentro del límite de 5 min. Inténtalo de nuevo o elige otro modelo.",
         }),
       ),
     );
