@@ -33,13 +33,13 @@ import { t } from "@/app/lib/i18n";
 // as in the playbooks table.
 const DOCUMENT_COLUMN = "flex min-w-64 flex-1 items-center gap-2 pl-3 pr-4";
 const PLAYBOOK_COLUMN = "w-52 shrink-0 pr-4";
-const OUTCOME_COLUMN = "w-40 shrink-0 pr-4";
-const SCOPE_COLUMN = "w-28 shrink-0 pr-4";
+const OUTCOME_COLUMN = "w-44 shrink-0 pr-4";
+const SCOPE_COLUMN = "w-32 shrink-0 pr-4";
 const POSTURE_COLUMN = "w-28 shrink-0 pr-4";
 const DATE_COLUMN = "w-40 shrink-0 pr-4";
 const ACTIONS_COLUMN = "w-8 shrink-0 justify-end";
 const DETAIL_TEXT = "truncate text-xs text-gray-600";
-const TABLE_MIN_WIDTH = "min-w-[64rem]";
+const TABLE_MIN_WIDTH = "min-w-[66rem]";
 
 type Outcome = "issues" | "clear" | "running" | "failed";
 const OUTCOME_OPTIONS: TableFilterOption<Outcome>[] = [
@@ -503,6 +503,7 @@ export function PlaybookRunsTable({
                 <TableCell
                   role="cell"
                   className={`${OUTCOME_COLUMN} ${DETAIL_TEXT}`}
+                  title={runOutcome(run)}
                 >
                   {runOutcome(run)}
                 </TableCell>

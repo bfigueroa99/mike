@@ -75,6 +75,33 @@ function transfer() {
 }
 
 describe("playbook rules sidebar", () => {
+  it("shows the backend's first rule in Spanish and saves only what is edited", async () => {
+    const changed = vi.fn();
+    render(
+      <Harness
+        changed={changed}
+        initialRules={[
+          {
+            ...rule("Alpha"),
+            name: "New rule",
+            concept: "Describe the contract term this rule looks for.",
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByLabelText("Regla")).toHaveValue("Nueva regla");
+    expect(screen.getByLabelText("Concepto que se busca")).toHaveValue(
+      "Describe el término del contrato que busca esta regla.",
+    );
+    fireEvent.change(screen.getByLabelText("Regla"), {
+      target: { value: "Tope" },
+    });
+    expect(changed.mock.lastCall?.[0].rules[0]).toMatchObject({
+      name: "Tope",
+      concept: "Describe the contract term this rule looks for.",
+    });
+  });
+
   it("does not activate an action when the opening right-click is released over it", async () => {
     const changed = vi.fn();
     render(<Harness changed={changed} />);

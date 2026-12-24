@@ -43,6 +43,7 @@ import {
   PLAYBOOK_SIDE_TITLE_CLASS,
   PLAYBOOK_PANE_SURFACE_CLASS,
 } from "./playbookPaneStyles";
+import { ruleText } from "./playbookRules";
 import { t } from "@/app/lib/i18n";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -787,7 +788,7 @@ function FindingCard({
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h4 className="min-w-0 text-sm font-medium text-gray-900 [overflow-wrap:anywhere]">
-          {finding.ruleName}
+          {ruleText(finding.ruleName)}
         </h4>
         <span className={`shrink-0 text-xs ${STATUS_TONE[finding.status]}`}>
           {STATUS_LABEL[finding.status] ?? finding.status}

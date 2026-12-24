@@ -191,7 +191,7 @@ describe("playbook rule form", () => {
       { scenario: "No cap", instruction: "Ask the GC" },
     ]);
     expect(
-      screen.queryByRole("button", { name: /Quitar escalation/ }),
+      screen.queryByRole("button", { name: "Acciones del escalamiento 3" }),
     ).toBeNull();
   });
 
@@ -241,6 +241,34 @@ describe("playbook rule form", () => {
     ]);
     expect(restored.guidance).toBe("Later");
     expect(screen.getByLabelText("Regla")).toHaveValue("Alpha");
+  });
+
+  it.each([
+    ["2x fees", "También se quitaron sus criterios y sus cláusulas de ejemplo. Deshaz para recuperarla."],
+    ["", "También se quitaron sus cláusulas de ejemplo. Deshaz para recuperarla."],
+  ])("says what went with a position whose criteria were %j", async (criteria, message) => {
+    render(
+      <Harness
+        rule={{
+          ...baseRule("Alpha"),
+          fallbacks: [
+            {
+              name: "Higher cap",
+              criteria,
+              sampleClauses: [{ text: "Cap", usage: "preferred", sourceRefs: [] }],
+            },
+          ],
+        }}
+      />,
+    );
+    await openTab("Posiciones");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Acciones de «Alternativa 1»" }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Quitar posición" }),
+    );
+    expect(screen.getByText(message)).toBeVisible();
   });
 
   it("removes an empty position without offering undo", async () => {

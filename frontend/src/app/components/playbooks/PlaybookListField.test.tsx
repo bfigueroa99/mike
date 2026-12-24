@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PlaybookListField } from "./PlaybookListField";
-import { PLAYBOOK_JURISDICTION_OPTIONS } from "./playbookJurisdictions";
+import {
+  PLAYBOOK_JURISDICTION_OPTIONS,
+  jurisdictionLabel,
+} from "./playbookJurisdictions";
 
 function Jurisdictions({ initial }: { initial: string[] }) {
   const [value, setValue] = useState(initial);
@@ -46,13 +49,26 @@ describe("PlaybookListField with options", () => {
       "Hong Kong SAR, Inglaterra y Gales",
     );
     expect(screen.getByLabelText("Guardado")).toHaveTextContent(
-      "Hong Kong SAR|Inglaterra y Gales",
+      "Hong Kong SAR|England and Wales",
     );
   });
 
-  it("checks and removes an entry saved under its English name", async () => {
+  it("shows a saved country in Spanish and saves a typed one in English", async () => {
     const user = userEvent.setup();
-    render(<Jurisdictions initial={["Spain", "Scotland"]} />);
+    render(<Jurisdictions initial={["Spain", "Scotland", "Georgia (US)"]} />);
+    const field = screen.getByLabelText("Jurisdicciones");
+    const saved = screen.getByLabelText("Guardado");
+    // The label alone would read as the country.
+    expect(field).toHaveValue("España, Escocia, Georgia (US)");
+
+    await user.type(field, ", Estados Unidos, Atlantis");
+    expect(field).toHaveValue(
+      "España, Escocia, Georgia (US), Estados Unidos, Atlantis",
+    );
+    expect(saved).toHaveTextContent(
+      "Spain|Scotland|Georgia (US)|United States|Atlantis",
+    );
+
     await user.click(
       screen.getByRole("button", { name: "Elegir jurisdicciones" }),
     );
@@ -60,7 +76,14 @@ describe("PlaybookListField with options", () => {
       screen.getByRole("menuitemcheckbox", { name: "Escocia" }),
     ).toHaveAttribute("aria-checked", "true");
     await user.click(screen.getByRole("menuitemcheckbox", { name: "España" }));
-    expect(screen.getByLabelText("Guardado")).toHaveTextContent(/^Scotland$/);
+    expect(saved).toHaveTextContent(
+      "Scotland|Georgia (US)|United States|Atlantis",
+    );
+  });
+
+  it("leaves a typed jurisdiction as typed, whatever its spelling", () => {
+    expect(jurisdictionLabel("constructor")).toBe("constructor");
+    expect(jurisdictionLabel("Scotland")).toBe("Escocia");
   });
 
   it("keeps a state apart from a country of the same name", () => {

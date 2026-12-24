@@ -392,6 +392,40 @@ describe("playbooks page", () => {
     expect(screen.getByLabelText("Regla")).toHaveValue("Liability cap");
   });
 
+  it("filters by the jurisdiction as it reads, and lists the reader first among creators", async () => {
+    const ana = playbook("pb-ana", "Ana's");
+    const mine = playbook("pb-mine", "Mine");
+    vi.mocked(listPlaybooks).mockResolvedValue([
+      {
+        ...ana,
+        userId: "u2",
+        isCreator: false,
+        creatorName: "Ana Pérez",
+        content: { ...ana.content, jurisdictions: ["United States"] },
+      },
+      mine,
+    ]);
+    render(<PlaybooksPage />);
+    await screen.findByRole("link", { name: "Mine" });
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Filtrar por creador" }),
+    );
+    expect(
+      screen.getAllByRole("menuitem").map((item) => item.textContent),
+    ).toEqual(["Todos los creadores", "Yo", "Ana Pérez"]);
+    await userEvent.keyboard("{Escape}");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Filtrar por jurisdicción" }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Estados Unidos" }),
+    );
+    expect(screen.getByRole("link", { name: "Ana's" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Mine" })).toBeNull();
+  });
+
   it("opens the playbook named in the URL", async () => {
     navigation.params = { playbookId: "pb-a" };
     render(<PlaybooksPage />);

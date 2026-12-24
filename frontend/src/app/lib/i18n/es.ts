@@ -2155,12 +2155,10 @@ export const ES: Catalog = {
     "New rule {number}": "Nueva regla {number}",
     "Describe the contract term this rule looks for.":
         "Describe el término del contrato que busca esta regla.",
-
-    // Playbooks
+    "New rule": "Nueva regla",
+    "{count} rules": { one: "{count} regla", other: "{count} reglas" },
     "Private playbooks": "Privados",
     "Public playbooks": "Públicos",
-
-    // Playbooks
     "Review started": "Iniciada",
     "Couldn’t start": "No se pudo iniciar",
 

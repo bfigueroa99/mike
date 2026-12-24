@@ -9,7 +9,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PlaybookRun } from "@/app/lib/mikeApi";
-import { PlaybookRuns } from "./PlaybookRuns";
+import { PlaybookRuns, runOutcome } from "./PlaybookRuns";
 import {
   subscribePlaybookRunChanges,
   useViewedPlaybookRun,
@@ -533,5 +533,31 @@ describe("playbook runs", () => {
       await screen.findByRole("button", { name: /Supply agreement/ }),
     ).toBeVisible();
     expect(screen.getByText("The model timed out.")).toBeVisible();
+  });
+
+  it.each([
+    [{ status: "failed", findings: [] }, "Falló"],
+    [{ status: "running", findings: [] }, "En curso"],
+    [{ findings: [] }, "Sin problemas"],
+    [{}, "1 problema · 1 por revisar"],
+  ] as [Partial<PlaybookRun>, string][])("sums up %j", (overrides, outcome) => {
+    expect(runOutcome(run(overrides))).toBe(outcome);
+  });
+
+  it("names a term the contract leaves out, and the first rule by its translated default", async () => {
+    const [finding] = run().findings;
+    api.listPlaybookRuns.mockResolvedValue([
+      run({
+        findings: [
+          { ...finding, status: "missing_required", ruleName: "New rule" },
+        ],
+      }),
+    ]);
+    render(
+      <PlaybookRuns playbookId="pb" latestRun={null} {...resultsProps()} />,
+    );
+    const issues = await screen.findByRole("region", { name: /Problemas/ });
+    expect(within(issues).getByText("Falta")).toBeVisible();
+    expect(within(issues).getByText("Nueva regla")).toBeVisible();
   });
 });

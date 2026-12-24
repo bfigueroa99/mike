@@ -15,6 +15,7 @@ import { listPlaybooks, type Playbook } from "@/app/lib/mikeApi";
 import { LIQUID_GLASS_SUBTLE_CLASS } from "@mike/ui";
 import { t } from "@/app/lib/i18n";
 import { jurisdictionLabel } from "./playbookJurisdictions";
+import { ruleText } from "./playbookRules";
 
 type Props = {
   open: boolean;
@@ -28,7 +29,7 @@ function ruleNames(playbook: Playbook) {
   return [
     ...(playbook.content.rules ?? []),
     ...playbook.content.topics.flatMap((topic) => topic.rules),
-  ].map((rule) => rule.name || t("Untitled rule"));
+  ].map((rule) => ruleText(rule.name) || t("Untitled rule"));
 }
 
 /** Picks a playbook to run in chat; laid out like the workflow picker. */
@@ -249,7 +250,10 @@ function PlaybookPreview({
           )}
           <div>
             <p className="mb-1.5 font-medium text-gray-700">
-              {rules.length} {rules.length === 1 ? "rule" : "rules"}
+              {t.plural(rules.length, {
+                one: "{count} rule",
+                other: "{count} rules",
+              })}
             </p>
             <ul className="list-disc space-y-0.5 pl-4">
               {rules.map((name, index) => (

@@ -54,7 +54,7 @@ import {
 } from "@mike/ui";
 import { setRowDragPreview } from "@/app/lib/rowDragPreview";
 import { movePlaybookRule, type RuleDropTarget } from "./playbookRuleMoves";
-import { createPlaybookRule } from "./playbookRules";
+import { createPlaybookRule, ruleText } from "./playbookRules";
 import type { PlaybookContent, PlaybookRule } from "@/app/lib/mikeApi";
 import { t } from "@/app/lib/i18n";
 
@@ -65,7 +65,7 @@ const RULE_DRAG_TYPE = "application/x-mike-playbook-rule";
 type ContextTarget = { topicId: string | null; ruleId?: string };
 
 function ruleDisplayName(rule: PlaybookRule) {
-  return rule.name.trim() || t("Untitled rule");
+  return ruleText(rule.name.trim()) || t("Untitled rule");
 }
 
 export function PlaybookEditor({
@@ -681,7 +681,7 @@ export function PlaybookEditor({
                 <textarea
                   id={ruleNameId}
                   rows={1}
-                  value={selectedRule.name}
+                  value={ruleText(selectedRule.name)}
                   placeholder={t("Untitled rule")}
                   onChange={(event) =>
                     replaceRule({

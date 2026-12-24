@@ -17,9 +17,16 @@ type ConfirmStatus = "idle" | "loading" | "complete";
 /**
  * What the button reads while its action runs, by the label it had. The words
  * cannot be built from the label ("Eliminar" plus "ing" is in no language);
- * any other label stays as it is, beside the button's spinner.
+ * any other label stays as it is, beside the button's spinner. The English
+ * ones serve the dialogs of settings and organizations, which are not
+ * translated yet.
  */
 const RUNNING_LABELS: Record<string, string> = {
+  Delete: "Deleting...",
+  Remove: "Removing...",
+  Leave: "Leaving...",
+  Disable: "Disabling...",
+  Continue: "Continuing...",
   [t("Delete")]: t("Deleting..."),
   [t("Delete file")]: t("Deleting..."),
   [t("Remove")]: t("Removing..."),

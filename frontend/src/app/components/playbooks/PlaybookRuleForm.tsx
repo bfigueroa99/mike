@@ -20,6 +20,7 @@ import type {
   PlaybookRule,
 } from "@/app/lib/mikeApi";
 import { cn } from "@/app/lib/utils";
+import { ruleText } from "./playbookRules";
 import { t } from "@/app/lib/i18n";
 
 type PositionKind = "standard" | "fallbacks" | "unacceptable";
@@ -247,7 +248,7 @@ export function PlaybookRuleForm({
       <Field
         label={t("Concept to detect")}
         description={t("Describe the term so the review can find it in any contract.")}
-        value={rule.concept}
+        value={ruleText(rule.concept)}
         onChange={(concept) => onChange({ ...rule, concept })}
         multiline
       />

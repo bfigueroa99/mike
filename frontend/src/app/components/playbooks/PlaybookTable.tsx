@@ -258,19 +258,20 @@ export function PlaybookTable({
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
 
   const options = useMemo(() => {
-    const creators = new Map<string, string>();
+    const creators = new Map<string, { label: string; me: boolean }>();
     for (const playbook of playbooks)
-      creators.set(playbook.userId, creatorLabel(playbook));
+      creators.set(playbook.userId, {
+        label: creatorLabel(playbook),
+        me: playbook.isCreator,
+      });
     return {
       creator: [...creators]
-        .map(([value, label]) => ({ value, label }))
-        .sort((a, b) =>
-          a.label === "Me"
-            ? -1
-            : b.label === "Me"
-              ? 1
-              : a.label.localeCompare(b.label),
-        ),
+        .sort(
+          ([, a], [, b]) =>
+            Number(b.me) - Number(a.me) ||
+            a.label.localeCompare(b.label, t.locale),
+        )
+        .map(([value, { label }]) => ({ value, label })),
       type: filterOptions(
         playbooks.flatMap((playbook) => playbook.content.documentTypes),
       ),
