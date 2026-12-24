@@ -200,7 +200,7 @@ describe("AssistantMessage timeline", () => {
         render(<AssistantMessage events={[approvalRequest]} />);
 
         expect(screen.getByText("Pidiendo aprobación")).toBeVisible();
-        expect(screen.getByText("Gmail: Send email")).toBeVisible();
+        expect(screen.getByText("Gmail: Enviar correo")).toBeVisible();
     });
 
     it("records the decision and the approved action's result", () => {
@@ -239,7 +239,7 @@ describe("AssistantMessage timeline", () => {
         );
         fireEvent.click(screen.getByText("Pidió aprobación"));
         expect(screen.getByText("Aprobado")).toBeVisible();
-        expect(screen.getByText("Gmail: Gmail send")).toBeVisible();
+        expect(screen.getByText("Gmail: Enviar correo")).toBeVisible();
     });
 
     it("marks the response failed for a top-level error event", () => {

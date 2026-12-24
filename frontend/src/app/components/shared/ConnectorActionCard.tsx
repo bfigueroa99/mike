@@ -2,6 +2,7 @@
 
 import type { ConnectorApprovalItem } from "@mike/contracts";
 import { ChevronRight } from "lucide-react";
+import { approvalTitle } from "@/app/lib/googleTools";
 import { t } from "@/app/lib/i18n";
 
 // Readable labels for the argument names Mike's built-in connectors use.
@@ -75,16 +76,17 @@ function consequenceNote(item: ConnectorApprovalItem): string | null {
  */
 export function ConnectorActionCard({ item }: { item: ConnectorApprovalItem }) {
   const note = consequenceNote(item);
+  const title = approvalTitle(item);
   const args = Object.entries(item.arguments).filter(
     ([, value]) => value !== undefined && value !== null,
   );
   return (
     <article
-      aria-label={`${item.title} on ${item.connector_name}`}
+      aria-label={t("{action} on {connector}", { action: title, connector: item.connector_name })}
       className="space-y-3 text-left"
     >
       <div>
-        <h4 className="text-sm font-medium text-gray-900">{item.title}</h4>
+        <h4 className="text-sm font-medium text-gray-900">{title}</h4>
         <p className="mt-0.5 text-xs text-gray-500 [overflow-wrap:anywhere]">
           {item.connector_name}
           {item.account ? ` · ${item.account}` : ""}

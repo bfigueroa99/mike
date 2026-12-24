@@ -16,7 +16,7 @@ for (const provider of ["google-drive", "gmail", "google-calendar"]) {
       new RegExp(`/api/user/integrations/${provider}/oauth/finish\\?`),
     );
     await expect(
-      page.getByRole("heading", { name: "Authorization failed" }),
+      page.getByRole("heading", { name: "No se pudo autorizar" }),
     ).toBeVisible();
     expect(await page.locator("body").innerText()).not.toContain(
       "invalid-code",

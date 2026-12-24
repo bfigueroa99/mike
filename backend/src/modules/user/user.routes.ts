@@ -110,6 +110,7 @@ import {
 import { isWorkspaceExportType } from "../../application/exports/exportContracts";
 import { getApiKeyStatus, saveApiKey, setApiKeyEnabled } from "./user.service";
 import { log } from "../../lib/log";
+import { inUiLanguage, uiLanguage } from "../../lib/uiLanguage";
 
 export const userRouter = Router();
 
@@ -187,12 +188,32 @@ function mcpOAuthPopupHtml(payload: {
         type: "mcp_oauth_result",
         ...payload,
     }).replace(/</g, "\\u003c");
+    // The authorization is single use: loading this page again fails even when
+    // the connector was connected the first time, hence the failed hint.
+    const texts = inUiLanguage({
+        en: {
+            title: "Connector authorization",
+            done: "Authorization complete",
+            doneHint: "You can return to Mike.",
+            failed: "Authorization failed",
+            failedHint:
+                "Return to Mike and, if it does not show as connected there, try again.",
+        },
+        es: {
+            title: "Autorización del conector",
+            done: "Autorización lista",
+            doneHint: "Ya puedes volver a Mike.",
+            failed: "No se pudo autorizar",
+            failedHint:
+                "Vuelve a Mike y, si allí no aparece conectado, inténtalo de nuevo.",
+        },
+    });
     return `<!doctype html>
-<html>
+<html lang="${uiLanguage()}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>MCP authorization</title>
+    <title>${texts.title}</title>
     <style>
       body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #111827; background: #f9fafb; }
       main { max-width: 360px; padding: 24px; text-align: center; }
@@ -201,8 +222,8 @@ function mcpOAuthPopupHtml(payload: {
   </head>
   <body>
     <main>
-      <h1>${payload.success ? "Authorization complete" : "Authorization failed"}</h1>
-      <p>${payload.success ? "You can return to Mike." : "Return to Mike and try connecting again."}</p>
+      <h1>${payload.success ? texts.done : texts.failed}</h1>
+      <p>${payload.success ? texts.doneHint : texts.failedHint}</p>
     </main>
     <script nonce="${nonce}">
       const message = ${message};
