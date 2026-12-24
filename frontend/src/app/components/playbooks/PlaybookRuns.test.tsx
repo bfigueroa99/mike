@@ -102,15 +102,15 @@ describe("playbook runs", () => {
       <PlaybookRuns playbookId="pb" latestRun={null} {...resultsProps()} />,
     );
 
-    const list = screen.getByRole("region", { name: "Your runs" });
+    const list = screen.getByRole("region", { name: "Tus ejecuciones" });
     expect(
       await within(list).findByRole("button", {
-        name: "Supply agreement.docx, running",
+        name: "Supply agreement.docx, en curso",
       }),
     ).toBeVisible();
-    const results = screen.getByRole("region", { name: "Run results" });
+    const results = screen.getByRole("region", { name: "Resultados de la ejecución" });
     expect(within(results).getByRole("status")).toHaveTextContent(
-      "Reviewing Supply agreement.docx…",
+      "Revisando Supply agreement.docx…",
     );
     // History is told which run is on screen, so it shows no tick for it.
     await waitFor(() => expect(viewed.result.current).toBe("run-1"));
@@ -136,26 +136,26 @@ describe("playbook runs", () => {
     render(
       <PlaybookRuns playbookId="pb" latestRun={null} {...resultsProps()} />,
     );
-    const results = screen.getByRole("region", { name: "Run results" });
+    const results = screen.getByRole("region", { name: "Resultados de la ejecución" });
     expect(await within(results).findByRole("status")).toHaveTextContent(
-      "Reviewing Supply agreement.docx…",
+      "Revisando Supply agreement.docx…",
     );
 
     api.listPlaybookRuns.mockRejectedValueOnce(new Error("offline"));
     await act(() => vi.advanceTimersByTimeAsync(3000));
     expect(
-      await screen.findByRole("button", { name: "Try again" }),
+      await screen.findByRole("button", { name: "Intentar de nuevo" }),
     ).toBeVisible();
     // The running review stays on screen while the list could not refresh.
     expect(within(results).getByRole("status")).toHaveTextContent(
-      "Reviewing Supply agreement.docx…",
+      "Revisando Supply agreement.docx…",
     );
 
     api.listPlaybookRuns.mockResolvedValue([run()]);
     await act(() => vi.advanceTimersByTimeAsync(3000));
     expect(await within(results).findByText("Liability cap")).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Try again" }),
+      screen.queryByRole("button", { name: "Intentar de nuevo" }),
     ).not.toBeInTheDocument();
   });
 
@@ -171,26 +171,26 @@ describe("playbook runs", () => {
       },
     ]);
     render(<PlaybookRuns playbookId="pb" latestRun={null} {...resultsProps()} />);
-    const results = await screen.findByRole("region", { name: "Run results" });
-    expect(await within(results).findByRole("region", { name: /Acceptable/ })).toBeVisible();
+    const results = await screen.findByRole("region", { name: "Resultados de la ejecución" });
+    expect(await within(results).findByRole("region", { name: /Aceptable/ })).toBeVisible();
 
-    const show = within(results).getByRole("group", { name: "Findings to show" });
-    await userEvent.click(within(show).getByRole("button", { name: "Issues only" }));
-    expect(within(results).queryByRole("region", { name: /Acceptable/ })).toBeNull();
-    expect(within(results).getByRole("region", { name: /Issues/ })).toBeVisible();
-    expect(within(results).getByRole("region", { name: /Needs review/ })).toBeVisible();
+    const show = within(results).getByRole("group", { name: "Hallazgos que se muestran" });
+    await userEvent.click(within(show).getByRole("button", { name: "Solo problemas" }));
+    expect(within(results).queryByRole("region", { name: /Aceptable/ })).toBeNull();
+    expect(within(results).getByRole("region", { name: /Problemas/ })).toBeVisible();
+    expect(within(results).getByRole("region", { name: /Por revisar/ })).toBeVisible();
 
-    await userEvent.click(within(show).getByRole("button", { name: "All findings" }));
-    expect(within(results).getByRole("region", { name: /Acceptable/ })).toBeVisible();
+    await userEvent.click(within(show).getByRole("button", { name: "Todos los hallazgos" }));
+    expect(within(results).getByRole("region", { name: /Aceptable/ })).toBeVisible();
   });
 
   it("names an issues-only run's scope and offers no filter for it", async () => {
     api.listPlaybookRuns.mockResolvedValue([run({ reviewScope: "issues" })]);
     render(<PlaybookRuns playbookId="pb" latestRun={null} {...resultsProps()} />);
-    const results = await screen.findByRole("region", { name: "Run results" });
-    const details = await within(results).findByRole("region", { name: "Run details" });
-    expect(within(details).getByText("Issues only")).toBeVisible();
-    expect(within(results).queryByRole("group", { name: "Findings to show" })).toBeNull();
+    const results = await screen.findByRole("region", { name: "Resultados de la ejecución" });
+    const details = await within(results).findByRole("region", { name: "Detalles de la ejecución" });
+    expect(within(details).getByText("Solo problemas")).toBeVisible();
+    expect(within(results).queryByRole("group", { name: "Hallazgos que se muestran" })).toBeNull();
   });
 
   it("follows a run asked for after it opened", async () => {
@@ -202,7 +202,7 @@ describe("playbook runs", () => {
     const { rerender } = render(
       <PlaybookRuns playbookId="pb" latestRun={null} {...props} />,
     );
-    const list = screen.getByRole("region", { name: "Your runs" });
+    const list = screen.getByRole("region", { name: "Tus ejecuciones" });
     expect(
       await within(list).findByRole("button", { name: "New.docx" }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -252,19 +252,19 @@ describe("playbook runs", () => {
       <PlaybookRuns playbookId="pb" latestRun={null} {...resultsProps()} />,
     );
 
-    const issues = await screen.findByRole("region", { name: /Issues/ });
+    const issues = await screen.findByRole("region", { name: /Problemas/ });
     expect(
-      screen.queryByRole("region", { name: "Reviewed document" }),
+      screen.queryByRole("region", { name: "Documento revisado" }),
     ).toBeNull();
     await userEvent.click(within(issues).getByRole("button", { name: "View" }));
     expect(
-      screen.getByRole("region", { name: "Reviewed document" }),
+      screen.getByRole("region", { name: "Documento revisado" }),
     ).toBeVisible();
     await userEvent.click(
-      screen.getByRole("button", { name: "Close document" }),
+      screen.getByRole("button", { name: "Cerrar documento" }),
     );
     expect(
-      screen.queryByRole("region", { name: "Reviewed document" }),
+      screen.queryByRole("region", { name: "Documento revisado" }),
     ).toBeNull();
   });
 
@@ -303,25 +303,25 @@ describe("playbook runs", () => {
 
     // The document stays hidden until asked for, then opens to the right of
     // the results.
-    const results = await screen.findByRole("region", { name: "Run results" });
+    const results = await screen.findByRole("region", { name: "Resultados de la ejecución" });
     const view = await within(results).findByRole("button", {
-      name: "View document",
+      name: "Ver documento",
     });
     expect(view).toHaveAttribute("aria-pressed", "false");
     expect(
-      screen.queryByRole("region", { name: "Reviewed document" }),
+      screen.queryByRole("region", { name: "Documento revisado" }),
     ).toBeNull();
     expect(
-      within(results).getByRole("heading", { level: 2, name: "Run results" }),
+      within(results).getByRole("heading", { level: 2, name: "Resultados de la ejecución" }),
     ).toBeVisible();
     await userEvent.click(view);
     expect(view).toHaveAttribute("aria-pressed", "true");
-    const pane = screen.getByRole("region", { name: "Reviewed document" });
+    const pane = screen.getByRole("region", { name: "Documento revisado" });
     expect(
-      screen.getByRole("separator", { name: "Resize runs panel" }),
+      screen.getByRole("separator", { name: "Cambiar el ancho del panel de ejecuciones" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("separator", { name: "Resize document panel" }),
+      screen.getByRole("separator", { name: "Cambiar el ancho del panel del documento" }),
     ).toBeInTheDocument();
     expect(
       results.compareDocumentPosition(pane) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -339,12 +339,12 @@ describe("playbook runs", () => {
       }),
     ).toBeVisible();
     expect(
-      within(results).getByRole("heading", { level: 2, name: "Run results" }),
+      within(results).getByRole("heading", { level: 2, name: "Resultados de la ejecución" }),
     ).toBeVisible();
     // A change in the document is decided from an edit card.
-    const issues = screen.getByRole("region", { name: /Issues/ });
-    expect(within(issues).getByText("Recommended change")).toBeVisible();
-    expect(within(issues).queryByText("Recommended changes")).toBeNull();
+    const issues = screen.getByRole("region", { name: /Problemas/ });
+    expect(within(issues).getByText("Cambio recomendado")).toBeVisible();
+    expect(within(issues).queryByText("Cambios recomendados")).toBeNull();
 
     await userEvent.click(
       within(issues).getByRole("button", { name: "Accept" }),
@@ -377,7 +377,7 @@ describe("playbook runs", () => {
     render(
       <PlaybookRuns playbookId="pb" latestRun={null} {...resultsProps()} />,
     );
-    const list = screen.getByRole("region", { name: "Your runs" });
+    const list = screen.getByRole("region", { name: "Tus ejecuciones" });
     const latest = await within(list).findByRole("button", {
       name: /Supply agreement\.docx/,
     });
@@ -385,14 +385,14 @@ describe("playbook runs", () => {
     // One line per run: the document alone, without the outcome.
     expect(latest).toHaveTextContent(/^Supply agreement\.docx$/);
     expect(api.listPlaybookRuns).toHaveBeenCalledWith("pb");
-    const results = screen.getByRole("region", { name: "Run results" });
+    const results = screen.getByRole("region", { name: "Resultados de la ejecución" });
     // The heading names the pane; the selected row names the document.
     expect(
-      within(results).getByRole("heading", { level: 2, name: "Run results" }),
+      within(results).getByRole("heading", { level: 2, name: "Resultados de la ejecución" }),
     ).toBeVisible();
     // What was reviewed, how, and when, before the findings.
-    const details = within(results).getByRole("region", { name: "Run details" });
-    for (const label of ["Document", "Model", "Scope", "Posture", "Started"])
+    const details = within(results).getByRole("region", { name: "Detalles de la ejecución" });
+    for (const label of ["Documento", "Modelo", "Alcance", "Postura", "Inicio"])
       expect(within(details).getByText(label)).toBeVisible();
     expect(within(details).getByText("Supply agreement.docx")).toBeVisible();
     expect(details.querySelector("time")).toHaveAttribute(
@@ -404,25 +404,25 @@ describe("playbook runs", () => {
       results.querySelector("h2")?.parentElement?.querySelector("time"),
     ).toBeNull();
     // Findings are grouped by urgency, each in its own card.
-    const issues = within(results).getByRole("region", { name: /Issues/ });
+    const issues = within(results).getByRole("region", { name: /Problemas/ });
     expect(within(issues).getByText("Liability cap")).toBeVisible();
-    expect(within(issues).getByText("Unacceptable")).toBeVisible();
+    expect(within(issues).getByText("Inaceptable")).toBeVisible();
     expect(within(issues).getByText("Clause 9")).toBeVisible();
     // Each part of a finding says what it is.
-    for (const label of ["Where", "Assessment", "Recommended changes"])
+    for (const label of ["Dónde", "Evaluación", "Cambios recomendados"])
       expect(within(issues).getByText(label)).toBeVisible();
     // The recommendation is a redline of the contract language.
     const removed = issues.querySelector("del");
     const added = issues.querySelector("ins");
-    expect(removed).toHaveTextContent("Removed: unlimited");
-    expect(added).toHaveTextContent("Added: capped at fees paid");
-    expect(within(issues).queryByText("Contract language")).toBeNull();
+    expect(removed).toHaveTextContent("Quitado: unlimited");
+    expect(added).toHaveTextContent("Agregado: capped at fees paid");
+    expect(within(issues).queryByText("Texto del contrato")).toBeNull();
     const toReview = within(results).getByRole("region", {
-      name: /Needs review/,
+      name: /Por revisar/,
     });
     expect(within(toReview).getByText("Governing law")).toBeVisible();
     expect(
-      within(results).queryByRole("region", { name: /Acceptable/ }),
+      within(results).queryByRole("region", { name: /Aceptable/ }),
     ).toBeNull();
 
     await userEvent.click(
@@ -430,7 +430,7 @@ describe("playbook runs", () => {
     );
 
     expect(within(results).getByText("Nothing to change.")).toBeVisible();
-    expect(within(results).getByText("No findings.")).toBeVisible();
+    expect(within(results).getByText("Sin hallazgos.")).toBeVisible();
   });
 
   it("selects a run finished on the page before the history loads", async () => {
@@ -455,14 +455,14 @@ describe("playbook runs", () => {
     const { rerender } = render(
       <PlaybookRuns playbookId="pb" latestRun={null} {...resultsProps()} />,
     );
-    await screen.findByText("None yet.");
+    await screen.findByText("Todavía no hay nada.");
     const first = run({ id: "batch-1", documentName: "First.txt" });
     const second = run({ id: "batch-2", documentName: "Second.txt" });
     api.listPlaybookRuns.mockResolvedValue([second, first]);
     rerender(
       <PlaybookRuns playbookId="pb" latestRun={second} {...resultsProps()} />,
     );
-    const list = screen.getByRole("region", { name: "Your runs" });
+    const list = screen.getByRole("region", { name: "Tus ejecuciones" });
     expect(
       await within(list).findByRole("button", { name: "First.txt" }),
     ).toBeVisible();
@@ -477,17 +477,17 @@ describe("playbook runs", () => {
     const props = resultsProps();
     render(<PlaybookRuns playbookId="pb" latestRun={null} {...props} />);
 
-    const results = screen.getByRole("region", { name: "Run results" });
+    const results = screen.getByRole("region", { name: "Resultados de la ejecución" });
     await userEvent.click(
-      await within(results).findByRole("button", { name: "New run" }),
+      await within(results).findByRole("button", { name: "Nueva ejecución" }),
     );
-    const list = screen.getByRole("region", { name: "Your runs" });
+    const list = screen.getByRole("region", { name: "Tus ejecuciones" });
     await userEvent.click(
-      within(list).getByRole("button", { name: "New run" }),
+      within(list).getByRole("button", { name: "Nueva ejecución" }),
     );
 
     expect(props.onNewRun).toHaveBeenCalledTimes(2);
-    expect(screen.getByText("None yet.")).toBeVisible();
+    expect(screen.getByText("Todavía no hay nada.")).toBeVisible();
   });
 
   it("shows the new-run form in place of the results, and leaves it for a chosen run", async () => {
@@ -502,12 +502,12 @@ describe("playbook runs", () => {
       />,
     );
 
-    const list = screen.getByRole("region", { name: "Your runs" });
+    const list = screen.getByRole("region", { name: "Tus ejecuciones" });
     const row = await within(list).findByRole("button", {
       name: /Supply agreement\.docx/,
     });
     expect(screen.getByRole("region", { name: "New run form" })).toBeVisible();
-    expect(screen.queryByRole("region", { name: "Run results" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Resultados de la ejecución" })).toBeNull();
     // While the form is open, no run is shown as selected.
     expect(row).toHaveAttribute("aria-pressed", "false");
 
@@ -526,7 +526,7 @@ describe("playbook runs", () => {
     );
 
     await userEvent.click(
-      await screen.findByRole("button", { name: "Try again" }),
+      await screen.findByRole("button", { name: "Intentar de nuevo" }),
     );
 
     expect(

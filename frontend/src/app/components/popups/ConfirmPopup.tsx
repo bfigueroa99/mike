@@ -10,8 +10,24 @@ import {
   LIQUID_GLASS_FLOAT_CLASS,
 } from "@mike/ui";
 import { cn } from "@/app/lib/utils";
+import { t } from "@/app/lib/i18n";
 
 type ConfirmStatus = "idle" | "loading" | "complete";
+
+/**
+ * What the button reads while its action runs, by the label it had. The words
+ * cannot be built from the label ("Eliminar" plus "ing" is in no language);
+ * any other label stays as it is, beside the button's spinner.
+ */
+const RUNNING_LABELS: Record<string, string> = {
+  [t("Delete")]: t("Deleting..."),
+  [t("Delete file")]: t("Deleting..."),
+  [t("Remove")]: t("Removing..."),
+  [t("Replace")]: t("Replacing..."),
+  [t("Leave")]: t("Leaving..."),
+  [t("Disable")]: t("Disabling..."),
+  [t("Continue")]: t("Continuing…"),
+};
 
 interface ConfirmPopupProps {
   open: boolean;
@@ -75,17 +91,13 @@ export function ConfirmPopup({
   if (!open) return null;
   const confirmBusy = confirmStatus === "loading";
   const resolvedConfirmDisabled = confirmDisabled || confirmStatus !== "idle";
-  const normalizedConfirmLabel =
-    typeof confirmLabel === "string" ? confirmLabel : "Confirm";
   const isDangerAction = confirmVariant === "danger";
   const resolvedConfirmLabel =
-    confirmStatus === "loading" ? (
-      progressiveLabel(normalizedConfirmLabel)
-    ) : confirmStatus === "complete" ? (
-      completedLabel(normalizedConfirmLabel)
-    ) : (
-      confirmLabel
-    );
+    confirmStatus === "loading" && typeof confirmLabel === "string"
+      ? (RUNNING_LABELS[confirmLabel] ?? confirmLabel)
+      : confirmStatus === "complete"
+        ? t("Done")
+        : confirmLabel;
 
   return createPortal(
     // Centred on the page beside the sidebar, not the window.
@@ -138,16 +150,4 @@ export function ConfirmPopup({
     </div>,
     document.body,
   );
-}
-
-function progressiveLabel(label: string) {
-  const lower = label.toLowerCase();
-  if (lower.endsWith("e")) return `${label.slice(0, -1)}ing...`;
-  return `${label}ing...`;
-}
-
-function completedLabel(label: string) {
-  const lower = label.toLowerCase();
-  if (lower.endsWith("e")) return `${label}d`;
-  return `${label}ed`;
 }

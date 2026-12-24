@@ -13,6 +13,7 @@ import {
   trimPlaybookDetails,
   type PlaybookDetails,
 } from "./PlaybookDetailsFields";
+import { t } from "@/app/lib/i18n";
 
 /**
  * A playbook's editable details. Changes apply when Update is pressed, as in
@@ -84,22 +85,22 @@ export function PlaybookDetailsModal({
       onClose={() => {
         if (!saving) onClose();
       }}
-      breadcrumbs={["Playbooks", playbook.name || "Untitled playbook", "Details"]}
+      breadcrumbs={[t("Playbooks"), playbook.name || t("Untitled playbook"), t("Details")]}
       secondaryAction={{
-        label: "People",
+        label: t("People"),
         icon: <Users className="h-4 w-4" />,
         onClick: onPeople,
         disabled: saving,
       }}
       footerStatus={
         updated && !hasChanges ? (
-          <span className="text-sm text-gray-400">Updated</span>
+          <span className="text-sm text-gray-400">{t("Updated")}</span>
         ) : null
       }
       primaryAction={
         canEdit
           ? {
-              label: saving ? "Updating…" : "Update",
+              label: saving ? t("Updating…") : t("Update"),
               onClick: () => void save(),
               disabled: saving || !hasChanges || !trimmed.name,
             }

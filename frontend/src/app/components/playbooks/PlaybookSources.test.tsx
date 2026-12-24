@@ -74,7 +74,7 @@ describe("playbook sources", () => {
         revision="0"
       />,
     );
-    const list = screen.getByRole("region", { name: "Reference documents" });
+    const list = screen.getByRole("region", { name: "Documentos de referencia" });
     expect(
       within(list).getByRole("button", { name: "Negotiation guide.docx" }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -94,10 +94,10 @@ describe("playbook sources", () => {
       }),
     );
     expect(
-      screen.queryByRole("button", { name: "Add reference document" }),
+      screen.queryByRole("button", { name: "Agregar documento de referencia" }),
     ).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "Actions for Data policy.pdf" }),
+      screen.queryByRole("button", { name: "Acciones de Data policy.pdf" }),
     ).toBeNull();
   });
 
@@ -148,10 +148,10 @@ describe("playbook sources", () => {
       />,
     );
     await userEvent.click(
-      screen.getByRole("button", { name: "Add reference document" }),
+      screen.getByRole("button", { name: "Agregar documento de referencia" }),
     );
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Choose from documents" }),
+      await screen.findByRole("menuitem", { name: "Elegir de los documentos" }),
     );
     await userEvent.click(
       screen.getByRole("button", { name: "Pick template" }),
@@ -178,19 +178,19 @@ describe("playbook sources", () => {
     );
     await userEvent.click(
       await screen.findByRole("button", {
-        name: "Actions for Data policy.pdf",
+        name: "Acciones de Data policy.pdf",
       }),
     );
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Remove" }),
+      await screen.findByRole("menuitem", { name: "Quitar" }),
     );
-    expect(screen.getByText("Remove Data policy.pdf?")).toBeVisible();
-    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(screen.getByText("¿Quitar «Data policy.pdf»?")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Quitar" }));
     expect(api.deletePlaybookSource).toHaveBeenCalledWith("pb", "src-1");
     expect(
       screen.queryByRole("button", { name: "Data policy.pdf" }),
     ).toBeNull();
-    expect(screen.getByText("None yet.")).toBeVisible();
+    expect(screen.getByText("Todavía no hay nada.")).toBeVisible();
   });
 
   it("explains an empty playbook", async () => {
@@ -198,11 +198,11 @@ describe("playbook sources", () => {
     render(
       <PlaybookSources playbookId="pb" sourceFilename={null} revision="0" />,
     );
-    expect(await screen.findByText("None yet.")).toBeVisible();
-    expect(screen.getByText("No reference documents")).toBeVisible();
+    expect(await screen.findByText("Todavía no hay nada.")).toBeVisible();
+    expect(screen.getByText("Sin documentos de referencia")).toBeVisible();
     expect(screen.queryByRole("document")).toBeNull();
     // A viewer cannot add documents, so the placeholder offers no actions.
-    expect(screen.queryByRole("button", { name: "Upload a file" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Subir un archivo" })).toBeNull();
   });
 
   it("offers both ways to add a document from the empty placeholder", async () => {
@@ -216,11 +216,11 @@ describe("playbook sources", () => {
       />,
     );
     expect(
-      await screen.findByRole("button", { name: "Upload a file" }),
+      await screen.findByRole("button", { name: "Subir un archivo" }),
     ).toBeVisible();
 
     await userEvent.click(
-      screen.getByRole("button", { name: "Choose from documents" }),
+      screen.getByRole("button", { name: "Elegir de los documentos" }),
     );
 
     expect(screen.getByRole("button", { name: "Pick template" })).toBeVisible();

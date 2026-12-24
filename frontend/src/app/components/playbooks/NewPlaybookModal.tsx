@@ -11,6 +11,7 @@ import {
   trimPlaybookDetails,
   type PlaybookDetails,
 } from "./PlaybookDetailsFields";
+import { t } from "@/app/lib/i18n";
 
 /**
  * Starts a playbook from scratch. Only the name is required; the rest can be
@@ -62,16 +63,16 @@ export function NewPlaybookModal({
       onClose={() => {
         if (!creating) onClose();
       }}
-      breadcrumbs={["Playbooks", "New playbook"]}
+      breadcrumbs={[t("Playbooks"), t("New playbook")]}
       primaryAction={{
-        label: creating ? "Creating…" : "Create",
+        label: creating ? t("Creating…") : t("Create"),
         icon: creating ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : undefined,
         onClick: () => void create(),
         disabled: !trimmed.name || creating,
       }}
-      cancelAction={{ label: "Cancel", onClick: onClose, disabled: creating }}
+      cancelAction={{ label: t("Cancel"), onClick: onClose, disabled: creating }}
     >
       <form
         data-modal-scroll="vertical"

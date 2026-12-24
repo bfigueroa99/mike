@@ -30,6 +30,28 @@ describe("ConfirmPopup", () => {
     );
   });
 
+  it.each([
+    ["Eliminar", "loading", "Eliminando..."],
+    ["Quitar", "loading", "Quitando..."],
+    ["Continuar", "loading", "Continuando…"],
+    // A label it has no words for stays whole.
+    ["Archivar", "loading", "Archivar"],
+    ["Eliminar", "complete", "Listo"],
+  ] as const)("reads %s while %s as %s", (label, status, text) => {
+    render(
+      <ConfirmPopup
+        open
+        title="Project"
+        confirmLabel={label}
+        confirmStatus={status}
+        onConfirm={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: text })).toBeDisabled();
+  });
+
   it("does not infer the button variant from its label", () => {
     render(
       <ConfirmPopup

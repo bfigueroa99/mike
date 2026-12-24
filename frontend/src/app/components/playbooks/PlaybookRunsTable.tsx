@@ -27,6 +27,7 @@ import { EmptyState } from "@/app/components/ui/empty-state";
 import type { PlaybookRunListItem } from "@/app/lib/mikeApi";
 import { DropdownItem, PillButtonUI } from "@mike/ui";
 import { formatDateTime, runOutcome, runTitle } from "./PlaybookRuns";
+import { t } from "@/app/lib/i18n";
 
 // The document takes the free width; the details sit together on the right,
 // as in the playbooks table.
@@ -42,18 +43,18 @@ const TABLE_MIN_WIDTH = "min-w-[64rem]";
 
 type Outcome = "issues" | "clear" | "running" | "failed";
 const OUTCOME_OPTIONS: TableFilterOption<Outcome>[] = [
-  { value: "issues", label: "Has issues" },
-  { value: "clear", label: "No issues" },
-  { value: "running", label: "In progress" },
-  { value: "failed", label: "Failed" },
+  { value: "issues", label: t("Has issues") },
+  { value: "clear", label: t("No issues") },
+  { value: "running", label: t("In progress") },
+  { value: "failed", label: t("Review failed") },
 ];
 const SCOPE_OPTIONS: TableFilterOption<"full" | "issues">[] = [
-  { value: "full", label: "Full review" },
-  { value: "issues", label: "Issues only" },
+  { value: "full", label: t("Full review") },
+  { value: "issues", label: t("Issues only") },
 ];
 const POSTURE_OPTIONS: TableFilterOption<"strict" | "permissive">[] = [
-  { value: "strict", label: "Strict" },
-  { value: "permissive", label: "Permissive" },
+  { value: "strict", label: t("Strict") },
+  { value: "permissive", label: t("Permissive") },
 ];
 
 function outcomeOf(run: PlaybookRunListItem): Outcome {
@@ -120,12 +121,15 @@ export function PlaybookRunActionItems({
   const running = runs.some((item) => item.status === "running");
   const actions: MenuAction[] = [
     ...(onDeselect
-      ? [{ label: "Deselect rows", icon: X, run: onDeselect }]
+      ? [{ label: t("Deselect rows"), icon: X, run: onDeselect }]
       : []),
     ...(runs.length > 1
       ? [
           {
-            label: `Delete ${runs.length} runs`,
+            label: t.plural(runs.length, {
+              one: "Delete {count} run",
+              other: "Delete {count} runs",
+            }),
             icon: Trash2,
             run: () => onDelete(runs),
             destructive: true,
@@ -134,14 +138,14 @@ export function PlaybookRunActionItems({
         ]
       : run
         ? [
-            { label: "Open", icon: Eye, run: () => onOpen(run) },
+            { label: t("Open"), icon: Eye, run: () => onOpen(run) },
             {
-              label: "Open playbook",
+              label: t("Open playbook"),
               icon: BookOpen,
               run: () => onOpenPlaybook(run),
             },
             {
-              label: "Delete",
+              label: t("Delete"),
               icon: Trash2,
               run: () => onDelete([run]),
               destructive: true,
@@ -204,9 +208,9 @@ export function PlaybookRunsTable({
       [...new Map(all.map((run) => [run.playbookId, run.playbookName]))]
         .map(([value, label]) => ({
           value,
-          label: label.trim() || "Untitled playbook",
+          label: label.trim() || t("Untitled playbook"),
         }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
+        .sort((a, b) => a.label.localeCompare(b.label, t.locale)),
     [all],
   );
   // A playbook that has left the list stops filtering it.
@@ -263,7 +267,7 @@ export function PlaybookRunsTable({
     <TableScrollArea>
       <div
         role="table"
-        aria-label="Playbook runs"
+        aria-label={t("Playbook runs")}
         aria-busy={loading}
         className="flex min-h-full min-w-0 flex-col"
       >
@@ -275,7 +279,7 @@ export function PlaybookRunsTable({
             <TableHeaderCell role="columnheader" className={DOCUMENT_COLUMN}>
               <input
                 type="checkbox"
-                aria-label="Select all runs"
+                aria-label={t("Select all runs")}
                 className={TABLE_CHECKBOX_CLASS}
                 disabled={loading || disabled || !displayed.length}
                 checked={allSelected}
@@ -290,18 +294,18 @@ export function PlaybookRunsTable({
                   )
                 }
               />
-              Document
+              {t("Document")}
             </TableHeaderCell>
             <TableHeaderCell
               role="columnheader"
               className={`${PLAYBOOK_COLUMN} gap-1`}
             >
-              <span>Playbook</span>
+              <span>{t("Playbook")}</span>
               {showFilters && (
                 <TableFilters
-                  label="Filter by playbook"
+                  label={t("Filter by playbook")}
                   value={playbookFilter}
-                  allLabel="All Playbooks"
+                  allLabel={t("All Playbooks")}
                   widthClassName="w-52"
                   options={playbookOptions}
                   onChange={(value) => changeFilter("playbook", value)}
@@ -312,12 +316,12 @@ export function PlaybookRunsTable({
               role="columnheader"
               className={`${OUTCOME_COLUMN} gap-1`}
             >
-              <span>Outcome</span>
+              <span>{t("Outcome")}</span>
               {showFilters && (
                 <TableFilters
-                  label="Filter by outcome"
+                  label={t("Filter by outcome")}
                   value={filters.outcome}
-                  allLabel="All Outcomes"
+                  allLabel={t("All Outcomes")}
                   widthClassName="w-44"
                   options={OUTCOME_OPTIONS}
                   onChange={(value) => changeFilter("outcome", value)}
@@ -328,12 +332,12 @@ export function PlaybookRunsTable({
               role="columnheader"
               className={`${SCOPE_COLUMN} gap-1`}
             >
-              <span>Scope</span>
+              <span>{t("Scope")}</span>
               {showFilters && (
                 <TableFilters
-                  label="Filter by scope"
+                  label={t("Filter by scope")}
                   value={filters.scope}
-                  allLabel="All Scopes"
+                  allLabel={t("All Scopes")}
                   widthClassName="w-40"
                   options={SCOPE_OPTIONS}
                   onChange={(value) => changeFilter("scope", value)}
@@ -344,12 +348,12 @@ export function PlaybookRunsTable({
               role="columnheader"
               className={`${POSTURE_COLUMN} gap-1`}
             >
-              <span>Posture</span>
+              <span>{t("Posture")}</span>
               {showFilters && (
                 <TableFilters
-                  label="Filter by posture"
+                  label={t("Filter by posture")}
                   value={filters.posture}
-                  allLabel="All Postures"
+                  allLabel={t("All Postures")}
                   widthClassName="w-40"
                   options={POSTURE_OPTIONS}
                   onChange={(value) => changeFilter("posture", value)}
@@ -357,10 +361,10 @@ export function PlaybookRunsTable({
               )}
             </TableHeaderCell>
             <TableHeaderCell role="columnheader" className={DATE_COLUMN}>
-              Run
+              {t("Run on")}
             </TableHeaderCell>
             <TableHeaderCell role="columnheader" className={ACTIONS_COLUMN}>
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("Actions")}</span>
             </TableHeaderCell>
           </TableHeaderRow>
         </div>
@@ -402,11 +406,11 @@ export function PlaybookRunsTable({
           <TableEmptyState>
             <EmptyState
               tone="error"
-              title="Couldn’t load runs"
+              title={t("Couldn’t load runs")}
               description={error}
               action={
                 <PillButtonUI tone="white" onClick={onRetry}>
-                  Try again
+                  {t("Try again")}
                 </PillButtonUI>
               }
             />
@@ -414,19 +418,19 @@ export function PlaybookRunsTable({
         ) : searched.length === 0 ? (
           <TableEmptyState>
             <EmptyState
-              title={query ? "No matching runs" : "No runs yet"}
+              title={query ? t("No matching runs") : t("No runs yet")}
               description={
                 query
-                  ? "Try another document or playbook name."
-                  : "Reviews you run with a playbook appear here."
+                  ? t("Try another document or playbook name.")
+                  : t("Reviews you run with a playbook appear here.")
               }
             />
           </TableEmptyState>
         ) : displayed.length === 0 ? (
           <TableEmptyState>
             <EmptyState
-              title="No matching runs"
-              description="Adjust the table filters to see more runs."
+              title={t("No matching runs")}
+              description={t("Adjust the table filters to see more runs.")}
               action={
                 <PillButtonUI
                   tone="white"
@@ -435,7 +439,7 @@ export function PlaybookRunsTable({
                     onSelect(new Set());
                   }}
                 >
-                  Clear filters
+                  {t("Clear filters")}
                 </PillButtonUI>
               }
             />
@@ -460,7 +464,7 @@ export function PlaybookRunsTable({
                 <TableCell role="cell" className={DOCUMENT_COLUMN}>
                   <input
                     type="checkbox"
-                    aria-label={`Select ${runTitle(run)}`}
+                    aria-label={t("Select {name}", { name: runTitle(run) })}
                     className={TABLE_CHECKBOX_CLASS}
                     disabled={disabled}
                     checked={selectedIds.has(run.id)}
@@ -494,7 +498,7 @@ export function PlaybookRunsTable({
                   className={`${PLAYBOOK_COLUMN} ${DETAIL_TEXT}`}
                   title={run.playbookName}
                 >
-                  {run.playbookName || "Untitled playbook"}
+                  {run.playbookName || t("Untitled playbook")}
                 </TableCell>
                 <TableCell
                   role="cell"
@@ -506,13 +510,13 @@ export function PlaybookRunsTable({
                   role="cell"
                   className={`${SCOPE_COLUMN} ${DETAIL_TEXT}`}
                 >
-                  {run.reviewScope === "issues" ? "Issues only" : "Full review"}
+                  {run.reviewScope === "issues" ? t("Issues only") : t("Full review")}
                 </TableCell>
                 <TableCell
                   role="cell"
                   className={`${POSTURE_COLUMN} ${DETAIL_TEXT}`}
                 >
-                  {run.reviewMode === "permissive" ? "Permissive" : "Strict"}
+                  {run.reviewMode === "permissive" ? t("Permissive") : t("Strict")}
                 </TableCell>
                 <TableCell
                   role="cell"
@@ -532,7 +536,7 @@ export function PlaybookRunsTable({
                     </span>
                   ) : (
                     <RowActions
-                      ariaLabel={`Actions for ${runTitle(run)}`}
+                      ariaLabel={t("Actions for {name}", { name: runTitle(run) })}
                       renderItems={(onActionChosen) =>
                         renderActions(run, onActionChosen)
                       }

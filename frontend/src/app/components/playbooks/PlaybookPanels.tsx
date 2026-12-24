@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { t } from "@/app/lib/i18n";
 
 const DIVIDER_WIDTH = 1;
 
@@ -20,7 +21,7 @@ export function PlaybookPanels({
   sidebar,
   children,
   variant = "sidebar",
-  resizeLabel = "Resize rules panel",
+  resizeLabel = t("Resize rules panel"),
 }: {
   /**
    * The adjustable pane. When null the main content fills the row, and stays
@@ -124,9 +125,9 @@ export function PlaybookPanels({
             aria-valuemin={minWidth}
             aria-valuemax={Math.round(maxWidth)}
             aria-valuenow={Math.round(width)}
-            aria-valuetext={`${Math.round(width)} pixels`}
+            aria-valuetext={t("{width} pixels", { width: Math.round(width) })}
             tabIndex={0}
-            title="Drag to resize, or use the left and right arrow keys"
+            title={t("Drag to resize, or use the left and right arrow keys")}
             onPointerDown={(event) => {
               if (event.button !== 0) return;
               event.preventDefault();

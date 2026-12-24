@@ -13,6 +13,8 @@ import { useDocumentWorkspace } from "@/app/contexts/WorkspaceContext";
 import { useWorkspaceIdentity } from "@/app/hooks/useWorkspaceIdentity";
 import { listPlaybooks, type Playbook } from "@/app/lib/mikeApi";
 import { LIQUID_GLASS_SUBTLE_CLASS } from "@mike/ui";
+import { t } from "@/app/lib/i18n";
+import { jurisdictionLabel } from "./playbookJurisdictions";
 
 type Props = {
   open: boolean;
@@ -26,7 +28,7 @@ function ruleNames(playbook: Playbook) {
   return [
     ...(playbook.content.rules ?? []),
     ...playbook.content.topics.flatMap((topic) => topic.rules),
-  ].map((rule) => rule.name || "Untitled rule");
+  ].map((rule) => rule.name || t("Untitled rule"));
 }
 
 /** Picks a playbook to run in chat; laid out like the workflow picker. */
@@ -106,7 +108,7 @@ function PlaybookPickerModalForWorkspace({
       size={selected ? "xl" : "lg"}
       breadcrumbs={breadcrumbs}
       primaryAction={{
-        label: "Use",
+        label: t("Use"),
         disabled: !selected,
         onClick: () => {
           if (!selected) return;
@@ -124,7 +126,7 @@ function PlaybookPickerModalForWorkspace({
           <SearchBar
             value={search}
             onValueChange={setSearch}
-            placeholder="Search playbooks..."
+            placeholder={t("Search playbooks...")}
           />
           <div
             data-modal-scroll="vertical"
@@ -146,7 +148,7 @@ function PlaybookPickerModalForWorkspace({
               </div>
             ) : filtered.length === 0 ? (
               <p className="py-8 text-center text-sm text-gray-400">
-                {query ? "No matches found" : "No playbooks found"}
+                {query ? t("No matches found") : t("No playbooks found")}
               </p>
             ) : (
               <div className="space-y-px">
@@ -159,7 +161,7 @@ function PlaybookPickerModalForWorkspace({
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => setSelected(isSelected ? null : playbook)}
-                      className={`flex w-full min-w-0 items-center gap-3 rounded-md px-3 py-2 text-left text-xs transition-all ${
+                      className={`flex w-full min-w-0 items-center gap-3 rounded-md px-3 py-2 text-left text-xs transition-colors ${
                         isSelected
                           ? `${LIQUID_GLASS_MODAL_ROW_SELECTED_CLASS} text-gray-900`
                           : LIQUID_GLASS_MODAL_ROW_HOVER_CLASS
@@ -170,10 +172,10 @@ function PlaybookPickerModalForWorkspace({
                           isSelected ? "font-medium text-gray-900" : "text-gray-700"
                         }`}
                       >
-                        {playbook.name || "Untitled playbook"}
+                        {playbook.name || t("Untitled playbook")}
                       </span>
                       {!selected && playbook.content.documentTypes.length > 0 && (
-                        <span className="shrink-0 truncate text-xs text-gray-400">
+                        <span className="max-w-1/2 truncate text-xs text-gray-400">
                           {playbook.content.documentTypes.join(", ")}
                         </span>
                       )}
@@ -204,13 +206,15 @@ function PlaybookPreview({
 }) {
   const rules = ruleNames(playbook);
   const facts = [
-    { label: "Represented", value: playbook.content.representedParty },
-    { label: "Type", value: playbook.content.documentTypes.join(", ") },
-    { label: "Jurisdiction", value: playbook.content.jurisdictions.join(", ") },
+    { label: t("Represented"), value: playbook.content.representedParty },
+    { label: t("Type"), value: playbook.content.documentTypes.join(", ") },
+    { label: t("Jurisdiction"), value: playbook.content.jurisdictions.map(jurisdictionLabel).join(", ") },
   ].filter((fact) => fact.value);
   return (
     <section
-      aria-label={`${playbook.name || "Untitled playbook"} preview`}
+      aria-label={t("Preview of {name}", {
+        name: playbook.name || t("Untitled playbook"),
+      })}
       className="flex min-h-0 min-w-0 flex-1 flex-col overflow-visible"
     >
       <div
@@ -218,11 +222,11 @@ function PlaybookPreview({
       >
         <div className="flex h-9 shrink-0 items-center justify-between px-3">
           <p className="min-w-0 flex-1 truncate text-xs font-medium text-gray-700">
-            {playbook.name || "Untitled playbook"}
+            {playbook.name || t("Untitled playbook")}
           </p>
           <button
             type="button"
-            aria-label="Clear selection"
+            aria-label={t("Clear selection")}
             onClick={onClear}
             className={`rounded-md p-1 text-gray-400 transition-colors hover:text-gray-600 ${LIQUID_GLASS_HOVER_CLASS}`}
           >

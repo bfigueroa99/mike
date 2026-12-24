@@ -27,6 +27,7 @@ function parseList(text: string) {
  */
 export function PlaybookListField({
   label,
+  menuLabel,
   value,
   onChange,
   placeholder,
@@ -34,6 +35,8 @@ export function PlaybookListField({
   disabled = false,
 }: {
   label: string;
+  /** Names the button that opens `options`. */
+  menuLabel?: string;
   value: string[];
   onChange: (value: string[]) => void;
   placeholder?: string;
@@ -52,12 +55,16 @@ export function PlaybookListField({
       setText(value.join(", "));
   }
   const entries = parseList(text);
-  const has = (option: string) =>
-    entries.some((entry) => entry.toLowerCase() === option.toLowerCase());
-  function toggle(option: string) {
+  const isEntry = (option: PlaybookListOption) => (entry: string) =>
+    [option.value, option.english].some(
+      (name) => name?.toLowerCase() === entry.toLowerCase(),
+    );
+  const has = (option: PlaybookListOption) => entries.some(isEntry(option));
+  function toggle(option: PlaybookListOption) {
+    const matches = isEntry(option);
     const next = has(option)
-      ? entries.filter((entry) => entry.toLowerCase() !== option.toLowerCase())
-      : [...entries, option];
+      ? entries.filter((entry) => !matches(entry))
+      : [...entries, option.value];
     setText(next.join(", "));
     onChange(next);
   }
@@ -88,8 +95,8 @@ export function PlaybookListField({
                 type="button"
                 size="icon-xs"
                 disabled={disabled}
-                aria-label={`Choose ${label.toLowerCase()}`}
-                title={`Choose ${label.toLowerCase()}`}
+                aria-label={menuLabel}
+                title={menuLabel}
                 className="absolute right-2 top-1/2 h-6 -translate-y-1/2"
               >
                 <ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />
@@ -108,8 +115,8 @@ export function PlaybookListField({
               {options.map((option) => (
                 <DropdownCheckboxItem
                   key={option.value}
-                  checked={has(option.value)}
-                  onCheckedChange={() => toggle(option.value)}
+                  checked={has(option)}
+                  onCheckedChange={() => toggle(option)}
                   // Stays open so several can be chosen in a row.
                   onSelect={(event) => event.preventDefault()}
                   className={option.nested ? "pl-6" : undefined}

@@ -45,6 +45,7 @@ import {
   PLAYBOOK_SIDE_TITLE_CLASS,
   PLAYBOOK_PANE_SURFACE_CLASS,
 } from "./playbookPaneStyles";
+import { t } from "@/app/lib/i18n";
 
 const IMPORTED_ID = "imported";
 const ACCEPT =
@@ -207,12 +208,12 @@ export function PlaybookSources({
         </button>
         {removable && original && (
           <HeaderActionsMenu
-            title={`Actions for ${entry.filename}`}
+            title={t("Actions for {name}", { name: entry.filename })}
             // Hidden until hover only where a pointer can hover; touch keeps it.
             triggerClassName="h-6 w-6 shrink-0 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
             items={[
               {
-                label: "Remove",
+                label: t("Remove"),
                 variant: "danger",
                 onSelect: () => setRemoving(original),
               },
@@ -225,22 +226,22 @@ export function PlaybookSources({
 
   return (
     <PlaybookPanels
-      resizeLabel="Resize references panel"
+      resizeLabel={t("Resize references panel")}
       sidebar={
         <section
-          aria-label="Reference documents"
+          aria-label={t("Reference documents")}
           className={`flex min-h-0 min-w-0 flex-col ${PLAYBOOK_PANE_SURFACE_CLASS}`}
         >
           <div className={`flex items-center justify-between gap-2 ${PLAYBOOK_SIDE_HEADER_CLASS}`}>
-            <h2 className={PLAYBOOK_SIDE_TITLE_CLASS}>References</h2>
+            <h2 className={PLAYBOOK_SIDE_TITLE_CLASS}>{t("References")}</h2>
             {canEdit && (
               <Dropdown>
                 <DropdownTrigger asChild>
                   <TextButtonUI
                     size="icon-xs"
                     className="-my-0.5 h-6"
-                    aria-label="Add reference document"
-                    title="Add reference document"
+                    aria-label={t("Add reference document")}
+                    title={t("Add reference document")}
                   >
                     <Plus aria-hidden="true" className="h-3.5 w-3.5" />
                   </TextButtonUI>
@@ -248,11 +249,11 @@ export function PlaybookSources({
                 <DropdownContent align="end" className="w-56">
                   <DropdownItem onSelect={() => fileInput.current?.click()}>
                     <Upload aria-hidden="true" className="h-4 w-4" />
-                    Upload a file
+                    {t("Upload a file")}
                   </DropdownItem>
                   <DropdownItem onSelect={() => setPickerOpen(true)}>
                     <Cloud aria-hidden="true" className="h-4 w-4" />
-                    Choose from documents
+                    {t("Choose from documents")}
                   </DropdownItem>
                 </DropdownContent>
               </Dropdown>
@@ -265,7 +266,7 @@ export function PlaybookSources({
               {supplementary === null ? (
                 <div
                   role="status"
-                  aria-label="Loading reference documents"
+                  aria-label={t("Loading reference documents")}
                   className="space-y-1"
                 >
                   {["w-3/4", "w-1/2"].map((width) => (
@@ -293,7 +294,7 @@ export function PlaybookSources({
                 >
                   <FileTypeIcon fileType={name} muted />
                   <span className="min-w-0 flex-1 truncate">
-                    <span className="sr-only">Adding </span>
+                    <span className="sr-only">{t("Adding")} </span>
                     {name}
                   </span>
                   <Loader2
@@ -306,7 +307,7 @@ export function PlaybookSources({
                 supplementary?.length === 0 &&
                 pending.length === 0 && (
                   <p className="px-2 py-1.5 text-xs text-gray-500">
-                    None yet.
+                    {t("None yet.")}
                   </p>
                 )}
             </div>
@@ -328,7 +329,7 @@ export function PlaybookSources({
       }
     >
       <section
-        aria-label="Reference document"
+        aria-label={t("Reference document")}
         className={`flex min-h-[24rem] min-w-0 flex-col overflow-hidden @[48rem]:min-h-0 ${PLAYBOOK_PANE_SURFACE_CLASS}`}
       >
         {selected && (
@@ -369,11 +370,11 @@ export function PlaybookSources({
         ) : (
           <div className={`flex min-h-0 flex-1 items-center justify-center ${PLAYBOOK_PANE_EMPTY_CLASS}`}>
             <EmptyState
-              title="No reference documents"
+              title={t("No reference documents")}
               description={
                 canEdit
-                  ? "Add documents the rules can refer to, such as policies or templates."
-                  : "This playbook has no reference documents."
+                  ? t("Add documents the rules can refer to, such as policies or templates.")
+                  : t("This playbook has no reference documents.")
               }
               action={
                 canEdit && (
@@ -383,11 +384,11 @@ export function PlaybookSources({
                       onClick={() => fileInput.current?.click()}
                     >
                       <Upload aria-hidden="true" className="h-3.5 w-3.5" />
-                      Upload a file
+                      {t("Upload a file")}
                     </PillButtonUI>
                     <PillButtonUI tone="white" onClick={() => setPickerOpen(true)}>
                       <Cloud aria-hidden="true" className="h-3.5 w-3.5" />
-                      Choose from documents
+                      {t("Choose from documents")}
                     </PillButtonUI>
                   </div>
                 )
@@ -401,7 +402,7 @@ export function PlaybookSources({
         <AddDocumentsModal
           open={pickerOpen}
           onClose={() => setPickerOpen(false)}
-          breadcrumb={["Playbooks", "References"]}
+          breadcrumb={[t("Playbooks"), t("References")]}
           uploadStateId={`playbook-sources:${playbookId}`}
           onSelect={(documents) => {
             setPickerOpen(false);
@@ -419,9 +420,9 @@ export function PlaybookSources({
       )}
       <ConfirmPopup
         open={!!removing}
-        title={removing ? `Remove ${removing.filename}?` : undefined}
-        message="Reviews will no longer be able to read it. The original, if it is in your documents, is not affected."
-        confirmLabel="Remove"
+        title={removing ? t("Remove “{name}”?", { name: removing.filename }) : undefined}
+        message={t("Reviews will no longer be able to read it. The original, if it is in your documents, is not affected.")}
+        confirmLabel={t("Remove")}
         confirmVariant="danger"
         confirmStatus={removeStatus}
         onConfirm={() => removing && void remove(removing)}
@@ -434,7 +435,7 @@ export function PlaybookSources({
 function rejectOtherTypes() {
   showToast({
     tone: "error",
-    title: "Some files were not added",
-    message: "References must be .docx or .pdf files.",
+    title: t("Some files were not added"),
+    message: t("References must be .docx or .pdf files."),
   });
 }

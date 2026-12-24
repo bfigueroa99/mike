@@ -43,14 +43,15 @@ import {
   PLAYBOOK_SIDE_TITLE_CLASS,
   PLAYBOOK_PANE_SURFACE_CLASS,
 } from "./playbookPaneStyles";
+import { t } from "@/app/lib/i18n";
 
 const STATUS_LABEL: Record<string, string> = {
-  unacceptable: "Unacceptable",
-  missing_required: "Missing",
-  needs_review: "Needs review",
-  acceptable: "Acceptable",
-  not_applicable: "Not applicable",
-  outside_scope: "Outside scope",
+  unacceptable: t("Unacceptable"),
+  missing_required: t("Missing from the contract"),
+  needs_review: t("Needs review"),
+  acceptable: t("Acceptable"),
+  not_applicable: t("Not applicable"),
+  outside_scope: t("Outside scope"),
 };
 
 const STATUS_TONE: Record<string, string> = {
@@ -70,34 +71,34 @@ const FINDING_GROUPS: {
   statuses: PlaybookFinding["status"][];
 }[] = [
   {
-    title: "Issues",
+    title: t("Issues"),
     dot: "bg-red-500",
     statuses: ["unacceptable", "missing_required"],
   },
-  { title: "Needs review", dot: "bg-amber-500", statuses: ["needs_review"] },
-  { title: "Acceptable", dot: "bg-emerald-500", statuses: ["acceptable"] },
+  { title: t("Needs review"), dot: "bg-amber-500", statuses: ["needs_review"] },
+  { title: t("Acceptable"), dot: "bg-emerald-500", statuses: ["acceptable"] },
   {
-    title: "Not applicable",
+    title: t("Not applicable"),
     dot: "bg-gray-400",
     statuses: ["not_applicable", "outside_scope"],
   },
 ];
 
 export function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
+  return new Date(iso).toLocaleString(t.locale, {
     dateStyle: "medium",
     timeStyle: "short",
   });
 }
 
 export function runTitle(run: PlaybookRun) {
-  return run.documentName || "Untitled document";
+  return run.documentName || t("Untitled document");
 }
 
 /** "2 issues · 1 to review", or the run's state when it has no findings. */
 export function runOutcome(run: PlaybookRun) {
-  if (run.error || run.status === "failed") return "Failed";
-  if (run.status !== "completed") return "In progress";
+  if (run.error || run.status === "failed") return t("Review failed");
+  if (run.status !== "completed") return t("In progress");
   const issues = run.findings.filter(
     (finding) =>
       finding.status === "unacceptable" ||
@@ -107,10 +108,10 @@ export function runOutcome(run: PlaybookRun) {
     (finding) => finding.status === "needs_review",
   ).length;
   const parts = [
-    issues ? `${issues} ${issues === 1 ? "issue" : "issues"}` : null,
-    toReview ? `${toReview} to review` : null,
+    issues ? t.plural(issues, { one: "{count} issue", other: "{count} issues" }) : null,
+    toReview ? t("{count} to review", { count: toReview }) : null,
   ].filter(Boolean);
-  return parts.length ? parts.join(" · ") : "No issues";
+  return parts.length ? parts.join(" · ") : t("No issues");
 }
 
 /**
@@ -290,7 +291,7 @@ export function PlaybookRuns({
     showDocument && selected ? (
       <section
         ref={documentPane}
-        aria-label="Reviewed document"
+        aria-label={t("Reviewed document")}
         className={`flex min-h-[24rem] min-w-0 flex-col overflow-hidden @[41rem]/run-layout:min-h-0 ${PLAYBOOK_PANE_SURFACE_CLASS}`}
       >
         <div
@@ -309,8 +310,8 @@ export function PlaybookRuns({
           <TextButtonUI
             size="icon-xs"
             className="-my-0.5 h-6 shrink-0"
-            aria-label="Close document"
-            title="Close document"
+            aria-label={t("Close document")}
+            title={t("Close document")}
             onClick={() => setDocumentOpen(false)}
           >
             <X aria-hidden="true" className="h-3.5 w-3.5" />
@@ -341,7 +342,7 @@ export function PlaybookRuns({
     ) : null;
   const resultsPanel = (
     <section
-      aria-label="Run results"
+      aria-label={t("Run results")}
       className={`@container flex min-h-[24rem] min-w-0 flex-1 flex-col overflow-hidden @[48rem]:min-h-0 @[41rem]/run-layout:min-h-0 ${PLAYBOOK_PANE_SURFACE_CLASS}`}
     >
       {selected ? (
@@ -352,7 +353,7 @@ export function PlaybookRuns({
             {/* The selected row, and the document pane when open, name the
                 document; the heading says what the pane holds. */}
             <h2 className={`min-w-0 flex-1 ${PLAYBOOK_PANE_TITLE_CLASS}`}>
-              Run results
+              {t("Run results")}
             </h2>
             {selected.documentId && (
               <TextButtonUI
@@ -362,7 +363,7 @@ export function PlaybookRuns({
                 onClick={() => setDocumentOpen((open) => !open)}
               >
                 <Eye aria-hidden="true" className="h-3.5 w-3.5" />
-                View document
+                {t("View document")}
               </TextButtonUI>
             )}
           </div>
@@ -381,11 +382,10 @@ export function PlaybookRuns({
                     className="h-5 w-5 animate-spin text-blue-600 motion-reduce:animate-none"
                   />
                   <p className="text-sm text-gray-900">
-                    Reviewing {runTitle(selected)}…
+                    {t("Reviewing {name}…", { name: runTitle(selected) })}
                   </p>
                   <p className="max-w-xs text-xs text-gray-500">
-                    The review keeps running if you leave this page. Its
-                    findings appear here when it finishes.
+                    {t("The review keeps running if you leave this page. Its findings appear here when it finishes.")}
                   </p>
                 </div>
               </div>
@@ -411,13 +411,13 @@ export function PlaybookRuns({
             className={`flex min-h-0 flex-1 items-center justify-center ${PLAYBOOK_PANE_EMPTY_CLASS}`}
           >
             <EmptyState
-              title="No runs yet"
-              description="Run this playbook on a contract to see your findings here."
+              title={t("No runs yet")}
+              description={t("Run this playbook on a contract to see your findings here.")}
               action={
                 canRun && (
                   <PillButtonUI tone="black" onClick={onNewRun}>
                     <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-                    New run
+                    {t("New run")}
                   </PillButtonUI>
                 )
               }
@@ -431,22 +431,22 @@ export function PlaybookRuns({
 
   return (
     <PlaybookPanels
-      resizeLabel="Resize runs panel"
+      resizeLabel={t("Resize runs panel")}
       sidebar={
         <section
-          aria-label="Your runs"
+          aria-label={t("Your runs")}
           className={`flex min-h-0 min-w-0 flex-col ${PLAYBOOK_PANE_SURFACE_CLASS}`}
         >
           <div
             className={`flex items-center justify-between gap-2 ${PLAYBOOK_SIDE_HEADER_CLASS}`}
           >
             {/* Runs are listed per person: another member's are not shown. */}
-            <h2 className={PLAYBOOK_SIDE_TITLE_CLASS}>Your runs</h2>
+            <h2 className={PLAYBOOK_SIDE_TITLE_CLASS}>{t("Your runs")}</h2>
             <TextButtonUI
               size="icon-xs"
               className="-my-0.5 h-6"
-              aria-label="New run"
-              title="New run"
+              aria-label={t("New run")}
+              title={t("New run")}
               disabled={!canRun}
               onClick={onNewRun}
             >
@@ -474,11 +474,11 @@ export function PlaybookRuns({
                   }}
                   className="underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
                 >
-                  Try again
+                  {t("Try again")}
                 </button>
               </p>
             ) : all.length === 0 ? (
-              <p className="px-2 py-1.5 text-xs text-gray-500">None yet.</p>
+              <p className="px-2 py-1.5 text-xs text-gray-500">{t("None yet.")}</p>
             ) : (
               all.map((run) => {
                 // The form, while open, takes the place of any run.
@@ -510,7 +510,7 @@ export function PlaybookRuns({
                     )}
                     <span className="min-w-0 truncate">{runTitle(run)}</span>
                     {run.status === "running" && (
-                      <span className="sr-only">, running</span>
+                      <span className="sr-only">{t(", running")}</span>
                     )}
                   </button>
                 );
@@ -527,7 +527,7 @@ export function PlaybookRuns({
         // mounted and scrolled where they were.
         <PlaybookPanels
           variant="trailing"
-          resizeLabel="Resize document panel"
+          resizeLabel={t("Resize document panel")}
           sidebar={documentPanel}
         >
           {resultsPanel}
@@ -553,11 +553,11 @@ function RunDetails({ run }: { run: PlaybookRun }) {
       className="space-y-2 rounded-xl bg-gray-100 px-4 py-3"
     >
       <h3 id={headingId} className="text-sm font-medium text-gray-900">
-        Run details
+        {t("Run details")}
       </h3>
       <dl className="flex flex-wrap gap-x-8 gap-y-2">
         <div className="min-w-0">
-          <dt className="text-xs text-gray-500">Document</dt>
+          <dt className="text-xs text-gray-500">{t("Document")}</dt>
           <dd className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-gray-900">
             <FileTypeIcon
               fileType={run.documentName ?? ""}
@@ -569,25 +569,25 @@ function RunDetails({ run }: { run: PlaybookRun }) {
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-xs text-gray-500">Model</dt>
+          <dt className="text-xs text-gray-500">{t("Model")}</dt>
           <dd className="mt-0.5 text-sm text-gray-900">
             {modelDisplayName(run.model)}
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-xs text-gray-500">Scope</dt>
+          <dt className="text-xs text-gray-500">{t("Scope")}</dt>
           <dd className="mt-0.5 text-sm text-gray-900">
-            {run.reviewScope === "issues" ? "Issues only" : "Full review"}
+            {run.reviewScope === "issues" ? t("Issues only") : t("Full review")}
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-xs text-gray-500">Posture</dt>
+          <dt className="text-xs text-gray-500">{t("Posture")}</dt>
           <dd className="mt-0.5 text-sm text-gray-900">
-            {run.reviewMode === "permissive" ? "Permissive" : "Strict"}
+            {run.reviewMode === "permissive" ? t("Permissive") : t("Strict")}
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-xs text-gray-500">Started</dt>
+          <dt className="text-xs text-gray-500">{t("Started")}</dt>
           <dd className="mt-0.5 text-sm text-gray-900">
             <time dateTime={run.startedAt}>{formatDateTime(run.startedAt)}</time>
           </dd>
@@ -646,35 +646,34 @@ function RunResults({
       {run.summary && (
         <section aria-labelledby={summaryId} className="space-y-1.5">
           <h3 id={summaryId} className="text-sm font-medium text-gray-900">
-            Summary of results
+            {t("Summary of results")}
           </h3>
           <p className="text-sm leading-relaxed text-gray-700">{run.summary}</p>
         </section>
       )}
       {run.documentName && !isWordSource && (
         <p className="text-xs text-gray-500">
-          This review used extracted text from{" "}
-          <span className="font-medium">{run.documentName}</span>. For a
-          formatting-preserving Word redline, provide the original DOCX in
-          Assistant; if it is unavailable, Mike can create a text-reconstructed
-          DOCX and will warn that formatting may differ.
+          {t(
+            "This review used extracted text from “{name}”. For a formatting-preserving Word redline, provide the original DOCX in Assistant; if it is unavailable, Mike can create a text-reconstructed DOCX and will warn that formatting may differ.",
+            { name: run.documentName },
+          )}
         </p>
       )}
       <section aria-labelledby={findingsId} className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <h3 id={findingsId} className="text-sm font-medium text-gray-900">
-            Findings
+            {t("Findings")}
           </h3>
           {canFilter && (
-            <div role="group" aria-label="Findings to show">
+            <div role="group" aria-label={t("Findings to show")}>
               <ModalSegmentedToggle
                 size="sm"
                 surface="flat"
                 value={issuesOnly ? "issues" : "all"}
                 onChange={(value) => onIssuesOnlyChange(value === "issues")}
                 options={[
-                  { value: "all", label: "All findings" },
-                  { value: "issues", label: "Issues only" },
+                  { value: "all", label: t("All findings") },
+                  { value: "issues", label: t("Issues only") },
                 ]}
               />
             </div>
@@ -683,8 +682,8 @@ function RunResults({
         {groups.length === 0 && run.status === "completed" && (
           <p className="text-sm text-gray-500">
             {filtering || run.reviewScope === "issues"
-              ? "No issues found."
-              : "No findings."}
+              ? t("No issues found.")
+              : t("No findings.")}
           </p>
         )}
         {groups.map((group) => (
@@ -756,7 +755,7 @@ function Redline({ before, after }: { before: string; after: string }) {
             key={index}
             className="rounded-sm bg-red-50 text-red-700 decoration-red-400"
           >
-            <span className="sr-only">Removed: </span>
+            <span className="sr-only">{t("Removed:")} </span>
             {segment.text}
           </del>
         ) : segment.type === "added" ? (
@@ -764,7 +763,7 @@ function Redline({ before, after }: { before: string; after: string }) {
             key={index}
             className="rounded-sm bg-emerald-50 text-emerald-700 no-underline"
           >
-            <span className="sr-only">Added: </span>
+            <span className="sr-only">{t("Added:")} </span>
             {segment.text}
           </ins>
         ) : (
@@ -795,14 +794,14 @@ function FindingCard({
         </span>
       </div>
       {finding.location && (
-        <FindingPart label="Where">
+        <FindingPart label={t("Where")}>
           <p className="text-sm text-gray-700 [overflow-wrap:anywhere]">
             {finding.location}
           </p>
         </FindingPart>
       )}
       {finding.analysis && (
-        <FindingPart label="Assessment">
+        <FindingPart label={t("Assessment")}>
           <p className="text-sm leading-relaxed text-gray-700">
             {finding.analysis}
           </p>
@@ -810,7 +809,7 @@ function FindingCard({
       )}
       {/* With a suggestion, the diff shows the contract language too. */}
       {finding.quote && !finding.suggestedText && (
-        <FindingPart label="Contract language">
+        <FindingPart label={t("Contract language")}>
           <TextSlabUI className="text-xs text-gray-600">
             <blockquote>{finding.quote}</blockquote>
           </TextSlabUI>
@@ -819,7 +818,7 @@ function FindingCard({
       {finding.edit ? (
         // The change is in the document as a tracked change: decide it here.
         <FindingPart
-          label={missing ? "Recommended clause to add" : "Recommended change"}
+          label={missing ? t("Recommended clause to add") : t("Recommended change")}
         >
           <EditCard
             annotation={finding.edit}
@@ -833,8 +832,8 @@ function FindingCard({
           <FindingPart
             label={
               missing || !finding.quote
-                ? "Recommended clause to add"
-                : "Recommended changes"
+                ? t("Recommended clause to add")
+                : t("Recommended changes")
             }
           >
             <Redline

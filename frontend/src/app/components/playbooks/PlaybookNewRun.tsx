@@ -27,6 +27,7 @@ import {
   PLAYBOOK_PANE_TITLE_CLASS,
   PLAYBOOK_PANE_SURFACE_CLASS,
 } from "./playbookPaneStyles";
+import { t } from "@/app/lib/i18n";
 
 export type ReviewMode = "strict" | "permissive";
 
@@ -86,12 +87,15 @@ export function PlaybookNewRun({
     useState<NoModelsReason | null>(null);
   const pending = documents.filter((item) => item.status !== "completed");
   const startLabel = reviewing
-    ? "Starting…"
+    ? t("Starting…")
     : pending.length > 0 && pending.every((item) => item.status === "failed")
-      ? "Retry failed documents"
+      ? t("Retry failed documents")
       : pending.length > 1
-        ? `Start ${pending.length} reviews`
-        : "Start review";
+        ? t.plural(pending.length, {
+            one: "Start {count} review",
+            other: "Start {count} reviews",
+          })
+        : t("Start review");
 
   return (
     <section
@@ -100,7 +104,7 @@ export function PlaybookNewRun({
     >
       <div className={PLAYBOOK_PANE_HEADER_CLASS}>
         <h2 id={headingId} className={PLAYBOOK_PANE_TITLE_CLASS}>
-          New run
+          {t("New run")}
         </h2>
       </div>
       <div
@@ -120,7 +124,7 @@ export function PlaybookNewRun({
             id={documentsLabelId}
             className={`mb-2 block ${PLAYBOOK_LABEL_CLASS}`}
           >
-            Add documents
+            {t("Add documents")}
           </p>
           <PlaybookReviewDocuments
             documents={documents}
@@ -133,39 +137,39 @@ export function PlaybookNewRun({
         </div>
         <div className="grid min-w-0 gap-5 @[36rem]:grid-cols-2">
           <ChoiceField
-            label="Scope"
+            label={t("Scope")}
             value={scope}
             onChange={onScopeChange}
             disabled={disabled}
             options={[
-              { value: "full", label: "Full review" },
-              { value: "issues", label: "Issues only" },
+              { value: "full", label: t("Full review") },
+              { value: "issues", label: t("Issues only") },
             ]}
             description={
               scope === "issues"
-                ? "Reports only unacceptable, missing, and needs-review terms."
-                : "Checks every rule, and lists what passed as well as what needs attention."
+                ? t("Reports only unacceptable, missing, and needs-review terms.")
+                : t("Checks every rule, and lists what passed as well as what needs attention.")
             }
           />
           <ChoiceField
-            label="Posture"
+            label={t("Posture")}
             value={mode}
             onChange={onModeChange}
             disabled={disabled}
             options={[
-              { value: "strict", label: "Strict" },
-              { value: "permissive", label: "Permissive" },
+              { value: "strict", label: t("Strict") },
+              { value: "permissive", label: t("Permissive") },
             ]}
             description={
               mode === "permissive"
-                ? "An acceptable fallback position passes, and the review says which one applied."
-                : "Clauses that only meet a fallback position are flagged for review."
+                ? t("An acceptable fallback position passes, and the review says which one applied.")
+                : t("Clauses that only meet a fallback position are flagged for review.")
             }
           />
         </div>
         <div className="min-w-0">
           <p id={modelId} className={`mb-2 block ${PLAYBOOK_LABEL_CLASS}`}>
-            Review model
+            {t("Review model")}
           </p>
           <div role="group" aria-labelledby={modelId}>
             <ModelToggle
@@ -185,7 +189,7 @@ export function PlaybookNewRun({
             htmlFor={instructionsId}
             className={`mb-2 block ${PLAYBOOK_LABEL_CLASS}`}
           >
-            Additional instructions
+            {t("Additional instructions")}
           </label>
           {/* Empty by default: the review already knows how to review. */}
           <textarea
@@ -197,7 +201,7 @@ export function PlaybookNewRun({
             className={PLAYBOOK_TEXTAREA_CLASS}
           />
           <p id={instructionsHelpId} className={PLAYBOOK_HELP_CLASS}>
-            Optional.
+            {t("Optional.")}
           </p>
         </div>
       </div>
@@ -211,7 +215,7 @@ export function PlaybookNewRun({
             disabled={reviewing}
             className="rounded-md px-2 py-1.5 text-sm text-gray-500 transition-colors hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <PillButtonUI
             tone="blue"

@@ -115,6 +115,7 @@ import type {
   ContentVisibility,
   Document,
 } from "@/app/components/shared/types";
+import { t } from "@/app/lib/i18n";
 
 const PLAYBOOK_IMPORT_FILE = /\.(docx|pdf)$/i;
 /** How often a compiling import is checked on. */
@@ -406,7 +407,7 @@ function PlaybooksWorkspace() {
     } catch (error) {
       reportFault(error, { operation: "playbooks.save" });
       setSharesError(
-        userFacingApiError(error, "The change was saved, but this list could not be reloaded. Reopen People to see the current one."),
+        userFacingApiError(error, t("The change was saved, but this list could not be reloaded. Reopen People to see the current one.")),
       );
     }
   }, []);
@@ -739,7 +740,7 @@ function PlaybooksWorkspace() {
     if (attempt.status === "failed") {
       const message =
         attempt.error ??
-        "The playbook could not be imported. Please try again.";
+        t("The playbook could not be imported. Please try again.");
       if (followed) {
         // Back to the form, with the chosen file still there to retry.
         setFollowedImportId(null);
@@ -747,7 +748,9 @@ function PlaybooksWorkspace() {
       } else {
         showToast({
           tone: "error",
-          title: `${attempt.name || attempt.filename} wasn’t imported`,
+          title: t("“{name}” wasn’t imported", {
+            name: attempt.name || attempt.filename,
+          }),
           message,
         });
       }
@@ -773,11 +776,13 @@ function PlaybooksWorkspace() {
     }
     showToast({
       tone: "success",
-      title: "New playbook ready",
-      message: `${saved.name} has been compiled. Open to view.`,
+      title: t("New playbook ready"),
+      message: t("“{name}” has been compiled. Open to view.", {
+        name: saved.name,
+      }),
       durationMs: 10_000,
       actions: [
-        { label: "Open", onClick: () => openPlaybook(saved.id) },
+        { label: t("Open"), onClick: () => openPlaybook(saved.id) },
       ],
     });
   };
@@ -901,7 +906,7 @@ function PlaybooksWorkspace() {
     );
     setReviewError(
       supported.length < candidates.length
-        ? "Some files weren’t added. Choose PDF, DOCX, or TXT documents."
+        ? t("Some files weren’t added. Choose PDF, DOCX, or TXT documents.")
         : null,
     );
     setReviewDocuments((current) => {
@@ -927,7 +932,7 @@ function PlaybooksWorkspace() {
       PLAYBOOK_IMPORT_FILE.test(item.name),
     );
     if (supported) setImportSource(supported);
-    setImportError(supported ? null : "Choose a Word (.docx) or PDF playbook.");
+    setImportError(supported ? null : t("Choose a Word (.docx) or PDF playbook."));
   }
 
   async function review() {
@@ -1026,13 +1031,13 @@ function PlaybooksWorkspace() {
         breadcrumbs={
           linkedPlaybookLoading
             ? [
-                { label: "Playbooks", onClick: () => openPlaybook(null) },
+                { label: t("Playbooks"), onClick: () => openPlaybook(null) },
                 { loading: true, skeletonClassName: "w-40" },
               ]
             : selected
               ? [
                   {
-                    label: "Playbooks",
+                    label: t("Playbooks"),
                     onClick: () => void backToList(),
                   },
                   {
@@ -1040,7 +1045,7 @@ function PlaybooksWorkspace() {
                     title: content?.name || selected.name,
                   },
                 ]
-              : [{ label: "Playbooks" }]
+              : [{ label: t("Playbooks") }]
         }
         actionGroups={
           linkedPlaybookLoading
@@ -1063,10 +1068,10 @@ function PlaybooksWorkspace() {
                                 />
                               )}
                               {autosave.status === "saving"
-                                ? "Saving…"
+                                ? t("Saving…")
                                 : autosave.status === "error"
-                                  ? "Couldn’t save"
-                                  : "Saved"}
+                                  ? t("Couldn’t save")
+                                  : t("Saved")}
                             </span>
                           ),
                         },
@@ -1075,7 +1080,7 @@ function PlaybooksWorkspace() {
                   [
                     {
                       onClick: () => openAccess(selected),
-                      title: "Playbook people",
+                      title: t("Playbook people"),
                       iconOnly: true,
                       icon: <Users aria-hidden="true" className="h-4 w-4" />,
                     },
@@ -1086,7 +1091,7 @@ function PlaybooksWorkspace() {
                           <DropdownTrigger asChild>
                             <HeaderButtonUI
                               iconOnly
-                              aria-label="Playbook actions"
+                              aria-label={t("Playbook actions")}
                               disabled={!!busy}
                             >
                               <MoreHorizontal
@@ -1100,7 +1105,7 @@ function PlaybooksWorkspace() {
                               onSelect={() => setDetailsTargetId(selected.id)}
                             >
                               <Pencil aria-hidden="true" className="h-4 w-4" />
-                              {canEdit ? "Edit details" : "View details"}
+                              {canEdit ? t("Edit details") : t("View details")}
                             </DropdownItem>
                             {canEdit && (
                               <DropdownItem
@@ -1110,7 +1115,7 @@ function PlaybooksWorkspace() {
                                   aria-hidden="true"
                                   className="h-4 w-4"
                                 />
-                                Replace from file
+                                {t("Replace from file")}
                               </DropdownItem>
                             )}
                             {canManageAccess && (
@@ -1122,7 +1127,7 @@ function PlaybooksWorkspace() {
                                   aria-hidden="true"
                                   className="h-4 w-4"
                                 />
-                                Delete playbook
+                                {t("Delete playbook")}
                               </DropdownItem>
                             )}
                           </DropdownContent>
@@ -1141,7 +1146,7 @@ function PlaybooksWorkspace() {
                                 aria-hidden="true"
                                 className="h-3.5 w-3.5"
                               />
-                              Run
+                              {t("Run")}
                             </HeaderButtonUI>
                           </DropdownTrigger>
                           <DropdownContent align="end" className="w-52">
@@ -1150,7 +1155,7 @@ function PlaybooksWorkspace() {
                                 aria-hidden="true"
                                 className="h-4 w-4"
                               />
-                              Run playbook
+                              {t("Run playbook")}
                             </DropdownItem>
                             <DropdownItem
                               onSelect={() => void openInAssistant()}
@@ -1159,7 +1164,7 @@ function PlaybooksWorkspace() {
                                 aria-hidden="true"
                                 className="h-4 w-4"
                               />
-                              Run in assistant
+                              {t("Run in assistant")}
                             </DropdownItem>
                           </DropdownContent>
                         </Dropdown>
@@ -1174,7 +1179,7 @@ function PlaybooksWorkspace() {
                       value: search,
                       onChange: setSearch,
                       placeholder:
-                        tab === "runs" ? "Search runs…" : "Search playbooks…",
+                        tab === "runs" ? t("Search runs…") : t("Search playbooks…"),
                     },
                     {
                       type: "custom",
@@ -1270,16 +1275,16 @@ function PlaybooksWorkspace() {
             items={
               isOrganization
                 ? [
-                    { id: "all", label: "All" },
-                    { id: "mine", label: "Private" },
-                    { id: "shared", label: "Public" },
-                    { id: "runs", label: "Runs" },
+                    { id: "all", label: t("All") },
+                    { id: "mine", label: t("Private playbooks") },
+                    { id: "shared", label: t("Public playbooks") },
+                    { id: "runs", label: t("Runs") },
                   ]
                 : [
-                    { id: "all", label: "All" },
-                    { id: "mine", label: "My playbooks" },
-                    { id: "shared", label: "Shared with me" },
-                    { id: "runs", label: "Runs" },
+                    { id: "all", label: t("All") },
+                    { id: "mine", label: t("My playbooks") },
+                    { id: "shared", label: t("Shared with me") },
+                    { id: "runs", label: t("Runs") },
                   ]
             }
             active={tab}
@@ -1410,9 +1415,9 @@ function PlaybooksWorkspace() {
           currentUserEmail={user?.email ?? null}
           currentUserId={user?.id ?? null}
           breadcrumb={[
-            "Playbooks",
-            accessPlaybook.name || "Untitled playbook",
-            "Access",
+            t("Playbooks"),
+            accessPlaybook.name || t("Untitled playbook"),
+            t("Access"),
           ]}
           access={{
             grants: shares.map((share) => ({
@@ -1420,7 +1425,7 @@ function PlaybooksWorkspace() {
               role: share.role,
             })),
             orgId: accessPlaybook.orgId,
-            ownerLabel: "Playbook owners",
+            ownerLabel: t("Playbook owners"),
             resourceNoun: "playbook",
             canManage: accessPlaybook.canManageAccess,
             visibility: accessPlaybook.visibility,
@@ -1447,7 +1452,7 @@ function PlaybooksWorkspace() {
       <AddDocumentsModal
         open={savedFilesOpen}
         onClose={() => setSavedFilesOpen(false)}
-        breadcrumb={["Playbooks", "Add documents"]}
+        breadcrumb={[t("Playbooks"), t("Add documents")]}
         uploadStateId="playbook-review"
         onSelect={(documents) => {
           setSavedFilesOpen(false);
@@ -1458,9 +1463,9 @@ function PlaybooksWorkspace() {
         open={importPickerOpen}
         onClose={() => setImportPickerOpen(false)}
         breadcrumb={[
-          "Playbooks",
-          importTargetId ? "Replace from file" : "Import playbook",
-          "Add document",
+          t("Playbooks"),
+          importTargetId ? t("Replace from file") : t("Import playbook"),
+          t("Add document"),
         ]}
         uploadStateId="playbook-import"
         onSelect={(documents) => {
@@ -1471,13 +1476,23 @@ function PlaybooksWorkspace() {
       />
       <ConfirmPopup
         open={!!runDeleteTargets}
-        title={runDeleteTargets?.length === 1 ? "Delete run?" : "Delete runs?"}
+        title={runDeleteTargets?.length === 1 ? t("Delete run?") : t("Delete runs?")}
         message={
           runDeleteTargets?.length === 1
-            ? `The run of “${runDeleteTargets[0].documentName || "Untitled document"}” and its findings will be deleted. Tracked changes it made stay on the document.`
-            : `${runDeleteTargets?.length ?? 0} selected runs and their findings will be deleted. Tracked changes they made stay on their documents.`
+            ? t(
+                "The run of “{name}” and its findings will be deleted. Tracked changes it made stay on the document.",
+                {
+                  name:
+                    runDeleteTargets[0].documentName || t("Untitled document"),
+                },
+              )
+            : t.plural(runDeleteTargets?.length ?? 0, {
+                one: "{count} selected run and its findings will be deleted. Tracked changes it made stay on the document.",
+                other:
+                  "{count} selected runs and their findings will be deleted. Tracked changes they made stay on their documents.",
+              })
         }
-        confirmLabel="Delete"
+        confirmLabel={t("Delete")}
         confirmVariant="danger"
         confirmStatus={busy === "delete-runs" ? "loading" : "idle"}
         onConfirm={() => void removeRuns()}
@@ -1488,14 +1503,20 @@ function PlaybooksWorkspace() {
       <ConfirmPopup
         open={deleteOpen}
         title={
-          deleteTargets.length === 1 ? "Delete playbook?" : "Delete playbooks?"
+          deleteTargets.length === 1 ? t("Delete playbook?") : t("Delete playbooks?")
         }
         message={
           deleteTargets.length === 1
-            ? `“${deleteTargets[0].name}” and its rules will be deleted.`
-            : `${deleteTargets.length} selected playbooks and their rules will be deleted.`
+            ? t("“{name}” and its rules will be deleted.", {
+                name: deleteTargets[0].name,
+              })
+            : t.plural(deleteTargets.length, {
+                one: "{count} selected playbook and its rules will be deleted.",
+                other:
+                  "{count} selected playbooks and their rules will be deleted.",
+              })
         }
-        confirmLabel="Delete"
+        confirmLabel={t("Delete")}
         confirmVariant="danger"
         confirmStatus={busy === "delete" ? "loading" : "idle"}
         onConfirm={() => void remove()}
@@ -1514,22 +1535,22 @@ function PlaybooksWorkspace() {
         size="sm"
         className="h-auto max-h-[calc(100vh-2rem)]"
         breadcrumbs={[
-          "Playbooks",
-          importTargetId ? "Replace from file" : "Import playbook",
+          t("Playbooks"),
+          importTargetId ? t("Replace from file") : t("Import playbook"),
         ]}
         // While compiling, the dialog shows only the progress screen, and
         // closing it leaves the import compiling.
         primaryAction={
           compiling
             ? {
-                label: "Close",
+                label: t("Close"),
                 variant: "primary",
                 onClick: closeImport,
                 // The upload must finish before there is an import to leave.
                 disabled: busy === "import",
               }
             : {
-                label: "Compile",
+                label: t("Compile"),
                 icon: <WandSparkles className="h-4 w-4" />,
                 variant: "blue",
                 disabled: !importSource || !model || !!busy,
@@ -1537,7 +1558,7 @@ function PlaybooksWorkspace() {
               }
         }
         cancelAction={
-          compiling ? false : { label: "Cancel", onClick: closeImport }
+          compiling ? false : { label: t("Cancel"), onClick: closeImport }
         }
       >
         {compiling ? (
@@ -1550,11 +1571,10 @@ function PlaybooksWorkspace() {
               className="h-6 w-6 animate-spin text-gray-400 motion-reduce:animate-none"
             />
             <p className="mt-4 text-sm font-medium text-gray-900">
-              Compiling your playbook
+              {t("Compiling your playbook")}
             </p>
             <p className="mt-1 max-w-xs text-xs text-gray-500">
-              This can take a few minutes. You can close this window and
-              we’ll let you know when it’s ready.
+              {t("This can take a few minutes. You can close this window and we’ll let you know when it’s ready.")}
             </p>
           </div>
         ) : (
@@ -1574,7 +1594,7 @@ function PlaybooksWorkspace() {
             {!importTargetId && (
               <div>
                 <ModalFieldLabel htmlFor="playbook-import-name">
-                  Playbook name (optional)
+                  {t("Playbook name (optional)")}
                 </ModalFieldLabel>
                 <ModalTextInput
                   id="playbook-import-name"
@@ -1588,7 +1608,7 @@ function PlaybooksWorkspace() {
                 id="playbook-import-document-label"
                 className="mb-2 block text-xs font-medium text-gray-700"
               >
-                Add document
+                {t("Add document")}
               </p>
               <PlaybookReviewDocuments
                 documents={importSource ? [importSource] : []}
@@ -1597,13 +1617,17 @@ function PlaybooksWorkspace() {
                 onAddDocuments={() => setImportPickerOpen(true)}
                 onRemove={() => setImportSource(null)}
                 labelledBy="playbook-import-document-label"
-                emptyPrompt="Drag and drop a Word or PDF playbook here, or click to choose a saved file or upload one."
-                addMorePrompt="Drop another file here, or click to choose a different one."
+                emptyPrompt={t(
+                  "Drag and drop a Word or PDF playbook here, or click to choose a saved file or upload one.",
+                )}
+                addMorePrompt={t(
+                  "Drop another file here, or click to choose a different one.",
+                )}
               />
             </div>
             <div>
               <ModalFieldLabel htmlFor="playbook-import-model">
-                Compilation model
+                {t("Compilation model")}
               </ModalFieldLabel>
               {models.length > 0 ? (
                 <ModalSelect
@@ -1618,18 +1642,18 @@ function PlaybooksWorkspace() {
                 />
               ) : (
                 <p className="text-sm text-amber-700">
-                  No compilation model is available.{" "}
+                  {t("No compilation model is available.")}{" "}
                   <a href="/account/api-keys" className="underline">
-                    Configure an API key
+                    {t("Configure an API key")}
                   </a>{" "}
-                  or enable a local model.
+                  {t("or enable a local model.")}
                 </p>
               )}
             </div>
             <p className="text-xs text-gray-500">
               {importTargetId
-                ? "The compiled rules replace the current ones; completed reviews keep the rules they used. You can still edit the rules by hand afterwards."
-                : "You can edit the rules by hand once the playbook is created."}
+                ? t("The compiled rules replace the current ones; completed reviews keep the rules they used. You can still edit the rules by hand afterwards.")
+                : t("You can edit the rules by hand once the playbook is created.")}
             </p>
           </div>
         )}
@@ -1653,8 +1677,8 @@ function NewPlaybookMenu({
         <HeaderButtonUI
           iconOnly
           disabled={disabled}
-          title="New playbook"
-          aria-label="New playbook"
+          title={t("New playbook")}
+          aria-label={t("New playbook")}
         >
           <Plus aria-hidden="true" className="h-4 w-4" />
         </HeaderButtonUI>
@@ -1662,11 +1686,11 @@ function NewPlaybookMenu({
       <DropdownContent align="end">
         <DropdownItem onSelect={onImport}>
           <Upload className="h-4 w-4" />
-          Import from file
+          {t("Import from file")}
         </DropdownItem>
         <DropdownItem onSelect={onBlank}>
           <PenLine className="h-4 w-4" />
-          Start from scratch
+          {t("Start from scratch")}
         </DropdownItem>
       </DropdownContent>
     </Dropdown>
