@@ -727,3 +727,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #57
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-J (números, tamaños y fechas; exportaciones; nombres por defecto).
+
+## Loop 47 · UI-ES-J1 · 2026-12-24 · fusionado (#58)
+- Qué: los números, los tamaños de archivo y los tiempos cortos de la web siguen el español de Chile («1,5 MB», «12.345», «5 min»); cuatro copias del cálculo del tamaño quedaron en una, y una prueba falla con una fecha o un número que no nombra el idioma.
+- Por qué: las fechas ya salían en español, pero una pantalla en español mostraba «1.5 MB» y «12345».
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 6fbdb5fe7a) (702 s); el conteo, backend 7095 → 7095 y frontend 5421 → 5435. La línea base salió VERDE (782 s).
+  - La prueba nueva falla con `toLocale*()`, `Intl` o `toFixed` sin idioma; no ve un número escrito tal cual (`{n}`), y los que halló la revisión se corrigieron a mano.
+  - Pruebas de los archivos tocados y del catálogo, `tsc` y ESLint sin errores. Sin capturas ni e2e: ninguna e2e pide esos textos.
+- Rinde: producto — cantidades, tamaños y límites se leen como se escriben en Chile.
+- Revisión: subagente (opus), 8 mutaciones y 5 sobrevivían. Sin hallazgos que bloquearan; se corrigieron el cuerpo de letra con decimales, nueve conteos sin agrupar, los límites que dice el servidor y dos huecos de la prueba. Queda como dato: con menos de mil no se nota diferencia.
+- Skills: revision-adversaria (subagente revisor); de turno, code-simplification: confirmó dejar una sola función de tamaño y no esconder en ella el guion de «sin dato», que cada pantalla escribe a su modo
+- PR: #58
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-J2 (exportaciones en español).
