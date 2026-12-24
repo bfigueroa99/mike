@@ -9,8 +9,8 @@ import { t } from "@/app/lib/i18n";
 // Anything else (for example an MCP server's own parameters) shows its key.
 const labels: Record<string, string> = {
   to: t("To"),
-  cc: "Cc",
-  bcc: "Bcc",
+  cc: t("Cc"),
+  bcc: t("Bcc"),
   subject: t("Subject"),
   body: t("Message"),
   calendar_id: t("Calendar"),

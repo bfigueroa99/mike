@@ -2357,11 +2357,11 @@ export function DocTable({
                 </div>
                 <div className="ml-auto w-20 shrink-0 text-xs text-gray-300 lowercase truncate">
                     {entryKind === "folder"
-                        ? "folder"
+                        ? t("folder")
                         : fileType ??
                           (filename.includes(".")
                               ? filename.split(".").pop()
-                              : "file")}
+                              : t("file"))}
                 </div>
                 <div className="w-24 shrink-0 text-xs text-gray-300">{statusLabel}</div>
                 <div className="w-20 shrink-0 text-xs text-gray-300">—</div>

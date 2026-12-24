@@ -43,6 +43,7 @@ import {
     type PendingDirectGrant,
     type PendingOrgOverride,
 } from "../modals/CreateAccessStep";
+import { LANGUAGE_OPTIONS } from "./languages";
 import { t } from "@/app/lib/i18n";
 import { countryLabel, languageLabel, sortByLabel } from "@/app/lib/i18n/names";
 
@@ -50,48 +51,6 @@ const DEFAULT_LANGUAGE = "English";
 const DEFAULT_PRACTICE = "";
 const DEFAULT_JURISDICTION = "";
 const PERSONAL_WORKSPACE = "__personal__";
-export const LANGUAGE_OPTIONS = [
-    "English",
-    "Chinese",
-    "Spanish",
-    "French",
-    "German",
-    "Japanese",
-    "Korean",
-    "Portuguese",
-    "Italian",
-    "Dutch",
-    "Arabic",
-    "Hebrew",
-    "Persian",
-    "Urdu",
-    "Hindi",
-    "Bengali",
-    "Tamil",
-    "Telugu",
-    "Indonesian",
-    "Malay",
-    "Filipino",
-    "Vietnamese",
-    "Thai",
-    "Burmese",
-    "Khmer",
-    "Lao",
-    "Russian",
-    "Ukrainian",
-    "Turkish",
-    "Polish",
-    "Czech",
-    "Romanian",
-    "Greek",
-    "Danish",
-    "Finnish",
-    "Norwegian",
-    "Swedish",
-    "Afrikaans",
-    "Swahili",
-    "Other",
-] as const;
 const JURISDICTION_OPTIONS = [
     ...COUNTRY_OPTIONS,
     OTHER_JURISDICTION_OPTION,

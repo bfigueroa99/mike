@@ -5,8 +5,9 @@ split into steps, `UI-ES-A` to `UI-ES-L` in
 [`docs/loop/BACKLOG.md`](loop/BACKLOG.md), which together cover every screen of
 the web app, the Word add-in and the desktop shell. This note is the contract those steps follow:
 the mechanism, how the translation lives alongside upstream, what stays in
-English, and the rule every step meets. Until a step lands, its screens stay in
-English.
+English, and the rule every step meets. The web app and the texts the backend
+writes for a person are translated; the Word add-in, the texts that start in
+`packages/` and the desktop shell wait for `UI-ES-K` and stay in English.
 
 ## Mechanism
 
@@ -62,8 +63,14 @@ when a small shared helper can do the job.
 - **The gate checks the catalog.** A Vitest test next to the helper reads the
   sources of `frontend/src`, `word-addin/src` and `packages/ui/src`, collects
   every literal passed to `t()` and `t.plural()`, and fails when one has no
-  Spanish entry or when an entry is no longer used. Step `UI-ES-L` adds the
-  check that a screen already translated gets no new unwrapped English text.
+  Spanish entry or when an entry is no longer used. `untranslated.test.ts`,
+  beside it, reads the web app's sources the other way round: it fails on any
+  letter in the places where a text is always shown (JSX text, a label, a title,
+  a placeholder) and, anywhere else, on a string that reads like English, and it
+  holds the lists of what is right to leave: names that are the same in every
+  language, and stored or diagnostic texts nobody reads as they are. It does not
+  see a single lowercase word outside those places. The add-in and
+  `packages/client` join it in `UI-ES-L2`, `packages/ui` in `UI-ES-K1`, once they are translated.
 
 ## Living with upstream
 
@@ -80,9 +87,9 @@ cause are small and visible:
   twice: the new English text has no Spanish entry, and the old entry is
   unused. Translating the new text fixes both, so a changed sentence cannot
   silently fall back to English or leave a stale entry behind.
-- **A new upstream screen** arrives unwrapped. Before `UI-ES-L` it just shows
-  English. After it, the guard fails the gate on the merge pull request and
-  names each new English text, which that pull request wraps and translates:
+- **A new upstream screen** arrives unwrapped. In the web app,
+  `untranslated.test.ts` fails the gate on the merge pull request and names each
+  new English text, which that pull request wraps and translates:
   the failure is the point, so English cannot slip in unnoticed.
 - **Tests follow what the person sees.** Unit and browser tests that find an
   element by its text are updated to the Spanish text in the same step that
