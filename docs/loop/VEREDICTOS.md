@@ -9,3 +9,4 @@ comprueba `node tools/loop.mjs check`):
 ```
 
 ## Veredictos
+- loop/53 · RECUPERADO · 516f078 · 2026-12-24 · frenó UI-ES-K1 a K6 porque las imágenes Docker no construían en la nube; sí construyen, y el loop 55 termina la K1
