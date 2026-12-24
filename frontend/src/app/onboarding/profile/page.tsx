@@ -11,6 +11,7 @@ import { updateUserProfile } from "@/app/lib/mikeApi";
 import { FieldLabel } from "@/app/components/ui/form-field";
 import { describeError } from "@/app/lib/userFacingError";
 import { onboardingStepLabel, useInvitationsStep } from "@/app/onboarding/invitationsStep";
+import { t } from "@/app/lib/i18n";
 
 export default function OnboardingProfilePage() {
     const router = useRouter();
@@ -71,7 +72,7 @@ function ProfileDetailsForm({
             setError(
                 describeError(submitError, {
                     action: "save your details",
-                    fallback: "Unable to save your details. Try again.",
+                    fallback: t("Unable to save your details. Try again."),
                 }).message,
             );
         } finally {
@@ -82,13 +83,13 @@ function ProfileDetailsForm({
     return (
         <OnboardingShell
             step={onboardingStepLabel(1, stepCount)}
-            title="Tell us about you"
-            description="Add the details we should use across Mike."
+            title={t("Tell us about you")}
+            description={t("Add the details we should use across Mike.")}
         >
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                     <FieldLabel htmlFor="name">
-                        Name
+                        {t("Name")}
                     </FieldLabel>
                     <InputUI
                         id="name"
@@ -102,7 +103,7 @@ function ProfileDetailsForm({
 
                 <div>
                     <FieldLabel htmlFor="organisation">
-                        Organisation
+                        {t("Organisation")}
                     </FieldLabel>
                     <InputUI
                         id="organisation"
@@ -133,7 +134,7 @@ function ProfileDetailsForm({
                         disabled={submitting}
                         className="w-full"
                     >
-                        {submitting ? "Saving..." : "Continue"}
+                        {submitting ? t("Saving...") : t("Continue")}
                     </PillButtonUI>
                 </div>
             </form>

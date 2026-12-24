@@ -13,6 +13,7 @@ import { FullScreenLoader } from "@/app/components/shared/FullScreenLoader";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useUserProfile } from "@/app/contexts/UserProfileContext";
 import { onboardingStepLabel, useInvitationsStep } from "@/app/onboarding/invitationsStep";
+import { t } from "@/app/lib/i18n";
 
 export default function OnboardingPracticePage() {
     const router = useRouter();
@@ -92,8 +93,8 @@ function PracticeDetailsForm({
     return (
         <OnboardingShell
             step={onboardingStepLabel(2, stepCount)}
-            title="Your legal practice"
-            description="Optionally add your professional setting, primary jurisdiction, and the areas you work in."
+            title={t("Your legal practice")}
+            description={t("Optionally add your professional setting, primary jurisdiction, and the areas you work in.")}
         >
             <form onSubmit={handleSubmit}>
                 <PersonalisationFields
@@ -107,7 +108,7 @@ function PracticeDetailsForm({
                     className="space-y-4"
                 />
 
-                <div className="flex items-center justify-between gap-3 pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-6">
                     <PillButtonUI
                         type="button"
                         tone="white"
@@ -115,7 +116,7 @@ function PracticeDetailsForm({
                         disabled={submitting}
                         onClick={() => router.push("/onboarding/profile")}
                     >
-                        Back
+                        {t("Back")}
                     </PillButtonUI>
                     <div className="flex items-center gap-4">
                         <button
@@ -127,7 +128,7 @@ function PracticeDetailsForm({
                             }}
                             className="text-sm font-medium text-gray-500 transition-colors hover:text-gray-950 disabled:cursor-not-allowed disabled:text-gray-300"
                         >
-                            Skip
+                            {t("Skip")}
                         </button>
                         <PillButtonUI
                             type="submit"
@@ -135,7 +136,7 @@ function PracticeDetailsForm({
                             size="normal"
                             disabled={submitting}
                         >
-                            {submitting ? "Saving..." : "Continue"}
+                            {submitting ? t("Saving...") : t("Continue")}
                         </PillButtonUI>
                     </div>
                 </div>

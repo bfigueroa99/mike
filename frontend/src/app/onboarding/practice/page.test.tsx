@@ -59,7 +59,7 @@ describe("OnboardingPracticePage", () => {
     const user = userEvent.setup();
     const { container } = render(<OnboardingPracticePage />);
 
-    expect(await screen.findByText("Step 2 of 4")).toBeVisible();
+    expect(await screen.findByText("Paso 2 de 4")).toBeVisible();
     expect(
       container.querySelector('[data-slot="settings-row"]'),
     ).not.toBeInTheDocument();
@@ -101,7 +101,7 @@ describe("OnboardingPracticePage", () => {
       }),
     );
     await user.keyboard("{Escape}");
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
 
     await waitFor(() =>
       expect(updatePersonalisation).toHaveBeenCalledWith({
@@ -144,7 +144,7 @@ describe("OnboardingPracticePage", () => {
     expect(
       screen.getByRole("button", { name: "1 área de práctica" }),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
     await waitFor(() =>
       expect(updatePersonalisation).toHaveBeenCalledWith({
         practiceAreas: ["Maritime"],
@@ -194,7 +194,7 @@ describe("OnboardingPracticePage", () => {
     expect(
       screen.getByRole("button", { name: "2 áreas de práctica" }),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
     await waitFor(() =>
       expect(updatePersonalisation).toHaveBeenCalledWith({
         practiceAreas: ["Litigation", "Sports law"],
@@ -206,7 +206,7 @@ describe("OnboardingPracticePage", () => {
     const user = userEvent.setup();
     render(<OnboardingPracticePage />);
 
-    await user.click(screen.getByRole("button", { name: "Skip" }));
+    await user.click(screen.getByRole("button", { name: "Omitir" }));
 
     expect(updatePersonalisation).not.toHaveBeenCalled();
     await waitFor(() =>
@@ -224,7 +224,7 @@ describe("OnboardingPracticePage", () => {
     const user = userEvent.setup();
     const { unmount } = render(<OnboardingPracticePage />);
 
-    await user.click(screen.getByRole("button", { name: "Skip" }));
+    await user.click(screen.getByRole("button", { name: "Omitir" }));
     // The browser's Back, while the invitations are still being looked up.
     unmount();
     answer([]);
@@ -244,7 +244,7 @@ describe("OnboardingPracticePage", () => {
     const user = userEvent.setup();
     render(<OnboardingPracticePage />);
 
-    await user.click(screen.getByRole("button", { name: "Skip" }));
+    await user.click(screen.getByRole("button", { name: "Omitir" }));
     expect(push).not.toHaveBeenCalled();
     answer([]);
 
@@ -258,8 +258,8 @@ describe("OnboardingPracticePage", () => {
     const user = userEvent.setup();
     render(<OnboardingPracticePage />);
 
-    expect(await screen.findByText("Step 2 of 3")).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Skip" }));
+    expect(await screen.findByText("Paso 2 de 3")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Omitir" }));
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith("/onboarding/models"),
     );
@@ -271,7 +271,7 @@ describe("OnboardingPracticePage", () => {
     const user = userEvent.setup();
     render(<OnboardingPracticePage />);
 
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith("/onboarding/models"),
     );
@@ -282,8 +282,8 @@ describe("OnboardingPracticePage", () => {
     const user = userEvent.setup();
     render(<OnboardingPracticePage />);
 
-    expect(await screen.findByText("Step 2 of 4")).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Skip" }));
+    expect(await screen.findByText("Paso 2 de 4")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Omitir" }));
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith("/onboarding/invitations"),
     );
@@ -292,13 +292,13 @@ describe("OnboardingPracticePage", () => {
   it("keeps the first answer for the person, so the count does not change", async () => {
     listMyOrgInvitations.mockResolvedValue([]);
     const first = render(<OnboardingPracticePage />);
-    expect(await screen.findByText("Step 2 of 3")).toBeVisible();
+    expect(await screen.findByText("Paso 2 de 3")).toBeVisible();
     first.unmount();
 
     // Invitations that arrive later do not add a step to this run.
     listMyOrgInvitations.mockResolvedValue([{ id: "invite-1" }]);
     render(<OnboardingPracticePage />);
-    expect(screen.getByText("Step 2 of 3")).toBeVisible();
+    expect(screen.getByText("Paso 2 de 3")).toBeVisible();
     expect(listMyOrgInvitations).toHaveBeenCalledTimes(1);
   });
 
@@ -307,9 +307,9 @@ describe("OnboardingPracticePage", () => {
     updatePersonalisation.mockResolvedValue(false);
     const user = userEvent.setup();
     render(<OnboardingPracticePage />);
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled(),
+      expect(screen.getByRole("button", { name: "Continuar" })).toBeEnabled(),
     );
     expect(updatePersonalisation).toHaveBeenCalledTimes(1);
     expect(push).not.toHaveBeenCalled();
@@ -379,7 +379,7 @@ describe("OnboardingPracticePage", () => {
       screen.queryByRole("menuitemradio", { name: "Scotland" }),
     ).toBeNull();
     await user.keyboard("{Escape}");
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
     await waitFor(() =>
       expect(updatePersonalisation).toHaveBeenCalledWith({
         jurisdiction: "Australia",

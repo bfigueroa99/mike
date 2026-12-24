@@ -22,9 +22,9 @@ vi.mock("@/app/lib/authEvents", () => ({ authenticatedFetch }));
 async function submitFeedback() {
     const user = userEvent.setup();
     render(<SupportPage />);
-    await user.type(screen.getByLabelText(/Subject/), "Cannot upload");
-    await user.type(screen.getByLabelText(/Message/), "It fails every time.");
-    await user.click(screen.getByRole("button", { name: "Submit" }));
+    await user.type(screen.getByLabelText(/Asunto/), "Cannot upload");
+    await user.type(screen.getByLabelText(/Mensaje/), "It fails every time.");
+    await user.click(screen.getByRole("button", { name: "Enviar" }));
     return user;
 }
 
@@ -49,15 +49,21 @@ describe("SupportPage", () => {
             "Mike is temporarily unavailable. Try again in a moment.",
         );
         expect(
-            screen.getByRole("link", { name: "Email support directly" }),
+            screen.getByRole("link", { name: "Escribir a soporte por correo" }),
         ).toHaveAttribute("href", expect.stringContaining("support@mikeoss.com"));
 
         // The form keeps what was typed, so Submit is the retry.
-        await user.click(screen.getByRole("button", { name: "Submit" }));
+        await user.click(screen.getByRole("button", { name: "Enviar" }));
 
         expect(authenticatedFetch).toHaveBeenCalledTimes(2);
+        // The kind of message goes as the server names it, not as it reads.
+        const body: unknown = authenticatedFetch.mock.calls[1]?.[1]?.body;
+        expect(JSON.parse(String(body))).toMatchObject({
+            type: expect.stringMatching(/^(bug|feature|question|other)$/),
+            subject: "Cannot upload",
+        });
         expect(
-            await screen.findByText("Thank you for helping us improve."),
+            await screen.findByText("Gracias por ayudarnos a mejorar."),
         ).toBeInTheDocument();
     });
 

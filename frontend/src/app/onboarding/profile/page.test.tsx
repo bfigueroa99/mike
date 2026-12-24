@@ -57,13 +57,13 @@ describe("OnboardingProfilePage", () => {
         const user = userEvent.setup();
         render(<OnboardingProfilePage />);
 
-        const name = screen.getByRole("textbox", { name: "Name" });
+        const name = screen.getByRole("textbox", { name: "Nombre" });
         await user.clear(name);
         await user.type(
-            screen.getByRole("textbox", { name: /Organisation/ }),
+            screen.getByRole("textbox", { name: /Organización/ }),
             "Example LLP",
         );
-        await user.click(screen.getByRole("button", { name: "Continue" }));
+        await user.click(screen.getByRole("button", { name: "Continuar" }));
 
         await waitFor(() =>
             expect(updateUserProfile).toHaveBeenCalledWith({
@@ -75,22 +75,35 @@ describe("OnboardingProfilePage", () => {
         expect(push).toHaveBeenCalledWith("/onboarding/practice");
     });
 
+    it("says in Spanish that the details were not saved, and stays on the step", async () => {
+        updateUserProfile.mockRejectedValue(new Error("boom"));
+        const user = userEvent.setup();
+        render(<OnboardingProfilePage />);
+
+        await user.click(screen.getByRole("button", { name: "Continuar" }));
+
+        expect(
+            await screen.findByText(/No se pudieron guardar tus datos/),
+        ).toBeVisible();
+        expect(push).not.toHaveBeenCalled();
+    });
+
     it("keeps invitations off the profile step, and counts three steps without any", async () => {
         render(<OnboardingProfilePage />);
-        expect(await screen.findByText("Step 1 of 3")).toBeVisible();
-        expect(screen.queryByText("Organization invitations")).not.toBeInTheDocument();
+        expect(await screen.findByText("Paso 1 de 3")).toBeVisible();
+        expect(screen.queryByText("Invitaciones a organizaciones")).not.toBeInTheDocument();
         expect(acceptOrgInvitation).not.toHaveBeenCalled();
     });
 
     it("counts the invitations step when there are invitations to answer", async () => {
         listMyOrgInvitations.mockResolvedValue([{ id: "invite-1" }]);
         render(<OnboardingProfilePage />);
-        expect(await screen.findByText("Step 1 of 4")).toBeVisible();
+        expect(await screen.findByText("Paso 1 de 4")).toBeVisible();
     });
 
     it("counts the invitations step when they could not be checked", async () => {
         listMyOrgInvitations.mockRejectedValue(new Error("offline"));
         render(<OnboardingProfilePage />);
-        expect(await screen.findByText("Step 1 of 4")).toBeVisible();
+        expect(await screen.findByText("Paso 1 de 4")).toBeVisible();
     });
 });

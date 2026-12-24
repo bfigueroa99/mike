@@ -76,7 +76,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `(pages)/settings/connectors`, `models` y `byok`, lo que queda de `components/settings` y `components/usage` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), con las e2e que buscan sus textos (`google-*`, `legal-data-hunter`, `connector-read-only`, `workflows-settings`).
 - [x] **UI-ES-G1** Acceso: entrar, registrarse y recuperar la contraseña — #42
   - Terminada cuando: `login`, `signup`, `forgot-password`, `reset-password`, `verify-mfa`, `auth`, `setup`, `components/auth` (menos `OnboardingInvitations`), `MfaVerificationPopup`, `MfaLoginGate` y la tabla de `lib/authMessages.ts` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-G (loop 31).
-- [ ] **UI-ES-G2** Primeros pasos y soporte
+- [x] **UI-ES-G2** Primeros pasos y soporte — #43
   - Terminada cuando: `onboarding`, `support` y `components/auth/OnboardingInvitations` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), con las e2e que buscan sus textos (`e2e/onboarding.ts`).
 - [ ] **UI-ES-H** Organizaciones
   - Terminada cuando: `(pages)/organizations` y `components/organizations` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).

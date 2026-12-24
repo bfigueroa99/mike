@@ -17,6 +17,7 @@ import { apiKeyStateFromStatus } from "@/app/lib/apiKeyState";
 import { getOrgApiKeys, listOrgs, type ApiKeyState } from "@/app/lib/mikeApi";
 import { PillButtonUI } from "@mike/ui";
 import { onboardingStepLabel, useInvitationsStep } from "@/app/onboarding/invitationsStep";
+import { t } from "@/app/lib/i18n";
 
 export default function OnboardingModelsPage() {
     const router = useRouter();
@@ -98,15 +99,15 @@ function stepDescription(
     joined: { name: string; hasModels: boolean } | null,
 ): string {
     if (joined?.hasModels) {
-        return `You joined ${joined.name}, and its models are available in that workspace, so you can finish now. Keys you add here are used in your Personal workspace only.`;
+        return t("You joined {name}, and its models are available in that workspace, so you can finish now. Keys you add here are used in your Personal workspace only.", { name: joined.name });
     }
     if (hasUsableProvider(keys, "user")) {
-        return "Your key is saved. Add more providers now, or change them later in Settings.";
+        return t("Your key is saved. Add more providers now, or change them later in Settings.");
     }
     if (hasUsableProvider(keys, "env")) {
-        return "This deployment already provides models, so you can finish now. A key you add here replaces the deployment's for your Personal workspace.";
+        return t("This deployment already provides models, so you can finish now. A key you add here replaces the deployment's for your Personal workspace.");
     }
-    return "Add an API key for at least one provider to start using Mike in your Personal workspace. You can add or change keys later in Settings.";
+    return t("Add an API key for at least one provider to start using Mike in your Personal workspace. You can add or change keys later in Settings.");
 }
 
 function ModelStep({ userId }: { userId: string }) {
@@ -146,17 +147,17 @@ function ModelStep({ userId }: { userId: string }) {
     return (
         <OnboardingShell
             step={onboardingStepLabel(stepCount ?? 4, stepCount)}
-            title="Connect a model"
+            title={t("Connect a model")}
             description={stepDescription(profile?.apiKeys, joined)}
         >
             <PersonalProviderKeys variant="step" />
             <WarningPopup
                 open={error}
                 onClose={() => setError(false)}
-                title="Unable to finish setup"
-                message="Please try again."
+                title={t("Unable to finish setup")}
+                message={t("Please try again.")}
             />
-            <div className="flex items-center justify-between gap-3 pt-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-6">
                 <PillButtonUI
                     type="button"
                     tone="white"
@@ -164,7 +165,7 @@ function ModelStep({ userId }: { userId: string }) {
                     disabled={submitting}
                     onClick={() => void back()}
                 >
-                    Back
+                    {t("Back")}
                 </PillButtonUI>
                 <PillButtonUI
                     type="button"
@@ -173,7 +174,7 @@ function ModelStep({ userId }: { userId: string }) {
                     disabled={submitting}
                     onClick={() => void finish()}
                 >
-                    {submitting ? "Finishing..." : "Finish"}
+                    {submitting ? t("Finishing...") : t("Finish")}
                 </PillButtonUI>
             </div>
         </OnboardingShell>

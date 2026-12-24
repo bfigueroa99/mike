@@ -10,7 +10,7 @@ export async function completeOnboardingIfRequired(page: Page): Promise<void> {
         timeout: 15_000,
     });
     if (new URL(page.url()).pathname === "/onboarding/profile") {
-        const continueButton = page.getByRole("button", { name: "Continue" });
+        const continueButton = page.getByRole("button", { name: "Continuar" });
         const assistantInput = page.getByRole("combobox", {
             name: "¿En qué te ayudo?",
         });
@@ -22,19 +22,19 @@ export async function completeOnboardingIfRequired(page: Page): Promise<void> {
             await page.waitForURL(/\/onboarding\/practice/, {
                 timeout: 15_000,
             });
-            await page.getByRole("button", { name: "Skip" }).click();
+            await page.getByRole("button", { name: "Omitir" }).click();
             // The invitations step is shown only to someone with invitations
             // to answer; everyone else goes straight to the model step.
             await page.waitForURL(/\/onboarding\/(invitations|models)/, {
                 timeout: 15_000,
             });
             if (new URL(page.url()).pathname === "/onboarding/invitations") {
-                await page.getByRole("button", { name: "Continue" }).click();
+                await page.getByRole("button", { name: "Continuar" }).click();
                 await page.waitForURL(/\/onboarding\/models/, {
                     timeout: 15_000,
                 });
             }
-            await page.getByRole("button", { name: "Finish" }).click();
+            await page.getByRole("button", { name: "Terminar" }).click();
         }
     }
     await page.waitForURL(/\/assistant/, { timeout: 15_000 });
