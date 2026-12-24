@@ -120,7 +120,7 @@ describe("PersonalisationPage", () => {
 
     expect(field).toHaveTextContent("2 áreas de práctica");
     // The areas are counted in the field, not listed under it.
-    expect(screen.queryByRole("button", { name: "Quitar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Quitar/ })).toBeNull();
     await waitFor(() =>
       expect(updatePersonalisation).toHaveBeenCalledWith({
         jurisdiction: "Singapore",

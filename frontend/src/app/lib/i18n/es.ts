@@ -2626,4 +2626,13 @@ export const ES: Catalog = {
     "Authenticator required": "Se requiere la app de autenticación",
     "Enter a code from your authenticator app to change login verification.":
         "Escribe un código de tu app de autenticación para cambiar la verificación al iniciar sesión.",
+
+    // Security settings: what failed
+    "Mike couldn't {action}. Try again.": "Mike no pudo {action}. Inténtalo de nuevo.",
+    "load your security settings": "cargar tus ajustes de seguridad",
+    "start authenticator setup": "empezar a configurar la app de autenticación",
+    "verify that code": "verificar ese código",
+    "check your security settings": "comprobar tus ajustes de seguridad",
+    "turn off two-factor authentication": "desactivar la autenticación multifactor",
+    "update your login verification setting": "cambiar el ajuste de verificación al iniciar sesión",
 };

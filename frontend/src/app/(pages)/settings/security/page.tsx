@@ -203,7 +203,7 @@ export default function SecurityPage() {
     const described = describeError(error, {
       action,
       codeMessages: MFA_ERROR_MESSAGES,
-      fallback: `Mike couldn't ${action}. Try again.`,
+      fallback: t("Mike couldn't {action}. Try again.", { action }),
     });
     setStatus(described.message);
     setStatusError(described);
@@ -245,7 +245,7 @@ export default function SecurityPage() {
       traceMfa("[security/mfa] state load failed", {
         error: error instanceof Error ? error.message : String(error),
       });
-      failStatus(error, "load your security settings");
+      failStatus(error, t("load your security settings"));
       setFactors([]);
       setCurrentLevel(null);
       setNextLevel(null);
@@ -309,7 +309,7 @@ export default function SecurityPage() {
       traceMfa("[security/mfa] setup failed", {
         errorType: error instanceof Error ? error.name : typeof error,
       });
-      failStatus(error, "start authenticator setup");
+      failStatus(error, t("start authenticator setup"));
     } finally {
       setBusy(false);
     }
@@ -358,7 +358,7 @@ export default function SecurityPage() {
       setStatus(t("MFA enabled."));
       await refreshMfaState();
     } catch (error) {
-      failStatus(error, "verify that code");
+      failStatus(error, t("verify that code"));
     } finally {
       setBusy(false);
     }
@@ -392,7 +392,7 @@ export default function SecurityPage() {
       traceMfa("[security/mfa] state verification failed", {
         errorType: error instanceof Error ? error.name : typeof error,
       });
-      failStatus(error, "check your security settings");
+      failStatus(error, t("check your security settings"));
       return;
     }
 
@@ -419,7 +419,7 @@ export default function SecurityPage() {
       traceMfa("[security/mfa] disable failed", {
         errorType: error instanceof Error ? error.name : typeof error,
       });
-      failStatus(error, "turn off two-factor authentication");
+      failStatus(error, t("turn off two-factor authentication"));
       return;
     }
     setBusy(false);
@@ -444,7 +444,7 @@ export default function SecurityPage() {
       }
       await saveLoginPreference(enabled);
     } catch (error) {
-      failStatus(error, "update your login verification setting");
+      failStatus(error, t("update your login verification setting"));
     } finally {
       setSavingLoginPreference(false);
     }
@@ -465,7 +465,7 @@ export default function SecurityPage() {
       if (isMfaRequiredError(error)) {
         setPendingLoginPreference(enabled);
       } else {
-        failStatus(error, "update your login verification setting");
+        failStatus(error, t("update your login verification setting"));
       }
     } finally {
       setSavingLoginPreference(false);

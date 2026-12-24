@@ -499,7 +499,7 @@ function PracticeAreasDropdown({
                 onCheckedChange={() => form.removeOtherArea(area)}
                 onSelect={(event) => event.preventDefault()}
               >
-                {area}
+                {practiceLabel(area)}
               </DropdownCheckboxItem>
             ))}
             <DropdownItem
@@ -611,7 +611,9 @@ function JurisdictionDropdown({
                   </DropdownRadioItem>
                 ))}
                 {typed ? (
-                  <DropdownRadioItem value={typed}>{typed}</DropdownRadioItem>
+                  <DropdownRadioItem value={typed}>
+                    {countryLabel(typed)}
+                  </DropdownRadioItem>
                 ) : null}
               </DropdownRadioGroup>
               <DropdownItem

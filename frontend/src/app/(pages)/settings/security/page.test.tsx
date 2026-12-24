@@ -76,6 +76,18 @@ describe("SecurityPage", () => {
         ).toBeInTheDocument();
     });
 
+    it("says in Spanish what failed when nothing classifies the error", async () => {
+        listMfaFactors.mockRejectedValue(new Error("boom"));
+
+        render(<SecurityPage />);
+
+        expect(
+            await screen.findByText(
+                "Mike no pudo cargar tus ajustes de seguridad. Inténtalo de nuevo.",
+            ),
+        ).toBeInTheDocument();
+    });
+
     it("offers support when the server fails to load the settings", async () => {
         listMfaFactors.mockRejectedValue(
             new AuthApiError(500, null, "Authentication could not be completed."),

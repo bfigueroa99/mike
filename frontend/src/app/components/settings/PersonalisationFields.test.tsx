@@ -8,8 +8,11 @@ import {
 } from "./PersonalisationFields";
 import { MAX_PRACTICE_AREAS } from "@/app/onboarding/options";
 
-const initial = (practiceAreas: string[] = []): PersonalisationInitialValues => ({
-  jurisdiction: "",
+const initial = (
+  practiceAreas: string[] = [],
+  jurisdiction = "",
+): PersonalisationInitialValues => ({
+  jurisdiction,
   practiceSetting: null,
   professionalTitle: null,
   practiceAreas,
@@ -18,8 +21,14 @@ const initial = (practiceAreas: string[] = []): PersonalisationInitialValues => 
 const typedAreas = (count: number) =>
   Array.from({ length: count }, (_, index) => `Niche area ${index + 1}`);
 
-function Fields({ practiceAreas }: { practiceAreas?: string[] }) {
-  const form = usePersonalisationFields(initial(practiceAreas));
+function Fields({
+  practiceAreas,
+  jurisdiction,
+}: {
+  practiceAreas?: string[];
+  jurisdiction?: string;
+}) {
+  const form = usePersonalisationFields(initial(practiceAreas, jurisdiction));
   return (
     <>
       <PersonalisationFields form={form} order={["jurisdiction", "practiceAreas"]} />
@@ -190,5 +199,55 @@ describe("an Other box and an input method", () => {
     expect(screen.getByTestId("saved-jurisdiction")).toHaveTextContent(
       "スコットランド",
     );
+  });
+
+  it("shows the countries in Spanish, in that order, and keeps the English name", async () => {
+    const user = userEvent.setup();
+    render(<Fields />);
+    const field = screen.getByRole("button", { name: "Jurisdicción en la que ejerces" });
+    await user.click(field);
+
+    const [notSet, ...countries] = screen
+      .getAllByRole("menuitemradio")
+      .map((item) => item.textContent ?? "");
+    expect(notSet).toBe("Sin definir");
+    expect(countries).toContain("Alemania");
+    expect(countries).toEqual(
+      countries.toSorted((a, b) => a.localeCompare(b, "es")),
+    );
+
+    await user.click(screen.getByRole("menuitemradio", { name: "Alemania" }));
+    expect(field).toHaveTextContent("Alemania");
+    expect(screen.getByTestId("saved-jurisdiction")).toHaveTextContent("Germany");
+  });
+
+  it("reads a country typed in Spanish as the listed one", async () => {
+    const user = userEvent.setup();
+    render(<Fields />);
+    await user.click(screen.getByRole("button", { name: "Jurisdicción en la que ejerces" }));
+    await user.click(screen.getByRole("menuitem", { name: "Otro" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Otra jurisdicción" }),
+      "alemania{Enter}",
+    );
+
+    expect(screen.getByTestId("saved-jurisdiction")).toHaveTextContent("Germany");
+  });
+
+  it("names a stored value the lists leave out as the rest of the page does", async () => {
+    const user = userEvent.setup();
+    render(<Fields practiceAreas={["Other"]} jurisdiction="Turkey" />);
+
+    await user.click(screen.getByRole("button", { name: "1 área de práctica" }));
+    expect(screen.queryByRole("menuitemcheckbox", { name: "Other" })).toBeNull();
+    expect(
+      screen.getByRole("menuitemcheckbox", { checked: true }),
+    ).toHaveTextContent(/^Otr[ao]$/);
+    await user.keyboard("{Escape}");
+
+    await user.click(screen.getByRole("button", { name: "Jurisdicción en la que ejerces" }));
+    expect(
+      screen.getByRole("menuitemradio", { checked: true }),
+    ).toHaveTextContent("Turquía");
   });
 });

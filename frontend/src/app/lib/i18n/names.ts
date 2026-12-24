@@ -82,7 +82,8 @@ export function languageLabel(language: string): string {
 
 /**
  * What a language tag reads as in the interface language, lower case as it is
- * inside a sentence: "zh-Hans" is "chino simplificado".
+ * inside a sentence: "zh-Hans" is "chino simplificado". In English it is the
+ * browser's name for the tag, "American English" for "en-US".
  */
 export function languageTagLabel(tag: string): string {
     return new Intl.DisplayNames(t.locale, { type: "language" }).of(tag) ?? tag;
