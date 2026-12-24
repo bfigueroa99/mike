@@ -57,6 +57,11 @@ const EMAIL_RATE_LIMIT_CODES = new Set([
 ]);
 
 /** Settings > Account. Composes authenticated account settings, including profile-photo editing and account security controls. */
+/** The server names the free plan in English; a paid one is a product name. */
+function planName(tier: string | undefined): string {
+  return !tier || tier === "Free" ? t("Free") : tier;
+}
+
 export default function SettingsPage() {
   const router = useRouter();
   const { user, signOut, updateEmail } = useAuth();
@@ -332,7 +337,7 @@ export default function SettingsPage() {
         <GlassCardUI>
           <SettingsRow layout="stacked">
             <p className="text-base font-medium text-gray-500 capitalize">
-              {profile?.tier || t("Free")}
+              {planName(profile?.tier)}
             </p>
           </SettingsRow>
         </GlassCardUI>

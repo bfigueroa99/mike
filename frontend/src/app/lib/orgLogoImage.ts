@@ -7,6 +7,8 @@
 // a few kilobytes, and nothing but pixels is sent: no metadata, and no format
 // the server does not take.
 
+import { t } from "@/app/lib/i18n";
+
 /** The types a logo may be picked from. SVG is not one: see the server. */
 export const ORG_LOGO_ACCEPT = "image/png,image/jpeg,image/webp";
 
@@ -29,9 +31,9 @@ export class OrgLogoImageError extends Error {}
  */
 export function validateOrgLogoFile(file: File): void {
     if (!ACCEPTED_TYPES.includes(file.type))
-        throw new OrgLogoImageError("Choose a PNG, JPEG or WebP image.");
+        throw new OrgLogoImageError(t("Choose a PNG, JPEG or WebP image."));
     if (file.size > ORG_LOGO_MAX_FILE_BYTES)
-        throw new OrgLogoImageError("Choose an image under 10 MB.");
+        throw new OrgLogoImageError(t("Choose an image under 10 MB."));
 }
 
 /** How the picture is framed: its size, how far it is zoomed, and where. */

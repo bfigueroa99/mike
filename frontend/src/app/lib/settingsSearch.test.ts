@@ -97,6 +97,28 @@ describe("searchSettings", () => {
         expect(ids(searchSettings("invitación"))[0]).toBe("organizations-invitations");
     });
 
+    it("finds a password by the word Chile uses for it, one or many", () => {
+        expect(ids(searchSettings("cambiar mi clave"))).toContain("security-password");
+        expect(ids(searchSettings("claves"))).toEqual(ids(searchSettings("clave")));
+        expect(ids(searchSettings("olvide mi contrasena"))[0]).toBe("security-password");
+    });
+
+    it.each([
+        ["cómo borro mi cuenta", "account-delete"],
+        ["cómo cierro mi cuenta", "account-delete"],
+        ["cómo borro mis chats", "privacy-delete"],
+    ])("puts what is asked for first: %s", (query, id) => {
+        expect(ids(searchSettings(query))[0]).toBe(id);
+    });
+
+    it("skips the small words of organization settings, which are in English", () => {
+        const entries = [
+            { ...SETTINGS_SEARCH_ENTRIES[0], id: "members", title: "Members", tab: "People", description: "Add and remove the people here.", keywords: ["add member"] },
+        ];
+        expect(ids(searchSettings("how do i add members", entries))).toEqual(["members"]);
+        expect(searchSettings("the", entries)).toEqual([]);
+    });
+
     it("matches a word typed only part way", () => {
         expect(ids(searchSettings("contra"))).toContain("security-password");
         expect(ids(searchSettings("expo"))).toContain("privacy-export");

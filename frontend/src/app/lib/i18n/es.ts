@@ -2233,7 +2233,7 @@ export const ES: Catalog = {
     "Permanently delete your account and personal workspace.":
         "Elimina para siempre tu cuenta y tu espacio de trabajo personal.",
     "danger zone, remove account, close account, deactivate, cancel account, erase":
-        "zona de peligro, borrar cuenta, cerrar cuenta, desactivar, cancelar cuenta, dar de baja, borrar",
+        "zona de peligro, borrar cuenta, cerrar cuenta, borro mi cuenta, elimino mi cuenta, cierro mi cuenta, desactivar, cancelar cuenta, dar de baja, borrar",
     "Your background": "Tu perfil profesional",
     "Your title, professional setting, jurisdiction and practice areas, so responses fit your context.":
         "Tu cargo, tu ámbito profesional, tu jurisdicción y tus áreas de práctica, para que las respuestas se ajusten a tu contexto.",
@@ -2265,7 +2265,7 @@ export const ES: Catalog = {
     "Delete all your chats, tabular reviews, projects or memory.":
         "Elimina todos tus chats, revisiones tabulares, proyectos o memoria.",
     "delete chats, delete all chats, clear history, delete projects, delete reviews, delete memory, wipe, erase, purge, remove data, clear everything, gdpr":
-        "eliminar chats, eliminar todos los chats, borrar historial, eliminar proyectos, eliminar revisiones, eliminar memoria, borrar, limpiar, vaciar, borrar datos, borrar todo",
+        "eliminar chats, eliminar todos los chats, borrar historial, eliminar proyectos, eliminar revisiones, eliminar memoria, borrar, limpiar, vaciar, borrar datos, borrar todo, borro mis chats, elimino mis chats, borro mis datos",
     "activity log, audit, audit log, history, events, recent actions, what did i do, timeline, sessions":
         "registro de actividad, auditoría, registro, historial, eventos, acciones recientes, qué hice, cronología, sesiones",
     "Multi-Factor Authentication": "Autenticación multifactor",
@@ -2277,7 +2277,7 @@ export const ES: Catalog = {
     "Set a password or send yourself a password-reset link.":
         "Crea una contraseña o envíate un enlace para restablecerla.",
     "change password, reset password, forgot password, new password, passcode, credentials, login, sign in":
-        "cambiar contraseña, restablecer contraseña, olvidé mi contraseña, nueva contraseña, clave, credenciales, iniciar sesión, password",
+        "cambiar contraseña, restablecer contraseña, olvidé mi contraseña, nueva contraseña, clave, cambiar mi clave, olvidé mi clave, credenciales, iniciar sesión, password",
     "Chat title generation": "Títulos de los chats",
     "Which model names your chats.": "El modelo que pone nombre a tus chats.",
     "chat titles, conversation name, auto title, naming, cheap model, low cost model":
@@ -2455,4 +2455,34 @@ export const ES: Catalog = {
     "Permanently delete your memory.": "Elimina para siempre tu memoria.",
     "This action is sensitive. Enter a code from your authenticator app to continue.":
         "Esta es una acción delicada. Escribe un código de tu app de autenticación para continuar.",
+
+    // Web search
+    "Mike searches with Brave Search. Works with any model.":
+        "Mike busca con Brave Search. Sirve con cualquier modelo.",
+    "{name} API Key": "Clave de API de {name}",
+    "Tavily searches and reads pages. Works with any model.":
+        "Tavily busca y lee las páginas. Sirve con cualquier modelo.",
+    "DeepSeek searches and reads pages. Works with any model.":
+        "DeepSeek busca y lee las páginas. Sirve con cualquier modelo.",
+    "Mike searches DuckDuckGo from this computer. No API key needed. Works with any model.":
+        "Mike busca en DuckDuckGo desde este computador. No necesita clave de API. Sirve con cualquier modelo.",
+    "{name} models": "Modelos de {name}",
+    "{name} Search": "Búsqueda de {name}",
+    "These models won't search the web.": "Estos modelos no buscarán en la web.",
+    "{name} runs the search. Billed to your {key} API key.":
+        "{name} hace la búsqueda. Se cobra a tu clave de API de {key}.",
+    "{name} runs the search. Billed to the organization's {key} API key.":
+        "{name} hace la búsqueda. Se cobra a la clave de API de {key} de la organización.",
+    "Other models": "Otros modelos",
+    "All models": "Todos los modelos",
+    "Web Search": "Búsqueda en la web",
+    "Could not load your web search settings.":
+        "No se pudieron cargar tus ajustes de búsqueda en la web.",
+    "Could not load the organization's web search settings.":
+        "No se pudieron cargar los ajustes de búsqueda en la web de la organización.",
+    "Enable web search": "Activar la búsqueda en la web",
+    "Let Mike search the web and read pages when an answer needs current or public information.":
+        "Permite que Mike busque en la web y lea páginas cuando una respuesta necesita información actual o pública.",
+    "Choose a PNG, JPEG or WebP image.": "Elige una imagen PNG, JPEG o WebP.",
+    "Choose an image under 10 MB.": "Elige una imagen de menos de 10 MB.",
 };

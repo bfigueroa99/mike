@@ -249,6 +249,30 @@ describe("privacy-data async exports", () => {
         );
     });
 
+    it.each([
+        [2, "org-1", "¿Eliminar todos los proyectos de Acme LLP?", /que creaste en Acme LLP.*Tus colegas también los perderán\. Esta acción no se puede deshacer\.$/],
+        [1, "org-1", "¿Eliminar todas las revisiones tabulares de Acme LLP?", /todas las revisiones tabulares.*Esta acción no se puede deshacer\.$/],
+        [2, "personal", "¿Eliminar todos los proyectos de Personal?", /de los que eres propietario en Personal/],
+    ])("says what deletion %i reaches in %s", async (row, workspaceId, title, consequence) => {
+        const organization = {
+            id: "org-1",
+            name: "Acme LLP",
+            role: "member",
+            allow_member_deletes: true,
+        };
+        workspaceState.workspaceId = workspaceId;
+        workspaceState.activeOrganization =
+            workspaceId === "personal" ? null : organization;
+        workspaceState.organizations = [organization];
+
+        render(<PrivacyDataPage />);
+        await userEvent.click(
+            screen.getAllByRole("button", { name: /^Eliminar/ })[row],
+        );
+        expect(screen.getByText(title)).toBeVisible();
+        expect(screen.getByText(consequence)).toBeVisible();
+    });
+
     it("re-asks for confirmation when Retry follows a failed deletion", async () => {
         clearToasts();
         vi.spyOn(console, "error").mockImplementation(() => {});

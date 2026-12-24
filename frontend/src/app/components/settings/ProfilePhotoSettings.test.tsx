@@ -43,11 +43,11 @@ describe("ProfilePhotoSettings", () => {
   it("rejects unsupported and oversized files", () => {
     render(<ProfilePhotoSettings />);
     upload(new File(["<svg/>"], "unsafe.svg", { type: "image/svg+xml" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("Choose a PNG, JPEG or WebP image.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Elige una imagen PNG, JPEG o WebP.");
     const large = new File(["data"], "large.png", { type: "image/png" });
     Object.defineProperty(large, "size", { value: 11 * 1024 * 1024 });
     upload(large);
-    expect(screen.getByRole("alert")).toHaveTextContent("under 10 MB");
+    expect(screen.getByRole("alert")).toHaveTextContent("menos de 10 MB");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
   it("keeps a failed save open for retry", async () => {

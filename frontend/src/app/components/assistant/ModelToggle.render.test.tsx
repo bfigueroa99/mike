@@ -182,7 +182,7 @@ describe("ModelToggle responsive trigger", () => {
         const trigger = screen.getByRole("button", { name: "Choose model" });
         expect(trigger).toHaveClass("w-8", "rounded-lg");
         expect(trigger).not.toHaveClass("rounded-full");
-        expect(trigger).not.toHaveTextContent("No API Key");
+        expect(trigger).not.toHaveTextContent(/API key|clave de API/i);
         expect(trigger.querySelector("svg")).toBeInTheDocument();
     });
 
@@ -287,7 +287,7 @@ describe("ModelToggle availability states", () => {
         const trigger = screen.getByRole("button", { name: "Choose model" });
         expect(trigger).toBeDisabled();
         // The load-time flash: never claim "No API Key" before we know.
-        expect(trigger).not.toHaveTextContent("No API Key");
+        expect(trigger).not.toHaveTextContent(/API key|clave de API/i);
         expect(trigger).toHaveTextContent("Gemini 3.8 Flash");
     });
 
@@ -298,7 +298,7 @@ describe("ModelToggle availability states", () => {
 
         const trigger = screen.getByRole("button", { name: "Choose model" });
         expect(trigger).toBeEnabled();
-        expect(trigger).not.toHaveTextContent("No API Key");
+        expect(trigger).not.toHaveTextContent(/API key|clave de API/i);
         expect(trigger).toHaveTextContent("Gemini 3.8 Flash");
     });
 

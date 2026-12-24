@@ -434,13 +434,18 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     },
 ];
 
+const ENGLISH_STOP_WORDS =
+    "a, an, the, and, or, of, to, for, in, on, my, me, i, is, it, do, how, can, where, find, change, set, setting, settings, want, with, up";
+
 // Words that carry no meaning on their own; a query of only these matches
 // nothing rather than everything.
 const STOP_WORDS = new Set(
     tokens(
-        t(
+        // Organization settings are searched with this list too, and their
+        // names stay in English until they are translated.
+        `${ENGLISH_STOP_WORDS}, ${t(
             "a, an, the, and, or, of, to, for, in, on, my, me, i, is, it, do, how, can, where, find, change, set, setting, settings, want, with, up",
-        ),
+        )}`,
     ),
 );
 

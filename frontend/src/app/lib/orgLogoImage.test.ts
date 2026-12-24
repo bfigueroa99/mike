@@ -27,7 +27,7 @@ describe("validateOrgLogoFile", () => {
         "refuses %p",
         (type) => {
             expect(() => validateOrgLogoFile(file(type))).toThrow(
-                "Choose a PNG, JPEG or WebP image.",
+                "Elige una imagen PNG, JPEG o WebP.",
             );
         },
     );
@@ -41,7 +41,7 @@ describe("validateOrgLogoFile", () => {
         Object.defineProperty(over, "size", { value: 10 * 1024 * 1024 + 1 });
         expect(() => validateOrgLogoFile(over)).toThrow(OrgLogoImageError);
         expect(() => validateOrgLogoFile(over)).toThrow(
-            "Choose an image under 10 MB.",
+            "Elige una imagen de menos de 10 MB.",
         );
     });
 });

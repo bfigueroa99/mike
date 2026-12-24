@@ -25,7 +25,7 @@ test("settings search focuses a heading after delayed navigation", async ({ page
     // Virtual time keeps this deterministic without a wall-clock sleep.
     await page.clock.runFor(5_000);
     release();
-    const heading = page.getByRole("heading", { name: "Contraseña", exact: true });
+    const heading = page.getByRole("heading", { name: /^(Contraseña|Password)$/ });
     await expect(heading).toBeFocused();
     await expect(heading).toBeInViewport();
 });

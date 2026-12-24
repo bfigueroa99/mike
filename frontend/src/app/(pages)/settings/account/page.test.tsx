@@ -89,6 +89,12 @@ describe("SettingsPage Google email changes", () => {
         };
     });
 
+    it("names the free plan in Spanish", () => {
+        render(<SettingsPage />);
+        expect(screen.getByText("Gratis")).toBeVisible();
+        expect(screen.queryByText("Free")).not.toBeInTheDocument();
+    });
+
     it("keeps onboarding organisation out of account settings and places the photo below the name", () => {
         render(<SettingsPage />);
         expect(screen.queryByLabelText("Organización")).not.toBeInTheDocument();
