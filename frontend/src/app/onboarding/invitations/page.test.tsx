@@ -45,17 +45,17 @@ describe("OnboardingInvitationsPage", () => {
         mocks.accept.mockReturnValue(new Promise((resolve) => { finishAccepting = resolve; }));
         const user = userEvent.setup();
         render(<OnboardingInvitationsPage />);
-        expect(screen.getByText("Step 3 of 4")).toBeVisible();
-        expect(screen.getByRole("heading", { name: "Organization invitations" })).toBeVisible();
-        expect(screen.queryByRole("textbox", { name: /^(Name|Nombre)$/ })).not.toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+        expect(screen.getByText("Paso 3 de 4")).toBeVisible();
+        expect(screen.getByRole("heading", { name: "Invitaciones a organizaciones" })).toBeVisible();
+        expect(screen.queryByRole("textbox", { name: "Nombre" })).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Continuar" })).toBeDisabled();
         await act(async () => finishLoading([invitation]));
-        await user.click(await screen.findByRole("button", { name: "Accept Example LLP" }));
-        expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
-        expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
+        await user.click(await screen.findByRole("button", { name: "Aceptar la invitación de Example LLP" }));
+        expect(screen.getByRole("button", { name: "Continuar" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Atrás" })).toBeDisabled();
         await act(async () => finishAccepting({ org_id: "org", role: "member" }));
         expect(window.localStorage.getItem("mike.activeWorkspace.user-1")).toBe("org");
-        await user.click(screen.getByRole("button", { name: "Continue" }));
+        await user.click(screen.getByRole("button", { name: "Continuar" }));
         expect(mocks.push).toHaveBeenCalledWith("/onboarding/models");
         // Setup is completed on the last step, not here.
         expect(mocks.completeOnboarding).not.toHaveBeenCalled();
@@ -65,8 +65,8 @@ describe("OnboardingInvitationsPage", () => {
     it("lets users continue without accepting an invitation", async () => {
         const user = userEvent.setup();
         render(<OnboardingInvitationsPage />);
-        await screen.findByRole("button", { name: "Accept Example LLP" });
-        await user.click(screen.getByRole("button", { name: "Continue" }));
+        await screen.findByRole("button", { name: "Aceptar la invitación de Example LLP" });
+        await user.click(screen.getByRole("button", { name: "Continuar" }));
         expect(mocks.accept).not.toHaveBeenCalled();
         expect(mocks.push).toHaveBeenCalledWith("/onboarding/models");
     });
@@ -75,8 +75,8 @@ describe("OnboardingInvitationsPage", () => {
         mocks.list.mockResolvedValue([]);
         const user = userEvent.setup();
         render(<OnboardingInvitationsPage />);
-        expect(await screen.findByText(/You have no pending invitations/)).toBeVisible();
-        await user.click(screen.getByRole("button", { name: "Continue" }));
+        expect(await screen.findByText(/No tienes invitaciones pendientes/)).toBeVisible();
+        await user.click(screen.getByRole("button", { name: "Continuar" }));
         expect(mocks.push).toHaveBeenCalledWith("/onboarding/models");
     });
 
@@ -84,22 +84,22 @@ describe("OnboardingInvitationsPage", () => {
         mocks.list.mockRejectedValueOnce(new Error("offline"));
         const user = userEvent.setup();
         render(<OnboardingInvitationsPage />);
-        await user.click(await screen.findByRole("button", { name: "Try again" }));
-        expect(await screen.findByRole("button", { name: "Accept Example LLP" })).toBeVisible();
+        await user.click(await screen.findByRole("button", { name: "Intentar de nuevo" }));
+        expect(await screen.findByRole("button", { name: "Aceptar la invitación de Example LLP" })).toBeVisible();
         expect(mocks.list).toHaveBeenCalledTimes(2);
     });
 
     it("records that the step is one of this run once it is reached", async () => {
         render(<OnboardingInvitationsPage />);
-        await screen.findByRole("button", { name: "Accept Example LLP" });
+        await screen.findByRole("button", { name: "Aceptar la invitación de Example LLP" });
         expect(window.sessionStorage.getItem("mike.onboardingInvitationsStep.user-1")).toBe("shown");
     });
 
     it("allows returning to practice without completing onboarding", async () => {
         const user = userEvent.setup();
         render(<OnboardingInvitationsPage />);
-        await waitFor(() => expect(screen.getByRole("button", { name: "Back" })).toBeEnabled());
-        await user.click(screen.getByRole("button", { name: "Back" }));
+        await waitFor(() => expect(screen.getByRole("button", { name: "Atrás" })).toBeEnabled());
+        await user.click(screen.getByRole("button", { name: "Atrás" }));
         expect(mocks.push).toHaveBeenCalledWith("/onboarding/practice");
         expect(mocks.completeOnboarding).not.toHaveBeenCalled();
     });

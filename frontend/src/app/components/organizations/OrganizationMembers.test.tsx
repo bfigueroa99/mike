@@ -502,7 +502,7 @@ describe("OrganizationMembers", () => {
     });
     expect(roleTab).toHaveClass("bg-gray-100", "text-gray-600");
     await user.click(roleTab);
-    await user.click(screen.getByRole("menuitem", { name: "Admin" }));
+    await user.click(screen.getByRole("menuitem", { name: "Administrador" }));
 
     await waitFor(() =>
       expect(mocks.updateOrgMember).toHaveBeenCalledWith(
@@ -530,7 +530,7 @@ describe("OrganizationMembers", () => {
     await user.click(
       screen.getByRole("button", { name: "Change role for William Chen" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Member" }));
+    await user.click(screen.getByRole("menuitem", { name: "Miembro" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
     expect(
@@ -644,7 +644,7 @@ describe("OrganizationMembers", () => {
     await user.click(
       screen.getByRole("button", { name: "Change role for William Chen" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Member" }));
+    await user.click(screen.getByRole("menuitem", { name: "Miembro" }));
 
     // Losing your own owner rights is confirmed before it happens.
     expect(screen.getByText("Give up owner access?")).toBeInTheDocument();
@@ -694,7 +694,7 @@ describe("OrganizationMembers", () => {
     await user.click(
       screen.getByRole("button", { name: "Change role for William Chen" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Member" }));
+    await user.click(screen.getByRole("menuitem", { name: "Miembro" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
     await waitFor(() =>
@@ -981,7 +981,7 @@ describe("OrganizationMembers", () => {
           screen.queryByRole("button", { name: `Change role for ${name}` }),
         ).not.toBeInTheDocument();
       }
-      expect(screen.getByText("Owner")).toHaveClass(
+      expect(screen.getByText("Propietario")).toHaveClass(
         "bg-blue-100",
         "text-blue-700",
       );
@@ -1104,8 +1104,8 @@ describe("OrganizationMembers", () => {
     );
     expect(
       screen.getAllByRole("menuitem").map((item) => item.textContent),
-    ).toEqual(["Owner", "Admin", "Member"]);
-    await user.click(screen.getByRole("menuitem", { name: "Owner" }));
+    ).toEqual(["Propietario", "Administrador", "Miembro"]);
+    await user.click(screen.getByRole("menuitem", { name: "Propietario" }));
 
     await waitFor(() =>
       expect(mocks.updateOrgMember).toHaveBeenCalledWith(
@@ -1125,7 +1125,7 @@ describe("OrganizationMembers", () => {
     await user.click(
       screen.getByRole("button", { name: "Change role for William Chen" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Admin" }));
+    await user.click(screen.getByRole("menuitem", { name: "Administrador" }));
 
     expect(screen.getByText("Step down to admin?")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Continue" }));

@@ -140,9 +140,9 @@ describe("OrganizationsOverview", () => {
     render(<OrganizationsOverview />);
 
     expect(await screen.findByText("Elite Law LLP")).toBeInTheDocument();
-    expect(within(card("Elite Law LLP")).getByText("Admin · 3 members")).toBeInTheDocument();
+    expect(within(card("Elite Law LLP")).getByText("Administrador · 3 members")).toBeInTheDocument();
     expect(
-      within(card("Community Legal")).getByText("Member · 8 members"),
+      within(card("Community Legal")).getByText("Miembro · 8 members"),
     ).toBeInTheDocument();
     // Cards, not a table: no tabs, no column sorts, no rows.
     for (const name of ["Managing", "Joined", "Invites"])
@@ -156,7 +156,7 @@ describe("OrganizationsOverview", () => {
   it("says one member, not one members", async () => {
     mocks.listOrgs.mockResolvedValue([{ ...ORG, member_count: 1 }]);
     render(<OrganizationsOverview />);
-    expect(await screen.findByText("Admin · 1 member")).toBeInTheDocument();
+    expect(await screen.findByText("Administrador · 1 member")).toBeInTheDocument();
   });
 
   it("puts the workspace the person is in first, then the rest by name", async () => {
@@ -335,7 +335,7 @@ describe("OrganizationsOverview", () => {
       name: "Invitación de Inviting Chambers",
     });
     expect(
-      within(invitation).getByText("Invited you as Member"),
+      within(invitation).getByText("Invited you as Miembro"),
     ).toBeInTheDocument();
 
     await user.click(

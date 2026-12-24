@@ -3082,7 +3082,7 @@ export const ES: Catalog = {
     "Terms of Use": "Términos de uso",
     "and the": "y la",
     "Privacy Policy": "Política de privacidad",
-    "Creating account...": "Creando la cuenta…",
+    "Creating account...": "Creando la cuenta...",
     "Create account": "Crear cuenta",
     "We sent a confirmation link to your email address. Confirm your address before logging in.":
         "Te enviamos un enlace de confirmación. Confirma tu correo antes de iniciar sesión.",
@@ -3115,4 +3115,64 @@ export const ES: Catalog = {
     "Verify your identity": "Verifica tu identidad",
     "Enter the six-digit code from your authenticator app to continue.":
         "Escribe el código de seis dígitos de tu app de autenticación para continuar.",
+
+    // Onboarding and support
+    "Could not load your invitations.": "No se pudieron cargar tus invitaciones.",
+    "Could not accept this invitation. Please try again.":
+        "No se pudo aceptar la invitación. Inténtalo de nuevo.",
+    "Organization invitations": "Invitaciones a organizaciones",
+    "You have no pending invitations. You can join an organization later from Settings.":
+        "No tienes invitaciones pendientes. Puedes unirte a una organización más tarde, desde Ajustes.",
+    "Checking your invitations": "Buscando tus invitaciones",
+    "Refresh invitations": "Actualizar las invitaciones",
+    "Joined as {role}": "Te uniste como {role}",
+    "Invited as {role}": "Te invitaron como {role}",
+    "From {email}": "De {email}",
+    Joined: "Aceptada",
+    "Accept {name}": "Aceptar la invitación de {name}",
+    "Invitation accepted. Finish setup to open your organization workspace.":
+        "Invitación aceptada. Termina la configuración para abrir el espacio de trabajo de tu organización.",
+    "Step {step} of {count}": "Paso {step} de {count}",
+    "You joined {name}, and its models are available in that workspace, so you can finish now. Keys you add here are used in your Personal workspace only.":
+        "Te uniste a {name} y sus modelos están disponibles en ese espacio de trabajo, así que ya puedes terminar. Las claves que agregues aquí se usan solo en tu espacio de trabajo Personal.",
+    "Your key is saved. Add more providers now, or change them later in Settings.":
+        "Tu clave quedó guardada. Agrega más proveedores ahora o cámbialos más tarde en Ajustes.",
+    "This deployment already provides models, so you can finish now. A key you add here replaces the deployment's for your Personal workspace.":
+        "Esta instalación ya tiene modelos disponibles, así que ya puedes terminar. Una clave que agregues aquí reemplaza la de la instalación en tu espacio de trabajo Personal.",
+    "Add an API key for at least one provider to start using Mike in your Personal workspace. You can add or change keys later in Settings.":
+        "Agrega la clave de API de al menos un proveedor para empezar a usar Mike en tu espacio de trabajo Personal. Puedes agregar o cambiar claves más tarde en Ajustes.",
+    "Connect a model": "Conecta un modelo",
+    "Unable to finish setup": "No se pudo terminar la configuración",
+    "Please try again.": "Inténtalo de nuevo.",
+    "Finishing...": "Terminando...",
+    Finish: "Terminar",
+    "Your legal practice": "Tu ejercicio profesional",
+    "Optionally add your professional setting, primary jurisdiction, and the areas you work in.":
+        "Si quieres, agrega dónde ejerces, tu jurisdicción principal y las áreas en que trabajas.",
+    "Unable to save your details. Try again.":
+        "No se pudieron guardar tus datos. Inténtalo de nuevo.",
+    "Tell us about you": "Cuéntanos de ti",
+    "Add the details we should use across Mike.":
+        "Agrega los datos que Mike usará en toda la aplicación.",
+    "Bug Report": "Informar un error",
+    "Report something that isn't working": "Cuenta qué no está funcionando",
+    "Feature Request": "Pedir una función",
+    "Suggest a new feature or improvement": "Propón una función nueva o una mejora",
+    "Ask a question about using Mike": "Haz una pregunta sobre cómo usar Mike",
+    "General feedback or other inquiries": "Comentarios generales u otras consultas",
+    "Mike couldn't send your message. Try again, or email us directly.":
+        "Mike no pudo enviar tu mensaje. Inténtalo de nuevo o escríbenos por correo.",
+    "Thank you for helping us improve.": "Gracias por ayudarnos a mejorar.",
+    "We will get in touch with you soon via email.": "Te escribiremos pronto por correo.",
+    "Back to Home": "Volver al inicio",
+    Support: "Soporte",
+    "What can we help you with?": "¿En qué te podemos ayudar?",
+    "Link to issue (optional)": "Enlace al problema (opcional)",
+    "If the bug is in a chat, mouseover the chat in the sidebar, click the dots, then click share and paste the link here.":
+        "Si el error está en un chat, pasa el cursor sobre él en la barra lateral, haz clic en los puntos y luego en compartir, y pega el enlace aquí.",
+    "Please describe your question, issue, or suggestion in detail...":
+        "Describe en detalle tu pregunta, problema o sugerencia…",
+    "We'll respond to:": "Te responderemos a:",
+    "Email support directly": "Escribir a soporte por correo",
+    Submit: "Enviar",
 };

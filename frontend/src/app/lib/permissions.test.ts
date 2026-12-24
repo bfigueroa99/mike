@@ -117,9 +117,9 @@ describe("role vocabulary", () => {
             "Viewer",
         ]);
         expect(ORG_ROLES.map((r) => ORG_ROLE_LABELS[r])).toEqual([
-            "Owner",
-            "Admin",
-            "Member",
+            "Propietario",
+            "Administrador",
+            "Miembro",
         ]);
     });
 });

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { listMyOrgInvitations } from "@/app/lib/mikeApi";
+import { t } from "@/app/lib/i18n";
 
 export const INVITATIONS_STEP_PATH = "/onboarding/invitations";
 
@@ -136,5 +137,5 @@ export function onboardingStepLabel(
     step: number,
     count: number | null,
 ): string | null {
-    return count === null ? null : `Step ${step} of ${count}`;
+    return count === null ? null : t("Step {step} of {count}", { step, count });
 }

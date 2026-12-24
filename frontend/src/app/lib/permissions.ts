@@ -8,6 +8,8 @@
 // organization content, and Members inherit Editor unless a resource-specific
 // override replaces that default.
 
+import { t } from "@/app/lib/i18n";
+
 export type ProjectRole = "owner" | "editor" | "viewer";
 export type OrganizationAccessOverride = ProjectRole | "deny";
 
@@ -234,9 +236,9 @@ export const PROJECT_ROLE_DESCRIPTIONS: Record<ProjectRole, string> = {
 };
 
 export const ORG_ROLE_LABELS: Record<OrgRole, string> = {
-    owner: "Owner",
-    admin: "Admin",
-    member: "Member",
+    owner: t("Owner"),
+    admin: t("Admin"),
+    member: t("Member"),
 };
 
 export const ORG_ROLE_DESCRIPTIONS: Record<OrgRole, string> = {

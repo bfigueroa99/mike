@@ -149,7 +149,7 @@ describe("who sees what", () => {
     expect(nameField()).toHaveValue("Elite Law LLP");
     expect(
       within(screen.getByRole("region", { name: "Your Membership" })).getByText(
-        "Owner",
+        "Propietario",
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Leave" })).toBeEnabled();
@@ -180,7 +180,7 @@ describe("who sees what", () => {
     ).not.toBeInTheDocument();
     expect(
       within(screen.getByRole("region", { name: "Your Membership" })).getByText(
-        "Member",
+        "Miembro",
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Leave" })).toBeEnabled();

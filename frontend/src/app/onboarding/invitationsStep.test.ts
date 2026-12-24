@@ -118,7 +118,7 @@ describe("useInvitationsStep", () => {
 
 describe("onboardingStepLabel", () => {
     it("names the step, or nothing while the count is unknown", () => {
-        expect(onboardingStepLabel(2, 3)).toBe("Step 2 of 3");
+        expect(onboardingStepLabel(2, 3)).toBe("Paso 2 de 3");
         expect(onboardingStepLabel(2, null)).toBeNull();
     });
 });

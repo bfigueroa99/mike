@@ -8,7 +8,8 @@ import { FullScreenLoader } from "@/app/components/shared/FullScreenLoader";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useUserProfile } from "@/app/contexts/UserProfileContext";
 import { PillButtonUI } from "@mike/ui";
-import { rememberInvitationsStep } from "@/app/onboarding/invitationsStep";
+import { onboardingStepLabel, rememberInvitationsStep } from "@/app/onboarding/invitationsStep";
+import { t } from "@/app/lib/i18n";
 
 export default function OnboardingInvitationsPage() {
     const router = useRouter();
@@ -38,15 +39,15 @@ function InvitationStep({ userId }: { userId: string }) {
 
     return (
         <OnboardingShell
-            step="Step 3 of 4"
-            title="Organization invitations"
+            step={onboardingStepLabel(3, 4)}
+            title={t("Organization invitations")}
         >
             <OnboardingInvitations
                 userId={userId}
                 disabled={false}
                 onBusyChange={setInvitationsBusy}
             />
-            <div className="flex items-center justify-between gap-3 pt-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-6">
                 <PillButtonUI
                     type="button"
                     tone="white"
@@ -54,7 +55,7 @@ function InvitationStep({ userId }: { userId: string }) {
                     disabled={invitationsBusy}
                     onClick={() => router.push("/onboarding/practice")}
                 >
-                    Back
+                    {t("Back")}
                 </PillButtonUI>
                 <PillButtonUI
                     type="button"
@@ -63,7 +64,7 @@ function InvitationStep({ userId }: { userId: string }) {
                     disabled={invitationsBusy}
                     onClick={() => router.push("/onboarding/models")}
                 >
-                    Continue
+                    {t("Continue")}
                 </PillButtonUI>
             </div>
         </OnboardingShell>
