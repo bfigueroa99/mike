@@ -1078,7 +1078,8 @@ function cmdCierre(args) {
     }
   }
   // `check` lo mira en la puerta, pero la entrada se escribe después: sin esto, una fuera de orden deja roja a `dev`.
-  if (!fusionado || soloFormato) falta.push(...fueraDeOrden(parseBitacora(texto).entradas), ...citasRotas(REGISTRO));
+  falta.push(...fueraDeOrden(parseBitacora(texto).entradas));
+  if (!fusionado || soloFormato) falta.push(...citasRotas(REGISTRO));
   if (soloFormato) return informarCierre(falta, `cierre: la entrada ${n} tiene el formato que pide el cierre`);
   if (git(['status', '--porcelain']).trim()) falta.push('hay cambios sin commitear en el checkout');
   const remota = resolver(`refs/remotes/origin/loop/${n}`);

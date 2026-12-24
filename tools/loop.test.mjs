@@ -940,6 +940,7 @@ describe('puerta, cierre y fusionada', () => {
     const r = loop(a, ['cierre', '1', '--solo-formato']);
     assert.equal(r.codigo, SALIDA.ROJO, r.salida);
     assert.match(r.salida, /no van en orden creciente: 2, 1/);
+    assert.match(loop(a, ['cierre', '1']).salida, /no van en orden creciente: 2, 1/, 'también el cierre entero');
     escribir(uno, dos);
     assert.equal(loop(a, ['cierre', '1', '--solo-formato']).codigo, SALIDA.OK);
   });
