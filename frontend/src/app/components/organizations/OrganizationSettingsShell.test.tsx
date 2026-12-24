@@ -125,11 +125,11 @@ describe("the sections each role is offered", () => {
     await screen.findByText("section for Elite Law LLP");
     expect(sections()).toEqual([
       "General",
-      "Members",
-      "Usage",
-      "Audit log",
-      "API Keys",
-      "Privacy & Data",
+      "Miembros",
+      "Uso",
+      "Registro de auditoría",
+      "Claves de API",
+      "Privacidad y datos",
     ]);
     // Each card has its icon beside its name, and says what it holds.
     for (const link of sectionLinks()) {
@@ -143,7 +143,8 @@ describe("the sections each role is offered", () => {
     mocks.organizations = [{ id: "org-1", name: "Elite Law LLP", role: "admin" }];
     renderOverview();
     await screen.findByText("section for Elite Law LLP");
-    expect(sections()).toEqual(["General", "Members", "Usage", "Audit log", "API Keys"]);
+    expect(sections()).toEqual(["General", "Miembros", "Uso", "Registro de auditoría", "Claves de API"]);
+    expect(screen.getByText(/^Solicitudes y tokens de las claves de API, por miembro/)).toBeInTheDocument();
   });
 
   it("offers a member General and Members only", async () => {
@@ -151,7 +152,8 @@ describe("the sections each role is offered", () => {
     mocks.organizations = [{ id: "org-1", name: "Elite Law LLP", role: "member" }];
     renderOverview();
     await screen.findByText("section for Elite Law LLP");
-    expect(sections()).toEqual(["General", "Members", "Usage"]);
+    expect(sections()).toEqual(["General", "Miembros", "Uso"]);
+    expect(screen.getByText(/^Tus solicitudes y tokens/)).toBeInTheDocument();
   });
 
   it("offers nothing before the caller's role is known, holding the cards' place", () => {
@@ -165,18 +167,18 @@ describe("the sections each role is offered", () => {
   it("offers an owner's sections from their list of organizations while it loads", () => {
     mocks.getOrg.mockReturnValue(new Promise(() => {}));
     renderOverview();
-    expect(sections()).toContain("API Keys");
+    expect(sections()).toContain("Claves de API");
   });
 
   it("drops API Keys as soon as a re-read shows the caller was demoted", async () => {
     renderOverview();
     await screen.findByText("section for Elite Law LLP");
-    expect(sections()).toContain("API Keys");
+    expect(sections()).toContain("Claves de API");
 
     mocks.role = "member";
     await act(() => latest.reload());
 
-    expect(sections()).toEqual(["General", "Members", "Usage"]);
+    expect(sections()).toEqual(["General", "Miembros", "Uso"]);
   });
 });
 
@@ -186,11 +188,11 @@ describe("the frame", () => {
     // Before the organization has loaded (the role from the caller's list of
     // organizations), and after.
     expect(
-      screen.getByRole("heading", { level: 1, name: "Organization Settings" }),
+      screen.getByRole("heading", { level: 1, name: "Ajustes de la organización" }),
     ).toBeInTheDocument();
     await screen.findByText("section for Elite Law LLP");
     expect(
-      screen.getByRole("heading", { level: 1, name: "Organization Settings" }),
+      screen.getByRole("heading", { level: 1, name: "Ajustes de la organización" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Elite Law LLP" }),
@@ -208,7 +210,7 @@ describe("the frame", () => {
     renderOverview();
     await screen.findByText("section for Elite Law LLP");
 
-    expect(screen.getByRole("link", { name: "API Keys" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Claves de API" })).toHaveAttribute(
       "href",
       "/organizations/org-1/settings/providers",
     );
@@ -245,7 +247,7 @@ describe("the frame", () => {
       await screen.findByText("section for Elite Law LLP"),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { level: 1, name: /^Organization/ }),
+      screen.queryByRole("heading", { level: 1, name: /^Organización/ }),
     ).not.toBeInTheDocument();
     expect(mocks.getOrg).toHaveBeenCalledExactlyOnceWith("org-1");
   });
@@ -264,7 +266,7 @@ describe("the frame", () => {
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
     expect(screen.queryByText(/section for/)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
     expect(
       await screen.findByText("section for Elite Law LLP"),
     ).toBeInTheDocument();
@@ -274,7 +276,7 @@ describe("the frame", () => {
     mocks.getOrg.mockRejectedValueOnce(new Error("ECONNREFUSED 10.0.0.4"));
     renderShell();
     expect(
-      await screen.findByText("Could not load this organization."),
+      await screen.findByText("No se pudo cargar esta organización."),
     ).toBeInTheDocument();
     expect(screen.queryByText(/ECONNREFUSED/)).not.toBeInTheDocument();
   });
@@ -298,12 +300,12 @@ describe("the API Keys section", () => {
 
     expect(
       await screen.findByText(
-        "Only this organization's owners and admins can manage its keys.",
+        "Solo los propietarios y administradores de esta organización pueden administrar sus claves.",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("provider-keys")).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Back to General" }));
+    await user.click(screen.getByRole("button", { name: "Volver a General" }));
     expect(mocks.push).toHaveBeenCalledWith(
       "/organizations/org-1/settings/general",
     );
@@ -317,7 +319,7 @@ describe("the frame for a member", () => {
     renderShell();
     await screen.findByText("section for Elite Law LLP");
     expect(
-      screen.getByRole("heading", { level: 1, name: "Organization" }),
+      screen.getByRole("heading", { level: 1, name: "Organización" }),
     ).toBeInTheDocument();
   });
 });
@@ -331,13 +333,13 @@ describe("the search", () => {
     await screen.findByText("section for Elite Law LLP");
     // On the overview the search is a field under the heading.
     await user.type(
-      screen.getByRole("searchbox", { name: "Search Organization" }),
+      screen.getByRole("searchbox", { name: "Buscar en Organización" }),
       "api key",
     );
     // A member sees how their own keys were used, never the keys themselves.
     const results = screen.getByLabelText("Resultados de la búsqueda en los ajustes");
-    expect(within(results).queryByText("Organization providers")).toBeNull();
-    expect(within(results).getByText("Usage")).toBeInTheDocument();
+    expect(within(results).queryByText("Proveedores de la organización")).toBeNull();
+    expect(within(results).getByText("Uso")).toBeInTheDocument();
   });
 
   it("opens a section from what an owner types", async () => {
@@ -345,7 +347,7 @@ describe("the search", () => {
     renderShell();
     await screen.findByText("section for Elite Law LLP");
     await user.type(
-      screen.getByRole("searchbox", { name: "Search Organization Settings" }),
+      screen.getByRole("searchbox", { name: "Buscar en Ajustes de la organización" }),
       "api key",
     );
     await user.keyboard("{Enter}");
@@ -362,14 +364,14 @@ describe("the settings title", () => {
     renderShell();
     await screen.findByText("section for Elite Law LLP");
     expect(
-      screen.getByRole("heading", { level: 1, name: "Organization Settings" }),
+      screen.getByRole("heading", { level: 1, name: "Ajustes de la organización" }),
     ).toHaveClass("sr-only");
     // "Organization Settings › API Keys", the first leading to the
     // overview.
     // The header keeps hidden copies of its crumbs to measure them.
     await user.click(
       screen
-        .getAllByTitle("Volver a Organization Settings")
+        .getAllByTitle("Volver a Ajustes de la organización")
         .find((element) => element.tagName === "BUTTON")!,
     );
     expect(mocks.push).toHaveBeenCalledWith("/organizations/org-1/settings");
@@ -400,7 +402,7 @@ describe("an organization's settings belong to its workspace", () => {
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
     expect(screen.queryByText(/section for/)).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /^Switch to/ }),
+      screen.queryByRole("button", { name: /^Cambiar a / }),
     ).not.toBeInTheDocument();
     expect(mocks.getOrg).not.toHaveBeenCalled();
 
@@ -451,14 +453,14 @@ describe("an organization's settings belong to its workspace", () => {
     renderShell();
 
     expect(
-      screen.getByText("These settings are not available."),
+      screen.getByText("Estos ajustes no están disponibles."),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Elite Law/)).not.toBeInTheDocument();
     expect(mocks.setWorkspace).not.toHaveBeenCalled();
     expect(mocks.showToast).not.toHaveBeenCalled();
     expect(mocks.getOrg).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Your organizations" }));
+    await user.click(screen.getByRole("button", { name: "Tus organizaciones" }));
     expect(mocks.push).toHaveBeenCalledWith("/settings/organizations");
   });
 

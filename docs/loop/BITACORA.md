@@ -555,3 +555,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #44
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-H2, el resto de las organizaciones (miembros, invitaciones y ajustes). Propuesta: el plazo para recuperar una organización muestra hasta los segundos; bastarían el día y la hora.
+
+## Loop 34 · UI-ES-H2 · 2026-12-24 · fusionado (#45)
+- Qué: los miembros, las invitaciones, los ajustes, las claves de modelos y la actividad de una organización quedan en español, y la búsqueda de sus ajustes encuentra cada página por su nombre en español.
+- Por qué: es la segunda mitad de UI-ES-H. Con ella, todo lo de organizaciones se administra en español.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 39743fc777) (494 s); el conteo, backend 7088 → 7088 y frontend 5347 → 5351. La línea base salió VERDE (491 s).
+  - Capturas a 1280 y 390 de miembros, invitar, general, claves, actividad y la lista de organizaciones: todo en español y sin textos cortados. Queda en inglés el aviso «Switched to…», que es de UI-ES-I. No hay e2e de organizaciones.
+  - Antes hubo dos puertas que no valieron. En la primera, `frontera` contó una prueba menos, porque una tabla `it.each` de varias líneas no le cuenta como definición (ahora son tres pruebas). La segunda se detuvo para quitar espacios al final de línea.
+- Rinde: producto — quien administra una organización invita, cambia roles y ajusta sus claves en español.
+- Revisión: subagente (opus), antes de abrir la iteración; lo que encontró quedó arreglado en este cambio.
+- Skills: revision-adversaria (subagente revisor); de turno, click-path-audit: se siguió cada botón de la página de miembros y de sus ventanas, y ninguno deshace lo que hizo otro. No cambió el código; mostró dos etiquetas que prometen más de lo que hacen (en «Siguiente»).
+- PR: #45
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-I, que se parte en seis (I1 a I6). Propuestas: tras crear una organización con invitaciones fallidas, el botón «Abrir la organización» solo cierra la ventana y recarga la lista; «Invitación enviada de nuevo a…» solo extiende el plazo, porque el repo no manda correos y la invitación aparece dentro de la aplicación; en `OrganizationMembers.load`, pedir los miembros a la vez que la organización ahorra una ida y vuelta al servidor; solo las invitaciones necesitan saber antes el rol.

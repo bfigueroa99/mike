@@ -127,17 +127,17 @@ describe("the Departed view", () => {
     await screen.findByText("William Chen");
     expect(mocks.listOrgDepartures).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Departed" }));
+    await user.click(screen.getByRole("button", { name: "Salieron" }));
 
     expect(await screen.findByText("Sam Park")).toBeInTheDocument();
     expect(mocks.listOrgDepartures).toHaveBeenCalledExactlyOnceWith("org-1");
     expect(screen.queryByText("William Chen")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Search departed members…" }),
+      screen.getByRole("button", { name: "Buscar entre los que salieron…" }),
     ).toBeInTheDocument();
 
     // And back to the roster.
-    await user.click(screen.getByRole("button", { name: "All" }));
+    await user.click(screen.getByRole("button", { name: "Todos" }));
     expect(screen.getByText("William Chen")).toBeInTheDocument();
     expect(screen.queryByText("Sam Park")).not.toBeInTheDocument();
   });
@@ -156,7 +156,7 @@ describe("the Departed view", () => {
 
       expect(await screen.findByText("William Chen")).toBeInTheDocument();
       expect(
-        screen.queryByRole("button", { name: "Departed" }),
+        screen.queryByRole("button", { name: "Salieron" }),
       ).not.toBeInTheDocument();
       expect(mocks.listOrgDepartures).not.toHaveBeenCalled();
     },
@@ -169,31 +169,31 @@ describe("OrganizationMembers", () => {
     render(<OrganizationMembers orgId="org-1" />);
 
     expect(await screen.findByText("William Chen")).toBeInTheDocument();
-    expect(screen.getAllByText("Members")).not.toHaveLength(0);
+    expect(screen.getAllByText("Miembros")).not.toHaveLength(0);
     // The count sits beside the column's name.
     expect(screen.getByText("(2)")).toBeInTheDocument();
     await user.click(
-      screen.getByRole("button", { name: "Back to Organization Settings" }),
+      screen.getByRole("button", { name: "Volver a Ajustes de la organización" }),
     );
     expect(mocks.push).toHaveBeenCalledWith("/organizations/org-1/settings");
     expect(screen.getByText("me@firm.example")).toBeInTheDocument();
-    expect(screen.getByText("Added")).toBeInTheDocument();
+    expect(screen.getByText("Desde")).toBeInTheDocument();
     expect(
-      screen.getByRole("checkbox", { name: "Select all people" }),
+      screen.getByRole("checkbox", { name: "Seleccionar a todas las personas" }),
     ).toBeInTheDocument();
     // Roles are chosen from the tabs, not from a filter in the column.
     expect(
       screen.queryByRole("button", { name: "Filter by role" }),
     ).not.toBeInTheDocument();
     const peopleRow = screen
-      .getByRole("checkbox", { name: "Select Jane Lee" })
+      .getByRole("checkbox", { name: "Seleccionar Jane Lee" })
       .closest(".group");
     expect(peopleRow).toHaveClass("liquid-glass-hover");
     expect(peopleRow).not.toHaveClass("cursor-pointer");
 
     // An organization's projects and workflows are in the main lists once
     // its workspace is active; they are not repeated here.
-    for (const name of ["People", "Projects", "Workflows"])
+    for (const name of ["Personas", "Proyectos", "Flujos de trabajo"])
       expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
   });
 
@@ -210,8 +210,8 @@ describe("OrganizationMembers", () => {
     // The names as the table lists them, top to bottom.
     const listed = () =>
       screen
-        .getAllByRole("checkbox", { name: /^Select (?!all)/ })
-        .map((box) => box.getAttribute("aria-label")!.replace("Select ", ""));
+        .getAllByRole("checkbox", { name: /^Seleccionar (?!a todas)/ })
+        .map((box) => box.getAttribute("aria-label")!.replace("Seleccionar ", ""));
 
     it("lists owners, then admins, then members, each by name", async () => {
       // Handed over in no useful order, as the server returns them.
@@ -241,7 +241,7 @@ describe("OrganizationMembers", () => {
       await screen.findByText("Olive");
 
       await user.click(
-        screen.getByRole("button", { name: "Sort by name" }),
+        screen.getByRole("button", { name: "Ordenar por nombre" }),
       );
       await user.click(screen.getByRole("menuitem", { name: "Descending" }));
 
@@ -293,9 +293,9 @@ describe("OrganizationMembers", () => {
       await user.click(screen.getByRole("button", { name: "Cargar más" }));
       expect(listed()).toHaveLength(60);
 
-      await user.click(screen.getByRole("button", { name: "Search members…" }));
+      await user.click(screen.getByRole("button", { name: "Buscar miembros…" }));
       // Person64 is on the third page, which has not been drawn.
-      await user.type(screen.getByPlaceholderText("Search members…"), "person6");
+      await user.type(screen.getByPlaceholderText("Buscar miembros…"), "person6");
 
       expect(listed()).toEqual([
         "Person60",
@@ -305,7 +305,7 @@ describe("OrganizationMembers", () => {
         "Person64",
       ]);
 
-      await user.clear(screen.getByPlaceholderText("Search members…"));
+      await user.clear(screen.getByPlaceholderText("Buscar miembros…"));
       expect(listed()).toHaveLength(30);
     });
 
@@ -324,13 +324,13 @@ describe("OrganizationMembers", () => {
       await screen.findByText("Person00");
 
       await user.click(
-        screen.getByRole("checkbox", { name: "Select all people" }),
+        screen.getByRole("checkbox", { name: "Seleccionar a todas las personas" }),
       );
       await user.click(screen.getByRole("button", { name: "Cargar más" }));
 
       // The ten drawn afterwards were part of the selection all along.
       expect(
-        screen.getByRole("checkbox", { name: "Select Person39" }),
+        screen.getByRole("checkbox", { name: "Seleccionar Person39" }),
       ).toBeChecked();
     });
   });
@@ -353,8 +353,8 @@ describe("OrganizationMembers", () => {
     }));
     const listed = () =>
       screen
-        .queryAllByRole("checkbox", { name: /^Select (?!all)/ })
-        .map((box) => box.getAttribute("aria-label")!.replace("Select ", ""));
+        .queryAllByRole("checkbox", { name: /^Seleccionar (?!a todas)/ })
+        .map((box) => box.getAttribute("aria-label")!.replace("Seleccionar ", ""));
     const tab = (name: string) => screen.getByRole("button", { name });
 
     beforeEach(() => {
@@ -365,17 +365,17 @@ describe("OrganizationMembers", () => {
       render(<OrganizationMembers orgId="org-1" />);
       await screen.findByText("Olive");
 
-      for (const name of ["All", "Owners", "Admins", "Members"])
+      for (const name of ["Todos", "Propietarios", "Administradores", "Miembros"])
         expect(tab(name)).toBeInTheDocument();
       expect(listed()).toEqual(["Abe", "Olive", "Ada", "Amy", "Max", "Zed"]);
       expect(screen.getByText("(6)")).toBeInTheDocument();
-      expect(screen.queryByText(/\d+ members?$/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/\d+ miembros?$/)).not.toBeInTheDocument();
     });
 
     it.each([
-      ["Owners", ["Abe", "Olive"]],
-      ["Admins", ["Ada"]],
-      ["Members", ["Amy", "Max", "Zed"]],
+      ["Propietarios", ["Abe", "Olive"]],
+      ["Administradores", ["Ada"]],
+      ["Miembros", ["Amy", "Max", "Zed"]],
     ])("shows only that role under %s, and counts it", async (name, people) => {
       const user = userEvent.setup();
       render(<OrganizationMembers orgId="org-1" />);
@@ -394,56 +394,60 @@ describe("OrganizationMembers", () => {
       render(<OrganizationMembers orgId="org-1" />);
       await screen.findByText("Olive");
 
-      await user.click(tab("Members"));
-      await user.click(screen.getByRole("button", { name: "Search members…" }));
-      await user.type(screen.getByPlaceholderText("Search members…"), "ma");
+      await user.click(tab("Miembros"));
+      await user.click(screen.getByRole("button", { name: "Buscar miembros…" }));
+      await user.type(screen.getByPlaceholderText("Buscar miembros…"), "ma");
 
       expect(listed()).toEqual(["Max"]);
       expect(screen.getByText("(1)")).toBeInTheDocument();
 
       // The search stays as the tab changes, and no owner matches it.
-      await user.click(tab("Owners"));
+      await user.click(tab("Propietarios"));
       expect(listed()).toEqual([]);
       expect(
-        screen.getByText("No people match this search."),
+        screen.getByText("Ninguna persona coincide con esta búsqueda."),
       ).toBeInTheDocument();
     });
 
-    it("says so when nobody holds the role", async () => {
-      const user = userEvent.setup();
-      mocks.listOrgMembers.mockResolvedValue(
-        roster.filter((person) => person.role !== "admin"),
-      );
-      render(<OrganizationMembers orgId="org-1" />);
-      await screen.findByText("Olive");
+    for (const [role, tabName, empty] of [
+      ["owner", "Propietarios", "Esta organización no tiene propietarios."],
+      ["admin", "Administradores", "Esta organización no tiene administradores."],
+      ["member", "Miembros", "Nadie tiene el rol Miembro en esta organización."],
+    ] as const) {
+      it(`says so when nobody is ${role}`, async () => {
+        const user = userEvent.setup();
+        mocks.listOrgMembers.mockResolvedValue(
+          roster.filter((person) => person.role !== role),
+        );
+        render(<OrganizationMembers orgId="org-1" />);
+        await screen.findByText(role === "owner" ? "Max" : "Olive");
 
-      await user.click(tab("Admins"));
+        await user.click(tab(tabName));
 
-      expect(
-        screen.getByText("This organization has no admins."),
-      ).toBeInTheDocument();
-      expect(screen.getByText("(0)")).toBeInTheDocument();
-    });
+        expect(screen.getByText(empty)).toBeInTheDocument();
+        expect(screen.getByText("(0)")).toBeInTheDocument();
+      });
+    }
 
     it("drops a selection when the tab changes", async () => {
       const user = userEvent.setup();
       render(<OrganizationMembers orgId="org-1" />);
       await screen.findByText("Olive");
 
-      await user.click(screen.getByRole("checkbox", { name: "Select Amy" }));
-      await user.click(tab("Owners"));
-      await user.click(tab("All"));
+      await user.click(screen.getByRole("checkbox", { name: "Seleccionar Amy" }));
+      await user.click(tab("Propietarios"));
+      await user.click(tab("Todos"));
 
       expect(
-        screen.getByRole("checkbox", { name: "Select Amy" }),
+        screen.getByRole("checkbox", { name: "Seleccionar Amy" }),
       ).not.toBeChecked();
     });
 
     it("shows no count while the roster loads", () => {
       mocks.getOrg.mockReturnValue(new Promise(() => {}));
       render(<OrganizationMembers orgId="org-1" />);
-      expect(screen.getByText("Name")).toBeInTheDocument();
-      expect(screen.queryByText(/Name \(/)).not.toBeInTheDocument();
+      expect(screen.getByText("Nombre")).toBeInTheDocument();
+      expect(screen.queryByText(/Nombre \(/)).not.toBeInTheDocument();
     });
   });
 
@@ -452,8 +456,8 @@ describe("OrganizationMembers", () => {
     render(<OrganizationMembers orgId="org-1" />);
     await screen.findByText("William Chen");
 
-    await user.click(screen.getByRole("button", { name: "Search members…" }));
-    const search = screen.getByPlaceholderText("Search members…");
+    await user.click(screen.getByRole("button", { name: "Buscar miembros…" }));
+    const search = screen.getByPlaceholderText("Buscar miembros…");
     await user.type(search, "jane@");
 
     expect(screen.getByText("Jane Lee")).toBeInTheDocument();
@@ -469,7 +473,7 @@ describe("OrganizationMembers", () => {
     await user.clear(search);
     await user.type(search, "nobody");
     expect(
-      screen.getByText("No people match this search."),
+      screen.getByText("Ninguna persona coincide con esta búsqueda."),
     ).toBeInTheDocument();
   });
 
@@ -478,16 +482,16 @@ describe("OrganizationMembers", () => {
     render(<OrganizationMembers orgId="org-1" />);
     await screen.findByText("William Chen");
 
-    await user.click(screen.getByRole("checkbox", { name: "Select Jane Lee" }));
+    await user.click(screen.getByRole("checkbox", { name: "Seleccionar Jane Lee" }));
     expect(
-      screen.getByRole("checkbox", { name: "Select Jane Lee" }),
+      screen.getByRole("checkbox", { name: "Seleccionar Jane Lee" }),
     ).toBeChecked();
 
-    await user.click(screen.getByRole("button", { name: "Search members…" }));
-    await user.type(screen.getByPlaceholderText("Search members…"), "jane");
+    await user.click(screen.getByRole("button", { name: "Buscar miembros…" }));
+    await user.type(screen.getByPlaceholderText("Buscar miembros…"), "jane");
 
     expect(
-      screen.getByRole("checkbox", { name: "Select Jane Lee" }),
+      screen.getByRole("checkbox", { name: "Seleccionar Jane Lee" }),
     ).not.toBeChecked();
   });
 
@@ -498,7 +502,7 @@ describe("OrganizationMembers", () => {
     await screen.findByText("Jane Lee");
 
     const roleTab = screen.getByRole("button", {
-      name: "Change role for Jane Lee",
+      name: "Cambiar el rol de Jane Lee",
     });
     expect(roleTab).toHaveClass("bg-gray-100", "text-gray-600");
     await user.click(roleTab);
@@ -512,7 +516,7 @@ describe("OrganizationMembers", () => {
       ),
     );
     expect(
-      screen.getByRole("button", { name: "Change role for Jane Lee" }),
+      screen.getByRole("button", { name: "Cambiar el rol de Jane Lee" }),
     ).toHaveClass("bg-violet-100", "text-violet-700");
   });
 
@@ -528,15 +532,15 @@ describe("OrganizationMembers", () => {
     await screen.findByText("William Chen");
 
     await user.click(
-      screen.getByRole("button", { name: "Change role for William Chen" }),
+      screen.getByRole("button", { name: "Cambiar el rol de William Chen" }),
     );
     await user.click(screen.getByRole("menuitem", { name: "Miembro" }));
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
 
     expect(
       await screen.findByText("An organization must keep at least one owner."),
     ).toBeInTheDocument();
-    expect(screen.getByText("Organization action failed")).toBeInTheDocument();
+    expect(screen.getByText("No se completó la acción en la organización")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Dismiss warning" }),
     ).toBeInTheDocument();
@@ -546,10 +550,10 @@ describe("OrganizationMembers", () => {
     const user = userEvent.setup();
     render(<OrganizationMembers orgId="org-1" />);
     await screen.findByText("Jane Lee");
-    for (const name of names) await user.click(screen.getByRole("checkbox", { name: `Select ${name}` }));
+    for (const name of names) await user.click(screen.getByRole("checkbox", { name: `Seleccionar ${name}` }));
     await user.click(screen.getByRole("button", { name: "Acciones" }));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-    expect(items).toEqual([names.length > 1 ? "Remove all selected" : names[0] === "William Chen" ? "Leave organization" : "Remove member"]);
+    expect(items).toEqual([names.length > 1 ? "Quitar a todos los seleccionados" : names[0] === "William Chen" ? "Salir de la organización" : "Quitar al miembro"]);
     await user.keyboard("{Escape}");
     fireEvent.contextMenu(screen.getByText(names[0]), { clientX: 40, clientY: 40 });
     expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(items);
@@ -564,10 +568,10 @@ describe("OrganizationMembers", () => {
     expect(
       screen.queryByRole("button", { name: "Acciones" }),
     ).not.toBeInTheDocument();
-    await user.click(screen.getByRole("checkbox", { name: "Select Jane Lee" }));
+    await user.click(screen.getByRole("checkbox", { name: "Seleccionar Jane Lee" }));
     await user.click(screen.getByRole("button", { name: "Acciones" }));
     const removeAction = screen.getByRole("menuitem", {
-      name: "Remove member",
+      name: "Quitar al miembro",
     });
     expect(removeAction).toHaveClass("text-red-600");
     await user.click(removeAction);
@@ -599,19 +603,19 @@ describe("OrganizationMembers", () => {
     await screen.findByText("William Chen");
 
     await user.click(
-      screen.getByRole("checkbox", { name: "Select William Chen" }),
+      screen.getByRole("checkbox", { name: "Seleccionar William Chen" }),
     );
-    await user.click(screen.getByRole("checkbox", { name: "Select Jane Lee" }));
+    await user.click(screen.getByRole("checkbox", { name: "Seleccionar Jane Lee" }));
     await user.click(screen.getByRole("button", { name: "Acciones" }));
     await user.click(
-      screen.getByRole("menuitem", { name: "Remove all selected" }),
+      screen.getByRole("menuitem", { name: "Quitar a todos los seleccionados" }),
     );
 
     // The refusal is about the route, not about owner arithmetic: leaving is
     // a different action, and saying "must keep at least one owner" was wrong
     // however many owners the organization had.
     expect(
-      await screen.findByText("Use Leave organization to remove yourself."),
+      await screen.findByText("Para salir tú, usa «Salir de la organización»."),
     ).toBeInTheDocument();
     expect(
       screen.queryByText("An organization must keep at least one owner."),
@@ -624,8 +628,8 @@ describe("OrganizationMembers", () => {
     render(<OrganizationMembers orgId="org-1" />);
     await screen.findByText("William Chen");
 
-    await user.click(screen.getByRole("button", { name: "Add member" }));
-    expect(screen.getByText("Email address")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Agregar miembro" }));
+    expect(screen.getByText("Correo electrónico")).toBeInTheDocument();
     expect(mocks.listOrgInvitations).toHaveBeenCalledWith("org-1");
   });
 
@@ -642,14 +646,17 @@ describe("OrganizationMembers", () => {
     await screen.findByText("William Chen");
 
     await user.click(
-      screen.getByRole("button", { name: "Change role for William Chen" }),
+      screen.getByRole("button", { name: "Cambiar el rol de William Chen" }),
     );
     await user.click(screen.getByRole("menuitem", { name: "Miembro" }));
 
     // Losing your own owner rights is confirmed before it happens.
-    expect(screen.getByText("Give up owner access?")).toBeInTheDocument();
+    expect(screen.getByText("¿Dejar de ser propietario?")).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Dejarás de ser propietario de esta organización y ya no podrás administrar/),
+    ).toBeInTheDocument();
     expect(mocks.updateOrgMember).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
 
     await waitFor(() =>
       expect(mocks.updateOrgMember).toHaveBeenCalledWith(
@@ -663,12 +670,12 @@ describe("OrganizationMembers", () => {
     await waitFor(() =>
       expect(
         screen.getByRole("button", {
-          name: "Only organization admins can add members",
+          name: "Solo los administradores de la organización pueden agregar miembros",
         }),
       ).toBeDisabled(),
     );
     expect(
-      screen.queryByRole("button", { name: "Change role for Jane Lee" }),
+      screen.queryByRole("button", { name: "Cambiar el rol de Jane Lee" }),
     ).not.toBeInTheDocument();
     expect(mocks.getOrg).toHaveBeenCalledTimes(1);
     // The settings area and the workspace switcher both show the role, and
@@ -692,21 +699,21 @@ describe("OrganizationMembers", () => {
     await screen.findByText("William Chen");
 
     await user.click(
-      screen.getByRole("button", { name: "Change role for William Chen" }),
+      screen.getByRole("button", { name: "Cambiar el rol de William Chen" }),
     );
     await user.click(screen.getByRole("menuitem", { name: "Miembro" }));
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
 
     await waitFor(() =>
       expect(mocks.updateOrgMember).toHaveBeenCalledTimes(1),
     );
-    expect(screen.getByText("Give up owner access?")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Continuing..." })).toBeDisabled();
+    expect(screen.getByText("¿Dejar de ser propietario?")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Continuando…" })).toBeDisabled();
 
     settle?.();
 
     await waitFor(() =>
-      expect(screen.queryByText("Give up owner access?")).not.toBeInTheDocument(),
+      expect(screen.queryByText("¿Dejar de ser propietario?")).not.toBeInTheDocument(),
     );
   });
 
@@ -719,7 +726,7 @@ describe("OrganizationMembers", () => {
     render(<OrganizationMembers orgId="org-1" />);
     await screen.findByText("William Chen");
 
-    await user.click(screen.getByRole("button", { name: "Add member" }));
+    await user.click(screen.getByRole("button", { name: "Agregar miembro" }));
     // ModalUI settles focus a frame after the dialog opens (the auto-focused
     // field keeps it, else the first control); typing across that handoff
     // loses the tail of the address, so wait for focus to land in the dialog.
@@ -729,7 +736,7 @@ describe("OrganizationMembers", () => {
       expect(dialog.contains(document.activeElement)).toBe(true);
     });
     await user.type(
-      screen.getByPlaceholderText("Invite by email…"),
+      screen.getByPlaceholderText("Invitar por correo…"),
       "new@firm.example",
     );
     await user.click(screen.getByRole("button", { name: "Agregar" }));
@@ -742,13 +749,13 @@ describe("OrganizationMembers", () => {
       ),
     );
     expect(
-      await screen.findByText("Invitation sent to new@firm.example."),
+      await screen.findByText("Invitación enviada a new@firm.example."),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText("Could not send the invitation."),
+      screen.queryByText("No se pudo enviar la invitación."),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByText("Invitation action failed"),
+      screen.queryByText("No se completó la acción con la invitación"),
     ).not.toBeInTheDocument();
   });
 
@@ -805,7 +812,7 @@ describe("OrganizationMembers", () => {
     await screen.findByText("William Chen");
     expect(screen.queryByText("New Joiner")).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Add member" }));
+    await user.click(screen.getByRole("button", { name: "Agregar miembro" }));
 
     await waitFor(() =>
       expect(mocks.listOrgInvitations).toHaveBeenCalledTimes(2),
@@ -814,11 +821,11 @@ describe("OrganizationMembers", () => {
     await waitFor(() =>
       expect(
         screen.queryByRole("button", {
-          name: "Cancel invitation to newjoiner@firm.example",
+          name: "Cancelar la invitación a newjoiner@firm.example",
         }),
       ).not.toBeInTheDocument(),
     );
-    expect(screen.queryByText("Pending invitations")).not.toBeInTheDocument();
+    expect(screen.queryByText("Invitaciones pendientes")).not.toBeInTheDocument();
     // ...and the same person is now on the roster without a reload.
     expect(screen.getByText("New Joiner")).toBeInTheDocument();
   });
@@ -872,7 +879,7 @@ describe("OrganizationMembers", () => {
     render(<OrganizationMembers orgId="org-1" />);
     await screen.findByText("William Chen");
 
-    await user.click(screen.getByRole("button", { name: "Add member" }));
+    await user.click(screen.getByRole("button", { name: "Agregar miembro" }));
     await screen.findByRole("dialog");
     await user.keyboard("{Escape}");
 
@@ -898,14 +905,14 @@ describe("OrganizationMembers", () => {
     // The page loaded; it is the refresh behind the modal that fails.
     mocks.listOrgMembers.mockRejectedValue(new Error("network"));
 
-    await user.click(screen.getByRole("button", { name: "Add member" }));
+    await user.click(screen.getByRole("button", { name: "Agregar miembro" }));
 
     expect(
-      await screen.findByText("Organization action failed"),
+      await screen.findByText("No se completó la acción en la organización"),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "This organization's people could not be refreshed. Reload to see the current list.",
+        "No se pudo actualizar la lista de personas de esta organización. Recarga la página para ver la lista actual.",
       ),
     ).toBeInTheDocument();
   });
@@ -919,7 +926,7 @@ describe("OrganizationMembers", () => {
     expect(mocks.listOrgInvitations).not.toHaveBeenCalled();
     expect(
       screen.getByRole("button", {
-        name: "Only organization admins can add members",
+        name: "Solo los administradores de la organización pueden agregar miembros",
       }),
     ).toBeDisabled();
   });
@@ -992,16 +999,16 @@ describe("OrganizationMembers", () => {
       await screen.findByText("Olive Owner");
 
       expect(
-        screen.getByRole("button", { name: "Actions for Jane Lee" }),
+        screen.getByRole("button", { name: "Acciones de Jane Lee" }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Actions for William Chen" }),
+        screen.getByRole("button", { name: "Acciones de William Chen" }),
       ).toBeInTheDocument();
       expect(
-        screen.queryByRole("button", { name: "Actions for Olive Owner" }),
+        screen.queryByRole("button", { name: "Acciones de Olive Owner" }),
       ).not.toBeInTheDocument();
       expect(
-        screen.queryByRole("button", { name: "Actions for Adam Admin" }),
+        screen.queryByRole("button", { name: "Acciones de Adam Admin" }),
       ).not.toBeInTheDocument();
 
       // The right-click menu is the same decision reached another way.
@@ -1018,23 +1025,23 @@ describe("OrganizationMembers", () => {
       await screen.findByText("Olive Owner");
 
       await user.click(
-        screen.getByRole("checkbox", { name: "Select Jane Lee" }),
+        screen.getByRole("checkbox", { name: "Seleccionar Jane Lee" }),
       );
       await user.click(
-        screen.getByRole("checkbox", { name: "Select Olive Owner" }),
+        screen.getByRole("checkbox", { name: "Seleccionar Olive Owner" }),
       );
       await user.click(screen.getByRole("button", { name: "Acciones" }));
       await user.click(
-        screen.getByRole("menuitem", { name: "Remove all selected" }),
+        screen.getByRole("menuitem", { name: "Quitar a todos los seleccionados" }),
       );
 
       expect(
         await screen.findByText(
-          "Only an organization owner can remove admins and other owners.",
+          "Solo un propietario de la organización puede quitar a administradores y a otros propietarios.",
         ),
       ).toBeInTheDocument();
       expect(
-        screen.queryByText("Remove selected people?"),
+        screen.queryByText(/^¿Quitar/),
       ).not.toBeInTheDocument();
       expect(mocks.removeOrgMember).not.toHaveBeenCalled();
     });
@@ -1068,26 +1075,26 @@ describe("OrganizationMembers", () => {
       render(<OrganizationMembers orgId="org-1" />);
       await screen.findByText("Olive Owner");
 
-      await user.click(screen.getByRole("button", { name: "Add member" }));
+      await user.click(screen.getByRole("button", { name: "Agregar miembro" }));
       // No picker: Member is the only role an admin may hand out.
-      expect(screen.queryByLabelText("Role")).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("Rol")).not.toBeInTheDocument();
       expect(
-        screen.getByText(/Only an organization owner can invite admins\./),
+        screen.getByText(/Solo un propietario de la organización puede invitar a administradores\./),
       ).toBeInTheDocument();
 
       expect(
         screen.getByRole("button", {
-          name: "Resend invitation to partner@firm.example",
+          name: "Volver a enviar la invitación a partner@firm.example",
         }),
       ).toBeDisabled();
       expect(
         screen.getByRole("button", {
-          name: "Cancel invitation to partner@firm.example",
+          name: "Cancelar la invitación a partner@firm.example",
         }),
       ).toBeDisabled();
       expect(
         screen.getByRole("button", {
-          name: "Cancel invitation to associate@firm.example",
+          name: "Cancelar la invitación a associate@firm.example",
         }),
       ).toBeEnabled();
     });
@@ -1100,7 +1107,7 @@ describe("OrganizationMembers", () => {
     await screen.findByText("Jane Lee");
 
     await user.click(
-      screen.getByRole("button", { name: "Change role for Jane Lee" }),
+      screen.getByRole("button", { name: "Cambiar el rol de Jane Lee" }),
     );
     expect(
       screen.getAllByRole("menuitem").map((item) => item.textContent),
@@ -1123,12 +1130,12 @@ describe("OrganizationMembers", () => {
     await screen.findByText("William Chen");
 
     await user.click(
-      screen.getByRole("button", { name: "Change role for William Chen" }),
+      screen.getByRole("button", { name: "Cambiar el rol de William Chen" }),
     );
     await user.click(screen.getByRole("menuitem", { name: "Administrador" }));
 
-    expect(screen.getByText("Step down to admin?")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText("¿Pasar a ser administrador?")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
     await waitFor(() =>
       expect(mocks.updateOrgMember).toHaveBeenCalledWith(
         "org-1",
@@ -1139,9 +1146,9 @@ describe("OrganizationMembers", () => {
     // Still an admin: settings stay, deletion and role changes go.
     await waitFor(() =>
       expect(
-        screen.queryByRole("button", { name: "Change role for Jane Lee" }),
+        screen.queryByRole("button", { name: "Cambiar el rol de Jane Lee" }),
       ).not.toBeInTheDocument(),
     );
-    expect(screen.getByRole("button", { name: "Add member" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Agregar miembro" })).toBeEnabled();
   });
 });

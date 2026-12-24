@@ -35,6 +35,7 @@ import { organizationAreaName } from "@/app/lib/organizationAreaName";
 import { organizationSettingsSearchEntries } from "@/app/lib/organizationSettingsSearch";
 import { SettingsSearch } from "@/app/components/settings/SettingsSearch";
 import { PillButtonUI } from "@mike/ui";
+import { t } from "@/app/lib/i18n";
 
 // An organization's settings area: the same frame as a person's settings,
 // opening on an overview of its sections as cards.
@@ -128,7 +129,7 @@ export function OrganizationSettingsProvider({
       setLoadError(null);
     } catch (error) {
       setLoadError(
-        userFacingApiError(error, "Could not load this organization."),
+        userFacingApiError(error, t("Could not load this organization.")),
       );
     }
   }, [inWorkspace, orgId]);
@@ -162,15 +163,15 @@ export function OrganizationSettingsProvider({
       <TableEmptyState>
         <EmptyState
           icon={<OrganizationSkeuoIcon />}
-          title="Organization"
-          description="These settings are not available."
+          title={t("Organization")}
+          description={t("These settings are not available.")}
           action={
             <PillButtonUI
               tone="white"
               size="sm"
               onClick={() => router.push("/settings/organizations")}
             >
-              Your organizations
+              {t("Your organizations")}
             </PillButtonUI>
           }
         />
@@ -186,7 +187,7 @@ export function OrganizationSettingsProvider({
       <TableEmptyState>
         <EmptyState
           icon={<OrganizationSkeuoIcon />}
-          title="Organization"
+          title={t("Organization")}
           description={loadError}
           tone="error"
           action={
@@ -198,7 +199,7 @@ export function OrganizationSettingsProvider({
                 void reload();
               }}
             >
-              Try again
+              {t("Try again")}
             </PillButtonUI>
           }
         />
@@ -225,27 +226,27 @@ export function organizationSettingsSections(
     {
       id: "general",
       icon: GeneralSkeuoIcon,
-      label: "General",
-      description: "The organization's name and logo, and your membership.",
+      label: t("General"),
+      description: t("The organization's name and logo, and your membership."),
       href: organizationSettingsHref(orgId, "general"),
     },
     // A table page of its own; its header leads back here.
     {
       id: "members",
       icon: MembersSkeuoIcon,
-      label: "Members",
-      description: "Everyone in the organization, their roles, and invitations.",
+      label: t("Members"),
+      description: t("Everyone in the organization, their roles, and invitations."),
       href: organizationSettingsHref(orgId, "members"),
     },
     // Everyone's usage for its owners and admins; a member's own for them.
     {
       id: "usage",
       icon: UsageSkeuoIcon,
-      label: "Usage",
+      label: t("Usage"),
       description:
         isOrgAdmin(role)
-          ? "Requests and tokens on API keys, by member, with estimates at list price."
-          : "Your requests and tokens on API keys here, with estimates at list price.",
+          ? t("Requests and tokens on API keys, by member, with estimates at list price.")
+          : t("Your requests and tokens on API keys here, with estimates at list price."),
       href: organizationSettingsHref(orgId, "usage"),
     },
   ];
@@ -254,17 +255,17 @@ export function organizationSettingsSections(
       {
         id: "audit",
         icon: AuditLogSkeuoIcon,
-        label: "Audit log",
-        description: "A record of what members have done in the organization.",
+        label: t("Audit log"),
+        description: t("A record of what members have done in the organization."),
         href: organizationSettingsHref(orgId, "audit"),
       },
       {
         id: "providers",
         icon: KeysSkeuoIcon,
         // Named as the same setting is in a person's own settings.
-        label: "API Keys",
+        label: t("API Keys"),
         description:
-          "The model provider keys everyone's work in the organization runs on.",
+          t("The model provider keys everyone's work in the organization runs on."),
         href: organizationSettingsHref(orgId, "providers"),
       },
     );
@@ -275,9 +276,9 @@ export function organizationSettingsSections(
       id: "privacy-data",
       icon: PrivacySkeuoIcon,
       // Named as the same page is in a person's own settings.
-      label: "Privacy & Data",
+      label: t("Privacy & Data"),
       description:
-        "Members' data, work left by departed members, and deleting data.",
+        t("Members' data, work left by departed members, and deleting data."),
       href: organizationSettingsHref(orgId, "privacy-data"),
     });
   }
@@ -311,7 +312,7 @@ export function OrganizationSettingsFrame({
       rootHref={organizationSettingsHref(orgId)}
       groups={groups}
       search={
-        <SettingsSearch entries={searchEntries} label={`Search ${areaName}`} />
+        <SettingsSearch entries={searchEntries} label={t("Search {area}", { area: areaName })} />
       }
     >
       {children}
