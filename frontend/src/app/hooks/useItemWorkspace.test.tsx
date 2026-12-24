@@ -48,8 +48,8 @@ describe("useItemWorkspace", () => {
         expect(state.setWorkspace).toHaveBeenCalledExactlyOnceWith("org-1");
         expect(state.showToast).toHaveBeenCalledExactlyOnceWith({
             tone: "info",
-            title: "Switched to Elite Law LLP",
-            message: "What you opened belongs to this workspace.",
+            title: "Cambiaste a Elite Law LLP",
+            message: "Lo que abriste es de este espacio de trabajo.",
             // Gone sooner than an ordinary notice.
             durationMs: 2500,
             dedupeKey: "workspace-switch",
@@ -62,7 +62,7 @@ describe("useItemWorkspace", () => {
 
         expect(state.setWorkspace).toHaveBeenCalledExactlyOnceWith("personal");
         expect(state.showToast).toHaveBeenCalledWith(
-            expect.objectContaining({ title: "Switched to Personal" }),
+            expect.objectContaining({ title: "Cambiaste a Personal" }),
         );
     });
 

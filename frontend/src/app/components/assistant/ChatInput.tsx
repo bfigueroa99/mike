@@ -1016,7 +1016,7 @@ function ChatInputForChatImpl(
                 onSelect={(playbook) =>
                     setSelectedPlaybook({
                         id: playbook.id,
-                        title: playbook.name || "Untitled playbook",
+                        title: playbook.name || t("Untitled playbook"),
                     })
                 }
                 breadcrumbs={

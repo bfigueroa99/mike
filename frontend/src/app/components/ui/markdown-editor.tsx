@@ -25,6 +25,7 @@ import {
   DropdownTrigger,
 } from "@mike/ui";
 import { cn } from "@/app/lib/utils";
+import { t } from "@/app/lib/i18n";
 
 export interface MarkdownEditorProps {
   value: string;
@@ -134,7 +135,7 @@ export function MarkdownEditor({
   onChange,
   readOnly = false,
   suspended = false,
-  ariaLabel = "Markdown editor",
+  ariaLabel = t("Markdown editor"),
   className,
   allowTables = true,
 }: MarkdownEditorProps) {
@@ -458,7 +459,7 @@ export function MarkdownEditor({
         <div
           className="flex shrink-0 items-center gap-0.5 overflow-x-auto bg-app-surface px-2 py-1.5"
           role="toolbar"
-          aria-label="Markdown formatting"
+          aria-label={t("Markdown formatting")}
         >
           <AppToolbarButton
             disabled={suspended}
@@ -468,7 +469,7 @@ export function MarkdownEditor({
                 : editor.chain().focus().toggleHeading({ level: 1 }).run()
             }
             active={!rawMode && activeFormatting.heading1}
-            title="Heading 1"
+            title={t("Heading 1")}
           >
             <Heading1 className="h-4 w-4" />
           </AppToolbarButton>
@@ -480,7 +481,7 @@ export function MarkdownEditor({
                 : editor.chain().focus().toggleHeading({ level: 2 }).run()
             }
             active={!rawMode && activeFormatting.heading2}
-            title="Heading 2"
+            title={t("Heading 2")}
           >
             <Heading2 className="h-4 w-4" />
           </AppToolbarButton>
@@ -492,7 +493,7 @@ export function MarkdownEditor({
                 : editor.chain().focus().toggleHeading({ level: 3 }).run()
             }
             active={!rawMode && activeFormatting.heading3}
-            title="Heading 3"
+            title={t("Heading 3")}
           >
             <Heading3 className="h-4 w-4" />
           </AppToolbarButton>
@@ -505,7 +506,7 @@ export function MarkdownEditor({
                 : editor.chain().focus().toggleBold().run()
             }
             active={!rawMode && activeFormatting.bold}
-            title="Bold"
+            title={t("Bold")}
           >
             <Bold className="h-4 w-4" />
           </AppToolbarButton>
@@ -517,7 +518,7 @@ export function MarkdownEditor({
                 : editor.chain().focus().toggleItalic().run()
             }
             active={!rawMode && activeFormatting.italic}
-            title="Italic"
+            title={t("Italic")}
           >
             <Italic className="h-4 w-4" />
           </AppToolbarButton>
@@ -530,7 +531,7 @@ export function MarkdownEditor({
                 : editor.chain().focus().toggleBulletList().run()
             }
             active={!rawMode && activeFormatting.bulletList}
-            title="Bullet list"
+            title={t("Bullet list")}
           >
             <List className="h-4 w-4" />
           </AppToolbarButton>
@@ -542,7 +543,7 @@ export function MarkdownEditor({
                 : editor.chain().focus().toggleOrderedList().run()
             }
             active={!rawMode && activeFormatting.orderedList}
-            title="Numbered list"
+            title={t("Numbered list")}
           >
             <ListOrdered className="h-4 w-4" />
           </AppToolbarButton>
@@ -560,8 +561,8 @@ export function MarkdownEditor({
                   <button
                     type="button"
                     disabled={suspended}
-                    title="Insert table"
-                    aria-label="Insert table"
+                    title={t("Insert table")}
+                    aria-label={t("Insert table")}
                     aria-pressed={tablePickerOpen}
                     className={cn(
                       "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-white hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
@@ -575,7 +576,7 @@ export function MarkdownEditor({
                 </DropdownTrigger>
                 <DropdownContent
                   align="start"
-                  aria-label="Insert table"
+                  aria-label={t("Insert table")}
                   className="w-max p-2"
                   onCloseAutoFocus={(event) => event.preventDefault()}
                 >
@@ -604,7 +605,7 @@ export function MarkdownEditor({
                               return (
                                 <DropdownItem
                                   key={`${rows}-${cols}`}
-                                  aria-label={`Insert ${rows} by ${cols} table`}
+                                  aria-label={t("Insert {rows} by {cols} table", { rows, cols })}
                                   selected={selected}
                                   onPointerMove={() =>
                                     setTablePickerSize({
@@ -633,7 +634,7 @@ export function MarkdownEditor({
                     <div className="text-center text-[11px] font-medium text-gray-500">
                       {tablePickerSize
                         ? `${tablePickerSize.rows} x ${tablePickerSize.cols}`
-                        : "Select table size"}
+                        : t("Select table size")}
                     </div>
                   </div>
                 </DropdownContent>
@@ -643,14 +644,14 @@ export function MarkdownEditor({
           <div className="ml-auto" />
           {rawMode && rawModeRequired ? (
             <span className="whitespace-nowrap px-1 text-[11px] text-gray-500">
-              Raw view preserves this Markdown
+              {t("Raw view preserves this Markdown")}
             </span>
           ) : null}
           <AppToolbarButton
             disabled={suspended}
             onClick={handleRawToggle}
             active={rawMode}
-            title={rawMode ? "Show rich editor" : "Show raw Markdown"}
+            title={rawMode ? t("Show rich editor") : t("Show raw Markdown")}
           >
             <Code2 className="h-4 w-4" />
           </AppToolbarButton>
@@ -660,13 +661,13 @@ export function MarkdownEditor({
         <div
           className="flex h-9 shrink-0 items-center justify-between bg-app-surface px-5"
         >
-          <span className="text-xs font-medium text-gray-500">Read-only</span>
+          <span className="text-xs font-medium text-gray-500">{t("Read-only")}</span>
           {editor && (
             <AppToolbarButton
               disabled={suspended}
               onClick={handleRawToggle}
               active={rawMode}
-              title={rawMode ? "Show rich editor" : "Show raw Markdown"}
+              title={rawMode ? t("Show rich editor") : t("Show raw Markdown")}
             >
               <Code2 className="h-4 w-4" />
             </AppToolbarButton>
@@ -689,7 +690,7 @@ export function MarkdownEditor({
             readOnly={readOnly || suspended}
             spellCheck={false}
             className="h-full min-h-full w-full flex-1 resize-none bg-transparent px-5 py-4 font-mono text-xs leading-6 text-gray-800 outline-none placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600/40 read-only:cursor-default"
-            aria-label={`${ariaLabel} (raw Markdown)`}
+            aria-label={t("{name} (raw Markdown)", { name: ariaLabel })}
           />
         ) : (
           <EditorContent editor={editor} />

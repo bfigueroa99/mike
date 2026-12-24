@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import LoginPage from "./page";
 import { AuthApiError } from "@/app/lib/authApi";
 import { GATEWAY_MISCONFIGURED_MESSAGE } from "@mike/client";
+import { interfaceMessage } from "@/app/lib/userFacingError";
 
 const {
     login,
@@ -357,9 +358,12 @@ it("retries a failed session refresh without submitting the empty login form", a
 });
 
 it("does not offer Retry when the server has no usable API_BASE_URL", () => {
-    authState.error = GATEWAY_MISCONFIGURED_MESSAGE;
+    // As AuthContext hands it over: already in the interface's language.
+    authState.error = interfaceMessage(GATEWAY_MISCONFIGURED_MESSAGE);
     render(<LoginPage />);
-    expect(screen.getByRole("alert")).toHaveTextContent(GATEWAY_MISCONFIGURED_MESSAGE);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+        "Este servidor todavía no está configurado",
+    );
     expect(screen.queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
 });
 

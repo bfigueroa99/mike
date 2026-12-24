@@ -7,6 +7,7 @@ import {
     useWorkspace,
 } from "@/app/contexts/WorkspaceContext";
 import { showToast } from "@mike/client";
+import { t } from "@/app/lib/i18n";
 
 /** One notice for a switch, however many things on the page ask for it. */
 const WORKSPACE_SWITCH_TOAST_KEY = "workspace-switch";
@@ -21,7 +22,7 @@ const WORKSPACE_SWITCH_TOAST_MS = 2500;
 export function notifyWorkspaceSwitched(name: string, reason?: string): void {
     showToast({
         tone: "info",
-        title: `Switched to ${name}`,
+        title: t("Switched to {name}", { name }),
         message: reason,
         durationMs: WORKSPACE_SWITCH_TOAST_MS,
         dedupeKey: WORKSPACE_SWITCH_TOAST_KEY,
@@ -80,7 +81,7 @@ export function useItemWorkspace(
         setWorkspace(target);
         notifyWorkspaceSwitched(
             name,
-            "What you opened belongs to this workspace.",
+            t("What you opened belongs to this workspace."),
         );
     }, [itemId, orgId, workspaceId, organizations, setWorkspace]);
 }

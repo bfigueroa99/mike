@@ -18,6 +18,8 @@ import type {
   DocEditReplay,
   WebSource,
 } from "@mike/contracts";
+import { CANCELLED_TURN_TEXT } from "@/app/lib/chatTurnFailure";
+import { t } from "@/app/lib/i18n";
 
 /**
  * Reading an assistant turn's SSE stream into its turn record.
@@ -119,7 +121,7 @@ function readableStreamError(value: unknown, safeToDisplay: boolean): string {
   if (safeToDisplay && typeof value === "string" && value.trim()) {
     return value.trim();
   }
-  return "Sorry, something went wrong.";
+  return t("Sorry, something went wrong.");
 }
 
 function isConnectorApprovalItem(
@@ -327,7 +329,7 @@ export function createTurnEventSink(
     cancelled = true;
     eventsRef.current = [
       ...cancelStreamingEvents(eventsRef.current),
-      { type: "content" as const, text: "Cancelled by user." },
+      { type: "content" as const, text: CANCELLED_TURN_TEXT },
     ];
     publish();
   };
@@ -1080,14 +1082,14 @@ export async function consumeAssistantTurnStream(
                   typeof row.question === "string"
                     ? row.question
                     : row.kind === "multi_choice"
-                      ? "Please choose one or more options."
-                      : "Please choose an option.",
+                      ? t("Please choose one or more options.")
+                      : t("Please choose an option."),
                 options,
                 allow_other: row.allow_other !== false,
                 other_label:
                   typeof row.other_label === "string"
                     ? row.other_label
-                    : "Other",
+                    : t("Other"),
                 response_prefix:
                   typeof row.response_prefix === "string"
                     ? row.response_prefix
@@ -1102,7 +1104,7 @@ export async function consumeAssistantTurnStream(
                 question:
                   typeof row.question === "string"
                     ? row.question
-                    : "Please provide the requested information.",
+                    : t("Please provide the requested information."),
                 response_prefix:
                   typeof row.response_prefix === "string"
                     ? row.response_prefix

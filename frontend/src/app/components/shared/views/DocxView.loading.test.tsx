@@ -446,13 +446,13 @@ it("keeps the actual editor mounted after failed saves until discard is confirme
     fireEvent.click(screen.getByRole("button", { name: "Save document" }));
     await screen.findByText(/No se pudieron guardar los cambios/);
     fireEvent.click(screen.getByRole("button", { name: "Close draft" }));
-    await screen.findByRole("button", { name: "Keep editing" });
+    await screen.findByRole("button", { name: "Seguir editando" });
     expect(replaceVersion).toHaveBeenCalledTimes(2);
     expect(screen.getByTestId("renderer-scroll")).toBe(editor);
-    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    fireEvent.click(screen.getByRole("button", { name: "Seguir editando" }));
     expect(screen.getByTestId("renderer-scroll")).toBe(editor);
     fireEvent.click(screen.getByRole("button", { name: "Close draft" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Discard changes" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Descartar cambios" }));
     expect(screen.queryByTestId("renderer-scroll")).toBeNull();
     expect(replaceVersion).toHaveBeenCalledTimes(3);
 });

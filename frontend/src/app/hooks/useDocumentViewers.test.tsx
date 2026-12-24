@@ -16,10 +16,10 @@ it("waits for saving, keeps failed drafts on cancel, and discards only after con
     viewers().registerCloseGuard("doc", { hasUnsavedChanges: () => true, prepareClose, discard });
     await act(async () => viewers().requestClose(["doc"], close));
     expect(close).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    fireEvent.click(screen.getByRole("button", { name: "Seguir editando" }));
     expect(discard).not.toHaveBeenCalled();
     await act(async () => viewers().requestClose(["doc"], close));
-    fireEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+    fireEvent.click(screen.getByRole("button", { name: "Descartar cambios" }));
     expect(discard).toHaveBeenCalledOnce(); expect(close).toHaveBeenCalledOnce();
 });
 it("closes after a successful save and handles all selected documents", async () => {

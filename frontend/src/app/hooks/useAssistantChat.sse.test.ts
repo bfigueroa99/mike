@@ -528,11 +528,11 @@ describe("useAssistantChat SSE parsing", () => {
             'data: {"type":"error","message":"model unavailable"}\n\n',
         ]);
 
-        expect(assistant?.error).toBe("Sorry, something went wrong.");
+        expect(assistant?.error).toBe("Lo siento, algo salió mal.");
         // Streamed content is finalized before the error event is appended.
         expect(assistant?.events).toEqual([
             { type: "content", text: "Part" },
-            { type: "error", message: "Sorry, something went wrong." },
+            { type: "error", message: "Lo siento, algo salió mal." },
         ]);
         expect(result.current.isResponseLoading).toBe(false);
         expect(result.current.isLoadingCitations).toBe(false);
@@ -556,7 +556,7 @@ describe("useAssistantChat SSE parsing", () => {
             'data: {"type":"error","message":"  "}\n\n',
         ]);
 
-        expect(assistant?.error).toBe("Sorry, something went wrong.");
+        expect(assistant?.error).toBe("Lo siento, algo salió mal.");
     });
 
     it("parses a final event when the stream ends without a trailing newline", async () => {
@@ -651,7 +651,7 @@ describe("useAssistantChat SSE parsing", () => {
         const assistant = result.current.messages.findLast(
             (m) => m.role === "assistant",
         );
-        expect(assistant?.error).toBe("The answer may still be running. Check chat history before sending the question again.");
+        expect(assistant?.error).toBe("Puede que la respuesta siga en curso. Revisa el historial de chats antes de volver a enviar la pregunta.");
         expect(assistant?.events).toContainEqual(
             expect.objectContaining({ type: "mcp_tool_call", status: "ok" }),
         );

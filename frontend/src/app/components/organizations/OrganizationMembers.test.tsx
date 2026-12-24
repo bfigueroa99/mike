@@ -243,7 +243,7 @@ describe("OrganizationMembers", () => {
       await user.click(
         screen.getByRole("button", { name: "Ordenar por nombre" }),
       );
-      await user.click(screen.getByRole("menuitem", { name: "Descending" }));
+      await user.click(screen.getByRole("menuitem", { name: "Descendente" }));
 
       // Descending by name, but owners still come before members.
       expect(listed()).toEqual(["Olive", "Abe", "Zed", "Amy"]);

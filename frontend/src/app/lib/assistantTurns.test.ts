@@ -378,7 +378,7 @@ describe("resuming a server-owned turn after a reload", () => {
     const live = getAssistantTurn("a")!;
     await tick();
     expect(live.finished).toBe(true);
-    expect(live.assistant.error).toBe("Sorry, something went wrong.");
+    expect(live.assistant.error).toBe("Lo siento, algo salió mal.");
     streamChatTurnMock.mockReset();
   });
 });

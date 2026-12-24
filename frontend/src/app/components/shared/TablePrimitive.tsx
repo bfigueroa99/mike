@@ -224,13 +224,13 @@ export function TableFilters<T extends string>({
 }
 
 const SORT_OPTIONS: TableFilterOption<TableSortDirection>[] = [
-    { value: "asc", label: "Ascending" },
-    { value: "desc", label: "Descending" },
+    { value: "asc", label: t("Ascending") },
+    { value: "desc", label: t("Descending") },
 ];
 
 /** Ascending/descending sort menu for a column header. */
 export function TableSortFilter({
-    allLabel = "Default Order",
+    allLabel = t("Default Order"),
     widthClassName = "w-40",
     ...props
 }: {

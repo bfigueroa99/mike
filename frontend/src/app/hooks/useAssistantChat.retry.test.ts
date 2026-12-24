@@ -131,8 +131,8 @@ describe("useAssistantChat retry", () => {
         expect(fetchMock).toHaveBeenCalledTimes(1);
         // Leaving the chat says nothing about an answer still running.
         const notice = toasts.result.current.find((toast) => toast.tone === "info");
-        expect(notice?.title).toBe("Chat closed");
-        expect(notice?.message).toBe("Open this chat again to retry.");
+        expect(notice?.title).toBe("El chat está cerrado");
+        expect(notice?.message).toBe("Vuelve a abrir este chat para reintentar.");
     });
 
     it("re-sends a failed first turn into the chat the stream created", async () => {
@@ -223,8 +223,8 @@ describe("useAssistantChat retry", () => {
             userMessage("question B"),
         ]);
         expect(result.current.toasts.at(-1)).toMatchObject({
-            title: "This chat has changed",
-            message: "Send the message again from the chat it belongs to.",
+            title: "Este chat cambió",
+            message: "Envía el mensaje de nuevo desde el chat que le corresponde.",
         });
     });
 
@@ -267,9 +267,9 @@ describe("useAssistantChat retry", () => {
         expect(fetchMock).toHaveBeenCalledTimes(2);
         expect(liveSignal.aborted).toBe(false);
         expect(result.current.toasts.at(-1)).toMatchObject({
-            title: "Message replaced",
+            title: "El mensaje fue reemplazado",
             message:
-                "A newer message has replaced this one. Send it again if you still need an answer.",
+                "Un mensaje más nuevo reemplazó a este. Envíalo de nuevo si todavía necesitas la respuesta.",
         });
 
         // The healthy turn keeps streaming into its own bubble.
@@ -488,7 +488,7 @@ describe("useAssistantChat retry", () => {
 
         const toast = result.current.toasts[0];
         expect(toast?.message).toBe(
-            "Mike couldn't finish this answer. Try again.",
+            "Mike no pudo terminar esta respuesta. Inténtalo de nuevo.",
         );
         expect(retryAction(toast)).toBeDefined();
         expect(toast?.supportHref).toMatch(/^mailto:/);
@@ -618,8 +618,8 @@ describe("useAssistantChat turn-failure reporting", () => {
             await result.current.chat.handleChat(userMessage());
         });
         const toast = result.current.toasts.at(-1);
-        expect(toast?.message).toContain("may still be running");
-        expect(toast?.actions?.map((a) => a.label)).toContain("Check chat");
+        expect(toast?.message).toContain("Puede que la respuesta siga en curso");
+        expect(toast?.actions?.map((a) => a.label)).toContain("Revisar el chat");
         expect(reportErrorMock).toHaveBeenCalledTimes(reports);
         if (reports) expect(reportErrorMock.mock.calls[0]?.[0]).toMatchObject({ status });
     });
@@ -640,11 +640,11 @@ it.each([undefined, "chat-existing"])("does not repost an uncertain delivery bef
     await act(async () => { await result.current.chat.handleChat(userMessage()); });
     const toast = result.current.toasts.at(-1);
     expect(retryAction(toast)).toBeUndefined();
-    expect(toast?.message).toContain("may still be running");
-    expect(toast?.actions?.map(a => a.label)).toContain(chatId ? "Check chat" : "Refresh history");
+    expect(toast?.message).toContain("Puede que la respuesta siga en curso");
+    expect(toast?.actions?.map(a => a.label)).toContain(chatId ? "Revisar el chat" : "Actualizar el historial");
     if (chatId) {
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ chat: {id:chatId}, messages: [], active_turn: null }), {status:200}));
-        await act(async () => { await toast?.actions?.find(a => a.label === "Check chat")?.onClick(); });
+        await act(async () => { await toast?.actions?.find(a => a.label === "Revisar el chat")?.onClick(); });
         expect(fetchMock.mock.calls.filter(c => c[1]?.method === "POST")).toHaveLength(1);
     }
 });

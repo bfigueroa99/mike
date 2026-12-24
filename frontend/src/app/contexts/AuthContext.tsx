@@ -22,6 +22,7 @@ import { AUTH_SESSION_INVALIDATED_EVENT } from "@/app/lib/authEvents";
 import { setReportingUser } from "@/app/lib/errorReporting";
 import {
     describeError,
+    interfaceMessage,
     isOnAuthRoute,
     notifyError,
 } from "@/app/lib/userFacingError";
@@ -46,8 +47,9 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const AUTH_SYNC_CHANNEL = "mike-auth-state";
 const AUTH_SYNC_STORAGE_KEY = "mike-auth-state-change";
-const SESSION_ERROR_MESSAGE =
-    "We could not check your session. Please try again.";
+const SESSION_ERROR_MESSAGE = t(
+    "We could not check your session. Please try again.",
+);
 /**
  * What the sign-in screens say about a failed session check. A server with
  * no usable API_BASE_URL cannot answer a second try either, so it gets the
@@ -55,12 +57,14 @@ const SESSION_ERROR_MESSAGE =
  */
 function sessionErrorMessage(error: unknown): string {
     return describeError(error).code === GATEWAY_MISCONFIGURED_CODE
-        ? GATEWAY_MISCONFIGURED_MESSAGE
+        ? interfaceMessage(GATEWAY_MISCONFIGURED_MESSAGE)
         : SESSION_ERROR_MESSAGE;
 }
 /** One toast for the session, however many background checks fail. */
 export const SESSION_TOAST_KEY = "auth-session";
-const EXPIRED_SESSION_MESSAGE = "Your session expired. Please log in again.";
+const EXPIRED_SESSION_MESSAGE = t(
+    "Your session expired. Please log in again.",
+);
 /** Retry delays for a session check the server could not answer. */
 const SESSION_RETRY_BASE_MS = 1_000;
 const SESSION_RETRY_MAX_MS = 30_000;
@@ -349,7 +353,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setAuthError(null);
             broadcastAuthState("signed-out");
         } catch (error) {
-            setAuthError("Unable to sign out. Please try again.");
+            setAuthError(t("Unable to sign out. Please try again."));
             throw error;
         }
     }, [applySessionUser, broadcastAuthState]);

@@ -140,13 +140,13 @@ describe("TRChatPanel terminal error frame", () => {
         // The server's own wording is internal: it is never shown.
         expect(alert).not.toHaveTextContent("0xdeadbeef");
         expect(alert).toHaveTextContent(
-            "Mike couldn't finish this answer. Try again.",
+            "Mike no pudo terminar esta respuesta. Inténtalo de nuevo.",
         );
 
         // What already streamed is kept, and the bubble says the turn failed.
         expect(await screen.findByText(/Clause 4 says/)).toBeVisible();
         expect(
-            screen.getByText("Mike couldn't finish this answer. Try again.", {
+            screen.getByText("Mike no pudo terminar esta respuesta. Inténtalo de nuevo.", {
                 selector: "p",
             }),
         ).toBeVisible();
@@ -184,7 +184,7 @@ describe("TRChatPanel terminal error frame", () => {
         rerender(<ToastViewportUI />);
         await user.click(screen.getByRole("button", { name: "Retry" }));
         expect(streamTabularChat).toHaveBeenCalledTimes(1);
-        expect(screen.getByRole("status")).toHaveTextContent("This chat has changed");
+        expect(screen.getByRole("status")).toHaveTextContent("Este chat cambió");
     });
 
     it("shows a configuration refusal verbatim and offers no Retry", async () => {
@@ -430,13 +430,13 @@ describe("TRChatPanel dropped connection", () => {
         await user.click(await screen.findByRole("button", { name: "Ask" }));
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("may still be running");
+        expect(alert).toHaveTextContent("Puede que la respuesta siga en curso");
         expect(
             within(alert).queryByRole("button", { name: "Retry" }),
         ).not.toBeInTheDocument();
         const listLoads = vi.mocked(getTabularChats).mock.calls.length;
         await user.click(
-            within(alert).getByRole("button", { name: "Refresh history" }),
+            within(alert).getByRole("button", { name: "Actualizar el historial" }),
         );
 
         await waitFor(() =>

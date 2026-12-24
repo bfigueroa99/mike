@@ -25,6 +25,7 @@ import { FieldLabel } from "@/app/components/ui/form-field";
 import { WarningPopup } from "@/app/components/popups/WarningPopup";
 import {
     failedActionTitle,
+    interfaceMessage,
     reportFault,
     supportMailtoFor,
     type UserFacingError,
@@ -263,7 +264,7 @@ export default function LoginPage() {
                   disabled: loading,
               }
             : undefined
-        : sessionWarningOpen && authError !== GATEWAY_MISCONFIGURED_MESSAGE
+        : sessionWarningOpen && authError !== interfaceMessage(GATEWAY_MISCONFIGURED_MESSAGE)
           ? {
                 label: retryingSession ? t("Retrying...") : t("Retry"),
                 onClick: () => void handleRetrySession(),

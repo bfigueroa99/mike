@@ -63,6 +63,7 @@ import {
     checkHistoryLabel,
     errorFrameFailure,
     isUncertainDelivery,
+    shownAnswerText,
     uncertainDeliveryError,
 } from "@/app/lib/chatTurnFailure";
 import {
@@ -208,7 +209,7 @@ function TRAssistantMessage({
     const {richText, plainTail} = useMarkdownCheckpoint(lastContent?.type === "content" ? lastContent.text : "", !!msg.isStreaming && lastContentIndex === events.length - 1);
     const processCitations = useMemo(() => createCitationPreprocessor(preprocessCitations<TRCitationAnnotation>), []);
     const processedTexts = events.map((event, index) => event.type === "content"
-        ? processCitations(index, index === lastContentIndex ? richText : event.text, annotations, citationsList) : "");
+        ? processCitations(index, shownAnswerText(index === lastContentIndex ? richText : event.text), annotations, citationsList) : "");
 
     // Group consecutive non-content events together so they share a single
     // PreResponseWrapper. Content events render between wrappers.

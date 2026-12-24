@@ -111,13 +111,20 @@ describe("searchSettings", () => {
         expect(ids(searchSettings(query))[0]).toBe(id);
     });
 
-    it("skips the small words of an English query", () => {
+    it("skips the small words when it searches the settings of an organization", () => {
         const entries = [
-            { ...SETTINGS_SEARCH_ENTRIES[0], id: "members", title: "Members", tab: "People", description: "Add and remove the people here.", keywords: ["add member"] },
+            { ...SETTINGS_SEARCH_ENTRIES[0], id: "members", title: "Miembros", tab: "Personas", description: "Agrega y quita a las personas de aquí.", keywords: ["agregar miembro"] },
         ];
-        expect(ids(searchSettings("how do i add members", entries))).toEqual(["members"]);
-        expect(searchSettings("the", entries)).toEqual([]);
+        expect(ids(searchSettings("cómo agrego a los miembros", entries))).toEqual(["members"]);
+        expect(searchSettings("la", entries)).toEqual([]);
     });
+
+    it.each(["my api key", "how do i change dark mode", "set up mfa"])(
+        "skips the small words of an English query: %s",
+        (query) => {
+            expect(searchSettings(query)).not.toEqual([]);
+        },
+    );
 
     it("matches a word typed only part way", () => {
         expect(ids(searchSettings("contra"))).toContain("security-password");

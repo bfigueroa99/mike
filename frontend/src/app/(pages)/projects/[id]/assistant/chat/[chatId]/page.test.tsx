@@ -667,7 +667,7 @@ describe("explorer uploads", () => {
         const pdf = new File(["b"], "Broken.pdf");
         dropOnExplorer([pdf, new File(["png"], "Photo.png")]);
         const dialog = await findUploadWarning();
-        expect(dialog).toHaveTextContent("Unsupported file type.");
+        expect(dialog).toHaveTextContent("Tipo de archivo no admitido.");
         expect(dialog).toHaveTextContent("Broken.pdf could not be uploaded.");
         expect(state.uploadProjectDocuments).toHaveBeenCalledWith(
             "p1",
@@ -680,7 +680,7 @@ describe("explorer uploads", () => {
         await renderWorkspace();
         dropOnExplorer([new File(["png"], "Photo.png")]);
         expect(
-            await screen.findByText(/Unsupported file type\./),
+            await screen.findByText(/Tipo de archivo no admitido\./),
         ).toBeVisible();
         expect(state.uploadProjectDocuments).not.toHaveBeenCalled();
     });
@@ -775,7 +775,7 @@ describe("explorer uploads", () => {
                 expect.any(Object),
             ),
         );
-        expect(screen.queryByText(/Unsupported file type/)).toBeNull();
+        expect(screen.queryByText(/Tipo de archivo no admitido/)).toBeNull();
     });
 
     // Counterexample for the failure path: reporting a failure must not
@@ -1210,7 +1210,7 @@ describe("leaving a project chat mid-stream", () => {
         );
         // ...and nothing from it lands in the thread now on screen.
         expect(screen.queryByText(/and the rest/)).not.toBeInTheDocument();
-        expect(screen.queryByText(/Cancelled by user/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Respuesta detenida/)).not.toBeInTheDocument();
     });
 
     it("shows the answer streaming when returning before a detached turn finishes", async () => {

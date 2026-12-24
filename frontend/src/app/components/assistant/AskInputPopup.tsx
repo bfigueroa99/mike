@@ -803,11 +803,16 @@ function OpenTextInput({
                 id={`answer-${item.id}-limit`}
                 className="mt-1 text-right font-sans text-[10px] text-gray-400"
             >
-                {value.length.toLocaleString()} /{" "}
-                {OPEN_TEXT_MAX_LENGTH.toLocaleString()}
+                {value.length.toLocaleString(t.locale)} /{" "}
+                {OPEN_TEXT_MAX_LENGTH.toLocaleString(t.locale)}
             </p>
         </div>
     );
+}
+
+/** The server fills in "Other" when the model names no label of its own. */
+function otherLabel(label: string | undefined): string {
+    return !label || label === "Other" ? t("Other") : label;
 }
 
 function OptionInput({
@@ -880,7 +885,7 @@ function OptionInput({
                             <span className="min-w-0 flex-1 flex items-start gap-2">
                                 <textarea
                                     name={`other-${item.id}`}
-                                    aria-label={item.other_label || t("Other")}
+                                    aria-label={otherLabel(item.other_label)}
                                     aria-describedby={`other-${item.id}-limit`}
                                     maxLength={MAX_CHOICE_LENGTH}
                                     rows={1}
@@ -902,12 +907,12 @@ function OptionInput({
                                     className="flex-1 resize-none overflow-hidden bg-transparent text-sm leading-5 text-gray-600 outline-none placeholder:text-gray-400"
                                 />
                                 <span id={`other-${item.id}-limit`} className="mt-0.5 shrink-0 font-sans text-[10px] text-gray-400">
-                                    {otherValue.length.toLocaleString()} / {MAX_CHOICE_LENGTH.toLocaleString()}
+                                    {otherValue.length.toLocaleString(t.locale)} / {MAX_CHOICE_LENGTH.toLocaleString(t.locale)}
                                 </span>
                             </span>
                         ) : (
                             <span className="min-w-0 flex-1 text-sm text-gray-700">
-                                {item.other_label || t("Other")}
+                                {otherLabel(item.other_label)}
                             </span>
                         )}
                         {otherOpen && (

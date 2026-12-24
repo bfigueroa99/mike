@@ -10,6 +10,7 @@ import type { TabularReview } from "@/app/components/shared/types";
 import { listTabularReviewIds, listTabularReviews } from "@/app/lib/mikeApi";
 import { appendUniqueRows, paginationError, splitOverfetchedPage } from "@/app/lib/paginatedRows";
 import { useWorkspaceParam } from "@/app/contexts/WorkspaceContext";
+import { t } from "@/app/lib/i18n";
 
 export type TabularReviewSortKey = "name" | "columns" | "documents" | "created" | "updated";
 export type TabularReviewSortDirection = "asc" | "desc";
@@ -170,7 +171,7 @@ export function usePaginatedTabularReviews(options: {
                 )
                     return;
                 console.error("[tabular reviews] failed to load", error);
-        setError(paginationError(error, "Unable to load tabular reviews"));
+        setError(paginationError(error, t("Unable to load tabular reviews")));
                 if (!retainRows) setHasMore(false);
             })
             .finally(() => {
@@ -237,7 +238,7 @@ export function usePaginatedTabularReviews(options: {
             ) {
                 console.error("[tabular reviews] failed to load more", error);
         setLoadMoreError(
-          paginationError(error, "Unable to load tabular reviews"),
+          paginationError(error, t("Unable to load tabular reviews")),
         );
             }
         } finally {
@@ -315,7 +316,7 @@ export function usePaginatedTabularReviews(options: {
                 setLoadMoreError(
                     paginationError(
                         error,
-                        "Unable to select all tabular reviews",
+                        t("Unable to select all tabular reviews"),
                     ),
                 );
             }
