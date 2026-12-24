@@ -108,7 +108,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: los encabezados, textos y nombres de los archivos que el servidor escribe para una persona (`application/exports`, `lib/auditExport.ts`, `lib/memory/archive.ts`) salen en el idioma del despliegue (`UI_LANGUAGE`), y nada de lo que lee el modelo cambia. Los correos de invitación que pedía UI-ES-J no existen: el servidor no manda correos de `modules/orgs`.
 - [x] **UI-ES-J3** Los nombres por omisión, en español — #61
   - Terminada cuando: los nombres que el servidor guarda por omisión («Untitled document» y los demás) se ven en español en la web, sin cambiarlos en la base.
-- [ ] **UI-ES-J4** Buscar un proyecto por su área en español
+- [x] **UI-ES-J4** Buscar un proyecto por su área en español — #62
   - Terminada cuando: buscar un proyecto por el nombre en español de su área de práctica lo encuentra (la base guarda el área en inglés; loop 17), con su migración y la prueba de la ruta.
 - [ ] **UI-ES-L1** Una prueba que impide el inglés en la web
   - Terminada cuando: una prueba recorre `frontend/src` y `packages/ui/src` y falla con un texto visible fuera de `t()`, salvo una lista corta y comentada de lo que queda en inglés; se le inyecta un texto sin envolver y falla; corre en la puerta.

@@ -779,3 +779,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #61
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-J4 (buscar por área). Propuesta: que la búsqueda de la biblioteca en el servidor reconozca también el nombre traducido.
+
+## Loop 51 · UI-ES-J4 · 2026-12-24 · fusionado (#62)
+- Qué: buscar un proyecto por el nombre en español de su área lo encuentra («litigios» encuentra los guardados como «Litigation»), con o sin acentos, en la lista, al cargar más y al seleccionar todo. La web manda las áreas guardadas que calzan y la base las acepta junto al texto (migración `20261224_01`).
+- Por qué: la base guarda el área en inglés y la lista la muestra en español, así que buscar lo que se ve no encontraba nada.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 9cc7ea754c) (1721 s); el conteo, backend 7109 → 7115 y frontend 5461 → 5465. La línea base salió VERDE (747 s).
+  - 562 pruebas (176 del servidor y 386 de la web) y las 13 de paginación contra un Supabase local con la migración puesta.
+  - La migración corre dos veces seguidas y desde las funciones anteriores, y deja las mismas definiciones y permisos que `schema.sql`.
+- Rinde: producto — se encuentra un proyecto por el área que se ve en pantalla.
+- Revisión: subagente (opus), 7 mutaciones: mueren 5, una es equivalente y la de la condición SQL solo cae en la suite contra la base, que se corrió a mano. Sin hallazgos importantes.
+- Skills: revision-adversaria (subagente revisor); de turno, react-performance: nada que cambiar, no agrega peticiones ni cálculos que pesen
+- PR: #62
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-L1 (la prueba que impide el inglés). La migración va antes que el servidor nuevo al desplegar. Propuesta: que la puerta corra las suites `*.supabase.test.ts` cuando haya una base local.
