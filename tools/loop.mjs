@@ -1414,7 +1414,7 @@ export function revisarPrompt(prompt) {
 /** La primera `node tools/loop.mjs <orden>` de un texto. En la skill tiene que ser `turno`: un reposo se decide antes de
     pagar el entorno (npm ci de dos paquetes, el clon completo) y la puerta (guía §3; references/cadencia.md). */
 export function primeraOrden(texto) {
-  const m = texto.match(/node tools\/loop\.mjs ([a-z-]+)/);
+  const m = texto.match(/node tools\/loop\.mjs ([a-z0-9-]+)/);
   return m ? m[1] : null;
 }
 
@@ -1460,7 +1460,7 @@ export function revisarTextos({ backlog, bitacora, veredictos, lecciones, docs }
       if (/[<>{}*…]|YYYY|AAAA/.test(ruta)) continue;
       if (!existsSync(join(RAIZ, ruta))) p.push(`${nombre}: nombra \`${ruta}\`, que no existe`);
     }
-    for (const m of texto.matchAll(/node tools\/loop\.mjs ([a-z-]+)/g)) {
+    for (const m of texto.matchAll(/node tools\/loop\.mjs ([a-z0-9-]+)/g)) {
       if (!COMANDOS.includes(m[1])) p.push(`${nombre}: nombra \`node tools/loop.mjs ${m[1]}\`, que no existe`);
     }
   }
@@ -1631,7 +1631,7 @@ function textosSueltos(codigo) {
   const sinT = codigo
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|\s)\/\/[^\n]*/g, '$1')
-    .replace(/^\s*(?:import|export)\b[^;"']*["'][^"']*["'];?/gm, '')
+    .replace(/^\s*(?:import|export)\b(?:[^;"'()=]*\bfrom)?\s*["'][^"']*["'];?/gm, '')
     .replace(new RegExp(`\\bt\\(\\s*${CADENA}`, 'g'), 't(')
     .replace(new RegExp(`\\bone:\\s*${CADENA},\\s*other:\\s*${CADENA}`, 'g'), '');
   const cadenas = [...sinT.matchAll(new RegExp(CADENA, 'g'))].map((m) => descifrar(m[0]));
@@ -1765,6 +1765,9 @@ function cmdNegativas() {
 /** Las e2e de la web y lo que comparten (helpers, onboarding…). La puerta no las corre: piden el stack local. */
 const PRUEBAS_E2E = 'e2e';
 
+/** Donde un texto puede seguir en inglés aunque otra pantalla lo traduzca. */
+const CODIGO_WEB = ['frontend/src', 'packages/ui/src'];
+
 /** El mismo texto con los comentarios en blanco, sin mover las líneas. Un `//` dentro de una cadena no lo es. */
 const sinComentarios = (texto) =>
   texto.replace(new RegExp(`${CADENA}|'(?:[^'\\\\\\n]|\\\\.)*'|\`(?:[^\`\\\\]|\\\\.)*\`|/\\*[\\s\\S]*?\\*/|(?<=^|\\s)//[^\\n]*`, 'g'), (m) =>
@@ -1814,23 +1817,27 @@ function localiza(l, texto) {
 }
 
 /** Los localizadores de las e2e que buscan el inglés de un texto que la web ya muestra en español. Calla ante la
-    duda: si también calza con algún texto en español o si la misma prueba escribe ese texto como dato.
+    duda: si también calza con algún texto en español, si la misma prueba escribe ese texto como dato o si sigue suelto
+    en `codigo` (la web y `packages/ui`: «Close» puede estar traducido en una pantalla y no en el botón compartido).
     `leer(ruta)` da el contenido de un archivo del repo, o null. */
-export function e2eEnIngles({ catalogo, leer, pruebas }) {
+export function e2eEnIngles({ catalogo, leer, pruebas, codigo = [] }) {
   const pares = leerCatalogo(catalogo);
   const claves = pares.filter((p) => !p.valores.includes(p.clave)).map((p) => p.clave);
   const espanol = pares.flatMap((p) => p.valores);
+  let memoria = null;
+  const sueltos = () => (memoria ??= [...new Set(codigo.flatMap((r) => textosSueltos(leer(r) || '')))].filter((v) => letras(v) > 2));
   const halladas = [];
   for (const ruta of pruebas) {
     const texto = sinComentarios(leer(ruta) || '');
     const busca = localizadores(texto);
     let resto = texto;
     for (const l of [...busca].sort((a, b) => b.desde - a.desde)) resto = resto.slice(0, l.desde) + resto.slice(l.hasta);
-    const datos = new Set(textosSueltos(resto));
+    const datos = textosSueltos(resto).filter((v) => letras(v) > 2);
     for (const l of busca) {
-      if (l.valor !== null && (letras(l.valor) < 3 || datos.has(l.valor))) continue;
+      if (l.valor !== null && letras(l.valor) < 3) continue;
       const clave = claves.find((c) => localiza(l, c));
       if (clave === undefined || espanol.some((v) => localiza(l, v))) continue;
+      if (datos.some((v) => localiza(l, v)) || sueltos().some((v) => localiza(l, v))) continue;
       halladas.push({ ruta, linea: l.linea, texto: l.texto, clave });
     }
   }
@@ -1845,7 +1852,9 @@ function cmdInglesE2e() {
     return SALIDA.ENTORNO;
   }
   const pruebas = git(['ls-files', '--cached', '--others', '--exclude-standard', '--', PRUEBAS_E2E]).split('\n').filter((r) => /\.ts$/.test(r) && leer(r) !== null);
-  const halladas = e2eEnIngles({ catalogo, leer, pruebas });
+  const codigo = git(['ls-files', '--cached', '--others', '--exclude-standard', '--', ...CODIGO_WEB]).split('\n')
+    .filter((r) => /\.tsx?$/.test(r) && !/\.test\.tsx?$/.test(r) && r !== CATALOGO);
+  const halladas = e2eEnIngles({ catalogo, leer, pruebas, codigo });
   for (const h of halladas) console.log(`e2e-ingles: ${h.ruta}:${h.linea} busca ${h.texto}, y la web ya muestra «${h.clave.length > 80 ? `${h.clave.slice(0, 80)}…` : h.clave}» en español`);
   console.log(`e2e-ingles: ${halladas.length ? `${halladas.length} texto(s) en inglés; escribe el del catálogo` : `ninguno visto en ${pruebas.length} archivos`}`);
   return halladas.length ? SALIDA.ROJO : SALIDA.OK;

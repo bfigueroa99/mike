@@ -69,6 +69,9 @@ Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace M
   y `dev` quedó roja (`loop-check`). La puerta no podía verlo, porque la entrada se escribe con la puerta ya verde.
 - 2026-12-24 · META (iteración 48): **el paso `e2e-ingles`** (`e2eEnIngles`, `node tools/loop.mjs e2e-ingles`). Falla:
   la puerta no corre las e2e, y en los loops 19, 28 y 46 la revisión halló, leyendo, algunas que buscaban un texto en el
-  idioma que la pantalla ya no mostraba. En `dev` quedaban seis textos en cuatro specs (se corrigen aquí). Probado sobre
-  esos commits: ve el del 19 y uno de los del 46; no ve los que una prueba arma en una variable ni, al revés, los del 28,
-  que pedían el español de una pantalla todavía en inglés.
+  idioma que la pantalla ya no mostraba. En `dev` quedaba una, `chat-management`,
+  que se salta sin una clave de modelo (se corrige aquí). Probado sobre los commits de esos loops: ve dos textos del 19;
+  no ve los del 46, armados en una variable, ni, al revés, los del 28, que pedían el español de una pantalla todavía en
+  inglés. La primera versión daba cinco avisos falsos: al correr las e2e se vio que «Close» y «Completed in…» siguen en
+  inglés en `packages/ui`, y de ahí salió también un error de `textosSueltos`, que se comía las cadenas de un
+  `export function` (afectaba a `negativas`).

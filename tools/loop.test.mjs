@@ -1203,9 +1203,21 @@ describe('e2e-ingles', () => {
       'page.getByText("Recent Google actions")',
       // La prueba crea algo con ese nombre.
       'await crear({ title: "Close" });\nawait page.getByText("Close").click();',
+      // La respuesta simulada lo trae dentro de otra frase.
+      'route.fulfill({ json: { detail: `${name} said Search files.` } });\nexpect(x).toContainText("Search files");',
       '// page.getByText("Save")\n/* page.getByText("Close") */',
       'page.getByRole("dialog")', 'page.getByText(titulo)', 'page.getByRole("button", { name: titulo }).or(page.getByText("Guardar"))',
     ]) assert.deepEqual(inglesas(spec), [], spec);
+  });
+
+  test('calla si el texto sigue en inglés en otra pantalla o en un botón compartido', () => {
+    const archivos = {
+      [RUTA]: 'page.getByRole("button", { name: "Close", exact: true }); page.getByText("Completed in 1 step"); page.getByText("Save");',
+      'packages/ui/src/CloseButton.tsx': 'import { X } from "lucide-react";\nexport function CloseButton({\n    label = "Close",\n}) {}\nexport const paso = (n) => `Completed in ${n}`;',
+    };
+    const con = (codigo) => e2eEnIngles({ catalogo: CATALOGO, leer: (r) => archivos[r] ?? null, pruebas: [RUTA], codigo }).map((h) => h.texto);
+    assert.deepEqual(con(['packages/ui/src/CloseButton.tsx']), ['"Save"']);
+    assert.equal(con([]).length, 3);
   });
 
   test('un // dentro de una cadena no esconde lo que sigue', () => {

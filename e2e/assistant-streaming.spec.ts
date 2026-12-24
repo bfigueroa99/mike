@@ -255,7 +255,7 @@ test("scoped document search activity streams, renders mocked history after relo
     await testInfo.attach("Document search in progress", { path: progress, contentType: "image/png" });
     await page.evaluate(() => (window as Window & { completeDocumentSearch?: () => void }).completeDocumentSearch?.());
     await expect(page.getByRole("button", { name: "Detener la respuesta", exact: true })).toBeHidden();
-    await page.getByRole("button", { name: "Terminado en 1 paso", exact: true }).click();
+    await page.getByRole("button", { name: "Completed in 1 step", exact: true }).click();
     await page.getByRole("button", { name: /Se buscó «change of control» en la biblioteca de documentos/ }).click();
     await expect(page.getByText("3 coincidencias", { exact: true })).toBeVisible();
     await expect(page.getByText(/20 of 24 document versions searchable/)).toHaveCount(0);
@@ -263,7 +263,7 @@ test("scoped document search activity streams, renders mocked history after relo
     await page.screenshot({ path: completed });
     await testInfo.attach("Document search dropdown and match count", { path: completed, contentType: "image/png" });
     await page.reload();
-    await page.getByRole("button", { name: "Terminado en 1 paso", exact: true }).click();
+    await page.getByRole("button", { name: "Completed in 1 step", exact: true }).click();
     await page.getByRole("button", { name: /Se buscó «change of control» en la biblioteca de documentos/ }).click();
     await expect(page.getByText("3 coincidencias", { exact: true })).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
