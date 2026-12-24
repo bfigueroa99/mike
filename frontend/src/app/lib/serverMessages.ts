@@ -7,30 +7,36 @@ import { t } from "@/app/lib/i18n";
  * `interfaceMessage` (userFacingError.ts). A sentence missing here is shown as
  * the server wrote it.
  *
- * `SERVER_MESSAGE_SOURCES` names the backend files whose sentences are all
- * here: serverMessages.test.ts reads them and fails on one without an entry,
- * so a sentence the backend adds or rewords cannot fall back to English
- * unnoticed. Each step of UI-ES-I adds its files.
+ * The key is the server's sentence, with `{name}` where the server fills
+ * something in. The name is free, only its place has to match, and the text
+ * uses the same names. The text is the key itself unless the server repeats a
+ * name or sends a word of English grammar, which the web leaves out.
+ *
+ * `SERVER_MESSAGE_SOURCES` names the backend files and folders (under
+ * `backend/src/`) whose sentences are all here: serverMessages.test.ts reads
+ * them and fails on one without an entry, so a sentence the backend adds or
+ * rewords cannot fall back to English unnoticed. Each step of UI-ES-I adds its
+ * own.
  */
 export const SERVER_MESSAGE_SOURCES: readonly string[] = [
-    // UI-ES-I4A: signing in, the session and the request's origin.
-    "backend/src/modules/auth/auth.messages.ts",
-    "backend/src/modules/auth/auth.routes.ts",
-    "backend/src/modules/auth/auth.service.ts",
-    "backend/src/middleware/auth.ts",
-    "backend/src/middleware/trustedOrigin.ts",
-    "backend/src/middleware/internalErrorResponse.ts",
+    // Signing in, the session and the request's origin.
+    "modules/auth/",
+    "middleware/",
+    // The account: profile, preferences, export and deletion.
+    "modules/user/",
+    "application/",
+    "lib/profileImage.ts",
 ];
 
 export const SERVER_MESSAGES: ReadonlyMap<string, string> = new Map([
-    // Signing in and signing up (auth.messages.ts, auth.routes.ts).
+    // Signing in, the session and the request's origin.
     ["The email or password is incorrect.", t("The email or password is incorrect.")],
     ["Confirm your email address before signing in. Check your inbox for the confirmation link.", t("Confirm your email address before signing in. Check your inbox for the confirmation link.")],
     ["Confirm your phone number before signing in.", t("Confirm your phone number before signing in.")],
     ["An account with this email already exists. Sign in instead.", t("An account with this email already exists. Sign in instead.")],
-    ["This password is too weak. Use at least 10 characters with a mix of letters, numbers and symbols.", t("This password is too weak. Use at least 10 characters with a mix of letters, numbers and symbols.")],
-    ["Password must be at least 10 characters.", t("Password must be at least 10 characters.")],
-    ["Password must be at most 72 UTF-8 bytes. Accented characters and emoji can use more than one byte.", t("Password must be at most 72 UTF-8 bytes. Accented characters and emoji can use more than one byte.")],
+    ["This password is too weak. Use at least {min} characters with a mix of letters, numbers and symbols.", t("This password is too weak. Use at least {min} characters with a mix of letters, numbers and symbols.")],
+    ["Password must be at least {min} characters.", t("Password must be at least {min} characters.")],
+    ["Password must be at most {max} UTF-8 bytes. Accented characters and emoji can use more than one byte.", t("Password must be at most {max} UTF-8 bytes. Accented characters and emoji can use more than one byte.")],
     ["The new password must be different from your current one.", t("The new password must be different from your current one.")],
     ["Enter a valid email address.", t("Enter a valid email address.")],
     ["This email address can't be used to sign up. Contact support if you think this is a mistake.", t("This email address can't be used to sign up. Contact support if you think this is a mistake.")],
@@ -67,7 +73,6 @@ export const SERVER_MESSAGES: ReadonlyMap<string, string> = new Map([
     ["The authentication handoff origin is not allowed.", t("The authentication handoff origin is not allowed.")],
     ["This authentication handoff is invalid or has expired.", t("This authentication handoff is invalid or has expired.")],
     ["Authentication handoff could not be completed.", t("Authentication handoff could not be completed.")],
-    // The session and the request (middleware).
     ["Unable to verify authentication. Please sign in again.", t("Unable to verify authentication. Please sign in again.")],
     ["MFA verification required", t("MFA verification required")],
     ["The request origin is not allowed.", t("The request origin is not allowed.")],
@@ -76,4 +81,97 @@ export const SERVER_MESSAGES: ReadonlyMap<string, string> = new Map([
     ["Missing auth session", t("Missing auth session")],
     ["Request body must contain valid JSON.", t("Request body must contain valid JSON.")],
     ["The request body is too large.", t("The request body is too large.")],
+    // The account: profile, preferences, export and deletion.
+    ["Set up an authenticator app before requiring verification on login.", t("Set up an authenticator app before requiring verification on login.")],
+    ["Supabase has not recorded a password for this account", t("Supabase has not recorded a password for this account")],
+    ["Profile not found", t("Profile not found")],
+    ["Select a valid jurisdiction of practice", t("Select a valid jurisdiction of practice")],
+    ["Select a valid professional setting", t("Select a valid professional setting")],
+    ["Select a valid title", t("Select a valid title")],
+    ["Select no more than 20 valid practice areas", t("Select no more than 20 valid practice areas")],
+    ["Custom instructions must be {max} characters or fewer", t("Custom instructions must be {max} characters or fewer")],
+    ["Custom instructions are not available yet.", t("Custom instructions are not available yet.")],
+    ["Response style settings are not available yet.", t("Response style settings are not available yet.")],
+    ["Expected at least one response style field", t("Expected at least one response style field")],
+    ["Web search settings are not available yet.", t("Web search settings are not available yet.")],
+    ["The {label} must be a PNG, JPEG or WebP image.", t("The image must be a PNG, JPEG or WebP file.")],
+    ["The {label} is too large. Use an image under 512 KB.", t("The image is too large. Use one under 512 KB.")],
+    ["You are the only owner of {organizations}. Make another member an owner, or delete the organization, before deleting your account. You are the only owner of {withContent}, and must appoint another owner or explicitly delete the organization before deleting your account.", t("You are the only owner of {organizations}. Make another member an owner, or delete the organization, before deleting your account. You are the only owner of {withContent}, and must appoint another owner or explicitly delete the organization before deleting your account.")],
+    ["You are the only owner of {organizations}. Make another member an owner, or delete the organization, before deleting your account.", t("You are the only owner of {organizations}. Make another member an owner, or delete the organization, before deleting your account.")],
+    ["You are the only owner of {organizations}, and must appoint another owner or explicitly delete the organization before deleting your account.", t("You are the only owner of {organizations}, and must appoint another owner or explicitly delete the organization before deleting your account.")],
+    ["Export expired", t("Export expired")],
+    ["Export not found", t("Export not found")],
+    ["Exports are temporarily unavailable. Please try again later.", t("Exports are temporarily unavailable. Please try again later.")],
+    ["This organization's owners have not allowed members to export their data.", t("This organization's owners have not allowed members to export their data.")],
+    ["This organization's owners have not allowed members to delete their data in bulk.", t("This organization's owners have not allowed members to delete their data in bulk.")],
+    ["Only organization owners and admins can export its audit log.", t("Only organization owners and admins can export its audit log.")],
+    ["A supported provider and boolean enabled value are required.", t("A supported provider and boolean enabled value are required.")],
+    ["Unsupported provider", t("Unsupported provider")],
+    ["A CourtListener API token is required.", t("A CourtListener API token is required.")],
+    ["Manage CourtListener in Settings → Connectors.", t("Manage CourtListener in Settings → Connectors.")],
+    ["Connector authorization could not be completed.", t("Connector authorization could not be completed.")],
+    ["Connector authorization could not be started.", t("Connector authorization could not be started.")],
+    ["Connector not found", t("Connector not found")],
+    ["Connector settings are invalid or the server could not be reached.", t("Connector settings are invalid or the server could not be reached.")],
+    ["Connector tool settings could not be updated.", t("Connector tool settings could not be updated.")],
+    ["Connector tools could not be refreshed.", t("Connector tools could not be refreshed.")],
+    ["Connector validation failed, and the incomplete connector could not be removed. Remove it from Installed before trying again.", t("Connector validation failed, and the incomplete connector could not be removed. Remove it from Installed before trying again.")],
+    ["This connector needs to be authorized again.", t("This connector needs to be authorized again.")],
+    ["Unknown tool.", t("Unknown tool.")],
+    ["Invalid authorization attempt.", t("Invalid authorization attempt.")],
+    ["Google Drive authorization could not be completed. Return to Mike and try again.", t("Google Drive authorization could not be completed. Return to Mike and try again.")],
+    ["Google Drive authorization could not be started.", t("Google Drive authorization could not be started.")],
+    ["Google Drive settings could not be saved. Reload and try again.", t("Google Drive settings could not be saved. Reload and try again.")],
+    ["Google Drive tool settings could not be saved. Reload and try again.", t("Google Drive tool settings could not be saved. Reload and try again.")],
+    ["Google authorization could not be completed. Return to Mike and try again.", t("Google authorization could not be completed. Return to Mike and try again.")],
+    ["Google authorization was cancelled or incomplete.", t("Google authorization was cancelled or incomplete.")],
+    ["Invalid Google Drive authorization attempt.", t("Invalid Google Drive authorization attempt.")],
+    ["Google integration request failed. Please try again.", t("Google integration request failed. Please try again.")],
 ]);
+
+type Template = { pattern: RegExp; names: string[]; text: string };
+
+const PLACEHOLDER = /\{(\w+)\}/g;
+
+const TEMPLATES: readonly Template[] = [...SERVER_MESSAGES]
+    .filter(([sentence]) => sentence.includes("{"))
+    // The more fixed text a sentence has, the surer the match.
+    .sort(([a], [b]) => fixedLength(b) - fixedLength(a))
+    .map(([sentence, text]) => ({
+        pattern: new RegExp(
+            `^${sentence
+                .split(PLACEHOLDER)
+                .map((part, index) =>
+                    index % 2
+                        ? // A reason the server quotes may hold quotation marks.
+                          part === "reason" ? "(.*)" : "(.*?)"
+                        : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+                )
+                .join("")}$`,
+            // A name the person wrote may hold a line break.
+            "s",
+        ),
+        names: [...sentence.matchAll(PLACEHOLDER)].map((match) => match[1]!),
+        text,
+    }));
+
+function fixedLength(sentence: string): number {
+    return sentence.replace(PLACEHOLDER, "").length;
+}
+
+/** A sentence the server wrote, as the person reads it; null if unknown. */
+export function serverMessage(message: string): string | null {
+    if (t.language === "en") return null;
+    const fixed = SERVER_MESSAGES.get(message);
+    if (fixed !== undefined) return fixed;
+    for (const { pattern, names, text } of TEMPLATES) {
+        const match = pattern.exec(message);
+        if (!match) continue;
+        return text.replace(PLACEHOLDER, (_, name: string) => {
+            const filled = match[names.indexOf(name) + 1]!;
+            // The remedy is a sentence of the server's too; the rest is data.
+            return name === "remedy" ? (serverMessage(filled) ?? filled) : filled;
+        });
+    }
+    return null;
+}
