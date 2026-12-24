@@ -117,7 +117,6 @@ import {
     DOC_NAME_COL_W,
     DocIcon,
     DocVersionHistory,
-    formatBytes,
     formatDate,
     treeNameCellStyle,
     type ProjectContextMenu,
@@ -149,6 +148,7 @@ import {
     BULK_REQUEST_CONCURRENCY,
     settleBulkRequests,
 } from "@/app/lib/bulkRequests";
+import { formatBytes } from "@/app/lib/formatBytes";
 import { t } from "@/app/lib/i18n";
 
 // Above this many documents the zip is built by a background export job

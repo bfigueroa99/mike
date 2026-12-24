@@ -87,6 +87,13 @@ describe("WorkflowAddonPreviewModal", () => {
             size_bytes: 42,
             created_at: "2026-08-28T00:00:00.000Z",
           },
+          {
+            id: "reference-2",
+            filename: "Checklist.docx",
+            file_type: "docx",
+            size_bytes: null,
+            created_at: "2026-08-28T00:00:00.000Z",
+          },
         ])}
         importing={false}
         onClose={vi.fn()}
@@ -103,6 +110,10 @@ describe("WorkflowAddonPreviewModal", () => {
     const assetButton = screen.getByRole("button", {
       name: /Precedent\.docx/,
     });
+    expect(assetButton).toHaveTextContent("42 B");
+    expect(
+      screen.getByRole("button", { name: /Checklist\.docx/ }),
+    ).toHaveTextContent("—");
     expect(assetButton.querySelector("img")).toHaveClass("h-4", "w-4");
   });
 

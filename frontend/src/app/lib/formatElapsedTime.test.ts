@@ -5,16 +5,16 @@ describe("formatElapsedTime", () => {
     const now = Date.parse("2026-09-15T12:00:00Z");
 
     it.each([
-        [0, "now"],
-        [59_999, "now"],
-        [60_000, "1m"],
-        [120_000, "2m"],
-        [3_599_999, "59m"],
-        [3_600_000, "1h"],
-        [86_399_999, "23h"],
-        [86_400_000, "1d"],
-        [172_800_000, "2d"],
-        [-60_000, "now"],
+        [0, "ahora"],
+        [59_999, "ahora"],
+        [60_000, "1 min"],
+        [120_000, "2 min"],
+        [3_599_999, "59 min"],
+        [3_600_000, "1 h"],
+        [86_399_999, "23 h"],
+        [86_400_000, "1 d"],
+        [172_800_000, "2 d"],
+        [-60_000, "ahora"],
     ])("formats an elapsed duration of %i ms as %s", (elapsed, expected) => {
         expect(
             formatElapsedTime(new Date(now - elapsed).toISOString(), now),

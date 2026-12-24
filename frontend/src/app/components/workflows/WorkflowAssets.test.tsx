@@ -224,7 +224,7 @@ describe("WorkflowAssets", () => {
                     id: "asset-3",
                     filename: "Good.pdf",
                     file_type: "pdf",
-                    size_bytes: 1,
+                    size_bytes: null,
                     created_at: "2026-08-28T00:00:00.000Z",
                     updated_at: "2026-08-28T00:00:00.000Z",
                 },
@@ -263,6 +263,10 @@ describe("WorkflowAssets", () => {
         expect(alert).toHaveTextContent(
             "Bad.pdf could not be uploaded. Please try again.",
         );
+        // Good.pdf came back without a size.
+        expect(
+            screen.getByText("Good.pdf").closest('[role="row"], tr, .group'),
+        ).toHaveTextContent("—");
 
         uploadWorkflowAssets.mockClear();
         uploadWorkflowAssets.mockResolvedValue([]);

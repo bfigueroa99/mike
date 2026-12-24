@@ -45,6 +45,9 @@ describe("createTranslator", () => {
             "Shared with Ana",
         );
         expect(createTranslator("es", catalog)("Shared with {name}")).toBe("Compartido con {name}");
+        expect(createTranslator("es", catalog)("Shared with {name}", { id: 1 })).toBe(
+            "Compartido con {name}",
+        );
     });
 
     it("does not read placeholders inside a value", () => {
@@ -62,6 +65,15 @@ describe("createTranslator", () => {
         const en = createTranslator("en", catalog);
         expect(en.plural(1, forms)).toBe("1 file");
         expect(en.plural(2, forms)).toBe("2 files");
+    });
+
+    it("groups the digits of a quantity, and leaves an identifier as it is", () => {
+        const es = createTranslator("es", catalog);
+        expect(es.plural(12345, { one: "{count} file", other: "{count} files" })).toBe("12.345 archivos");
+        expect(es("Case {id}", { id: 4812345 })).toBe("Case 4812345");
+        expect(createTranslator("en", catalog)("{count} of {total}", { count: 1200, total: 3400 })).toBe(
+            "1,200 of 3,400",
+        );
     });
 
     it("falls back to the English plural forms when an entry is missing", () => {

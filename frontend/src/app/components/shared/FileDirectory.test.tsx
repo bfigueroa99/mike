@@ -129,6 +129,10 @@ describe("FileDirectory", () => {
                 paddingLeft: "30px",
             },
         );
+        // A document whose size is unknown shows none.
+        expect(
+            screen.getByText("Agreement.pdf").closest("label"),
+        ).not.toHaveTextContent(/NaN|null|\d [KM]?B/);
     });
 
     // Selected rows look like a table's: the same fill and rounded ends,

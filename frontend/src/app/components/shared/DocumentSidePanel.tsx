@@ -34,7 +34,7 @@ import {
     LIQUID_GLASS_HOVER_CLASS,
     LIQUID_GLASS_SUBTLE_CLASS,
 } from "@/app/components/ui/liquid-surface";
-import { formatBytes } from "@/app/components/projects/ProjectPageParts";
+import { formatBytes } from "@/app/lib/formatBytes";
 import { t } from "@/app/lib/i18n";
 
 const MIN_DOC_COLUMN_WIDTH = 420;
@@ -754,7 +754,7 @@ export function DocumentSidePanel({
                                 label={t("Pages")}
                                 value={
                                     selectedPageCount != null
-                                        ? String(selectedPageCount)
+                                        ? selectedPageCount.toLocaleString(t.locale)
                                         : "—"
                                 }
                             />
