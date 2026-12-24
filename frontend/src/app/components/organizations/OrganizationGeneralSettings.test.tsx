@@ -333,7 +333,7 @@ describe("leaving", () => {
       await screen.findByText("No se pudo salir de la organización"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("An organization must keep at least one owner."),
+      screen.getByText("La organización debe tener al menos un propietario."),
     ).toBeInTheDocument();
     // The dialog that asked is gone; only the refusal is left on screen.
     expect(
@@ -427,7 +427,7 @@ describe("deleting", () => {
       await screen.findByText("La organización no se eliminó"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Only an organization owner can do that."),
+      screen.getByText("Solo un propietario de la organización puede hacer eso."),
     ).toBeInTheDocument();
     expect(screen.queryByText("¿Eliminar Elite Law LLP?")).not.toBeInTheDocument();
     expect(mocks.push).not.toHaveBeenCalled();
@@ -599,7 +599,7 @@ describe("the organization's logo", () => {
     const user = userEvent.setup();
     mocks.saveOrgLogo.mockRejectedValueOnce(
       new MikeApiError({
-        message: "La imagen es demasiado grande. Usa una de menos de 512 KB.",
+        message: "The logo is too large. Use an image under 512 KB.",
         status: 400,
       }),
     );

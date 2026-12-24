@@ -658,3 +658,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #52
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-I4C (las organizaciones). La ventana que cierra la autorización de un conector (`user.routes.ts`) es HTML del servidor y sigue en inglés: cabe en UI-ES-J, con lo que el backend escribe para la persona.
+
+## Loop 42 · UI-ES-I4C · 2026-12-24 · fusionado (#53)
+- Qué: lo que responde el servidor sobre las organizaciones (miembros, invitaciones, roles, papelera y registro de auditoría) se lee en español.
+- Por qué: la persona leía en inglés por qué no podía sacar a un miembro, salir de una organización o recuperar lo archivado.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol e970f1b442) (658 s); el conteo, backend 7088 → 7088 y frontend 5396 → 5396. La línea base salió VERDE (690 s).
+  - Se quitó una frase de la tabla y se apuntó otra a una traducción ajena: cada vez cayeron la prueba del catálogo o la que lee el backend, y las de las pantallas que muestran la frase.
+  - Pruebas de los archivos tocados y del catálogo, `tsc` y ESLint limpios. El servidor no cambia.
+  - Sin capturas ni e2e: no cambia ninguna pantalla, solo las palabras de avisos que ya había.
+- Rinde: producto — las negativas de las organizaciones se leen en español.
+- Revisión: subagente (opus), 8 mutaciones y 3 sobrevivían: dos cambian el sentido de una traducción, que ninguna prueba compara, y una es una frase de otro paso. Halló que al guardar la clave de API de una organización aún salen frases en inglés, que escribe `lib/providerCredentials`: entran con UI-ES-I4D. Se cambió «expiró» por «venció», como el resto.
+- Skills: revision-adversaria (subagente revisor); de turno, testing-with-discernment: se rompió la tabla a propósito para ver qué prueba cae, y apareció una prueba que era del paso de los proyectos, que quedó para él
+- PR: #53
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-I4D (modelos, memoria y límites), con las frases de `lib/providerCredentials`.

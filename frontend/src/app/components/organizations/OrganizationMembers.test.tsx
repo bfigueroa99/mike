@@ -538,7 +538,7 @@ describe("OrganizationMembers", () => {
     await user.click(screen.getByRole("button", { name: "Continuar" }));
 
     expect(
-      await screen.findByText("An organization must keep at least one owner."),
+      await screen.findByText("La organización debe tener al menos un propietario."),
     ).toBeInTheDocument();
     expect(screen.getByText("No se completó la acción en la organización")).toBeInTheDocument();
     expect(
@@ -618,7 +618,7 @@ describe("OrganizationMembers", () => {
       await screen.findByText("Para salir tú, usa «Salir de la organización»."),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText("An organization must keep at least one owner."),
+      screen.queryByText("La organización debe tener al menos un propietario."),
     ).not.toBeInTheDocument();
     expect(mocks.removeOrgMember).not.toHaveBeenCalled();
   });

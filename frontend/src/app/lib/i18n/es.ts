@@ -4174,4 +4174,73 @@ export const ES: Catalog = {
     "Invalid Google Drive authorization attempt.": "La autorización de Google Drive no es válida.",
     "Google integration request failed. Please try again.":
         "La solicitud a Google falló. Inténtalo de nuevo.",
+
+    // Server sentences: organizations: members, invitations, roles and the audit log (serverMessages.ts)
+    "A valid email address is required": "Escribe un correo válido",
+    "Web search settings changed while saving. Try again.":
+        "Los ajustes de la búsqueda web cambiaron mientras se guardaban. Inténtalo de nuevo.",
+    "Only organization owners and admins can view its audit log.":
+        "Solo los propietarios y administradores de la organización pueden ver su registro de auditoría.",
+    "An organization is required.": "Falta la organización.",
+    "Invalid search.": "La búsqueda no es válida.",
+    "Invalid pagination offset.": "La página pedida no es válida.",
+    "Organization not found": "No se encontró la organización",
+    "Organization not found.": "No se encontró la organización.",
+    "Workspace not found": "No se encontró el espacio de trabajo",
+    "Only an organization admin can do that.":
+        "Solo un administrador de la organización puede hacer eso.",
+    "Only an organization owner can do that.":
+        "Solo un propietario de la organización puede hacer eso.",
+    "An organization must keep at least one owner.":
+        "La organización debe tener al menos un propietario.",
+    "Choose a member to take over their projects and workflows first.":
+        "Primero elige a un miembro que se haga cargo de sus proyectos y flujos de trabajo.",
+    "Choose another current organization member.":
+        "Elige a otro miembro actual de la organización.",
+    "Choose another member of this organization to take over the shared work.":
+        "Elige a otro miembro de esta organización que se haga cargo del trabajo compartido.",
+    "Choose valid organization members.": "Elige miembros válidos de la organización.",
+    "Role must be admin or member": "El rol debe ser administrador o miembro",
+    "That invitation has expired.": "Esa invitación venció.",
+    "That invitation has already been answered": "Esa invitación ya se respondió",
+    "That email already has a pending invitation": "Ese correo ya tiene una invitación pendiente",
+    "That person is already a member of this organization":
+        "Esa persona ya es miembro de esta organización",
+    "You are already a member of this organization": "Ya eres miembro de esta organización",
+    "Only organization owners can restore it.":
+        "Solo los propietarios de la organización pueden restaurarla.",
+    "The organization's recovery period has ended.":
+        "Terminó el plazo para recuperar la organización.",
+    "Only organization owners can manage archived work.":
+        "Solo los propietarios de la organización pueden administrar el trabajo archivado.",
+    "Archived item not found.": "No se encontró el elemento archivado.",
+    "Choose a current organization member.": "Elige a un miembro actual de la organización.",
+    "Choose a member to own the recovered work.":
+        "Elige al miembro que quedará como propietario del trabajo recuperado.",
+    "Choose between 1 and {max} archived items.": "Elige entre 1 y {max} elementos archivados.",
+    "The recovery period has ended or the selected member is no longer available. Refresh and try again.":
+        "Terminó el plazo de recuperación o el miembro elegido ya no está disponible. Actualiza la página e inténtalo de nuevo.",
+    "Choose a valid item or current organization admin.":
+        "Elige un elemento válido o un administrador actual de la organización.",
+    "Choose a valid organization item.": "Elige un elemento válido de la organización.",
+    "Choose an admin and whether access is enabled.":
+        "Elige un administrador e indica si tiene acceso.",
+    "Enter a search term.": "Escribe qué quieres buscar.",
+    "Organization or item not found.": "No se encontró la organización o el elemento.",
+    "You do not have permission to access private organization content.":
+        "No tienes permiso para ver el contenido privado de la organización.",
+    "Organization preferences are not available until the database is migrated":
+        "Las preferencias de la organización no están disponibles hasta que se actualice la base de datos",
+    "Save an organization key before changing this provider's status.":
+        "Guarda una clave de la organización antes de cambiar el estado de este proveedor.",
+    "This provider does not keep a model list.": "Este proveedor no guarda una lista de modelos.",
+    "A provider can include at most 50 models": "Un proveedor puede incluir 50 modelos como máximo",
+    "Only current organization members can be assigned a role":
+        "Solo se puede dar un rol a los miembros actuales de la organización",
+    "Organization membership has an invalid role":
+        "El miembro tiene un rol que no es válido en la organización",
+    "Organization owners always own a public item":
+        "Los propietarios de la organización siempre son propietarios de lo que es público",
+    "The creator is always an owner": "Quien lo creó siempre es propietario",
+    "Parent project not found": "No se encontró el proyecto al que pertenece",
 };
