@@ -11,6 +11,7 @@
 const fs = require("fs");
 const path = require("path");
 const { runSqlFile } = require("./sql");
+const { t } = require("../i18n");
 
 async function pgValue(withPg, sql) {
   return withPg(async (client) => {
@@ -98,7 +99,7 @@ async function applySchema(withPg, backendDir, status = () => {}) {
   const fresh =
     (await pgValue(withPg, "select to_regclass('public.user_profiles') is null;")) === "true";
   if (fresh) {
-    status("Setting up the product schema…");
+    status(t("Setting up the product schema…"));
     const values = migrations.map((m) => `('${m.replace(/'/g, "''")}')`).join(",");
     const baseline = values
       ? `insert into public.mike_schema_migrations (name) values ${values} on conflict do nothing;`
@@ -109,7 +110,7 @@ async function applySchema(withPg, backendDir, status = () => {}) {
   } else {
     for (const m of migrations) {
       if (applied.has(m)) continue;
-      status(`Applying update ${m}…`);
+      status(t("Applying update {name}…", { name: m }));
       // Record a transactional file in its own transaction; for files that
       // require autocommit, runSqlFile keeps this insert after every statement.
       const ledger = `insert into public.mike_schema_migrations (name) values ('${m.replace(/'/g, "''")}') on conflict do nothing;`;

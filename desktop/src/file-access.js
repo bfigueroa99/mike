@@ -10,6 +10,7 @@
 const fs = require("fs");
 const path = require("path");
 const { recordedLoginChoice } = require("./login-item");
+const { t } = require("./i18n");
 
 /**
  * The folder the screen proposes. MIKE_DOWNLOAD_DIR (e2e) replaces it, and
@@ -112,8 +113,8 @@ function decideDownload({ folder, fallback, writeProblem }) {
 async function pickFolder({ current, env = process.env, showOpenDialog }) {
   if (env.MIKE_E2E_PICK_FOLDER !== undefined) return env.MIKE_E2E_PICK_FOLDER || null;
   const result = await showOpenDialog({
-    title: "Choose where Mike saves files",
-    buttonLabel: "Choose",
+    title: t("Choose where Mike saves files"),
+    buttonLabel: t("Choose"),
     defaultPath: current,
     properties: ["openDirectory", "createDirectory"],
   });

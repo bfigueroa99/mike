@@ -1,14 +1,14 @@
 // The set-up screen of the packaged Mac workspace: shown once before the
 // local workspace opens, answered with Continue, never shown again, and
 // reachable from Mike → Files and Startup…. It proposes a folder for saved
-// files, which "Choose folder…" changes; downloads save there without a
+// files, which "Elegir carpeta…" changes; downloads save there without a
 // dialog, and through the save dialog when Mike cannot write to it. "Open
 // Mike when you log in" starts on, Continue confirms it, and the menu shows
 // and changes the login item.
 //
 // Nothing here touches the real machine. No MIKE_DOWNLOAD_DIR is set, so the
 // proposed folder is <profile>/home/Mike (MIKE_USER_DATA_DIR keeps it inside
-// the test profile). MIKE_E2E_PICK_FOLDER answers "Choose folder…" in place
+// the test profile). MIKE_E2E_PICK_FOLDER answers "Elegir carpeta…" in place
 // of the system panel, set in the main process before each pick (empty is
 // Cancel). The save dialog is replaced in the main process by a will-download
 // listener that picks the location, as the person would, whenever Mike left
@@ -29,8 +29,8 @@ import { printVideos } from "./video.mjs";
 const root = await mkdtemp(path.join(tmpdir(), "Mike file access "));
 const chosenInDialog = path.join(root, "chosen in the save dialog");
 const downloadLog = path.join(root, "downloads.jsonl");
-const MENU_ITEM = "Files and Startup…";
-const PROBLEM = /Mike cannot save files to this folder/;
+const MENU_ITEM = "Archivos e inicio…";
+const PROBLEM = /Mike no puede guardar archivos en esta carpeta/;
 
 const server = createServer((request, response) => {
   response.writeHead(200, {
@@ -132,8 +132,8 @@ const menuOffersScreen = (app) => app.evaluate(({ Menu }, label) =>
   Boolean(Menu.getApplicationMenu().items[0].submenu.items.find((item) => item.label === label && item.visible)), MENU_ITEM);
 
 async function done(page) {
-  await page.getByRole("button", { name: "Done", exact: true }).click();
-  await page.getByPlaceholder("How can I help?").waitFor(deadline);
+  await page.getByRole("button", { name: "Listo", exact: true }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").waitFor(deadline);
 }
 
 async function firstLaunchScreen(app, userData, name) {
@@ -235,9 +235,9 @@ try {
 
   app = await launch(first);
   page = await app.firstWindow();
-  const input = page.getByPlaceholder("How can I help?");
+  const input = page.getByPlaceholder("¿En qué te ayudo?");
   const heading = page.getByRole("heading", { name: FILE_ACCESS_HEADING });
-  await input.or(page.getByRole("button", { name: "Continue on this Mac" })).or(heading).first().waitFor({ timeout: 120_000 });
+  await input.or(page.getByRole("button", { name: "Continuar en este Mac" })).or(heading).first().waitFor({ timeout: 120_000 });
   assert.equal(await heading.isVisible(), false, "the screen is not shown again after an answer");
   page = await openAssistant(app);
   assert.ok(await menuOffersScreen(app), `the Mike menu offers ${MENU_ITEM}`);

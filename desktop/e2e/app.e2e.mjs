@@ -143,7 +143,7 @@ try {
   // shell has no sidebar, so this assertion only passes once the wizard has
   // actually released us into the product.
   await page
-    .getByRole("button", { name: "Assistant", exact: true })
+    .getByRole("button", { name: "Asistente", exact: true })
     .first()
     .waitFor({ timeout: 20_000 });
   console.log(`✓ signed up + onboarded + auto-signed-in as ${EMAIL}`);
@@ -157,19 +157,19 @@ try {
   //    documents step).
   await page.goto(`${SERVER_URL}/projects`);
   const createBtn = page.getByRole("button", {
-    name: "New project",
+    name: "Nuevo proyecto",
     exact: true,
   });
   await createBtn.waitFor({ timeout: 15_000 });
   await createBtn.click();
-  await page.getByPlaceholder("Add project name").fill(PROJECT_NAME);
-  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByPlaceholder("Agrega el nombre del proyecto").fill(PROJECT_NAME);
+  await page.getByRole("button", { name: "Siguiente", exact: true }).click();
   // Step 2 of the wizard is "Add Documents" — create without any, scoped to
   // the wizard overlay so the toolbar's own "Create" (behind the backdrop)
   // can't be matched.
   const wizard = page.locator("div.fixed.inset-0").last();
   await wizard
-    .getByRole("button", { name: "Create project", exact: true })
+    .getByRole("button", { name: "Crear proyecto", exact: true })
     .click({ timeout: 15_000 });
   await page
     .getByText(PROJECT_NAME, { exact: false })

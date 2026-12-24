@@ -27,6 +27,7 @@ const { spawn, spawnSync } = require("node:child_process");
 const { Client } = require("pg");
 const schema = require("./schema");
 const { TRANSACTION_BLOCK_ERROR } = require("./sql");
+const { t: words } = require("../i18n");
 
 // Same pin as schema-drift.yml, for the same reason: a commit where
 // schema.sql and the migrations were in agreement. Advance both together.
@@ -210,7 +211,7 @@ test("an installation from the schema baseline upgrades through the app's runner
     const statuses = [];
     await schema.applySchema(withPg, BACKEND, (s) => statuses.push(s));
     for (const m of pending) {
-      assert.ok(statuses.includes(`Applying update ${m}…`), `runner must replay ${m}`);
+      assert.ok(statuses.includes(words("Applying update {name}…", { name: m })), `runner must replay ${m}`);
     }
     const ledger = await withPg(async (c) =>
       (await c.query("select name from public.mike_schema_migrations order by name")).rows.map((r) => r.name));
@@ -234,7 +235,7 @@ test("an installation from the schema baseline upgrades through the app's runner
     await resetDatabase(withPg);
     const freshStatuses = [];
     await schema.applySchema(withPg, BACKEND, (s) => freshStatuses.push(s));
-    assert.deepEqual(freshStatuses, ["Setting up the product schema…"]);
+    assert.deepEqual(freshStatuses, [words("Setting up the product schema…")]);
     const fresh = await fingerprint(withPg);
     assert.ok(fresh.length > 1000, "fingerprint should describe a real schema");
     if (upgraded !== fresh) {

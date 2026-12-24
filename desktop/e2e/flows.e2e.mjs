@@ -231,7 +231,7 @@ try {
       organisation: "Mike Desktop CI",
     });
     await page
-      .getByRole("button", { name: "Assistant", exact: true })
+      .getByRole("button", { name: "Asistente", exact: true })
       .first()
       .waitFor({ timeout: 20_000 });
 
@@ -476,12 +476,12 @@ try {
     // (frontend/src/app/(pages)/settings/privacy-data/page.tsx).
     const row = page
       .locator("div")
-      .filter({ has: page.getByText("Export account JSON", { exact: true }) })
-      .filter({ has: page.getByRole("button", { name: "Export", exact: true }) })
+      .filter({ has: page.getByText("Exportar el JSON de la cuenta", { exact: true }) })
+      .filter({ has: page.getByRole("button", { name: "Exportar", exact: true }) })
       .last();
     const before = readDownloadLog().length;
     await row
-      .getByRole("button", { name: "Export", exact: true })
+      .getByRole("button", { name: "Exportar", exact: true })
       .click({ timeout: 15_000 });
     const entry = await waitForDownloadLogged(before, 20_000);
     assert(entry, "shell will-download handler never logged a completed download");
@@ -500,13 +500,13 @@ try {
     // The library's "Upload" menu (same selectors as local.e2e.mjs step 4):
     // "Upload Documents" opens the hidden file input. The old "Add Files"
     // PageHeader button this step used to click no longer exists.
-    const addBtn = page.getByRole("button", { name: "Upload", exact: true }).first();
+    const addBtn = page.getByRole("button", { name: "Subir", exact: true }).first();
     await addBtn.waitFor({ timeout: 15_000 });
     const chooserPromise = page.waitForEvent("filechooser", {
       timeout: 10_000,
     });
     await addBtn.click();
-    await page.getByRole("menuitem", { name: "Upload Documents", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Subir documentos", exact: true }).click();
     const chooser = await chooserPromise;
     await chooser.setFiles({
       name: DOC_NAME,
@@ -525,12 +525,12 @@ try {
       page
         .locator("div")
         .filter({ hasText: DOC_BASE })
-        .filter({ has: page.getByRole("button", { name: "Open row actions" }) })
+        .filter({ has: page.getByRole("button", { name: "Abrir las acciones de la fila" }) })
         .last();
     let menuBtn = null;
     const deadline = Date.now() + 90_000;
     while (Date.now() < deadline) {
-      const candidate = rowFor().getByRole("button", { name: "Open row actions" }).first();
+      const candidate = rowFor().getByRole("button", { name: "Abrir las acciones de la fila" }).first();
       if (await candidate.isVisible().catch(() => false)) {
         menuBtn = candidate;
         break;
@@ -548,7 +548,7 @@ try {
     const before = readDownloadLog().length;
     await menuBtn.click();
     await page
-      .getByRole("menuitem", { name: "Download", exact: true })
+      .getByRole("menuitem", { name: "Descargar", exact: true })
       .first()
       .click({ timeout: 10_000 });
     const entry = await waitForDownloadLogged(before, 20_000);

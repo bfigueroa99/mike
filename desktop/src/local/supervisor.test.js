@@ -11,6 +11,7 @@ const {
   stopLocalStack,
   localStackActive,
 } = require("./supervisor");
+const { t: words } = require("../i18n");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -60,13 +61,13 @@ test("a stop during boot ends the boot and leaves nothing running", {
   const statuses = [];
   const booting = startLocalStack(app, (msg) => statuses.push(msg));
   const deadline = Date.now() + 5_000;
-  while (!statuses.includes("Starting database…") && Date.now() < deadline) await sleep(20);
+  while (!statuses.includes(words("Starting database…")) && Date.now() < deadline) await sleep(20);
   assert.equal(localStackActive(), true, "a booting stack must count as active");
 
   await stopLocalStack();
   await assert.rejects(booting, /stopped during boot/);
   assert.equal(localStackActive(), false);
-  assert.ok(!statuses.includes("Starting auth…"), "no service starts after the stop");
+  assert.ok(!statuses.includes(words("Starting auth…")), "no service starts after the stop");
 });
 
 // The backend runs on Electron's bundled Node. A Node below the backend's

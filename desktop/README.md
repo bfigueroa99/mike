@@ -223,6 +223,7 @@ Tests can select a separate profile with `MIKE_USER_DATA_DIR`.
 | Variable                    | Effect                                          |
 | --------------------------- | ----------------------------------------------- |
 | `MIKE_SERVER_URL`           | server URL (overridden only by `--server-url=`) |
+| `UI_LANGUAGE`               | language of the shell, `es` (default) or `en`; set it like the web app's `NEXT_PUBLIC_UI_LANGUAGE` |
 | `MIKE_DOWNLOAD_DIR`         | download folder instead of `~/Downloads`        |
 | `MIKE_E2E_CAPTURE_EXTERNAL` | file path; would-be "open in browser" URLs are appended here instead of opening tabs |
 | `MIKE_E2E_DOWNLOAD_LOG`     | file path; each finished download appends a JSONL line (`state`, `savePath`, `url`) — needed because an attached CDP automation client diverts downloads away from `setSavePath` |

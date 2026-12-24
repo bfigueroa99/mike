@@ -14,6 +14,10 @@ contextBridge.exposeInMainWorld("mikeDesktop", {
   // shell's own pages; localAvailable and onLocalStatus are read-only.
   localAvailable: () => ipcRenderer.invoke("mike:local-available"),
   startLocal: () => ipcRenderer.invoke("mike:start-local"),
+  // The language of the shell's own pages (i18n.js).
+  ...(location.protocol === "file:" ? {
+    language: process.argv.includes("--mike-language=en") ? "en" : "es",
+  } : {}),
   ...(process.isMainFrame && location.protocol === "file:" && location.pathname.endsWith("/file-access.html") ? {
     fileAccess: {
       pickSaveFolder: (current) => ipcRenderer.invoke("mike:pick-save-folder", current),

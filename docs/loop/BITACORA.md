@@ -805,3 +805,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #63
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-K1 (el traductor y los controles compartidos).
+
+## Loop 54 · UI-ES-K7 · 2026-12-24 · fusionado (#65)
+- Qué: la app de escritorio habla en español: los menús, sus tres páginas (conexión, archivos y arranque), los avisos y los diálogos. Sigue `UI_LANGUAGE`, que también pasa al servidor local.
+- Por qué: era la parte de mike que quedaba entera en inglés. Se tomó antes que UI-ES-K1 a K6 porque no depende de su traductor: `loop/53` tiene reclamada K1.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol d8a8e327a0) (773 s); el conteo, backend 7115 → 7115 y frontend 5501 → 5501. La línea base salió VERDE (720 s).
+  - `node --test` en `desktop`: 48 pasan, 3 omitidas (piden una app empaquetada). La puerta no corre esta parte.
+  - La suite de navegador del escritorio (`shell.e2e.mjs`) pasa en Linux con Xvfb. Las de la app empaquetada de Mac no se pueden correr aquí.
+- Rinde: producto — la app de escritorio se lee en español.
+- Revisión: subagente (opus), 9 mutaciones: 5 pasaban sin verse y ahora caen. Encontró «Ready» sin traducir y que el menú Edición perdía opciones de Electron (sustituciones y voz en Mac, un separador fuera de Mac): quedó como el de Electron, comparado con su fuente 45.6.2.
+- Skills: revision-adversaria (subagente revisor); de turno, performance-and-scaling: nada que cambiar, el catálogo es una tabla chica que se lee al partir
+- PR: #65
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-K1 (el traductor compartido). Las imágenes Docker sí construyen en la nube: la receta está en las notas del dueño. Propuesta: el diálogo de un error inesperado del escritorio muestra el mensaje técnico tal cual, desde antes de este cambio.

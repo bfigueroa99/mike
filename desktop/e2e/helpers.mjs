@@ -49,16 +49,16 @@ export const LAUNCH_ARGS = process.platform === "darwin" ? ["-ApplePersistenceIg
 
 // desktop/src/pages/file-access.html, the set-up screen shown once before the
 // local workspace opens on macOS. Continue records the folder shown for saved
-// files and "Open Mike when you log in". Under any suite neither reaches the
+// files and "Abrir Mike al iniciar sesión". Under any suite neither reaches the
 // real machine: the proposed folder is MIKE_DOWNLOAD_DIR, or lies inside
-// MIKE_USER_DATA_DIR; "Choose folder…" answers from MIKE_E2E_PICK_FOLDER; the
+// MIKE_USER_DATA_DIR; "Elegir carpeta…" answers from MIKE_E2E_PICK_FOLDER; the
 // login item is a file named by MIKE_E2E_LOGIN_ITEM, or memory
 // (desktop/src/file-access.js, desktop/src/login-item.js).
-export const FILE_ACCESS_HEADING = "Set up Mike on this Mac";
-export const FILE_ACCESS_REVISIT_HEADING = "Mike on this Mac";
-export const FILE_ACCESS_CONTINUE = "Continue";
-export const CHOOSE_FOLDER = "Choose folder…";
-export const OPEN_AT_LOGIN = "Open Mike when you log in";
+export const FILE_ACCESS_HEADING = "Configura Mike en este Mac";
+export const FILE_ACCESS_REVISIT_HEADING = "Mike en este Mac";
+export const FILE_ACCESS_CONTINUE = "Continuar";
+export const CHOOSE_FOLDER = "Elegir carpeta…";
+export const OPEN_AT_LOGIN = "Abrir Mike al iniciar sesión";
 
 /** Continue on the set-up screen, which must be showing. */
 export async function continueSetup(page) {
@@ -93,12 +93,12 @@ export async function signUpThroughUi(page, { email, password }) {
       `e2e password is ${password.length} chars; signup requires ${MIN_PASSWORD_LENGTH}`,
     );
   }
-  await page.getByRole("link", { name: "Sign up" }).click();
+  await page.getByRole("link", { name: "Crear cuenta" }).click();
   await page.waitForURL(/\/signup/, { timeout: 15_000 });
-  await page.getByLabel("Email", { exact: true }).fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByLabel("Confirm Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign up", exact: true }).click();
+  await page.getByLabel("Correo", { exact: true }).fill(email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(password);
+  await page.getByLabel("Confirma la contraseña", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
 }
 
 /**
@@ -120,7 +120,7 @@ export async function signUpThroughUi(page, { email, password }) {
  * the old signup form used to ask for, which is why they are filled here — and
  * step 2 (/onboarding/practice) collects optional practice details. "Skip"
  * advances to the invitations step (/onboarding/invitations) only for someone
- * with pending invitations to answer, where "Continue" moves on; everyone else
+ * with pending invitations to answer, where "Continuar" moves on; everyone else
  * goes straight to the last step (/onboarding/models, the provider key grid),
  * where "Finish" completes onboarding and replaces the URL with /assistant.
  */
@@ -134,11 +134,11 @@ export async function completeOnboardingIfRequired(
 
   if (new URL(page.url()).pathname === "/onboarding/profile") {
     const continueButton = page.getByRole("button", {
-      name: "Continue",
+      name: "Continuar",
       exact: true,
     });
     const assistantInput = page.getByRole("combobox", {
-      name: "How can I help?",
+      name: "¿En qué te ayudo?",
     });
     await continueButton
       .or(assistantInput)
@@ -146,25 +146,25 @@ export async function completeOnboardingIfRequired(
       .waitFor({ state: "visible", timeout: 20_000 });
 
     if (await continueButton.isVisible()) {
-      if (name) await page.getByLabel("Name", { exact: true }).fill(name);
+      if (name) await page.getByLabel("Nombre", { exact: true }).fill(name);
       if (organisation) {
         await page
-          .getByLabel("Organisation", { exact: true })
+          .getByLabel("Organización", { exact: true })
           .fill(organisation);
       }
       await continueButton.click();
       await page.waitForURL(/\/onboarding\/practice/, { timeout: 20_000 });
-      await page.getByRole("button", { name: "Skip", exact: true }).click();
+      await page.getByRole("button", { name: "Omitir", exact: true }).click();
       await page.waitForURL(/\/onboarding\/(invitations|models)/, {
         timeout: 20_000,
       });
       if (new URL(page.url()).pathname === "/onboarding/invitations") {
         await page
-          .getByRole("button", { name: "Continue", exact: true })
+          .getByRole("button", { name: "Continuar", exact: true })
           .click();
         await page.waitForURL(/\/onboarding\/models/, { timeout: 20_000 });
       }
-      await page.getByRole("button", { name: "Finish", exact: true }).click();
+      await page.getByRole("button", { name: "Terminar", exact: true }).click();
     }
   }
 
@@ -181,7 +181,7 @@ export async function dismissFirstRunOverlay(page) {
     const overlay = page.locator("div.fixed.inset-0").last();
     if (!(await overlay.isVisible().catch(() => false))) break;
     let clicked = false;
-    for (const name of [/skip/i, /later/i, /got it/i, /continue/i, /close/i]) {
+    for (const name of [/omitir/i, /después/i, /entendido/i, /continuar/i, /cerrar/i]) {
       const btn = overlay.getByRole("button", { name }).first();
       if (await btn.isVisible().catch(() => false)) {
         await btn.click();

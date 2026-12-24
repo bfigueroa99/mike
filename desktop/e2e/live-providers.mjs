@@ -89,22 +89,22 @@ const deadline = { timeout: 90_000 };
  */
 export async function saveProviderKey(page, origin, provider, value) {
   await page.goto(`${origin}/settings/byok`);
-  const manage = page.getByRole("button", { name: `Manage ${provider.key}`, exact: true });
-  const add = page.getByRole("button", { name: `Add ${provider.key}`, exact: true });
+  const manage = page.getByRole("button", { name: `Administrar ${provider.key}`, exact: true });
+  const add = page.getByRole("button", { name: `Agregar ${provider.key}`, exact: true });
   await manage.or(add).first().waitFor(deadline);
   const dialog = page.getByRole("dialog", { name: provider.key, exact: true });
   if (await manage.isVisible()) {
     await manage.click();
-    await dialog.getByRole("button", { name: "Clear", exact: true }).click();
+    await dialog.getByRole("button", { name: "Borrar", exact: true }).click();
     await add.waitFor(deadline);
   }
   await add.click();
-  await dialog.getByRole("textbox", { name: `${provider.key} API Key` }).fill(value);
-  await dialog.getByRole("button", { name: "Save", exact: true }).click();
-  await dialog.getByRole("button", { name: "Clear", exact: true }).waitFor(deadline);
+  await dialog.getByRole("textbox", { name: `Clave de API de ${provider.key}` }).fill(value);
+  await dialog.getByRole("button", { name: "Guardar", exact: true }).click();
+  await dialog.getByRole("button", { name: "Borrar", exact: true }).waitFor(deadline);
   if (provider.router) {
-    const saved = dialog.getByRole("button", { name: `Remove ${provider.router.id}`, exact: true });
-    const field = dialog.getByRole("combobox", { name: `${provider.router.models} models`, exact: true });
+    const saved = dialog.getByRole("button", { name: `Quitar ${provider.router.id}`, exact: true });
+    const field = dialog.getByRole("combobox", { name: `Modelos de ${provider.router.models}`, exact: true });
     await saved.or(field).first().waitFor(deadline);
     if (!(await saved.isVisible())) {
       await field.fill(provider.router.id);
@@ -117,5 +117,5 @@ export async function saveProviderKey(page, origin, provider, value) {
 
 /** The provider's rejected-key message, as the conversation shows it. */
 export function rejectedKeyMessage(provider) {
-  return new RegExp(`The ${escape(provider.rejected)} API key was rejected\\.`);
+  return new RegExp(`(Se rechazó la clave de API de ${escape(provider.rejected)}\\.|${escape(provider.rejected)} rechazó la clave de API\\.)`);
 }

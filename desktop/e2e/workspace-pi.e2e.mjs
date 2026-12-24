@@ -96,16 +96,16 @@ try {
   await page.screenshot({ scale: "css", animations: "disabled", caret: "hide", path: path.join(artifactDirectory, "workspace-setup.png") });
   console.log("First launch opened the set-up screen of the Mac workspace.");
   await continueSetup(page);
-  await page.getByRole("button", { name: "Continue on this Mac" }).click(deadline);
+  await page.getByRole("button", { name: "Continuar en este Mac" }).click(deadline);
   await completeOnboardingIfRequired(page);
   await dismissFirstRunOverlay(page);
-  const input = page.getByPlaceholder("How can I help?");
+  const input = page.getByPlaceholder("¿En qué te ayudo?");
   await input.waitFor();
   await page.screenshot({ scale: "css", animations: "disabled", caret: "hide", path: path.join(artifactDirectory, "workspace-assistant.png") });
 
   // Exercise the original model picker instead of injecting a selected model.
-  await page.getByRole("button", { name: "Choose model", exact: true }).click(deadline);
-  const localGroup = page.getByRole("menuitem", { name: "Local", exact: true });
+  await page.getByRole("button", { name: "Elegir modelo", exact: true }).click(deadline);
+  const localGroup = page.getByRole("menuitem", { name: "Locales", exact: true });
   if ((await localGroup.getAttribute("aria-expanded")) !== "true") await localGroup.click();
   await page.getByRole("menuitem", { name: "Local Fixture", exact: true }).click();
   console.log("Selected local model in the original assistant composer.");
@@ -117,17 +117,17 @@ try {
   assert.deepEqual(streamedRequests, ["pi", "pi"], "both model steps used Pi's native stream transport");
   assert.ok(expectedAnswer);
   await page.getByText(expectedAnswer, { exact: true }).last().waitFor();
-  await page.getByRole("button", { name: "Stop response", exact: true }).waitFor({ state: "hidden", ...deadline });
+  await page.getByRole("button", { name: "Detener la respuesta", exact: true }).waitFor({ state: "hidden", ...deadline });
   const chatUrl = page.url();
 
   // Back and Forward beside the window controls, which a browser would provide.
-  const back = page.getByRole("button", { name: "Back", exact: true });
-  const forward = page.getByRole("button", { name: "Forward", exact: true });
+  const back = page.getByRole("button", { name: "Atrás", exact: true });
+  const forward = page.getByRole("button", { name: "Adelante", exact: true });
   await back.waitFor();
   assert.equal(await forward.isDisabled(), true, "nothing to go forward to yet");
   await back.click();
   await page.waitForURL(`${origin}/assistant`, deadline);
-  await page.getByPlaceholder("How can I help?").waitFor();
+  await page.getByPlaceholder("¿En qué te ayudo?").waitFor();
   await page.screenshot({ scale: "css", animations: "disabled", caret: "hide", path: path.join(artifactDirectory, "workspace-back.png") });
   await forward.click();
   await page.waitForURL(chatUrl, deadline);

@@ -24,6 +24,7 @@ const isMac = process.platform === "darwin";
 const { selfHostedServerUrl, workspaceMode } = require("./workspace");
 const fileAccess = require("./file-access");
 const loginItems = require("./login-item");
+const { language, t } = require("./i18n");
 // Exact bundled file URLs: sibling paths and subframes receive no privileges.
 const shellPageUrls = new Set([CONNECT_PAGE, LOCAL_BOOT_PAGE, FILE_ACCESS_PAGE].map((page) => pathToFileURL(page).href));
 function isShellPage(url) {
@@ -384,7 +385,7 @@ function attachContextMenu(contents) {
     }
     if (params.misspelledWord) {
       template.push({
-        label: "Add to Dictionary",
+        label: t("Add to Dictionary"),
         click: () =>
           contents.session.addWordToSpellCheckerDictionary(
             params.misspelledWord,
@@ -395,13 +396,13 @@ function attachContextMenu(contents) {
 
     if (params.isEditable) {
       template.push(
-        { role: "cut", enabled: params.editFlags.canCut },
-        { role: "copy", enabled: params.editFlags.canCopy },
-        { role: "paste", enabled: params.editFlags.canPaste },
-        { role: "selectAll", enabled: params.editFlags.canSelectAll },
+        { role: "cut", label: t("Cut"), enabled: params.editFlags.canCut },
+        { role: "copy", label: t("Copy"), enabled: params.editFlags.canCopy },
+        { role: "paste", label: t("Paste"), enabled: params.editFlags.canPaste },
+        { role: "selectAll", label: t("Select All"), enabled: params.editFlags.canSelectAll },
       );
     } else if (params.selectionText.trim()) {
-      template.push({ role: "copy" });
+      template.push({ role: "copy", label: t("Copy") });
     }
 
     // Only web/mail links get browser hand-off: openExternal launches a URL
@@ -413,12 +414,12 @@ function attachContextMenu(contents) {
       if (template.length > 0) template.push({ type: "separator" });
       if (isHttp(params.linkURL) || params.linkURL.startsWith("mailto:")) {
         template.push({
-          label: "Open Link in Browser",
+          label: t("Open Link in Browser"),
           click: () => openExternalOrCapture(params.linkURL),
         });
       }
       template.push({
-        label: "Copy Link",
+        label: t("Copy Link"),
         click: () => clipboard.writeText(params.linkURL),
       });
     }
@@ -510,6 +511,7 @@ function createWindow() {
     ...(isMac ? { trafficLightPosition: TRAFFIC_LIGHTS } : {}),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
+      additionalArguments: [`--mike-language=${language}`],
       contextIsolation: true,
       nodeIntegration: false,
       spellcheck: true,
@@ -624,7 +626,7 @@ async function connectOrExplain() {
   if (reachable) {
     await win.loadURL(target);
   } else {
-    await showConnectPage("The server could not be reached.");
+    await showConnectPage(t("The server could not be reached."));
   }
 }
 
@@ -671,7 +673,7 @@ async function startLocalAndLoad() {
     } catch (err) {
       console.error("[mike-desktop] local stack failed", err);
       if (win && win.webContents.getURL() === pathToFileURL(LOCAL_BOOT_PAGE).href) {
-        await showConnectPage("The local workspace could not start. See the local service logs for details.");
+        await showConnectPage(t("The local workspace could not start. See the local service logs for details."));
       }
     } finally {
       localBootInFlight = null;
@@ -855,128 +857,180 @@ function buildMenu(url = "") {
     {
       label: isMac ? app.name : "Mike",
       submenu: [
-        { role: "about" },
+        { role: "about", label: t("About {app}", { app: app.name }) },
         { type: "separator" },
         {
           // mac convention: ⌘, is the app's settings, so it goes to the
           // product's settings page; the shell's own (rarer) server picker
           // moves to the shifted variant.
-          label: "Settings…",
+          label: t("Settings…"),
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+,",
           click: () => navigate("/settings"),
         },
         ...(isMac && currentMode() === "local" ? [{
-          label: "Files and Startup…",
+          label: t("Files and Startup…"),
           click: () => void showFileAccessPage({ revisit: true }),
         }] : []),
         {
-          label: "Change Server…",
+          label: t("Change Server…"),
           accelerator: "CmdOrCtrl+Shift+,",
           click: () => void showConnectPage(),
         },
         { type: "separator" },
         ...(isMac ? [
-          { role: "services" },
+          { role: "services", label: t("Services") },
           { type: "separator" },
-          { role: "hide" },
-          { role: "hideOthers" },
-          { role: "unhide" },
+          { role: "hide", label: t("Hide {app}", { app: app.name }) },
+          { role: "hideOthers", label: t("Hide Others") },
+          { role: "unhide", label: t("Show All") },
           { type: "separator" },
         ] : []),
-        { role: "quit" },
+        { role: "quit", label: t("Quit {app}", { app: app.name }) },
       ],
     },
     {
-      label: "File",
+      label: t("File"),
       submenu: [
         {
-          label: "New Chat",
+          label: t("New Chat"),
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+N",
           click: () => navigate("/assistant"),
         },
         { type: "separator" },
         {
-          label: "Assistant",
+          label: t("Assistant"),
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+1",
           click: () => navigate("/assistant"),
         },
         {
-          label: "Projects",
+          label: t("Projects"),
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+2",
           click: () => navigate("/projects"),
         },
         {
-          label: "Library",
+          label: t("Library"),
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+3",
           click: () => navigate("/library"),
         },
         {
-          label: "Tabular Review",
+          label: t("Tabular Review"),
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+4",
           click: () => navigate("/tabular-reviews"),
         },
         {
-          label: "Workflows",
+          label: t("Workflows"),
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+5",
           click: () => navigate("/workflows"),
         },
         {
-          label: "History",
+          label: t("History"),
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+6",
           click: () => navigate("/history"),
         },
         { type: "separator" },
-        { role: "close" },
+        { role: "close", label: t("Close Window") },
       ],
     },
-    { role: "editMenu" },
     {
-      label: "View",
+      role: "editMenu",
+      label: t("Edit"),
+      submenu: [
+        { role: "undo", label: t("Undo") },
+        { role: "redo", label: t("Redo") },
+        { type: "separator" },
+        { role: "cut", label: t("Cut") },
+        { role: "copy", label: t("Copy") },
+        { role: "paste", label: t("Paste") },
+        // The rest is what Electron's own menu holds on each system.
+        ...(isMac
+          ? [
+              { role: "pasteAndMatchStyle", label: t("Paste and Match Style") },
+              { role: "delete", label: t("Delete") },
+              { role: "selectAll", label: t("Select All") },
+              { type: "separator" },
+              {
+                label: t("Substitutions"),
+                submenu: [
+                  { role: "showSubstitutions", label: t("Show Substitutions") },
+                  { type: "separator" },
+                  { role: "toggleSmartQuotes", label: t("Smart Quotes") },
+                  { role: "toggleSmartDashes", label: t("Smart Dashes") },
+                  { role: "toggleTextReplacement", label: t("Text Replacement") },
+                ],
+              },
+              {
+                label: t("Speech"),
+                submenu: [
+                  { role: "startSpeaking", label: t("Start Speaking") },
+                  { role: "stopSpeaking", label: t("Stop Speaking") },
+                ],
+              },
+            ]
+          : [
+              { role: "delete", label: t("Delete") },
+              { type: "separator" },
+              { role: "selectAll", label: t("Select All") },
+            ]),
+      ],
+    },
+    {
+      label: t("View"),
       submenu: [
         {
-          label: "Home",
+          label: t("Home"),
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+Shift+H",
           click: () => navigate("/"),
         },
         {
-          label: "Back",
+          label: t("Back"),
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+[",
           click: () => goHistory(-1),
         },
         {
-          label: "Forward",
+          label: t("Forward"),
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+]",
           click: () => goHistory(1),
         },
         { type: "separator" },
-        { role: "reload" },
-        { role: "forceReload" },
+        { role: "reload", label: t("Reload") },
+        { role: "forceReload", label: t("Force Reload") },
         { type: "separator" },
-        { role: "resetZoom" },
-        { role: "zoomIn" },
-        { role: "zoomOut" },
+        { role: "resetZoom", label: t("Actual Size") },
+        { role: "zoomIn", label: t("Zoom In") },
+        { role: "zoomOut", label: t("Zoom Out") },
         { type: "separator" },
-        { role: "togglefullscreen" },
-        { role: "toggleDevTools" },
+        { role: "togglefullscreen", label: t("Toggle Full Screen") },
+        { role: "toggleDevTools", label: t("Toggle Developer Tools") },
       ],
     },
-    { role: "windowMenu" },
+    {
+      role: "windowMenu",
+      label: t("Window"),
+      submenu: [
+        { role: "minimize", label: t("Minimize") },
+        { role: "zoom", label: t("Zoom") },
+        ...(isMac
+          ? [{ type: "separator" }, { role: "front", label: t("Bring All to Front") }]
+          : [{ role: "close", label: t("Close Window") }]),
+      ],
+    },
     {
       role: "help",
+      label: t("Help"),
       submenu: [
         {
-          label: "Mike on GitHub",
+          label: t("Mike on GitHub"),
           click: () =>
             openExternalOrCapture("https://github.com/Open-Legal-Products/mike"),
         },

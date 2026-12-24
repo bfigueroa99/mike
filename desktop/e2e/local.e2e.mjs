@@ -253,7 +253,7 @@ try {
     organisation: "Mike Local CI",
   });
   await page
-    .getByRole("button", { name: "Assistant", exact: true })
+    .getByRole("button", { name: "Asistente", exact: true })
     .first()
     .waitFor({ timeout: 20_000 });
   console.log(`✓ signed up + onboarded + auto-signed-in as ${EMAIL} (no network)`);
@@ -264,15 +264,15 @@ try {
 
   // 3. Create a project through the real wizard.
   await page.goto(`${FRONTEND_URL}/projects`);
-  const createBtn = page.getByRole("button", { name: "New project", exact: true });
+  const createBtn = page.getByRole("button", { name: "Nuevo proyecto", exact: true });
   await createBtn.waitFor({ timeout: 15_000 });
   await createBtn.click();
-  await page.getByPlaceholder("Add project name").fill(PROJECT_NAME);
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("dialog", { name: "Access", exact: true }).waitFor();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("dialog", { name: "Add Documents", exact: true })
-    .getByRole("button", { name: "Create project", exact: true })
+  await page.getByPlaceholder("Agrega el nombre del proyecto").fill(PROJECT_NAME);
+  await page.getByRole("button", { name: "Siguiente", exact: true }).click();
+  await page.getByRole("dialog", { name: "Acceso", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Siguiente", exact: true }).click();
+  await page.getByRole("dialog", { name: "Agregar documentos", exact: true })
+    .getByRole("button", { name: "Crear proyecto", exact: true })
     .click({ timeout: 15_000 });
   await page.getByText(PROJECT_NAME, { exact: false }).first().waitFor({ timeout: 20_000 });
   console.log(`✓ project "${PROJECT_NAME}" created (data in local postgres)`);
@@ -281,11 +281,11 @@ try {
   // 4. Upload a PDF to the library → exercises the fs storage driver's write
   //    path (multipart to backend → STORAGE_FS_ROOT under userData).
   await page.goto(`${FRONTEND_URL}/library`);
-  const addBtn = page.getByRole("button", { name: "Upload", exact: true }).first();
+  const addBtn = page.getByRole("button", { name: "Subir", exact: true }).first();
   await addBtn.waitFor({ timeout: 15_000 });
   const chooserPromise = page.waitForEvent("filechooser", { timeout: 10_000 });
   await addBtn.click();
-  await page.getByRole("menuitem", { name: "Upload Documents", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Subir documentos", exact: true }).click();
   const chooser = await chooserPromise;
   await chooser.setFiles({
     name: DOC_NAME,
@@ -319,12 +319,12 @@ try {
     page
       .locator("div")
       .filter({ hasText: DOC_BASE })
-      .filter({ has: page.getByRole("button", { name: "Open row actions" }) })
+      .filter({ has: page.getByRole("button", { name: "Abrir las acciones de la fila" }) })
       .last();
   let menuBtn = null;
   const deadline = Date.now() + 90_000;
   while (Date.now() < deadline) {
-    const candidate = rowFor().getByRole("button", { name: "Open row actions" }).first();
+    const candidate = rowFor().getByRole("button", { name: "Abrir las acciones de la fila" }).first();
     if (await candidate.isVisible().catch(() => false)) {
       menuBtn = candidate;
       break;
@@ -338,7 +338,7 @@ try {
   const before = readDownloadLog().length;
   await menuBtn.click();
   await page
-    .getByRole("menuitem", { name: "Download", exact: true })
+    .getByRole("menuitem", { name: "Descargar", exact: true })
     .first()
     .click({ timeout: 10_000 });
   let entry = null;
@@ -403,7 +403,7 @@ try {
       if (!response.ok) throw new Error("Local logout failed");
     });
     await page.goto(`${FRONTEND_URL}/login`);
-    const guestBtn = page.getByRole("button", { name: "Continue on this Mac" });
+    const guestBtn = page.getByRole("button", { name: "Continuar en este Mac" });
     await guestBtn.waitFor({ timeout: 15_000 });
     await guestBtn.click();
     await page.waitForURL((url) => !/\/(login|signup)/.test(url.href), {
@@ -414,7 +414,7 @@ try {
       organisation: "Mike Local CI",
     });
     await page
-      .getByRole("button", { name: "Assistant", exact: true })
+      .getByRole("button", { name: "Asistente", exact: true })
       .first()
       .waitFor({ timeout: 20_000 });
     console.log(`✓ guest mode, ${round}: /login → signed-in product`);
@@ -433,13 +433,13 @@ try {
   //    behind first, and the signup account's upload is checked on disk.
   const GUEST_PROJECT = `${PROJECT_NAME} (guest)`;
   await page.goto(`${FRONTEND_URL}/projects`);
-  await page.getByRole("button", { name: "New project", exact: true }).click({ timeout: 15_000 });
-  await page.getByPlaceholder("Add project name").fill(GUEST_PROJECT);
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("dialog", { name: "Access", exact: true }).waitFor();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("dialog", { name: "Add Documents", exact: true })
-    .getByRole("button", { name: "Create project", exact: true })
+  await page.getByRole("button", { name: "Nuevo proyecto", exact: true }).click({ timeout: 15_000 });
+  await page.getByPlaceholder("Agrega el nombre del proyecto").fill(GUEST_PROJECT);
+  await page.getByRole("button", { name: "Siguiente", exact: true }).click();
+  await page.getByRole("dialog", { name: "Acceso", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Siguiente", exact: true }).click();
+  await page.getByRole("dialog", { name: "Agregar documentos", exact: true })
+    .getByRole("button", { name: "Crear proyecto", exact: true })
     .click({ timeout: 15_000 });
   await page.getByText(GUEST_PROJECT, { exact: false }).first().waitFor({ timeout: 20_000 });
   await browser.close();
@@ -452,7 +452,7 @@ try {
   await page.waitForURL((url) => url.href.startsWith(FRONTEND_URL), { timeout: 120_000 });
   const warmBootMs = Date.now() - relaunchedAt;
   await page
-    .getByRole("button", { name: "Assistant", exact: true })
+    .getByRole("button", { name: "Asistente", exact: true })
     .first()
     .waitFor({ timeout: 30_000 });
   assert(!/\/(login|signup|onboarding)/.test(page.url()),
