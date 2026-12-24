@@ -74,8 +74,10 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `(pages)/settings/personalisation` y `(pages)/settings/security` y las secciones que muestran (estilo de respuesta, instrucciones, contraseña, verificación en dos pasos) están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), y lo que se guarda sigue igual.
 - [x] **UI-ES-F3** Ajustes: los conectores, los modelos y el uso — #41
   - Terminada cuando: `(pages)/settings/connectors`, `models` y `byok`, lo que queda de `components/settings` y `components/usage` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), con las e2e que buscan sus textos (`google-*`, `legal-data-hunter`, `connector-read-only`, `workflows-settings`).
-- [ ] **UI-ES-G** Acceso y primeros pasos
-  - Terminada cuando: `login`, `signup`, `forgot-password`, `reset-password`, `verify-mfa`, `auth`, `onboarding`, `setup`, `support`, `components/auth`, `MfaLoginGate` y la tabla de `lib/authMessages.ts` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
+- [ ] **UI-ES-G1** Acceso: entrar, registrarse y recuperar la contraseña
+  - Terminada cuando: `login`, `signup`, `forgot-password`, `reset-password`, `verify-mfa`, `auth`, `setup`, `components/auth` (menos `OnboardingInvitations`), `MfaVerificationPopup`, `MfaLoginGate` y la tabla de `lib/authMessages.ts` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-G (loop 31).
+- [ ] **UI-ES-G2** Primeros pasos y soporte
+  - Terminada cuando: `onboarding`, `support` y `components/auth/OnboardingInvitations` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), con las e2e que buscan sus textos (`e2e/onboarding.ts`).
 - [ ] **UI-ES-H** Organizaciones
   - Terminada cuando: `(pages)/organizations` y `components/organizations` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
 - [ ] **UI-ES-I** Lo común: errores, avisos, ventanas y primitivas

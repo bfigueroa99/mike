@@ -41,10 +41,10 @@ vi.mock("@/app/components/site-logo", () => ({
 
 async function fillForm(password = "correct-horse-battery", confirm = password) {
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText("Email"), "owner@example.com");
-    await user.type(screen.getByLabelText("Password"), password);
-    await user.type(screen.getByLabelText("Confirm Password"), confirm);
-    await user.click(screen.getByRole("button", { name: "Create account" }));
+    await user.type(screen.getByLabelText("Correo"), "owner@example.com");
+    await user.type(screen.getByLabelText("Contraseña"), password);
+    await user.type(screen.getByLabelText("Confirma la contraseña"), confirm);
+    await user.click(screen.getByRole("button", { name: "Crear cuenta" }));
 }
 
 describe("SetupPage", () => {
@@ -61,7 +61,7 @@ describe("SetupPage", () => {
 
     it("creates the first account, signs it in and continues to onboarding", async () => {
         render(<SetupPage />);
-        expect(screen.getByRole("heading", { name: "Set up Mike" })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Configura Mike" })).toBeInTheDocument();
         await fillForm();
         expect(setupFirstAccount).toHaveBeenCalledWith("owner@example.com", "correct-horse-battery");
         expect(refreshSession).toHaveBeenCalled();
@@ -72,7 +72,7 @@ describe("SetupPage", () => {
         render(<SetupPage />);
         await fillForm("correct-horse-battery", "something-else-entirely");
         expect(setupFirstAccount).not.toHaveBeenCalled();
-        expect(await screen.findByText("The two passwords don't match.")).toBeInTheDocument();
+        expect(await screen.findByText("Las dos contraseñas no coinciden.")).toBeInTheDocument();
     });
 
     it("explains when someone else finished setup first and offers log in", async () => {
@@ -82,9 +82,9 @@ describe("SetupPage", () => {
         render(<SetupPage />);
         await fillForm();
         expect(
-            await screen.findByText("This Mike instance is already set up. Log in instead."),
+            await screen.findByText("Esta instalación de Mike ya está configurada. Inicia sesión con tu cuenta."),
         ).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
+        expect(screen.getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/login");
         expect(push).not.toHaveBeenCalled();
     });
 
@@ -96,6 +96,6 @@ describe("SetupPage", () => {
         };
         render(<SetupPage />);
         expect(replace).toHaveBeenCalledWith("/login");
-        expect(screen.queryByRole("button", { name: "Create account" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Crear cuenta" })).toBeNull();
     });
 });

@@ -33,10 +33,10 @@ describe("SsoLoginPage", () => {
         const user = userEvent.setup();
         render(<SsoLoginPage />);
 
-        const button = screen.getByRole("button", { name: "Continue" });
+        const button = screen.getByRole("button", { name: "Continuar" });
         expect(button).toBeDisabled();
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "Correo" }),
             " Lawyer@Example.com ",
         );
         await user.click(button);
@@ -46,7 +46,7 @@ describe("SsoLoginPage", () => {
             "Lawyer@Example.com",
         );
         expect(
-            screen.getByRole("button", { name: "Continuing…" }),
+            screen.getByRole("button", { name: "Continuando…" }),
         ).toBeDisabled();
     });
 
@@ -56,15 +56,15 @@ describe("SsoLoginPage", () => {
         render(<SsoLoginPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "Correo" }),
             "lawyer@other.example",
         );
-        await user.click(screen.getByRole("button", { name: "Continue" }));
+        await user.click(screen.getByRole("button", { name: "Continuar" }));
 
         expect(screen.getByRole("alert")).toHaveTextContent(
-            "Single sign-on is not available for this email domain.",
+            "El inicio de sesión único (SSO) no está disponible para este dominio de correo.",
         );
-        expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Continuar" })).toBeEnabled();
     });
 
     it("says the connection failed instead of blaming the domain", async () => {
@@ -73,15 +73,15 @@ describe("SsoLoginPage", () => {
         render(<SsoLoginPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "Correo" }),
             "lawyer@example.com",
         );
-        await user.click(screen.getByRole("button", { name: "Continue" }));
+        await user.click(screen.getByRole("button", { name: "Continuar" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "Mike couldn't reach the server. Check your connection and try again.",
         );
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
         expect(startSso).toHaveBeenCalledTimes(2);
     });
 });

@@ -41,9 +41,7 @@ function localSignupError(message: string): UserFacingError {
  * API's `signup_email_not_configured` refusal.
  */
 const SIGNUP_CLOSED_MESSAGE =
-    "Sign-up isn't open on this Mike deployment yet, because it can't send " +
-    "confirmation emails. Ask the person who set it up to configure email, or " +
-    "log in if you already have an account.";
+    t("Sign-up isn't open on this Mike deployment yet, because it can't send confirmation emails. Ask the person who set it up to configure email, or log in if you already have an account.");
 
 /**
  * The shared auth table with this screen's deltas. Anything not listed
@@ -51,11 +49,11 @@ const SIGNUP_CLOSED_MESSAGE =
  * still says what actually happened.
  */
 const SIGNUP_ERROR_MESSAGES = authMessages({
-    validation_failed: "Check your email address and password and try again.",
-    invalid_request: "Check your email address and password and try again.",
+    validation_failed: t("Check your email address and password and try again."),
+    invalid_request: t("Check your email address and password and try again."),
     over_email_send_rate_limit:
-        "Too many signup emails have been requested. Wait a few minutes and try again.",
-    request_timeout: "The signup request timed out. Try again.",
+        t("Too many signup emails have been requested. Wait a few minutes and try again."),
+    request_timeout: t("The signup request timed out. Try again."),
     signup_email_not_configured: SIGNUP_CLOSED_MESSAGE,
 });
 
@@ -64,7 +62,7 @@ function describeSignupError(error: unknown): UserFacingError {
     const described = reportFault(error, {
         action: "create your account",
         codeMessages: SIGNUP_ERROR_MESSAGES,
-        fallback: "Unable to create your account right now. Try again.",
+        fallback: t("Unable to create your account right now. Try again."),
         operation: "auth.signup",
     });
     return described.kind === "rate_limited"
@@ -81,6 +79,7 @@ import { TOO_MANY_ATTEMPTS_MESSAGE, authMessages } from "@/app/lib/authMessages"
 import { GoogleAuthButton } from "@/app/components/auth/GoogleAuthButton";
 import { useSignInOptions } from "@/app/hooks/useSignInOptions";
 import { FieldLabel } from "@/app/components/ui/form-field";
+import { t } from "@/app/lib/i18n";
 
 function SignupContent() {
     const router = useRouter();
@@ -137,7 +136,7 @@ function SignupContent() {
 
         // Validate passwords match
         if (password !== confirmPassword) {
-            setError(localSignupError("The two passwords don't match."));
+            setError(localSignupError(t("The two passwords don't match.")));
             setLoading(false);
             return;
         }
@@ -186,10 +185,10 @@ function SignupContent() {
                 <div className="w-full max-w-md">
                     <div className={authGlassCardUIClassName}>
                         <h1 className="font-serif text-2xl font-medium text-gray-950">
-                            Account created!
+                            {t("Account created!")}
                         </h1>
                         <p className="mt-3 text-sm leading-relaxed text-gray-600">
-                            Redirecting you to finish setting up your account...
+                            {t("Redirecting you to finish setting up your account...")}
                         </p>
                         <Link
                             href="/onboarding/profile"
@@ -199,7 +198,7 @@ function SignupContent() {
                                 className: "mt-6",
                             })}
                         >
-                            Continue
+                            {t("Continue")}
                         </Link>
                     </div>
                 </div>
@@ -216,13 +215,10 @@ function SignupContent() {
                 <div className="w-full max-w-md">
                     <div className={authGlassCardUIClassName}>
                         <h1 className="font-serif text-2xl font-medium text-gray-950">
-                            Sign-up isn&apos;t open yet
+                            {t("Sign-up isn't open yet")}
                         </h1>
                         <p className="mt-3 text-sm leading-relaxed text-gray-600">
-                            This Mike deployment can&apos;t send confirmation
-                            emails yet. Ask the person who set it up to
-                            configure email, or log in if you already have an
-                            account.
+                            {t("This Mike deployment can't send confirmation emails yet. Ask the person who set it up to configure email, or log in if you already have an account.")}
                         </p>
                         <Link
                             href="/login"
@@ -232,7 +228,7 @@ function SignupContent() {
                                 className: "mt-6",
                             })}
                         >
-                            Log in
+                            {t("Log in")}
                         </Link>
                     </div>
                 </div>
@@ -249,13 +245,13 @@ function SignupContent() {
             <div className="w-full max-w-md">
                 <div className={cn(authGlassCardUIClassName, "mb-4")}>
                     <h2 className="mb-6 text-left text-2xl font-medium font-serif text-gray-950">
-                        Sign Up
+                        {t("Sign Up")}
                     </h2>
 
                     <form onSubmit={handleSignup} className="space-y-4">
                         <div>
                             <FieldLabel htmlFor="email">
-                                Email
+                                {t("Email")}
                             </FieldLabel>
                             <InputUI
                                 id="email"
@@ -269,14 +265,14 @@ function SignupContent() {
 
                         <div>
                             <FieldLabel htmlFor="password">
-                                Password
+                                {t("Password")}
                             </FieldLabel>
                             <InputUI
                                 id="password"
                                 type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                placeholder={`Min. ${MIN_PASSWORD_LENGTH} Characters`}
+                                placeholder={t("Min. {min} Characters", { min: MIN_PASSWORD_LENGTH })}
                                 required
                                 className={`w-full ${authInputUIClassName}`}
                             />
@@ -284,7 +280,7 @@ function SignupContent() {
 
                         <div>
                             <FieldLabel htmlFor="confirmPassword">
-                                Confirm Password
+                                {t("Confirm Password")}
                             </FieldLabel>
                             <InputUI
                                 id="confirmPassword"
@@ -300,23 +296,23 @@ function SignupContent() {
 
                         <div className="space-y-3 pt-2">
                             <div className="text-center text-xs text-gray-500">
-                                By signing up, you agree to our{" "}
+                                {t("By signing up, you agree to our")}{" "}
                                 <Link
                                     href="https://mikeoss.com/terms"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-blue-600 hover:underline"
                                 >
-                                    Terms of Use
+                                    {t("Terms of Use")}
                                 </Link>{" "}
-                                and{" "}
+                                {t("and the")}{" "}
                                 <Link
                                     href="https://mikeoss.com/privacy"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-blue-600 hover:underline"
                                 >
-                                    Privacy Policy
+                                    {t("Privacy Policy")}
                                 </Link>
                             </div>
                             <PillButtonUI
@@ -326,7 +322,7 @@ function SignupContent() {
                                 disabled={loading}
                                 className="w-full"
                             >
-                                {loading ? "Creating account..." : "Sign up"}
+                                {loading ? t("Creating account...") : t("Sign up")}
                             </PillButtonUI>
                             {showGoogle && (
                                 <>
@@ -342,12 +338,12 @@ function SignupContent() {
                     </form>
                 </div>
                 <div className="text-center text-sm text-gray-500">
-                    Have an account?{" "}
+                    {t("Have an account?")}{" "}
                     <Link
                         href="/login"
                         className="font-medium transition-colors hover:text-gray-950"
                     >
-                        Log in
+                        {t("Log in")}
                     </Link>
                 </div>
             </div>
@@ -365,7 +361,7 @@ function SignupContent() {
                             )}
                             className={noticeActionClassName()}
                         >
-                            Contact support
+                            {t("Contact support")}
                         </a>
                     ) : undefined
                 }

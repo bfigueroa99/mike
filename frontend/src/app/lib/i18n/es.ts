@@ -178,7 +178,7 @@ export const ES: Catalog = {
 
     // The assistant's responses
     "Mike couldn't write to the clipboard. Check your browser's clipboard permission, then try again.":
-        "Mike no pudo copiar al portapapeles. Revisa el permiso del portapapeles en tu navegador y vuelve a intentarlo.",
+        "Mike no pudo copiar al portapapeles. Revisa el permiso del portapapeles en tu navegador e inténtalo de nuevo.",
     "Response copied": "Respuesta copiada",
     "Copy response": "Copiar respuesta",
     "Sorry, something went wrong.": "Lo siento, algo salió mal.",
@@ -2913,4 +2913,205 @@ export const ES: Catalog = {
     Direct: "Directo",
     Local: "Local",
     "Other providers": "Otros proveedores",
+    // Login, sign-up and password recovery
+    "Authentication was cancelled or denied.": "El inicio de sesión se canceló o se rechazó.",
+    "Authentication could not be completed. Please try again.":
+        "No se pudo iniciar sesión. Inténtalo de nuevo.",
+    "This confirmation link is invalid or has expired.":
+        "Este enlace de confirmación no es válido o ya venció.",
+    "Unable to confirm": "No se pudo confirmar",
+    "Return to login": "Volver al inicio de sesión",
+    "Confirming your request": "Confirmando tu solicitud",
+    "This should only take a moment.": "Solo debería tomar un momento.",
+    "Google sign-in is turned off for this workspace. Use your email and password instead.":
+        "El inicio de sesión con Google está desactivado en este espacio de trabajo. Usa tu correo y tu contraseña.",
+    "Too many attempts. Wait a moment and try again.":
+        "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+    "Unable to continue with Google. Try again, or log in with your email and password.":
+        "No se pudo continuar con Google. Inténtalo de nuevo o inicia sesión con tu correo y tu contraseña.",
+    "Continue with Google": "Continuar con Google",
+    "Continue with SSO": "Continuar con SSO",
+    "Password must be at least {min} characters":
+        "La contraseña debe tener al menos {min} caracteres",
+    "Password must be at most {max} UTF-8 bytes. Accented characters and emoji can use more than one byte.":
+        "La contraseña puede ocupar {max} bytes en UTF-8 como máximo. Las letras con tilde y los emojis pueden ocupar más de un byte.",
+    "Enter a code from your authenticator app to continue.":
+        "Escribe un código de tu app de autenticación para continuar.",
+    "Authenticator verification could not be loaded.":
+        "No se pudo cargar la verificación con la app de autenticación.",
+    "The verification code is invalid or expired.":
+        "El código de verificación no es válido o ya venció.",
+    "Loading authenticator...": "Cargando la app de autenticación…",
+    "No verified authenticator factor is available for this session.":
+        "No hay ninguna app de autenticación verificada para esta sesión.",
+    "Authenticator app": "App de autenticación",
+    "Mike couldn't send the reset link. Try again in a moment.":
+        "Mike no pudo enviar el enlace. Inténtalo de nuevo en un momento.",
+    "Check your email": "Revisa tu correo",
+    "If an account exists for {email}, we sent a password-reset link. The link expires and can only be used once.":
+        "Si hay una cuenta con el correo {email}, te enviamos un enlace para restablecer la contraseña. El enlace vence y sirve una sola vez.",
+    "Reset your password": "Restablece tu contraseña",
+    "Enter your account email and we will send you a secure reset link.":
+        "Escribe el correo de tu cuenta y te enviaremos un enlace seguro para restablecer tu contraseña.",
+    "Sending reset link...": "Enviando el enlace…",
+    "Send reset link": "Enviar el enlace",
+    "Your session has expired. Log in again.": "Tu sesión venció. Vuelve a iniciar sesión.",
+    "Choose a stronger password: at least {min} characters, mixing letters, numbers, and symbols.":
+        "Elige una contraseña más segura: al menos {min} caracteres, con letras, números y símbolos.",
+    "Password must have at least {min} characters and use at most {max} UTF-8 bytes.":
+        "La contraseña debe tener al menos {min} caracteres y ocupar {max} bytes en UTF-8 como máximo.",
+    "This confirmation link is invalid or has expired. Request a new one.":
+        "Este enlace de confirmación no es válido o ya venció. Pide uno nuevo.",
+    "That code is incorrect. Enter the current six-digit code from your authenticator app.":
+        "Ese código no es correcto. Escribe el código de seis dígitos que muestra ahora tu app de autenticación.",
+    "The email or password is incorrect.": "El correo o la contraseña no son correctos.",
+    "Confirm your email address before logging in. Check your inbox for the confirmation link.":
+        "Confirma tu correo antes de iniciar sesión. Busca el enlace de confirmación en tu bandeja de entrada.",
+    "This account is locked. Contact support to have it unlocked.":
+        "Esta cuenta está bloqueada. Escribe a soporte para desbloquearla.",
+    "An account with this email already exists. Log in instead.":
+        "Ya hay una cuenta con este correo. Inicia sesión con ella.",
+    "New accounts aren't open right now.": "Por ahora no se pueden crear cuentas nuevas.",
+    "Mike can't send email to this address. Use a different one.":
+        "Mike no puede enviar correos a esta dirección. Usa otra.",
+    "Choose a password you haven't used on Mike before.":
+        "Elige una contraseña que no hayas usado antes en Mike.",
+    "Some of the information provided isn't valid.": "Algún dato no es válido.",
+    "Log in again to make this change.": "Vuelve a iniciar sesión para hacer este cambio.",
+    "Finish two-factor verification to continue.":
+        "Completa la autenticación multifactor para continuar.",
+    "That code was rejected. Enter the current six-digit code from your authenticator app.":
+        "Ese código fue rechazado. Escribe el código de seis dígitos que muestra ahora tu app de autenticación.",
+    "This authenticator is no longer registered.":
+        "Esta app de autenticación ya no está registrada.",
+    "Your network changed mid-verification. Start again from the login page.":
+        "Tu red cambió durante la verificación. Empieza de nuevo desde la página de inicio de sesión.",
+    "You already have the maximum number of authenticators. Remove one first.":
+        "Ya tienes el máximo de apps de autenticación. Quita una primero.",
+    "Authenticator apps are turned off for this workspace.":
+        "Las apps de autenticación están desactivadas en este espacio de trabajo.",
+    "This link or code has expired. Request a new one.":
+        "Este enlace o código venció. Pide uno nuevo.",
+    "This link was opened in a different browser than the one that started sign-in. Start again from the login page.":
+        "Este enlace se abrió en un navegador distinto de aquel en que empezaste a iniciar sesión. Empieza de nuevo desde la página de inicio de sesión.",
+    "Sign-in couldn't be completed. Start again from the login page.":
+        "No se pudo iniciar sesión. Empieza de nuevo desde la página de inicio de sesión.",
+    "Password login is turned off. Continue with Google or SSO instead.":
+        "El inicio de sesión con contraseña está desactivado. Continúa con Google o con SSO.",
+    "That sign-in method is turned off for this workspace. Use your email and password instead.":
+        "Esa forma de iniciar sesión está desactivada en este espacio de trabajo. Usa tu correo y tu contraseña.",
+    "Single sign-on is not enabled.": "El inicio de sesión único (SSO) no está activado.",
+    "Single sign-on is not available for this email domain.":
+        "El inicio de sesión único (SSO) no está disponible para este dominio de correo.",
+    "Unable to start single sign-on for this email domain.":
+        "No se pudo usar el inicio de sesión único (SSO) con este dominio de correo.",
+    "Single sign-on is not set up for this email domain.":
+        "El inicio de sesión único (SSO) no está configurado para este dominio de correo.",
+    "Single sign-on is not enabled for this email domain.":
+        "El inicio de sesión único (SSO) no está activado para este dominio de correo.",
+    "Too many emails have been sent to this address. Wait a few minutes and try again.":
+        "Se enviaron demasiados correos a esta dirección. Espera unos minutos e inténtalo de nuevo.",
+    "The security check didn't pass. Reload the page and try again.":
+        "No se superó la comprobación de seguridad. Recarga la página e inténtalo de nuevo.",
+    "The request timed out. Try again.": "La solicitud tardó demasiado. Inténtalo de nuevo.",
+    "This account can't be used to log in.": "No se puede iniciar sesión con esta cuenta.",
+    "Enter your email address and password.": "Escribe tu correo y tu contraseña.",
+    "The login request timed out. Try again.":
+        "El inicio de sesión tardó demasiado. Inténtalo de nuevo.",
+    "Couldn't check your session": "No se pudo comprobar tu sesión",
+    "Unable to log in right now. Try again.":
+        "No se pudo iniciar sesión en este momento. Inténtalo de nuevo.",
+    "Unable to restore your session. Try again.":
+        "No se pudo recuperar tu sesión. Inténtalo de nuevo.",
+    "Unable to continue as guest right now. Please try again.":
+        "No se pudo continuar sin cuenta en este momento. Inténtalo de nuevo.",
+    "Retrying...": "Reintentando…",
+    "Your workspace on this Mac": "Tu espacio de trabajo en este Mac",
+    "Log In": "Iniciar sesión",
+    "Start without an account. Your work is saved on this Mac. You can add your practice details later in Settings.":
+        "Empieza sin una cuenta. Tu trabajo se guarda en este Mac. Puedes agregar los datos de tu ejercicio profesional más tarde, en Ajustes.",
+    "Opening workspace…": "Abriendo el espacio de trabajo…",
+    "Continue on this Mac": "Continuar en este Mac",
+    "Use a separate local account": "Usar una cuenta local aparte",
+    "Forgot password?": "¿Olvidaste tu contraseña?",
+    "Logging in...": "Iniciando sesión…",
+    "Log in": "Iniciar sesión",
+    "Don't have an account?": "¿No tienes una cuenta?",
+    "Sign up": "Crear cuenta",
+    "Enter a valid company email address.": "Escribe un correo de tu empresa que sea válido.",
+    "Unable to start single sign-on. Try again.":
+        "No se pudo usar el inicio de sesión único (SSO). Inténtalo de nuevo.",
+    "SSO Login": "Iniciar sesión con SSO",
+    "Back to login": "Volver al inicio de sesión",
+    "This password-reset link has expired. Request a new one.":
+        "Este enlace para restablecer la contraseña venció. Pide uno nuevo.",
+    "This password-reset link is invalid or has expired. Request a new one.":
+        "Este enlace para restablecer la contraseña no es válido o ya venció. Pide uno nuevo.",
+    "Log in again before changing your password.":
+        "Vuelve a iniciar sesión antes de cambiar tu contraseña.",
+    "This password-reset link is invalid or has expired.":
+        "Este enlace para restablecer la contraseña no es válido o ya venció.",
+    "Passwords do not match.": "Las contraseñas no coinciden.",
+    "Unable to update your password. Try again.":
+        "No se pudo actualizar tu contraseña. Inténtalo de nuevo.",
+    "Verifying your reset link...": "Comprobando tu enlace…",
+    "Password updated": "Contraseña actualizada",
+    "Your password has been changed. Log in again with your new password.":
+        "Tu contraseña cambió. Vuelve a iniciar sesión con la contraseña nueva.",
+    "Reset link unavailable": "El enlace no está disponible",
+    "Request another link": "Pedir otro enlace",
+    "Choose a new password": "Elige una contraseña nueva",
+    "Use at least {min} characters.": "Usa al menos {min} caracteres.",
+    "New password": "Contraseña nueva",
+    "Confirm new password": "Confirma la contraseña nueva",
+    "Updating password...": "Actualizando la contraseña…",
+    "Update password": "Actualizar la contraseña",
+    "Check your email address and password and try again.":
+        "Revisa tu correo y tu contraseña e inténtalo de nuevo.",
+    "This Mike instance is already set up. Log in instead.":
+        "Esta instalación de Mike ya está configurada. Inicia sesión con tu cuenta.",
+    "Unable to create the account right now. Try again.":
+        "No se pudo crear la cuenta en este momento. Inténtalo de nuevo.",
+    "Set up Mike": "Configura Mike",
+    "Your deployment is ready. Create the first account to start using it.":
+        "Tu instalación está lista. Crea la primera cuenta para empezar a usarla.",
+    "Min. {min} Characters": "Mínimo {min} caracteres",
+    "Confirm Password": "Confirma la contraseña",
+    "By creating an account, you agree to our": "Al crear una cuenta, aceptas nuestros",
+    "Terms of Use": "Términos de uso",
+    "and the": "y la",
+    "Privacy Policy": "Política de privacidad",
+    "Creating account...": "Creando la cuenta…",
+    "Create account": "Crear cuenta",
+    "We sent a confirmation link to your email address. Confirm your address before logging in.":
+        "Te enviamos un enlace de confirmación. Confirma tu correo antes de iniciar sesión.",
+    "Sign-up isn't open on this Mike deployment yet, because it can't send confirmation emails. Ask the person who set it up to configure email, or log in if you already have an account.":
+        "En esta instalación de Mike todavía no se pueden crear cuentas, porque no puede enviar correos de confirmación. Pide a quien la configuró que active el correo, o inicia sesión si ya tienes una cuenta.",
+    "Too many signup emails have been requested. Wait a few minutes and try again.":
+        "Se pidieron demasiados correos de registro. Espera unos minutos e inténtalo de nuevo.",
+    "The signup request timed out. Try again.": "El registro tardó demasiado. Inténtalo de nuevo.",
+    "Unable to create your account right now. Try again.":
+        "No se pudo crear tu cuenta en este momento. Inténtalo de nuevo.",
+    "Account created!": "¡Cuenta creada!",
+    "Redirecting you to finish setting up your account...":
+        "Te llevamos a terminar de configurar tu cuenta…",
+    "Sign-up isn't open yet": "Todavía no se pueden crear cuentas",
+    "This Mike deployment can't send confirmation emails yet. Ask the person who set it up to configure email, or log in if you already have an account.":
+        "Esta instalación de Mike todavía no puede enviar correos de confirmación. Pide a quien la configuró que active el correo, o inicia sesión si ya tienes una cuenta.",
+    "Sign Up": "Crear cuenta",
+    "By signing up, you agree to our": "Al crear tu cuenta, aceptas nuestros",
+    "Have an account?": "¿Ya tienes una cuenta?",
+    "This authenticator is no longer registered. Contact support to regain access.":
+        "Esta app de autenticación ya no está registrada. Escribe a soporte para recuperar el acceso.",
+    "Enter the six-digit code from your authenticator app.":
+        "Escribe el código de seis dígitos de tu app de autenticación.",
+    "No verified authenticator is registered for this account. Contact support to regain access.":
+        "Esta cuenta no tiene ninguna app de autenticación verificada. Escribe a soporte para recuperar el acceso.",
+    "Unable to load authenticator verification. Try again.":
+        "No se pudo cargar la verificación con la app de autenticación. Inténtalo de nuevo.",
+    "That code is invalid or expired.": "Ese código no es válido o ya venció.",
+    "Unable to sign out. Try again.": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+    "Verify your identity": "Verifica tu identidad",
+    "Enter the six-digit code from your authenticator app to continue.":
+        "Escribe el código de seis dígitos de tu app de autenticación para continuar.",
 };

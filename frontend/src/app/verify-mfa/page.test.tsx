@@ -72,7 +72,7 @@ vi.mock("@/app/components/site-logo", () => ({
 async function enterCode() {
     const user = userEvent.setup();
     await user.type(await screen.findByLabelText("Code"), "123456");
-    await user.click(screen.getByRole("button", { name: "Verify" }));
+    await user.click(screen.getByRole("button", { name: "Verificar" }));
     return user;
 }
 
@@ -102,7 +102,7 @@ describe("VerifyMfaPage", () => {
         await enterCode();
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "That code is incorrect. Enter the current six-digit code from your authenticator app.",
+            "Ese código no es correcto. Escribe el código de seis dígitos que muestra ahora tu app de autenticación.",
         );
     });
 
@@ -127,7 +127,7 @@ describe("VerifyMfaPage", () => {
             "Something went wrong on our side. Try again.",
         );
         expect(
-            screen.getByRole("link", { name: "Contact support" }),
+            screen.getByRole("link", { name: "Contactar a soporte" }),
         ).toHaveAttribute("href", expect.stringContaining("support@mikeoss.com"));
     });
 });
