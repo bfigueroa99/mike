@@ -18,7 +18,7 @@ describe("SsoAuthButton", () => {
         render(<SsoAuthButton />);
 
         const button = screen.getByRole("button", {
-            name: "Continue with SSO",
+            name: "Continuar con SSO",
         });
         expect(button).toHaveAttribute("type", "button");
         await userEvent.click(button);
@@ -28,7 +28,7 @@ describe("SsoAuthButton", () => {
     it("respects the parent loading state", () => {
         render(<SsoAuthButton disabled />);
         expect(
-            screen.getByRole("button", { name: "Continue with SSO" }),
+            screen.getByRole("button", { name: "Continuar con SSO" }),
         ).toBeDisabled();
     });
 });

@@ -1,3 +1,5 @@
+import { t } from "@/app/lib/i18n";
+
 export const MIN_PASSWORD_LENGTH = 10;
 
 /**
@@ -8,8 +10,14 @@ export const MIN_PASSWORD_LENGTH = 10;
  */
 export const MAX_PASSWORD_LENGTH = 72;
 
-export const minimumPasswordMessage = `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
-export const maximumPasswordMessage = `Password must be at most ${MAX_PASSWORD_LENGTH} UTF-8 bytes. Accented characters and emoji can use more than one byte.`;
+export const minimumPasswordMessage = t(
+    "Password must be at least {min} characters",
+    { min: MIN_PASSWORD_LENGTH },
+);
+export const maximumPasswordMessage = t(
+    "Password must be at most {max} UTF-8 bytes. Accented characters and emoji can use more than one byte.",
+    { max: MAX_PASSWORD_LENGTH },
+);
 
 /** What the 72-byte limit actually counts. */
 export function passwordByteLength(password: string): number {

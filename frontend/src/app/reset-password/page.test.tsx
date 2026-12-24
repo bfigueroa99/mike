@@ -38,9 +38,9 @@ vi.mock("@/app/components/popups/MfaVerificationPopup", () => ({
 
 async function submitPassword(password: string) {
     const user = userEvent.setup();
-    await user.type(await screen.findByLabelText("New password"), password);
-    await user.type(screen.getByLabelText("Confirm new password"), password);
-    await user.click(screen.getByRole("button", { name: "Update password" }));
+    await user.type(await screen.findByLabelText("Contraseña nueva"), password);
+    await user.type(screen.getByLabelText("Confirma la contraseña nueva"), password);
+    await user.click(screen.getByRole("button", { name: "Actualizar la contraseña" }));
     return user;
 }
 
@@ -63,7 +63,7 @@ describe("ResetPasswordPage", () => {
         await submitPassword("correct-horse-battery");
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Choose a stronger password: at least 10 characters, mixing letters, numbers, and symbols.",
+            "Elige una contraseña más segura: al menos 10 caracteres, con letras, números y símbolos.",
         );
     });
 
@@ -87,7 +87,7 @@ describe("ResetPasswordPage", () => {
             expect(screen.queryByRole("alert")).not.toBeInTheDocument();
             await user.click(await screen.findByRole("button", { name: "Verify code" }));
 
-            expect(await screen.findByText("Password updated")).toBeInTheDocument();
+            expect(await screen.findByText("Contraseña actualizada")).toBeInTheDocument();
             expect(updateAuthPassword).toHaveBeenCalledTimes(2);
         },
     );
@@ -105,7 +105,7 @@ describe("ResetPasswordPage", () => {
 
         const user = await submitPassword("correct-horse-battery");
         // Typed while the first request is out: never confirmed.
-        await user.type(screen.getByLabelText("New password"), "-edited");
+        await user.type(screen.getByLabelText("Contraseña nueva"), "-edited");
         rejectFirst(
             Object.assign(new Error("MFA verification required"), {
                 status: 401,
@@ -114,12 +114,30 @@ describe("ResetPasswordPage", () => {
         );
         await user.click(await screen.findByRole("button", { name: "Verify code" }));
 
-        expect(await screen.findByText("Password updated")).toBeInTheDocument();
+        expect(await screen.findByText("Contraseña actualizada")).toBeInTheDocument();
         expect(updateAuthPassword).toHaveBeenCalledTimes(2);
         expect(updateAuthPassword).toHaveBeenLastCalledWith(
             "correct-horse-battery",
             true,
         );
+    });
+
+    it("refuses two passwords that do not match before calling the API", async () => {
+        const user = userEvent.setup();
+        render(<ResetPasswordPage />);
+        await user.type(
+            await screen.findByLabelText("Contraseña nueva"),
+            "correct-horse-battery",
+        );
+        await user.type(
+            screen.getByLabelText("Confirma la contraseña nueva"),
+            "correct-horse-batteru{Enter}",
+        );
+
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+            "Las contraseñas no coinciden.",
+        );
+        expect(updateAuthPassword).not.toHaveBeenCalled();
     });
 
     it("refuses a password past bcrypt's limit before calling the API", async () => {
@@ -129,7 +147,7 @@ describe("ResetPasswordPage", () => {
 
         expect(updateAuthPassword).not.toHaveBeenCalled();
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Password must be at most 72 UTF-8 bytes. Accented characters and emoji can use more than one byte.",
+            "La contraseña puede ocupar 72 bytes en UTF-8 como máximo. Las letras con tilde y los emojis pueden ocupar más de un byte.",
         );
     });
 
@@ -152,7 +170,7 @@ describe("ResetPasswordPage", () => {
 
         expect(
             await screen.findByText(
-                "This password-reset link is invalid or has expired.",
+                "Este enlace para restablecer la contraseña no es válido o ya venció.",
             ),
         ).toBeInTheDocument();
     });

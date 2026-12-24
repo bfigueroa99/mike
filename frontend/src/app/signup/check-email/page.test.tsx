@@ -30,10 +30,10 @@ describe("SignupCheckEmailPage", () => {
         render(<SignupCheckEmailPage />);
 
         expect(
-            screen.getByRole("heading", { name: "Check your email" }),
+            screen.getByRole("heading", { name: "Revisa tu correo" }),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole("link", { name: "Return to login" }),
+            screen.getByRole("link", { name: "Volver al inicio de sesión" }),
         ).toHaveAttribute("href", "/login");
     });
 
@@ -49,7 +49,7 @@ describe("SignupCheckEmailPage", () => {
             expect(replace).toHaveBeenCalledWith("/onboarding/profile");
         });
         expect(
-            screen.queryByRole("heading", { name: "Check your email" }),
+            screen.queryByRole("heading", { name: "Revisa tu correo" }),
         ).not.toBeInTheDocument();
     });
 });

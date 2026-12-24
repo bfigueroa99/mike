@@ -513,3 +513,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #41
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-G (acceso y primeros pasos), que conviene partir en dos. Propuesta al dueño: Uso corta los días en hora UTC, así que lo que se usa en Chile después de las 21:00 cuenta para el día siguiente. El menú de modelos del chat viene de `packages/ui` y sigue mostrando los niveles en inglés: va en UI-ES-K. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 31 · UI-ES-G1 · 2026-12-24 · fusionado (#42)
+- Qué: entrar, registrarse, recuperar la contraseña, confirmar el correo, el segundo paso y la puesta en marcha de una instalación quedan en español, con la tabla común de errores de acceso.
+- Por qué: UI-ES-G no cabía en una iteración. Se partió en G1 (el acceso) y G2 (los primeros pasos y el soporte), y esta es la primera.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 94e38a71e2) (635 s); el conteo, backend 7088 → 7088 y frontend 5341 → 5343. La línea base salió VERDE (760 s).
+  - Mutación dirigida: el revisor aplicó 10 y sobrevivieron 4. Con las pruebas nuevas caen: decir algo distinto cuando la cuenta no existe, aceptar dos contraseñas que no coinciden, y no nombrar el correo en la confirmación.
+  - e2e: `auth-flows` 4 de 4 (la de cerrar sesión pidió crear antes su cuenta de prueba). Capturas a 1280 y 320 de siete pantallas sin sesión: nada sobra a lo ancho.
+- Rinde: producto — la persona entra, se registra y recupera su contraseña en español.
+- Revisión: subagente (opus). Arreglado: «y inténtalo», dos nombres para la misma acción de volver, y cuatro pruebas que no podían fallar.
+- Skills: revision-adversaria (subagente revisor); de turno, code-simplification: la página para restablecer escribía cuatro veces la misma frase de enlace vencido y ahora la nombra una vez.
+- PR: #42
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-G2 (los primeros pasos y el soporte). El «or» entre el formulario y el botón de Google nace en `packages/ui` y va en UI-ES-K; el título del aviso («Couldn't log in») va en UI-ES-I. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.

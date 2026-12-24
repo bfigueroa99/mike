@@ -148,7 +148,7 @@ describe("PasswordSettingsSection", () => {
 
         await waitFor(() =>
             expect(within(dialog).getByRole("alert")).toHaveTextContent(
-                "Choose a stronger password: at least 10 characters, mixing letters, numbers, and symbols.",
+                "Elige una contraseña más segura: al menos 10 caracteres, con letras, números y símbolos.",
             ),
         );
         expect(
@@ -186,7 +186,7 @@ describe("PasswordSettingsSection", () => {
 
         expect(state.setPassword).not.toHaveBeenCalled();
         expect(within(dialog).getByRole("alert")).toHaveTextContent(
-            "Password must be at most 72 UTF-8 bytes. Accented characters and emoji can use more than one byte.",
+            "La contraseña puede ocupar 72 bytes en UTF-8 como máximo. Las letras con tilde y los emojis pueden ocupar más de un byte.",
         );
     });
 

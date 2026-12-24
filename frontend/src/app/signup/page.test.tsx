@@ -74,17 +74,17 @@ describe("SignupPage", () => {
             finishRefresh = resolve;
         }));
         const view = render(<SignupPage />);
-        fireEvent.change(screen.getByRole("textbox", { name: "Email" }), {
+        fireEvent.change(screen.getByRole("textbox", { name: "Correo" }), {
             target: { value: "alex@example.com" },
         });
-        fireEvent.change(screen.getByLabelText("Password"), {
+        fireEvent.change(screen.getByLabelText("Contraseña"), {
             target: { value: "secret1234" },
         });
-        fireEvent.change(screen.getByLabelText("Confirm Password"), {
+        fireEvent.change(screen.getByLabelText("Confirma la contraseña"), {
             target: { value: "secret1234" },
         });
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
+            fireEvent.click(screen.getByRole("button", { name: "Crear cuenta" }));
         });
 
         // AuthContext publishes the user before refreshSession resolves.
@@ -93,7 +93,7 @@ describe("SignupPage", () => {
         view.rerender(<SignupPage />);
         expect(replace).not.toHaveBeenCalled();
         await act(async () => finishRefresh());
-        expect(screen.getByText("Account created!")).toBeVisible();
+        expect(screen.getByText("¡Cuenta creada!")).toBeVisible();
 
         if (leavePage) view.unmount();
         await act(async () => vi.advanceTimersByTime(2_000));
@@ -112,21 +112,21 @@ describe("SignupPage", () => {
         const user = userEvent.setup();
         render(<SignupPage />);
 
-        expect(screen.getByLabelText("Password")).toHaveAttribute(
+        expect(screen.getByLabelText("Contraseña")).toHaveAttribute(
             "placeholder",
-            "Min. 10 Characters",
+            "Mínimo 10 caracteres",
         );
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "Correo" }),
             "alex@example.com",
         );
-        await user.type(screen.getByLabelText("Password"), "secret1234");
+        await user.type(screen.getByLabelText("Contraseña"), "secret1234");
         await user.type(
-            screen.getByLabelText("Confirm Password"),
+            screen.getByLabelText("Confirma la contraseña"),
             "secret1234",
         );
-        await user.click(screen.getByRole("button", { name: "Sign up" }));
+        await user.click(screen.getByRole("button", { name: "Crear cuenta" }));
 
         expect(signup).toHaveBeenCalledWith(
             "alex@example.com",
@@ -140,12 +140,12 @@ describe("SignupPage", () => {
         const user = userEvent.setup();
         render(<SignupPage />);
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "Correo" }),
             "alex@example.com",
         );
-        await user.type(screen.getByLabelText("Password"), password);
-        await user.type(screen.getByLabelText("Confirm Password"), password);
-        await user.click(screen.getByRole("button", { name: "Sign up" }));
+        await user.type(screen.getByLabelText("Contraseña"), password);
+        await user.type(screen.getByLabelText("Confirma la contraseña"), password);
+        await user.click(screen.getByRole("button", { name: "Crear cuenta" }));
         return user;
     }
 
@@ -156,14 +156,14 @@ describe("SignupPage", () => {
                 status: 422,
                 code: "user_already_exists",
             }),
-            "An account with this email already exists. Log in instead.",
+            "Ya hay una cuenta con este correo. Inicia sesión con ella.",
         ],
         [
             "too many attempts",
             Object.assign(new Error("Request rate limit reached"), {
                 status: 429,
             }),
-            "Too many attempts. Wait a moment and try again.",
+            "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
         ],
         [
             "a dropped connection",
@@ -176,7 +176,7 @@ describe("SignupPage", () => {
                 status: 422,
                 code: "weak_password",
             }),
-            "Choose a stronger password: at least 10 characters, mixing letters, numbers, and symbols.",
+            "Elige una contraseña más segura: al menos 10 caracteres, con letras, números y símbolos.",
         ],
     ])("explains %s", async (_label, thrown, shown) => {
         signup.mockRejectedValue(thrown);
@@ -203,7 +203,7 @@ describe("SignupPage", () => {
 
         expect(signup).not.toHaveBeenCalled();
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Password must be at most 72 UTF-8 bytes. Accented characters and emoji can use more than one byte.",
+            "La contraseña puede ocupar 72 bytes en UTF-8 como máximo. Las letras con tilde y los emojis pueden ocupar más de un byte.",
         );
     });
 
@@ -214,8 +214,8 @@ describe("SignupPage", () => {
             providersKnown: true,
         };
         render(<SignupPage />);
-        expect(screen.getByRole("button", { name: "Sign up" })).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Continue with Google" })).toBeNull();
+        expect(screen.getByRole("button", { name: "Crear cuenta" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Continuar con Google" })).toBeNull();
     });
 
     it("explains that sign-up is closed instead of showing a form that cannot work", () => {
@@ -226,11 +226,11 @@ describe("SignupPage", () => {
         };
         render(<SignupPage />);
         expect(
-            screen.getByRole("heading", { name: "Sign-up isn't open yet" }),
+            screen.getByRole("heading", { name: "Todavía no se pueden crear cuentas" }),
         ).toBeInTheDocument();
-        expect(screen.getByText(/can't send confirmation emails/)).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
-        expect(screen.queryByRole("button", { name: "Sign up" })).toBeNull();
+        expect(screen.getByText(/no puede enviar correos de confirmación/)).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/login");
+        expect(screen.queryByRole("button", { name: "Crear cuenta" })).toBeNull();
     });
 
     it("sends the first visitor of a new deployment to setup", () => {
@@ -246,16 +246,16 @@ describe("SignupPage", () => {
     it("places Google after the primary signup action without offering SSO", () => {
         render(<SignupPage />);
 
-        const signup = screen.getByRole("button", { name: "Sign up" });
+        const signup = screen.getByRole("button", { name: "Crear cuenta" });
         const google = screen.getByRole("button", {
-            name: "Continue with Google",
+            name: "Continuar con Google",
         });
         expect(
             signup.compareDocumentPosition(google) &
                 Node.DOCUMENT_POSITION_FOLLOWING,
         ).toBeTruthy();
         expect(
-            screen.queryByRole("button", { name: "Continue with SSO" }),
+            screen.queryByRole("button", { name: "Continuar con SSO" }),
         ).not.toBeInTheDocument();
     });
 });

@@ -1,3 +1,5 @@
+import { t } from "@/app/lib/i18n";
+
 const AUTH_REDIRECT_PATHS = new Set([
     "/assistant",
     "/login",
@@ -49,10 +51,10 @@ export function authErrorDescription(
     );
     if (!error) return null;
     if (/expired|invalid/i.test(error)) {
-        return "This confirmation link is invalid or has expired.";
+        return t("This confirmation link is invalid or has expired.");
     }
     if (/access.denied|cancel/i.test(error)) {
-        return "Authentication was cancelled or denied.";
+        return t("Authentication was cancelled or denied.");
     }
-    return "Authentication could not be completed. Please try again.";
+    return t("Authentication could not be completed. Please try again.");
 }

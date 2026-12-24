@@ -32,12 +32,13 @@ import {
     supportMailtoFor,
     type UserFacingError,
 } from "@/app/lib/userFacingError";
+import { t } from "@/app/lib/i18n";
 
 const SETUP_ERROR_MESSAGES = authMessages({
-    validation_failed: "Check your email address and password and try again.",
-    invalid_request: "Check your email address and password and try again.",
-    setup_complete: "This Mike instance is already set up. Log in instead.",
-    request_timeout: "The request timed out. Try again.",
+    validation_failed: t("Check your email address and password and try again."),
+    invalid_request: t("Check your email address and password and try again."),
+    setup_complete: t("This Mike instance is already set up. Log in instead."),
+    request_timeout: t("The request timed out. Try again."),
 });
 
 function localSetupError(message: string): UserFacingError {
@@ -50,7 +51,7 @@ function describeSetupError(error: unknown): UserFacingError {
     const described = reportFault(error, {
         action: "create the first account",
         codeMessages: SETUP_ERROR_MESSAGES,
-        fallback: "Unable to create the account right now. Try again.",
+        fallback: t("Unable to create the account right now. Try again."),
         operation: "auth.setup",
     });
     return described.kind === "rate_limited"
@@ -88,7 +89,7 @@ export default function SetupPage() {
         e.preventDefault();
         setError(null);
         if (password !== confirmPassword) {
-            setError(localSetupError("The two passwords don't match."));
+            setError(localSetupError(t("The two passwords don't match.")));
             return;
         }
         if (password.length < MIN_PASSWORD_LENGTH) {
@@ -126,16 +127,15 @@ export default function SetupPage() {
             <div className="w-full max-w-md">
                 <div className={cn(authGlassCardUIClassName, "mb-4")}>
                     <h1 className="text-left text-2xl font-medium font-serif text-gray-950">
-                        Set up Mike
+                        {t("Set up Mike")}
                     </h1>
                     <p className="mt-2 mb-6 text-sm leading-relaxed text-gray-600">
-                        Your deployment is ready. Create the first account to
-                        start using it.
+                        {t("Your deployment is ready. Create the first account to start using it.")}
                     </p>
 
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
-                            <FieldLabel htmlFor="email">Email</FieldLabel>
+                            <FieldLabel htmlFor="email">{t("Email")}</FieldLabel>
                             <InputUI
                                 id="email"
                                 type="email"
@@ -148,14 +148,14 @@ export default function SetupPage() {
                         </div>
 
                         <div>
-                            <FieldLabel htmlFor="password">Password</FieldLabel>
+                            <FieldLabel htmlFor="password">{t("Password")}</FieldLabel>
                             <InputUI
                                 id="password"
                                 type="password"
                                 autoComplete="new-password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                placeholder={`Min. ${MIN_PASSWORD_LENGTH} Characters`}
+                                placeholder={t("Min. {min} Characters", { min: MIN_PASSWORD_LENGTH })}
                                 required
                                 className={`w-full ${authInputUIClassName}`}
                             />
@@ -163,7 +163,7 @@ export default function SetupPage() {
 
                         <div>
                             <FieldLabel htmlFor="confirmPassword">
-                                Confirm Password
+                                {t("Confirm Password")}
                             </FieldLabel>
                             <InputUI
                                 id="confirmPassword"
@@ -178,23 +178,23 @@ export default function SetupPage() {
 
                         <div className="space-y-3 pt-2">
                             <div className="text-center text-xs text-gray-500">
-                                By creating an account, you agree to our{" "}
+                                {t("By creating an account, you agree to our")}{" "}
                                 <Link
                                     href="https://mikeoss.com/terms"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-blue-600 hover:underline"
                                 >
-                                    Terms of Use
+                                    {t("Terms of Use")}
                                 </Link>{" "}
-                                and{" "}
+                                {t("and the")}{" "}
                                 <Link
                                     href="https://mikeoss.com/privacy"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-blue-600 hover:underline"
                                 >
-                                    Privacy Policy
+                                    {t("Privacy Policy")}
                                 </Link>
                             </div>
                             <PillButtonUI
@@ -204,7 +204,7 @@ export default function SetupPage() {
                                 disabled={loading || alreadySetUp}
                                 className="w-full"
                             >
-                                {loading ? "Creating account..." : "Create account"}
+                                {loading ? t("Creating account...") : t("Create account")}
                             </PillButtonUI>
                         </div>
                     </form>
@@ -215,7 +215,7 @@ export default function SetupPage() {
                             href="/login"
                             className="font-medium transition-colors hover:text-gray-950"
                         >
-                            Log in
+                            {t("Log in")}
                         </Link>
                     </div>
                 )}
@@ -231,7 +231,7 @@ export default function SetupPage() {
                             href={supportMailtoFor(error, "Failed to set up Mike.")}
                             className={noticeActionClassName()}
                         >
-                            Contact support
+                            {t("Contact support")}
                         </a>
                     ) : undefined
                 }

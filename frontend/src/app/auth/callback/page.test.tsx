@@ -51,7 +51,7 @@ describe("AuthCallbackPage", () => {
         render(<AuthCallbackPage />);
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "This confirmation link is invalid or has expired. Request a new one.",
+            "Este enlace de confirmación no es válido o ya venció. Pide uno nuevo.",
         );
     });
 
@@ -66,7 +66,7 @@ describe("AuthCallbackPage", () => {
             "Mike is temporarily unavailable. Try again in a moment.",
         );
         expect(
-            screen.getByRole("link", { name: "Contact support" }),
+            screen.getByRole("link", { name: "Contactar a soporte" }),
         ).toHaveAttribute("href", expect.stringContaining("support@mikeoss.com"));
     });
 });

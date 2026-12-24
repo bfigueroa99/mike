@@ -26,16 +26,16 @@ describe("ForgotPasswordPage", () => {
         render(<ForgotPasswordPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "Correo" }),
             "person@example.com",
         );
         await user.click(
-            screen.getByRole("button", { name: "Send reset link" }),
+            screen.getByRole("button", { name: "Enviar el enlace" }),
         );
 
         expect(requestPasswordReset).toHaveBeenCalledWith("person@example.com");
         expect(
-            await screen.findByRole("heading", { name: "Check your email" }),
+            await screen.findByRole("heading", { name: "Revisa tu correo" }),
         ).toBeInTheDocument();
     });
 
@@ -50,17 +50,19 @@ describe("ForgotPasswordPage", () => {
         render(<ForgotPasswordPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "Correo" }),
             "unknown@example.com",
         );
         await user.click(
-            screen.getByRole("button", { name: "Send reset link" }),
+            screen.getByRole("button", { name: "Enviar el enlace" }),
         );
 
         expect(
-            await screen.findByRole("heading", { name: "Check your email" }),
+            await screen.findByRole("heading", { name: "Revisa tu correo" }),
         ).toBeInTheDocument();
-        expect(screen.getByText(/If an account exists/)).toBeInTheDocument();
+        expect(screen.getByText(/Si hay una cuenta con el correo/)).toHaveTextContent(
+            "unknown@example.com",
+        );
     });
 
     it("says the request never went through when the connection drops", async () => {
@@ -69,18 +71,18 @@ describe("ForgotPasswordPage", () => {
         render(<ForgotPasswordPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "Correo" }),
             "person@example.com",
         );
         await user.click(
-            screen.getByRole("button", { name: "Send reset link" }),
+            screen.getByRole("button", { name: "Enviar el enlace" }),
         );
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "Mike couldn't reach the server. Check your connection and try again.",
         );
         expect(
-            screen.queryByRole("heading", { name: "Check your email" }),
+            screen.queryByRole("heading", { name: "Revisa tu correo" }),
         ).not.toBeInTheDocument();
     });
 
@@ -98,18 +100,18 @@ describe("ForgotPasswordPage", () => {
         render(<ForgotPasswordPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "Correo" }),
             "person@example.com",
         );
         await user.click(
-            screen.getByRole("button", { name: "Send reset link" }),
+            screen.getByRole("button", { name: "Enviar el enlace" }),
         );
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
             /Too many requests/i,
         );
         expect(
-            screen.queryByRole("heading", { name: "Check your email" }),
+            screen.queryByRole("heading", { name: "Revisa tu correo" }),
         ).not.toBeInTheDocument();
     });
 
@@ -121,16 +123,16 @@ describe("ForgotPasswordPage", () => {
         render(<ForgotPasswordPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "Correo" }),
             "person@example.com",
         );
         await user.click(
-            screen.getByRole("button", { name: "Send reset link" }),
+            screen.getByRole("button", { name: "Enviar el enlace" }),
         );
 
         expect(await screen.findByRole("alert")).toBeInTheDocument();
         expect(
-            screen.queryByRole("heading", { name: "Check your email" }),
+            screen.queryByRole("heading", { name: "Revisa tu correo" }),
         ).not.toBeInTheDocument();
     });
 
@@ -143,21 +145,21 @@ describe("ForgotPasswordPage", () => {
         render(<ForgotPasswordPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "Correo" }),
             "person@example.com",
         );
         await user.click(
-            screen.getByRole("button", { name: "Send reset link" }),
+            screen.getByRole("button", { name: "Enviar el enlace" }),
         );
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "Something went wrong on our side. Try again.",
         );
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
         expect(requestPasswordReset).toHaveBeenCalledTimes(2);
         expect(
-            await screen.findByRole("heading", { name: "Check your email" }),
+            await screen.findByRole("heading", { name: "Revisa tu correo" }),
         ).toBeInTheDocument();
     });
 });

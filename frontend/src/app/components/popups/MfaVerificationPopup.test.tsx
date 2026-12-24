@@ -29,10 +29,13 @@ function deferred() {
 
 async function enterCode(user: ReturnType<typeof userEvent.setup>) {
     await user.click(
-        await screen.findByLabelText("Verification code digit 1"),
+        await screen.findByLabelText("Dígito 1 del código de verificación"),
     );
+    expect(
+        screen.getByLabelText("Dígito 6 del código de verificación"),
+    ).toBeVisible();
     await user.paste("123456");
-    await user.click(screen.getByRole("button", { name: "Verify" }));
+    await user.click(screen.getByRole("button", { name: "Verificar" }));
 }
 
 describe("MfaVerificationPopup", () => {
