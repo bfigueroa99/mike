@@ -91,7 +91,7 @@ describe("explorer downloads", () => {
             await result.current.downloadDocument(documentFile);
         });
         expect(result.current.error).toBe(
-            "The file or folder could not be downloaded. Please try again.",
+            "No se pudo descargar el archivo o la carpeta. Inténtalo de nuevo.",
         );
         expect(result.current.downloading).toBe(false);
         expect(downloads).toEqual([]);

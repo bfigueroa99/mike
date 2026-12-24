@@ -80,7 +80,7 @@ describe("AuthProvider", () => {
         );
         expect(screen.getByTestId("user")).toHaveTextContent("signed-out");
         expect(screen.getByTestId("error")).toHaveTextContent(
-            "We could not check your session",
+            "No pudimos comprobar tu sesión",
         );
     });
 
@@ -93,7 +93,7 @@ describe("AuthProvider", () => {
         "on %s, a failed session check raises %i session toasts",
         async (path, toasts) => {
             // Live check (2026-10-04, backend down): /login showed its inline
-            // "We could not check your session" AND a toast saying the same,
+            // "No pudimos comprobar tu sesión" AND a toast saying the same,
             // and the two disagreed once the user tried to sign in. Auth
             // screens own their error; the toast is for every other page.
             window.history.pushState({}, "", path);
@@ -109,7 +109,7 @@ describe("AuthProvider", () => {
 
             await waitFor(() =>
                 expect(screen.getByTestId("error")).toHaveTextContent(
-                    "We could not check your session",
+                    "No pudimos comprobar tu sesión",
                 ),
             );
             expect(
@@ -133,7 +133,7 @@ describe("AuthProvider", () => {
 
         expect(screen.getByTestId("user")).toHaveTextContent("signed-out");
         expect(screen.getByTestId("error")).toHaveTextContent(
-            "Your session expired",
+            "Tu sesión venció",
         );
     });
 
@@ -151,7 +151,7 @@ describe("AuthProvider", () => {
 
         await waitFor(() =>
             expect(screen.getByTestId("error")).toHaveTextContent(
-                "Unable to sign out",
+                "No se pudo cerrar la sesión",
             ),
         );
         expect(screen.getByTestId("user")).toHaveTextContent(user.email);

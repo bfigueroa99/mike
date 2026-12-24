@@ -588,6 +588,8 @@ describe("AssistantMessage stopped steps", () => {
                 events: [], status: "cancelled" },
         ]);
         expect(screen.getByText("Subagente detenido")).toBeInTheDocument();
+        // The stored text is English; the person reads it in Spanish.
+        expect(screen.getByText("Respuesta detenida.")).toBeInTheDocument();
         expect(screen.queryByText("Subagente terminado")).not.toBeInTheDocument();
     });
 

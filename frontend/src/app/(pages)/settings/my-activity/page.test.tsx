@@ -356,7 +356,7 @@ describe("MyActivitySettingsPage", () => {
     await user.click(
       screen.getByRole("button", { name: "Ordenar por elemento afectado" }),
     );
-    await user.click(screen.getByText("Ascending"));
+    await user.click(screen.getByText("Ascendente"));
     await waitFor(() =>
       expect(mockedGetAuditHistory).toHaveBeenLastCalledWith(
         expect.objectContaining({
@@ -1139,7 +1139,7 @@ describe("MyActivitySettingsPage", () => {
     await user.click(
       screen.getByRole("button", { name: "Ordenar por elemento afectado" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Ascending" }));
+    await user.click(screen.getByRole("menuitem", { name: "Ascendente" }));
     await user.click(
       screen.getByRole("button", { name: "Buscar en mi actividad…" }),
     );

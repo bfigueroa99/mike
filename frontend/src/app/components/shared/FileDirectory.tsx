@@ -46,9 +46,9 @@ type DirectoryFolder = Pick<
 const DIRECTORY_ROW_SELECTOR = '[data-slot="directory-row"]';
 
 const DIRECTORY_GRID_CLASS =
-    "grid grid-cols-[14px_14px_minmax(0,1fr)_48px_84px_64px] items-center gap-2";
+    "grid grid-cols-[14px_14px_minmax(0,1fr)_48px_84px_80px] items-center gap-2";
 const DIRECTORY_ROW_ACTION_CLASS =
-    "col-span-5 grid min-w-0 grid-cols-[14px_minmax(0,1fr)_48px_84px_64px] items-center gap-2 text-left";
+    "col-span-5 grid min-w-0 grid-cols-[14px_minmax(0,1fr)_48px_84px_80px] items-center gap-2 text-left";
 
 const DIRECTORY_TABS: { value: DirectoryTab; label: string }[] = [
     { value: "files", label: t("Documents") },
@@ -749,8 +749,10 @@ function WorkspaceFileDirectory({
                             {formatDate(folder.created_at) ?? "--"}
                         </span>
                         <span className="truncate text-right text-gray-400">
-                            {summary.count}{" "}
-                            {summary.count === 1 ? "file" : "files"}
+                            {t.plural(summary.count, {
+                                one: "{count} file",
+                                other: "{count} files",
+                            })}
                         </span>
                         </button>
                     </div>
@@ -1195,7 +1197,10 @@ function WorkspaceFileDirectory({
                         {formatDate(project.created_at) ?? "--"}
                                         </span>
                                         <span className="truncate text-right text-gray-400">
-                        {docs.length} {docs.length === 1 ? "file" : "files"}
+                        {t.plural(docs.length, {
+                          one: "{count} file",
+                          other: "{count} files",
+                        })}
                                         </span>
                                         </button>
                                     </div>

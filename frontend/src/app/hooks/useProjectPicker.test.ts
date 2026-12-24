@@ -58,7 +58,7 @@ describe("useProjectPicker", () => {
             await result.current.openPicker();
         });
         expect(result.current.error).toBe(
-            "Projects could not be loaded. Please try again.",
+            "No se pudieron cargar los proyectos. Inténtalo de nuevo.",
         );
         expect(result.current.open).toBe(false);
         expect(result.current.projects).toBeNull();

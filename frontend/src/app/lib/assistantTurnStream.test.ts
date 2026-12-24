@@ -528,9 +528,9 @@ describe("error frames", () => {
     ["no message at all", {}, {}],
   ])("falls back to a generic message for %s", async (_label, extra, flag) => {
     const message = await run([{ type: "error", ...extra }]);
-    expect(message.error).toBe("Sorry, something went wrong.");
+    expect(message.error).toBe("Lo siento, algo salió mal.");
     expect(message.events).toEqual([
-      { type: "error", message: "Sorry, something went wrong.", ...flag },
+      { type: "error", message: "Lo siento, algo salió mal.", ...flag },
     ]);
   });
 
@@ -584,7 +584,7 @@ describe("error frames", () => {
       { type: "reasoning", text: "hmm" },
       {
         type: "error",
-        message: "Sorry, something went wrong.",
+        message: "Lo siento, algo salió mal.",
         code: "invalid_api_key",
       },
     ]);
@@ -681,7 +681,7 @@ describe("error frames", () => {
       ]),
     ).toEqual([
       { type: "content", text: "Half an ans" },
-      { type: "error", message: "Sorry, something went wrong." },
+      { type: "error", message: "Lo siento, algo salió mal." },
     ]);
   });
 });
@@ -1772,19 +1772,19 @@ describe("ask_inputs frames", () => {
           {
             id: "input-2",
             kind: "multi_choice",
-            question: "Please choose one or more options.",
+            question: "Elige una o más opciones.",
             options: [],
             allow_other: true,
-            other_label: "Other",
+            other_label: "Otro",
             response_prefix: undefined,
           },
           {
             id: "input-3",
             kind: "choice",
-            question: "Please choose an option.",
+            question: "Elige una opción.",
             options: [],
             allow_other: true,
-            other_label: "Other",
+            other_label: "Otro",
             response_prefix: undefined,
           },
         ],
@@ -1827,7 +1827,7 @@ describe("ask_inputs frames", () => {
           {
             id: "input-2",
             kind: "text",
-            question: "Please provide the requested information.",
+            question: "Escribe la información que se pide.",
             response_prefix: undefined,
           },
           {

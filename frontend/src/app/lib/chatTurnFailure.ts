@@ -8,7 +8,21 @@ import { UserVisibleError, describeError } from "@/app/lib/userFacingError";
 // here once instead of drifting apart in each.
 
 /** A turn the server failed; re-sending it is honest. */
-export const TURN_FAILED_MESSAGE = "Mike couldn't finish this answer. Try again.";
+export const TURN_FAILED_MESSAGE = t(
+    "Mike couldn't finish this answer. Try again.",
+);
+
+/**
+ * What a stopped turn holds in place of the rest of its answer. The server
+ * stores the same English text, which the model reads back; only the screen
+ * translates it (`shownAnswerText`).
+ */
+export const CANCELLED_TURN_TEXT = "Cancelled by user.";
+
+/** An answer's text as the person reads it. */
+export function shownAnswerText(text: string): string {
+    return text === CANCELLED_TURN_TEXT ? t("Cancelled by user.") : text;
+}
 
 /** The bubble line for an answer whose stream broke part-way. */
 export const TURN_INTERRUPTED_MESSAGE = t(
@@ -16,13 +30,15 @@ export const TURN_INTERRUPTED_MESSAGE = t(
 );
 
 /** The request may have reached the server; re-sending could ask twice. */
-export const TURN_MAY_BE_RUNNING_MESSAGE =
-    "The answer may still be running. Check chat history before sending the question again.";
+export const TURN_MAY_BE_RUNNING_MESSAGE = t(
+    "The answer may still be running. Check chat history before sending the question again.",
+);
 
 /** A Retry raised for one thread fired after the view moved to another. */
-export const CHAT_CHANGED_TITLE = "This chat has changed";
-export const CHAT_CHANGED_MESSAGE =
-    "Send the message again from the chat it belongs to.";
+export const CHAT_CHANGED_TITLE = t("This chat has changed");
+export const CHAT_CHANGED_MESSAGE = t(
+    "Send the message again from the chat it belongs to.",
+);
 
 /**
  * The failure a server `error` frame stands for. `safe_to_display` marks text
@@ -81,7 +97,7 @@ export function isUncertainDelivery(
  * so a chat the request may have created shows up.
  */
 export function checkHistoryLabel(chatKnown: boolean): string {
-    return chatKnown ? "Check chat" : "Refresh history";
+    return chatKnown ? t("Check chat") : t("Refresh history");
 }
 
 export function uncertainDeliveryError(cause: unknown): UserVisibleError {

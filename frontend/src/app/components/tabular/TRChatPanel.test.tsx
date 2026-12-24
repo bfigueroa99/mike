@@ -715,6 +715,21 @@ describe("TRChatPanel server-owned turns", () => {
         vi.restoreAllMocks();
     });
 
+    it("reads a stored stopped answer in the interface's language", async () => {
+        vi.mocked(getTabularChats).mockResolvedValue([{
+            id: "chat-1",
+            title: "Stopped review",
+            created_at: new Date().toISOString(),
+        }] as TRChat[]);
+        vi.mocked(getTabularChatMessages).mockResolvedValue([
+            { id: "q1", chat_id: "chat-1", role: "user", content: "A question" },
+            { id: "a1", chat_id: "chat-1", role: "assistant", content: [{ type: "content", text: "Cancelled by user." }] },
+        ] as Awaited<ReturnType<typeof getTabularChatMessages>>);
+        render(<TRChatPanel reviewId="review-1" initialChatId="chat-1" onCitationClick={vi.fn()} />);
+
+        expect(await screen.findByText("Respuesta detenida.")).toBeInTheDocument();
+    });
+
     it("reveals resumed history while chunks keep arriving faster than the positioning delay", async () => {
         vi.useFakeTimers();
         const stream = controlledStream();

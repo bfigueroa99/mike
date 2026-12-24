@@ -3948,6 +3948,71 @@ export const ES: Catalog = {
     "verify your identity": "verificar tu identidad",
     "load your authenticator": "cargar tu app de autenticación",
 
+    // Shared controls, hooks and stopped answers
+    Ascending: "Ascendente",
+    Descending: "Descendente",
+    "Markdown editor": "Editor de Markdown",
+    "Markdown formatting": "Formato de Markdown",
+    "Heading 1": "Título 1",
+    "Heading 2": "Título 2",
+    "Heading 3": "Título 3",
+    "Bullet list": "Lista con viñetas",
+    "Numbered list": "Lista numerada",
+    "Insert table": "Insertar tabla",
+    "Insert {rows} by {cols} table": "Insertar tabla de {rows} por {cols}",
+    "Select table size": "Elige el tamaño de la tabla",
+    "Raw view preserves this Markdown": "Esta vista conserva el Markdown tal cual",
+    "Show rich editor": "Mostrar el editor con formato",
+    "Show raw Markdown": "Mostrar el Markdown sin formato",
+    "{name} (raw Markdown)": "{name} (Markdown sin formato)",
+    Search: "Buscar",
+    User: "Persona",
+    "We could not check your session. Please try again.":
+        "No pudimos comprobar tu sesión. Inténtalo de nuevo.",
+    "Your session expired. Please log in again.": "Tu sesión venció. Vuelve a iniciar sesión.",
+    "Unable to sign out. Please try again.": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+    "Chat closed": "El chat está cerrado",
+    "Open this chat again to retry.": "Vuelve a abrir este chat para reintentar.",
+    "Message replaced": "El mensaje fue reemplazado",
+    "A newer message has replaced this one. Send it again if you still need an answer.":
+        "Un mensaje más nuevo reemplazó a este. Envíalo de nuevo si todavía necesitas la respuesta.",
+    "Answer still running": "La respuesta sigue en curso",
+    "Wait for this chat's current answer before retrying.":
+        "Espera la respuesta en curso de este chat antes de reintentar.",
+    "Discard unsaved changes?": "¿Descartar los cambios sin guardar?",
+    "Your changes could not be saved. Keep the document open to retry or download a copy, or discard the unsaved changes.":
+        "No se pudieron guardar tus cambios. Deja el documento abierto para reintentar o descargar una copia, o descarta los cambios sin guardar.",
+    "Discard changes": "Descartar cambios",
+    "Keep editing": "Seguir editando",
+    "The file or folder could not be downloaded. Please try again.":
+        "No se pudo descargar el archivo o la carpeta. Inténtalo de nuevo.",
+    "Switched to {name}": "Cambiaste a {name}",
+    "What you opened belongs to this workspace.": "Lo que abriste es de este espacio de trabajo.",
+    "Unable to load projects": "No se pudieron cargar los proyectos",
+    "Unable to select all projects": "No se pudieron seleccionar todos los proyectos",
+    "Unable to load tabular reviews": "No se pudieron cargar las revisiones tabulares",
+    "Unable to select all tabular reviews":
+        "No se pudieron seleccionar todas las revisiones tabulares",
+    "Unable to load workflows": "No se pudieron cargar los flujos de trabajo",
+    "Unable to select all workflows": "No se pudieron seleccionar todos los flujos de trabajo",
+    "Projects could not be loaded. Please try again.":
+        "No se pudieron cargar los proyectos. Inténtalo de nuevo.",
+    "Please choose one or more options.": "Elige una o más opciones.",
+    "Please choose an option.": "Elige una opción.",
+    "Please provide the requested information.": "Escribe la información que se pide.",
+    "Mike couldn't finish this answer. Try again.":
+        "Mike no pudo terminar esta respuesta. Inténtalo de nuevo.",
+    "Cancelled by user.": "Respuesta detenida.",
+    "The answer may still be running. Check chat history before sending the question again.":
+        "Puede que la respuesta siga en curso. Revisa el historial de chats antes de volver a enviar la pregunta.",
+    "This chat has changed": "Este chat cambió",
+    "Send the message again from the chat it belongs to.":
+        "Envía el mensaje de nuevo desde el chat que le corresponde.",
+    "Check chat": "Revisar el chat",
+    "Refresh history": "Actualizar el historial",
+    "Unsupported file type. Only PDF, Word, Excel, and PowerPoint files can be uploaded.":
+        "Tipo de archivo no admitido. Solo se pueden subir archivos PDF, Word, Excel y PowerPoint.",
+
     // Server sentences: signing in, the session and the request (serverMessages.ts)
     "Password must be at least 10 characters.":
         "La contraseña debe tener al menos 10 caracteres.",

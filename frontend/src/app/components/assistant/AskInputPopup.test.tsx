@@ -53,18 +53,18 @@ describe("AskInputPopup", () => {
         expect(input.tagName).toBe("TEXTAREA");
         expect(input.closest(".liquid-glass-translucent")).not.toBeNull();
         expect(input).toHaveAttribute("maxlength", "5000");
-        expect(screen.getByText("0 / 5,000")).toBeInTheDocument();
+        expect(screen.getByText("0 / 5.000")).toBeInTheDocument();
 
         fireEvent.change(input, {
             target: { value: "x".repeat(5_001) },
         });
         expect(input).toHaveValue("x".repeat(5_000));
-        expect(screen.getByText("5,000 / 5,000")).toBeInTheDocument();
+        expect(screen.getByText("5.000 / 5.000")).toBeInTheDocument();
 
         fireEvent.change(input, {
             target: { value: "1 Legal Plaza\nSingapore 048583" },
         });
-        expect(screen.getByText("30 / 5,000")).toBeInTheDocument();
+        expect(screen.getByText("30 / 5.000")).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
 
         await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
@@ -347,12 +347,12 @@ describe("AskInputPopup", () => {
 it("caps Other choice answers at the backend limit", () => {
     const onSubmit = vi.fn();
     render(<AskInputPopup assistantMessageId="assistant-1" event={{ type: "ask_inputs", event_id: "ask-1", items: [{ id: "a", kind: "choice", question: "Which option?", options: [{ value: "Option A" }], allow_other: true, other_label: "Other" }] }} onSubmit={onSubmit} />);
-    fireEvent.click(screen.getByText("Other"));
-    const input = screen.getByRole("textbox", { name: "Other" });
+    fireEvent.click(screen.getByText("Otro"));
+    const input = screen.getByRole("textbox", { name: "Otro" });
     expect(input).toHaveAttribute("maxlength", "1000");
     fireEvent.change(input, { target: { value: "x".repeat(1001) } });
     expect(input).toHaveValue("x".repeat(1000));
-    expect(screen.getByText("1,000 / 1,000")).toBeVisible();
+    expect(screen.getByText("1.000 / 1.000")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     expect(onSubmit.mock.calls[0][0].responses[0].answer).toHaveLength(1000);
 });

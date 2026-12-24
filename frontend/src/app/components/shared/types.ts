@@ -646,13 +646,13 @@ export function expandDocumentQuoteEntry(entry: {
  */
 export function formatCitationPage(a: Citation): string {
   if (a.kind === "case") {
-    return a.citation || a.case_name || `Case ${a.cluster_id}`;
+    return a.citation || a.case_name || t("Case {id}", { id: a.cluster_id });
   }
   // Spreadsheets are located by cell, e.g. "Sheet1!B7".
   if (isSpreadsheetFilename(a.filename)) {
     return formatCellLocator(a.sheet, a.cell);
   }
-  return `Page ${a.page}`;
+  return t("Page {page}", { page: a.page });
 }
 
 /** A reader-friendly version of the quote (replaces [[PAGE_BREAK]] with "..."). */

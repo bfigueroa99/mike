@@ -397,7 +397,7 @@ describe("an organization's settings belong to its workspace", () => {
     // The switch is asked for, with a notice, and nothing is shown or read.
     expect(mocks.setWorkspace).toHaveBeenCalledExactlyOnceWith("org-1");
     expect(mocks.showToast).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ title: "Switched to Elite Law LLP" }),
+      expect.objectContaining({ title: "Cambiaste a Elite Law LLP" }),
     );
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
     expect(screen.queryByText(/section for/)).not.toBeInTheDocument();

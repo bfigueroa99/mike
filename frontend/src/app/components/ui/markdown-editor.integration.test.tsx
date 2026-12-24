@@ -22,7 +22,7 @@ describe("MarkdownEditor with real Markdown content", () => {
 
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "Show raw Markdown" }),
+        screen.getByRole("button", { name: "Mostrar el Markdown sin formato" }),
       ).toBeVisible(),
     );
     // Wait for the deferred round-trip check as well as editor creation.
@@ -30,17 +30,17 @@ describe("MarkdownEditor with real Markdown content", () => {
       requestAnimationFrame(() => resolve()),
     );
     expect(
-      screen.queryByRole("textbox", { name: "Project memory (raw Markdown)" }),
+      screen.queryByRole("textbox", { name: "Project memory (Markdown sin formato)" }),
     ).toBeNull();
     expect(
       screen.getByRole("heading", { name: "Project memory" }),
     ).toBeVisible();
 
-    await user.click(screen.getByRole("button", { name: "Show raw Markdown" }));
+    await user.click(screen.getByRole("button", { name: "Mostrar el Markdown sin formato" }));
     expect(
-      screen.getByRole("textbox", { name: "Project memory (raw Markdown)" }),
+      screen.getByRole("textbox", { name: "Project memory (Markdown sin formato)" }),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Show rich editor" }));
+    await user.click(screen.getByRole("button", { name: "Mostrar el editor con formato" }));
     expect(
       screen.getByRole("heading", { name: "Project memory" }),
     ).toBeVisible();
@@ -63,12 +63,12 @@ describe("MarkdownEditor with real Markdown content", () => {
 
     expect(
       await screen.findByRole("textbox", {
-        name: "Project memory (raw Markdown)",
+        name: "Project memory (Markdown sin formato)",
       }),
     ).toHaveValue(source);
-    await user.click(screen.getByRole("button", { name: "Show rich editor" }));
+    await user.click(screen.getByRole("button", { name: "Mostrar el editor con formato" }));
     expect(
-      screen.getByRole("textbox", { name: "Project memory (raw Markdown)" }),
+      screen.getByRole("textbox", { name: "Project memory (Markdown sin formato)" }),
     ).toHaveValue(source);
     expect(onChange).not.toHaveBeenCalled();
   });

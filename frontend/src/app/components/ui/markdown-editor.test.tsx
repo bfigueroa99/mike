@@ -101,12 +101,12 @@ describe("MarkdownEditor", () => {
     expect(container.firstElementChild).not.toHaveClass("table-surface");
 
     expect(
-      screen.getByRole("toolbar", { name: "Markdown formatting" }),
+      screen.getByRole("toolbar", { name: "Formato de Markdown" }),
     ).toBeVisible();
 
-    await user.click(screen.getByRole("button", { name: "Insert table" }));
+    await user.click(screen.getByRole("button", { name: "Insertar tabla" }));
     const gridCell = screen.getByRole("menuitem", {
-      name: "Insert 3 by 4 table",
+      name: "Insertar tabla de 3 por 4",
     });
     await user.hover(gridCell);
     expect(screen.getByText("3 x 4")).toBeVisible();
@@ -132,14 +132,14 @@ describe("MarkdownEditor", () => {
     // A pending confirmation says nothing about the reader's rights, so the
     // toolbar stays put and the "Read-only" bar never appears.
     expect(
-      screen.getByRole("toolbar", { name: "Markdown formatting" }),
+      screen.getByRole("toolbar", { name: "Formato de Markdown" }),
     ).toBeVisible();
-    expect(screen.queryByText("Read-only")).toBeNull();
+    expect(screen.queryByText("Solo lectura")).toBeNull();
 
-    expect(screen.getByRole("button", { name: "Heading 1" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Insert table" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Título 1" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Insertar tabla" })).toBeDisabled();
     expect(
-      screen.getByRole("button", { name: "Show raw Markdown" }),
+      screen.getByRole("button", { name: "Mostrar el Markdown sin formato" }),
     ).toBeDisabled();
     expect(mocks.editor.setEditable).toHaveBeenLastCalledWith(false, false);
     expect(container.querySelector(".flex-1.overflow-y-auto")).toHaveClass(
@@ -157,10 +157,10 @@ describe("MarkdownEditor", () => {
     );
 
     expect(
-      screen.getByRole("toolbar", { name: "Markdown formatting" }),
+      screen.getByRole("toolbar", { name: "Formato de Markdown" }),
     ).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Insert table" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Heading 1" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Insertar tabla" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Título 1" })).toBeVisible();
   });
 
   it("names the rich and raw editors and gives raw mode a focus indicator", async () => {
@@ -178,10 +178,10 @@ describe("MarkdownEditor", () => {
       }),
     );
 
-    await user.click(screen.getByRole("button", { name: "Show raw Markdown" }));
+    await user.click(screen.getByRole("button", { name: "Mostrar el Markdown sin formato" }));
     expect(
       screen.getByRole("textbox", {
-        name: "Memory document (raw Markdown)",
+        name: "Memory document (Markdown sin formato)",
       }),
     ).toHaveClass("focus-visible:ring-2");
   });
@@ -191,14 +191,14 @@ describe("MarkdownEditor", () => {
     render(<MarkdownEditor value="Prompt" ariaLabel="Memory document" />);
 
     const rawToggle = screen.getByRole("button", {
-      name: "Show raw Markdown",
+      name: "Mostrar el Markdown sin formato",
     });
     rawToggle.focus();
     await user.keyboard("{Enter}");
 
     expect(
       screen.getByRole("textbox", {
-        name: "Memory document (raw Markdown)",
+        name: "Memory document (Markdown sin formato)",
       }),
     ).toBeVisible();
   });
@@ -208,7 +208,7 @@ describe("MarkdownEditor", () => {
     const { rerender } = render(
       <MarkdownEditor value="Prompt" ariaLabel="Memory document" />,
     );
-    await user.click(screen.getByRole("button", { name: "Show raw Markdown" }));
+    await user.click(screen.getByRole("button", { name: "Mostrar el Markdown sin formato" }));
 
     rerender(
       <MarkdownEditor
@@ -226,7 +226,7 @@ describe("MarkdownEditor", () => {
     await waitFor(() =>
       expect(
         screen.getByRole("textbox", {
-          name: "Memory document (raw Markdown)",
+          name: "Memory document (Markdown sin formato)",
         }),
       ).toHaveValue("Latest value"),
     );
@@ -249,17 +249,17 @@ describe("MarkdownEditor", () => {
     }
     render(<Harness />);
     await user.click(
-      screen.getByRole("button", { name: "Show raw Markdown" }),
+      screen.getByRole("button", { name: "Mostrar el Markdown sin formato" }),
     );
     const raw = screen.getByRole("textbox", {
-      name: "Memory document (raw Markdown)",
+      name: "Memory document (Markdown sin formato)",
     });
     await user.type(raw, " edited");
     expect(raw).toHaveValue("Prompt edited");
     // The sync effect defers its verdict to an animation frame, so a bare
     // queryByText would pass simply by looking too early.
     await flushAnimationFrames();
-    expect(screen.queryByText("Raw view preserves this Markdown")).toBeNull();
+    expect(screen.queryByText("Esta vista conserva el Markdown tal cual")).toBeNull();
   });
 
   it("restores the caret when an external value replaces the document", async () => {
@@ -310,9 +310,9 @@ describe("MarkdownEditor", () => {
     // explicit height, which rendered a curated file two rows tall.
     const user = userEvent.setup();
     render(<MarkdownEditor value="Prompt" ariaLabel="Memory document" />);
-    await user.click(screen.getByRole("button", { name: "Show raw Markdown" }));
+    await user.click(screen.getByRole("button", { name: "Mostrar el Markdown sin formato" }));
     const raw = screen.getByRole("textbox", {
-      name: "Memory document (raw Markdown)",
+      name: "Memory document (Markdown sin formato)",
     });
     expect(raw.className).toContain("flex-1");
     expect(raw.parentElement?.className).toContain("flex-col");
@@ -330,10 +330,10 @@ describe("MarkdownEditor", () => {
 
     expect(
       await screen.findByRole("textbox", {
-        name: "Memory document (raw Markdown)",
+        name: "Memory document (Markdown sin formato)",
       }),
     ).toHaveValue("![diagram](diagram.png)\n\nplain text");
-    expect(screen.getByText("Raw view preserves this Markdown")).toBeVisible();
+    expect(screen.getByText("Esta vista conserva el Markdown tal cual")).toBeVisible();
   });
 
   it("allows rich editing when list and emphasis syntax is normalized", async () => {
@@ -351,12 +351,12 @@ describe("MarkdownEditor", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Show raw Markdown" }));
-    await user.click(screen.getByRole("button", { name: "Show rich editor" }));
+    await user.click(screen.getByRole("button", { name: "Mostrar el Markdown sin formato" }));
+    await user.click(screen.getByRole("button", { name: "Mostrar el editor con formato" }));
 
     expect(screen.getByTestId("editor-content")).toBeVisible();
     expect(
-      screen.queryByRole("textbox", { name: "Project memory (raw Markdown)" }),
+      screen.queryByRole("textbox", { name: "Project memory (Markdown sin formato)" }),
     ).toBeNull();
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -373,7 +373,7 @@ describe("MarkdownEditor", () => {
 
     expect(
       await screen.findByRole("textbox", {
-        name: "Memory document (raw Markdown)",
+        name: "Memory document (Markdown sin formato)",
       }),
     ).toHaveValue("first line  \nsecond line");
   });

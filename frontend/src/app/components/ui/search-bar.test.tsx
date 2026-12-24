@@ -7,7 +7,7 @@ describe("SearchBar", () => {
     it("gives the input a default accessible name", () => {
         render(<SearchBar value="" onValueChange={() => {}} />);
         expect(
-            screen.getByRole("searchbox", { name: "Search" }),
+            screen.getByRole("searchbox", { name: "Buscar" }),
         ).toBeInTheDocument();
     });
 
@@ -38,7 +38,7 @@ describe("SearchBar", () => {
         const user = userEvent.setup();
         render(<SearchBar value="draft" onValueChange={onValueChange} />);
 
-        await user.click(screen.getByRole("button", { name: "Clear search" }));
+        await user.click(screen.getByRole("button", { name: "Borrar búsqueda" }));
 
         expect(onValueChange).toHaveBeenCalledWith("");
     });
@@ -46,7 +46,7 @@ describe("SearchBar", () => {
     it("gives the clear button a visible focus ring", () => {
         render(<SearchBar value="draft" onValueChange={() => {}} />);
         expect(
-            screen.getByRole("button", { name: "Clear search" }),
+            screen.getByRole("button", { name: "Borrar búsqueda" }),
         ).toHaveClass("focus-visible:ring-2");
     });
 
@@ -96,7 +96,7 @@ describe("SearchBar", () => {
     it("offers no clear button while disabled", () => {
         render(<SearchBar value="draft" onValueChange={() => {}} disabled />);
         expect(
-            screen.queryByRole("button", { name: "Clear search" }),
+            screen.queryByRole("button", { name: "Borrar búsqueda" }),
         ).toBeNull();
     });
 });

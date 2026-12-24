@@ -233,7 +233,7 @@ describe("ProjectAssistantTable creator column", () => {
             { ...chats[1], user_id: "user-2", creator_display_name: "Ada Lovelace" },
         ]);
         expect(screen.getByText("Yo")).toBeVisible();
-        expect(screen.getAllByRole("img", { name: /User|Ada Lovelace/ })).toHaveLength(2);
+        expect(screen.getAllByRole("img", { name: /Persona|Ada Lovelace/ })).toHaveLength(2);
         expect(screen.getByRole("img", { name: "Ada Lovelace" })).toHaveTextContent("AL");
     });
 });

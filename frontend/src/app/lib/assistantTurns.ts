@@ -11,6 +11,7 @@ import {
   readAssistantTurn,
 } from "./assistantTurnStream";
 import { isAbortError } from "@mike/client";
+import { t } from "@/app/lib/i18n";
 
 type TurnRecord = {
   chatId: string | undefined;
@@ -240,7 +241,7 @@ export function resumeAssistantTurn(
       sink.endStreamingAfterFailure();
       handle.update((message) => ({
         ...message,
-        error: "Sorry, something went wrong.",
+        error: t("Sorry, something went wrong."),
       }));
     })
     .finally(() => handle.finish());

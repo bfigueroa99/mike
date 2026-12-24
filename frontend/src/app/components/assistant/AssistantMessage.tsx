@@ -56,6 +56,7 @@ import {
     WorkflowAppliedBlock,
     type CourtListenerBlockItem,
 } from "./message/EventBlocks";
+import { shownAnswerText } from "@/app/lib/chatTurnFailure";
 import { t } from "@/app/lib/i18n";
 
 const EMPTY_CITATIONS: Citation[] = [];
@@ -266,7 +267,7 @@ function AssistantMessageImpl({
             }
             processedTexts.push(
                 event.type === "content"
-                    ? processCitations(i, i === lastContentIdx ? richText : event.text, citations, inlineCitationTargets)
+                    ? processCitations(i, shownAnswerText(i === lastContentIdx ? richText : event.text), citations, inlineCitationTargets)
                     : "",
             );
         }

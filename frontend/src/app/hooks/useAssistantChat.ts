@@ -320,7 +320,7 @@ export function useAssistantChat({
     if (!mountedRef.current) {
       // The chat was left; nothing says an answer is still running (that
       // case is the `hasAssistantTurn` check below).
-      notifyInfo("Chat closed", "Open this chat again to retry.");
+      notifyInfo(t("Chat closed"), t("Open this chat again to retry."));
       return null;
     }
     const transcript = messagesRef.current;
@@ -335,8 +335,8 @@ export function useAssistantChat({
       // A newer turn owns the thread. Re-sending would abort a healthy
       // stream and answer a question the user has already moved past.
       notifyInfo(
-        "Message replaced",
-        "A newer message has replaced this one. Send it again if you still need an answer.",
+        t("Message replaced"),
+        t("A newer message has replaced this one. Send it again if you still need an answer."),
       );
       return null;
     }
@@ -352,8 +352,8 @@ export function useAssistantChat({
     }
     if (hasAssistantTurn(chatIdRef.current)) {
       notifyInfo(
-        "Answer still running",
-        "Wait for this chat's current answer before retrying.",
+        t("Answer still running"),
+        t("Wait for this chat's current answer before retrying."),
       );
       return null;
     }
