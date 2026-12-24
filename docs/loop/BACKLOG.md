@@ -70,7 +70,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `(pages)/playbooks` y `components/playbooks` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); el contenido de un playbook del catálogo no se traduce, su marco sí.
 - [x] **UI-ES-F1** Ajustes: el marco, la cuenta y los datos — #39
   - Terminada cuando: el marco de `(pages)/settings` (`layout`, `SettingsShell`), su búsqueda (`lib/settingsSearch.ts`, `SettingsSearch`, `e2e/settings-search.spec.ts`) y las páginas de cuenta, apariencia, funciones (con la búsqueda web, `WebSearchSection`) y privacidad están en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-F (loop 28).
-- [ ] **UI-ES-F2** Ajustes: la personalización y la seguridad
+- [x] **UI-ES-F2** Ajustes: la personalización y la seguridad — #40
   - Terminada cuando: `(pages)/settings/personalisation` y `(pages)/settings/security` y las secciones que muestran (estilo de respuesta, instrucciones, contraseña, verificación en dos pasos) están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), y lo que se guarda sigue igual.
 - [ ] **UI-ES-F3** Ajustes: los conectores, los modelos y el uso
   - Terminada cuando: `(pages)/settings/connectors`, `models` y `byok`, lo que queda de `components/settings` y `components/usage` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), con las e2e que buscan sus textos (`google-*`, `legal-data-hunter`, `connector-read-only`, `workflows-settings`).
