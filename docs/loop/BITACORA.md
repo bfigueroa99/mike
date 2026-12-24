@@ -714,3 +714,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #56
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-I7 (herramientas de Google y ventana de autorización).
+
+## Loop 46 · UI-ES-I7 · 2026-12-24 · fusionado (#57)
+- Qué: las 26 herramientas de Google se leen en español en Ajustes → Conectores, en la tarjeta de aprobación y en el chat, y también la ventana que cierra la autorización de un conector (`UI_LANGUAGE`). Lo que lee el modelo y los títulos de los conectores ajenos no cambian.
+- Por qué: eran los últimos textos del servidor que la persona leía en inglés.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 8a4933c107) (755 s); el conteo, backend 7088 → 7095 y frontend 5412 → 5421. La línea base salió VERDE (988 s).
+  - Una prueba lee las herramientas del servidor y falla si falta una traducción o si sobra; buscar por el nombre corto o dejar la descripción del servidor hace caer las pruebas nuevas.
+  - e2e de Gmail, Google Drive, aprobación de acciones y autorización: 12 de 12. Pruebas tocadas (208 de la web, 30 del servidor), `tsc` y ESLint sin errores; `googleTools.ts` con cobertura completa. Sin capturas: solo cambian palabras.
+- Rinde: producto — la persona aprueba una acción de Google leyendo en español qué hará.
+- Revisión: subagente (opus), 8 mutaciones y 3 sobrevivían. Halló una prueba en rojo, tres e2e que pedían el texto en inglés, tres huecos sin prueba y el identificador que se veía mientras corría una herramienta; todo corregido.
+- Skills: revision-adversaria (subagente revisor); de turno, idempotency-and-side-effects: ¿qué pasa si corre dos veces? Recargar la ventana de autorización falla aunque el conector haya quedado conectado; su texto ya no manda a conectar de nuevo sin mirar
+- PR: #57
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-J (números, tamaños y fechas; exportaciones; nombres por defecto).
