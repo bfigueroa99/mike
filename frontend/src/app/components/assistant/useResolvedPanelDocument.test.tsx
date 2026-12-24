@@ -246,7 +246,7 @@ describe("useResolvedPanelDocument", () => {
             // The endpoint answers a missing connection with a fixed 400.
             getPanelDocumentMock.mockRejectedValue(Object.assign(new Error(connect), { status: 400 }));
             const { result } = renderHook(() => useResolvedPanelDocument(saved));
-            await waitFor(() => 
+            await waitFor(() =>
                 expect(result.current.error).toBe(
                     "Conecta Legal Data Hunter en Ajustes → Conectores para ver esta fuente.",
                 ),
