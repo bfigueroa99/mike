@@ -6,6 +6,7 @@ import {
     PROJECT_ROLE_LABELS,
     type ProjectRole,
 } from "@/app/lib/permissions";
+import { t } from "@/app/lib/i18n";
 
 /** Anyone the user could ask for access, as the API returns them. */
 export interface AccessContact {

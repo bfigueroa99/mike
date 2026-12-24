@@ -39,7 +39,7 @@ describe("ProjectExplorer uploads", () => {
         expect(uploadRow).toBeVisible();
         expect(uploadRow.lastElementChild).toHaveClass("animate-spin");
         expect(uploadRow.querySelector("img")).toHaveClass("grayscale", "opacity-35");
-        expect(uploadRow).not.toHaveTextContent("Uploading…");
+        expect(uploadRow).not.toHaveTextContent("Subiendo...");
         expect(uploadRow).toHaveStyle({ paddingLeft: "8px" });
         expect(screen.getByText("Matter files")).toHaveClass("font-semibold");
         expect(screen.queryByText("Este proyecto no tiene documentos.")).toBeNull();

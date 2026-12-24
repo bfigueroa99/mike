@@ -234,13 +234,13 @@ describe("NewWorkflowModal editing", () => {
         expect(
             document.querySelector('[data-slot="workflow-workspace"]'),
         ).toHaveTextContent("Elite Law LLP");
-        const publicToggle = screen.getByRole("button", { name: "Public" });
+        const publicToggle = screen.getByRole("button", { name: "Público" });
         expect(publicToggle).toHaveAttribute("aria-pressed", "false");
 
         await user.click(publicToggle);
         expect(
             screen.getByText(
-                "Everyone in Elite Law LLP can open and edit this workflow.",
+                "Todas las personas de Elite Law LLP pueden abrir y editar este flujo de trabajo.",
             ),
         ).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Guardar" }));
@@ -273,7 +273,7 @@ describe("NewWorkflowModal editing", () => {
             />,
         );
 
-        expect(screen.getByRole("button", { name: "Public" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Público" })).toBeDisabled();
         const title = screen.getByLabelText("Título");
         await user.clear(title);
         await user.type(title, "Renamed");
@@ -288,7 +288,7 @@ describe("NewWorkflowModal editing", () => {
     it("offers no Public toggle for a personal workflow", () => {
         render(<NewWorkflowModal open onClose={vi.fn()} onCreated={vi.fn()} />);
         expect(
-            screen.queryByRole("group", { name: "Organisational Access" }),
+            screen.queryByRole("group", { name: "Acceso de la organización" }),
         ).not.toBeInTheDocument();
     });
 
@@ -303,7 +303,7 @@ describe("NewWorkflowModal editing", () => {
         await user.click(screen.getByRole("button", { name: "Siguiente" }));
 
         expect(screen.getByRole("dialog", { name: "Acceso" })).toBeVisible();
-        expect(screen.getByText("Share Access")).toBeInTheDocument();
+        expect(screen.getByText("Compartir el acceso")).toBeInTheDocument();
         expect(createWorkflow).not.toHaveBeenCalled();
         expect(onCreated).not.toHaveBeenCalled();
 
@@ -444,7 +444,7 @@ describe("NewWorkflowModal editing", () => {
 
         await user.type(screen.getByLabelText("Título"), "New workflow");
         await user.click(screen.getByRole("button", { name: "Siguiente" }));
-        await user.click(screen.getByPlaceholderText("Add by email..."));
+        await user.click(screen.getByPlaceholderText("Agregar por correo..."));
         // paste, not per-key typing: one input event cannot be cut off
         // mid-word by a slow re-render on a loaded machine.
         await user.paste("counsel@firm.test");
@@ -524,7 +524,7 @@ describe("NewWorkflowModal editing", () => {
             screen.queryByLabelText("Share across Organisation"),
         ).not.toBeInTheDocument();
         const jurisdiction = screen.getByLabelText("Jurisdicción");
-        const publicToggle = screen.getByRole("button", { name: "Public" });
+        const publicToggle = screen.getByRole("button", { name: "Público" });
         expect(publicToggle).toHaveAttribute("aria-pressed", "false");
         expect(
             jurisdiction.compareDocumentPosition(publicToggle) &
@@ -538,31 +538,31 @@ describe("NewWorkflowModal editing", () => {
             screen.getByRole("dialog", { name: "Personas" }),
         ).toBeVisible();
         expect(
-            await screen.findByRole("searchbox", { name: "People" }),
+            await screen.findByRole("searchbox", { name: "Personas" }),
         ).toBeInTheDocument();
         expect(
-            screen.queryByRole("button", { name: "Deny list" }),
+            screen.queryByRole("button", { name: "Personas bloqueadas" }),
         ).not.toBeInTheDocument();
 
         // Public: everybody is in; what is left is more owners and the
         // deny list.
         await user.click(screen.getByRole("button", { name: "Atrás" }));
-        await user.click(screen.getByRole("button", { name: "Public" }));
+        await user.click(screen.getByRole("button", { name: "Público" }));
         await user.click(screen.getByRole("button", { name: "Siguiente" }));
         expect(
-            screen.queryByRole("searchbox", { name: "People" }),
+            screen.queryByRole("searchbox", { name: "Personas" }),
         ).not.toBeInTheDocument();
         expect(
             await screen.findByRole("searchbox", { name: "Propietarios del flujo de trabajo" }),
         ).toBeInTheDocument();
         const denyToggle = await screen.findByRole("button", {
-            name: "Deny list",
+            name: "Personas bloqueadas",
         });
         expect(denyToggle).toHaveAttribute("aria-expanded", "false");
         await user.click(denyToggle);
         expect(
             screen.getByText(
-                "Deny Elite Law LLP members from accessing this workflow, although it is open to everyone else.",
+                "Impide que ciertos miembros de Elite Law LLP entren a este flujo de trabajo, aunque el resto sí puede.",
             ),
         ).toBeInTheDocument();
     });
@@ -574,7 +574,7 @@ describe("NewWorkflowModal editing", () => {
 
         await user.click(screen.getByRole("button", { name: "Tabular" }));
         await user.type(screen.getByLabelText("Título"), "Firm workflow");
-        await user.click(screen.getByRole("button", { name: "Public" }));
+        await user.click(screen.getByRole("button", { name: "Público" }));
         while (!screen.queryByRole("button", { name: /^Crear/ })) {
             await user.click(screen.getByRole("button", { name: "Siguiente" }));
         }
@@ -597,7 +597,7 @@ describe("NewWorkflowModal editing", () => {
         await user.type(screen.getByLabelText("Título"), "Tabular workflow");
         await user.click(screen.getByRole("button", { name: "Siguiente" }));
 
-        await user.click(screen.getByPlaceholderText("Add by email..."));
+        await user.click(screen.getByPlaceholderText("Agregar por correo..."));
         // paste, not per-key typing: one input event cannot be cut off
         // mid-word by a slow re-render on a loaded machine.
         await user.paste("counsel@firm.test");

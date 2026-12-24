@@ -45,7 +45,7 @@ test.describe("unauthenticated", () => {
            if the catch block stops setting `error`. */
         await expect(
             page.getByRole("alert").filter({
-                has: page.getByRole("button", { name: "Dismiss warning" }),
+                has: page.getByRole("button", { name: "Cerrar el aviso" }),
             }),
         ).toBeVisible({ timeout: 10_000 });
     });

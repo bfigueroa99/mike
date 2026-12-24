@@ -13,6 +13,7 @@ import {
     LIQUID_GLASS_HOVER_CLASS,
     LIQUID_GLASS_SELECTED_CLASS,
 } from "@mike/ui";
+import { t } from "@/app/lib/i18n";
 
 export type ModalSelectOption =
     | string
@@ -53,7 +54,7 @@ export function ModalSelect({
     value,
     options,
     onChange,
-    placeholder = "Select...",
+    placeholder = t("Select..."),
     disabled = false,
     open,
     onOpenChange,

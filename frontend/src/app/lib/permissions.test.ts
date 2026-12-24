@@ -105,16 +105,16 @@ describe("role vocabulary", () => {
             ...Object.values(PROJECT_ROLE_DESCRIPTIONS),
             ...Object.values(ORG_ROLE_DESCRIPTIONS),
         ].join(" ");
-        expect(words).not.toMatch(/manager/i);
-        expect(words).toMatch(/owner/i);
+        expect(words).not.toMatch(/manager|gerente/i);
+        expect(words).toMatch(/propietario/i);
         expect(words).toMatch(/editor/i);
     });
 
     it("labels every role the product exposes", () => {
         expect(PROJECT_ROLES.map((r) => PROJECT_ROLE_LABELS[r])).toEqual([
-            "Owner",
+            "Propietario",
             "Editor",
-            "Viewer",
+            "Lector",
         ]);
         expect(ORG_ROLES.map((r) => ORG_ROLE_LABELS[r])).toEqual([
             "Propietario",

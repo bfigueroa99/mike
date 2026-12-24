@@ -169,7 +169,7 @@ describe("SidebarChatItem role gates", () => {
         fireEvent.click(await screen.findByText("Cambiar nombre"));
         const input = await screen.findByLabelText("Título del chat");
         fireEvent.change(input, { target: { value: "New title" } });
-        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+        fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
 
         expect(
             await screen.findByText(/No se pudo cambiar el nombre del chat/i),
@@ -177,7 +177,7 @@ describe("SidebarChatItem role gates", () => {
         // The modal stays open with the typed title so it can be retried.
         expect(screen.getByLabelText("Título del chat")).toHaveValue("New title");
         await waitFor(() =>
-            expect(screen.getByRole("button", { name: "Save" })).toBeEnabled(),
+            expect(screen.getByRole("button", { name: "Guardar" })).toBeEnabled(),
         );
     });
 
@@ -195,7 +195,7 @@ describe("SidebarChatItem role gates", () => {
         const input = await screen.findByLabelText("Título del chat");
         expect(input).toHaveValue("Quarterly filing");
         fireEvent.change(input, { target: { value: "  New title  " } });
-        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+        fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
 
         expect(renameChat).toHaveBeenCalledWith("chat-1", "New title");
         await waitFor(() =>
@@ -216,7 +216,7 @@ describe("SidebarChatItem role gates", () => {
         openMenu("Chat sin título");
         fireEvent.click(await screen.findByText("Cambiar nombre"));
         expect(await screen.findByLabelText("Título del chat")).toHaveValue("Chat sin título");
-        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+        fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
 
         expect(renameChat).toHaveBeenCalledWith("chat-1", "Untitled chat");
     });

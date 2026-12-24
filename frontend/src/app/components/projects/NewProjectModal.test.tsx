@@ -101,20 +101,20 @@ async function fillAndAdd(
 ) {
     await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "Matter");
     expect(
-        screen.queryByPlaceholderText("Add by email..."),
+        screen.queryByPlaceholderText("Agregar por correo..."),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
     if (role !== "editor") {
         await user.click(
-            screen.getByRole("button", { name: /Role for the new recipient/ }),
+            screen.getByRole("button", { name: /Rol de la persona que agregas/ }),
         );
         await user.click(
             screen.getByRole("menuitem", {
-                name: role[0].toUpperCase() + role.slice(1),
+                name: role === "owner" ? "Propietario" : "Lector",
             }),
         );
     }
-    await user.type(screen.getByPlaceholderText("Add by email..."), email);
+    await user.type(screen.getByPlaceholderText("Agregar por correo..."), email);
     await user.click(screen.getByRole("button", { name: "Agregar" }));
 }
 
@@ -128,7 +128,7 @@ async function submit(user: ReturnType<typeof userEvent.setup>) {
         await waitFor(() =>
       expect(screen.getByRole("dialog", { name: "Acceso" })).toBeVisible(),
         );
-        expect(screen.getByText("Share Access")).toBeInTheDocument();
+        expect(screen.getByText("Compartir el acceso")).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Siguiente" }));
     }
     await user.click(
@@ -194,16 +194,16 @@ describe("NewProjectModal sharing", () => {
       screen.queryByLabelText("Share across Organisation"),
     ).not.toBeInTheDocument();
     // Access: Private by default, Public as the other pill.
-    const access = screen.getByRole("group", { name: "Organisational Access" });
+    const access = screen.getByRole("group", { name: "Acceso de la organización" });
     expect(
-      within(access).getByRole("button", { name: "Private" }),
+      within(access).getByRole("button", { name: "Privado" }),
     ).toHaveAttribute("aria-pressed", "true");
     expect(
-      within(access).getByRole("button", { name: "Public" }),
+      within(access).getByRole("button", { name: "Público" }),
     ).toHaveAttribute("aria-pressed", "false");
     expect(
       screen.getByText(
-        "Only the people you share this project with can open it.",
+        "Solo pueden abrirlo las personas con quienes compartes este proyecto.",
       ),
     ).toBeInTheDocument();
 
@@ -231,7 +231,7 @@ describe("NewProjectModal sharing", () => {
     activeWorkspace.id = "personal";
     renderModal();
     expect(
-      screen.queryByRole("group", { name: "Organisational Access" }),
+      screen.queryByRole("group", { name: "Acceso de la organización" }),
     ).not.toBeInTheDocument();
   });
 
@@ -418,7 +418,7 @@ describe("NewProjectModal sharing", () => {
         ).toBeInTheDocument();
         expect(grantProjectAccess).not.toHaveBeenCalled();
         expect(
-            screen.queryByRole("button", { name: "Role for future@firm.test" }),
+            screen.queryByRole("button", { name: "Rol de future@firm.test" }),
         ).not.toBeInTheDocument();
     });
 
@@ -501,23 +501,23 @@ describe("NewProjectModal sharing", () => {
 
         await fillAndAdd(user, "one@firm.test", "owner");
         await user.click(
-            screen.getByRole("button", { name: /Role for the new recipient/ }),
+            screen.getByRole("button", { name: /Rol de la persona que agregas/ }),
         );
-        await user.click(screen.getByRole("menuitem", { name: "Viewer" }));
+        await user.click(screen.getByRole("menuitem", { name: "Lector" }));
         await user.type(
-            screen.getByPlaceholderText("Add by email..."),
+            screen.getByPlaceholderText("Agregar por correo..."),
             "two@firm.test",
         );
         await user.click(screen.getByRole("button", { name: "Agregar" }));
 
         // Each row carries its own picker, and changing one leaves the other.
         await user.click(
-            screen.getByRole("button", { name: "Role for one@firm.test" }),
+            screen.getByRole("button", { name: "Rol de one@firm.test" }),
         );
         await user.click(screen.getByRole("menuitem", { name: "Editor" }));
         expect(
-            screen.getByRole("button", { name: "Role for two@firm.test" }),
-        ).toHaveTextContent("Viewer");
+            screen.getByRole("button", { name: "Rol de two@firm.test" }),
+        ).toHaveTextContent("Lector");
 
         await submit(user);
 
@@ -658,7 +658,7 @@ describe("NewProjectModal sharing", () => {
         renderModal();
     await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "Matter");
         expect(
-            screen.queryByPlaceholderText("Add by email..."),
+            screen.queryByPlaceholderText("Agregar por correo..."),
         ).not.toBeInTheDocument();
         const next = screen.getByRole("button", { name: "Siguiente" });
         await waitFor(() => expect(next).toBeEnabled());
@@ -671,13 +671,13 @@ describe("NewProjectModal sharing", () => {
             "bg-blue-600/90",
         );
         const trigger = await screen.findByRole("button", {
-            name: /Role for the new recipient/,
+            name: /Rol de la persona que agregas/,
         });
         expect(trigger).toHaveTextContent("Editor");
         await user.click(trigger);
         expect(
             screen.getAllByRole("menuitem").map((item) => item.textContent),
-        ).toEqual(["Owner", "Editor", "Viewer"]);
+        ).toEqual(["Propietario", "Editor", "Lector"]);
     });
 
     const ORG_MEMBERS = [
@@ -732,14 +732,14 @@ describe("NewProjectModal sharing", () => {
         ).toBeVisible();
         // The setting was made on the details step, not here.
         expect(
-            screen.queryByRole("group", { name: "Organisational Access" }),
+            screen.queryByRole("group", { name: "Acceso de la organización" }),
         ).not.toBeInTheDocument();
         expect(
-            screen.queryByRole("button", { name: "Deny list" }),
+            screen.queryByRole("button", { name: "Personas bloqueadas" }),
         ).not.toBeInTheDocument();
 
         const peoplePicker = await screen.findByRole("searchbox", {
-            name: "People",
+            name: "Personas",
         });
         // Neither the organization's owner nor an admin can open a private
         // project unless it is shared with them, so both are offered.
@@ -756,7 +756,7 @@ describe("NewProjectModal sharing", () => {
         await user.click(
             await screen.findByRole("option", { name: /Project Lead/ }),
         );
-        const people = screen.getByRole("list", { name: "People with access" });
+        const people = screen.getByRole("list", { name: "Personas con acceso" });
         expect(within(people).getByText("Project Lead")).toBeInTheDocument();
         expect(within(people).getByText("Project Creator")).toBeInTheDocument();
         expect(within(people).getByText("lead@elite.test")).toHaveClass(
@@ -764,7 +764,7 @@ describe("NewProjectModal sharing", () => {
         );
         expect(
             within(people).queryByRole("button", {
-                name: "Actions for me@firm.test",
+                name: "Acciones de me@firm.test",
             }),
         ).not.toBeInTheDocument();
         expect(people.parentElement).toHaveClass(
@@ -798,12 +798,12 @@ describe("NewProjectModal sharing", () => {
         vi.mocked(listOrgMembers).mockResolvedValue(ORG_MEMBERS as never);
         renderModal();
     await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "Matter");
-        const publicToggle = screen.getByRole("button", { name: "Public" });
+        const publicToggle = screen.getByRole("button", { name: "Público" });
         await user.click(publicToggle);
         expect(publicToggle).toHaveAttribute("aria-pressed", "true");
         expect(
             screen.getByText(
-                "Everyone in Elite Law LLP can open and edit this project.",
+                "Todas las personas de Elite Law LLP pueden abrir y editar este proyecto.",
             ),
         ).toBeInTheDocument();
 
@@ -814,7 +814,7 @@ describe("NewProjectModal sharing", () => {
         // Everybody can already open and edit it, so what is offered is
         // adding owners — not a general people picker.
         expect(
-            screen.queryByRole("searchbox", { name: "People" }),
+            screen.queryByRole("searchbox", { name: "Personas" }),
         ).not.toBeInTheDocument();
         const ownerPicker = await screen.findByRole("searchbox", {
             name: "Propietarios del proyecto",
@@ -823,19 +823,19 @@ describe("NewProjectModal sharing", () => {
         await user.click(
             await screen.findByRole("option", { name: /Project Lead/ }),
         );
-        const owners = screen.getByRole("list", { name: "Propietarios del proyecto list" });
+        const owners = screen.getByRole("list", { name: "Lista de «Propietarios del proyecto»" });
         expect(within(owners).getByText("Project Lead")).toBeInTheDocument();
     expect(within(owners).getByText("Project Creator")).toBeInTheDocument();
 
         await user.click(
-            await screen.findByRole("button", { name: "Deny list" }),
+            await screen.findByRole("button", { name: "Personas bloqueadas" }),
         );
-        const denyPicker = screen.getByRole("searchbox", { name: "Deny list" });
+        const denyPicker = screen.getByRole("searchbox", { name: "Personas bloqueadas" });
         await user.type(denyPicker, "blocked");
         await user.click(
             await screen.findByRole("option", { name: /Blocked Member/ }),
         );
-        const denyList = screen.getByRole("list", { name: "Deny list entries" });
+        const denyList = screen.getByRole("list", { name: "Lista de personas bloqueadas" });
     expect(within(denyList).getByText("Blocked Member")).toBeInTheDocument();
 
         await submit(user);
@@ -875,7 +875,7 @@ describe("NewProjectModal sharing", () => {
     await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "Matter");
         await user.click(screen.getByRole("button", { name: "Siguiente" }));
         const peoplePicker = await screen.findByRole("searchbox", {
-            name: "People",
+            name: "Personas",
         });
         await user.type(peoplePicker, "lead");
         await user.click(
@@ -883,7 +883,7 @@ describe("NewProjectModal sharing", () => {
         );
 
         await user.click(screen.getByRole("button", { name: "Atrás" }));
-        await user.click(screen.getByRole("button", { name: "Public" }));
+        await user.click(screen.getByRole("button", { name: "Público" }));
         while (!screen.queryByRole("button", { name: "Crear proyecto" })) {
             await user.click(screen.getByRole("button", { name: "Siguiente" }));
         }
@@ -911,7 +911,7 @@ describe("NewProjectModal sharing", () => {
     await user.type(screen.getByPlaceholderText("Agrega el nombre del proyecto"), "Matter");
         await user.click(screen.getByRole("button", { name: "Siguiente" }));
         const peoplePicker = await screen.findByRole("searchbox", {
-            name: "People",
+            name: "Personas",
         });
         await user.type(peoplePicker, "lead");
         await user.click(
@@ -927,7 +927,7 @@ describe("NewProjectModal sharing", () => {
 
         await user.click(screen.getByRole("button", { name: "Atrás" }));
         await user.click(screen.getByRole("button", { name: "Atrás" }));
-        await user.click(screen.getByRole("button", { name: "Public" }));
+        await user.click(screen.getByRole("button", { name: "Público" }));
         while (!screen.queryByRole("button", { name: "Crear proyecto" })) {
             await user.click(screen.getByRole("button", { name: "Siguiente" }));
         }

@@ -224,15 +224,15 @@ export function roleFromLoaded(
 // drift into describing the same role three different ways.
 
 export const PROJECT_ROLE_LABELS: Record<ProjectRole, string> = {
-    owner: "Owner",
-    editor: "Editor",
-    viewer: "Viewer",
+    owner: t("Owner"),
+    editor: t("Editor"),
+    viewer: t("Viewer"),
 };
 
 export const PROJECT_ROLE_DESCRIPTIONS: Record<ProjectRole, string> = {
-    owner: "Everything an editor can do, plus settings, access management and deleting the item.",
-    editor: "Edit content, upload documents, use chats and reviews, and organize documents and folders.",
-    viewer: "Read-only.",
+    owner: t("Everything an editor can do, plus settings, access management and deleting the item."),
+    editor: t("Edit content, upload documents, use chats and reviews, and organize documents and folders."),
+    viewer: t("Read-only."),
 };
 
 export const ORG_ROLE_LABELS: Record<OrgRole, string> = {

@@ -49,27 +49,27 @@ describe("AccessEditor — the viewer's own grant", () => {
         // yourself out, and re-roling yourself is refused by the server.
         renderEditor({ currentUserEmail: "  Me@Firm.Example  " });
 
-        expect(screen.getByText("You")).toBeInTheDocument();
+        expect(screen.getByText("Tú")).toBeInTheDocument();
         expect(
-            screen.queryByRole("button", { name: "Role for me@firm.example" }),
+            screen.queryByRole("button", { name: "Rol de me@firm.example" }),
         ).not.toBeInTheDocument();
         expect(
             screen.queryByRole("button", {
-                name: "Actions for me@firm.example",
+                name: "Acciones de me@firm.example",
             }),
         ).not.toBeInTheDocument();
 
         const ownRow = screen
             .getByText("me@firm.example")
             .closest<HTMLElement>('[role="listitem"]');
-        expect(within(ownRow!).getByText("Owner")).toBeInTheDocument();
+        expect(within(ownRow!).getByText("Propietario")).toBeInTheDocument();
 
         expect(
-            screen.getByRole("button", { name: "Role for other@firm.example" }),
+            screen.getByRole("button", { name: "Rol de other@firm.example" }),
         ).toBeInTheDocument();
         expect(
             screen.getByRole("button", {
-                name: "Actions for other@firm.example",
+                name: "Acciones de other@firm.example",
             }),
         ).toBeInTheDocument();
     });
@@ -77,29 +77,29 @@ describe("AccessEditor — the viewer's own grant", () => {
     it("recognises your row by user id when no email is threaded through", () => {
         renderEditor({ currentUserId: "user-me" });
 
-        expect(screen.getByText("You")).toBeInTheDocument();
+        expect(screen.getByText("Tú")).toBeInTheDocument();
         expect(
-            screen.queryByRole("button", { name: "Role for me@firm.example" }),
+            screen.queryByRole("button", { name: "Rol de me@firm.example" }),
         ).not.toBeInTheDocument();
         expect(
             screen.queryByRole("button", {
-                name: "Actions for me@firm.example",
+                name: "Acciones de me@firm.example",
             }),
         ).not.toBeInTheDocument();
         expect(
-            screen.getByRole("button", { name: "Role for other@firm.example" }),
+            screen.getByRole("button", { name: "Rol de other@firm.example" }),
         ).toBeInTheDocument();
     });
 
     it("leaves every row interactive when the viewer cannot be identified", () => {
         renderEditor();
 
-        expect(screen.queryByText("You")).not.toBeInTheDocument();
+        expect(screen.queryByText("Tú")).not.toBeInTheDocument();
         expect(
-            screen.getByRole("button", { name: "Role for me@firm.example" }),
+            screen.getByRole("button", { name: "Rol de me@firm.example" }),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole("button", { name: "Actions for me@firm.example" }),
+            screen.getByRole("button", { name: "Acciones de me@firm.example" }),
         ).toBeInTheDocument();
     });
 });
@@ -124,10 +124,10 @@ describe("AccessEditor — failures and empty states", () => {
         renderEditor({ scope: "project", rows: [], canManage: false });
 
         expect(
-            screen.getByText(/Access is inherited from the project/),
+            screen.getByText(/El acceso se hereda del proyecto/),
         ).toBeInTheDocument();
         expect(
-            screen.queryByText("No one has access yet."),
+            screen.queryByText("Nadie tiene acceso todavía."),
         ).not.toBeInTheDocument();
     });
 });
@@ -148,7 +148,7 @@ describe("OrganizationAccessEditor — deny list", () => {
         );
 
         expect(
-            screen.getByRole("button", { name: "Deny list" }),
+            screen.getByRole("button", { name: "Personas bloqueadas" }),
         ).toHaveAttribute("aria-expanded", "false");
 
         // Assignments arrive with the roster, after mount, so a plain
@@ -176,9 +176,9 @@ describe("OrganizationAccessEditor — deny list", () => {
             />,
         );
 
-        const toggle = screen.getByRole("button", { name: "Deny list (2)" });
+        const toggle = screen.getByRole("button", { name: "Personas bloqueadas (2)" });
         expect(toggle).toHaveAttribute("aria-expanded", "true");
-        const denyList = screen.getByRole("list", { name: "Deny list entries" });
+        const denyList = screen.getByRole("list", { name: "Lista de personas bloqueadas" });
         expect(
             within(denyList).getByText("walled@firm.example"),
         ).toBeInTheDocument();
@@ -212,11 +212,11 @@ describe("OrganizationAccessEditor — deny list", () => {
         );
         rerender(<OrganizationAccessEditor {...props} loading={false} />);
 
-        const toggle = screen.getByRole("button", { name: "Deny list (1)" });
+        const toggle = screen.getByRole("button", { name: "Personas bloqueadas (1)" });
         expect(toggle).toHaveAttribute("aria-expanded", "true");
         fireEvent.click(toggle);
         expect(
-            screen.getByRole("button", { name: "Deny list (1)" }),
+            screen.getByRole("button", { name: "Personas bloqueadas (1)" }),
         ).toHaveAttribute("aria-expanded", "false");
 
         // A refetch: loading goes back up and settles again.
@@ -224,7 +224,7 @@ describe("OrganizationAccessEditor — deny list", () => {
         rerender(<OrganizationAccessEditor {...props} loading={false} />);
 
         expect(
-            screen.getByRole("button", { name: "Deny list (1)" }),
+            screen.getByRole("button", { name: "Personas bloqueadas (1)" }),
         ).toHaveAttribute("aria-expanded", "false");
     });
 
@@ -258,11 +258,11 @@ describe("OrganizationAccessEditor — deny list", () => {
             />,
         );
 
-        const ownerSearch = screen.getByRole("searchbox", { name: "People" });
+        const ownerSearch = screen.getByRole("searchbox", { name: "Personas" });
         fireEvent.focus(ownerSearch);
         fireEvent.change(ownerSearch, { target: { value: "firm.example" } });
         const ownerMatches = screen.getByRole("listbox", {
-            name: "People matches",
+            name: "Coincidencias de «Personas»",
         });
         expect(
             within(ownerMatches).getByText("Other Counsel"),
@@ -282,7 +282,7 @@ describe("OrganizationAccessEditor — deny list", () => {
         );
 
         expect(
-            screen.getByRole("button", { name: "Deny list" }),
+            screen.getByRole("button", { name: "Personas bloqueadas" }),
         ).toHaveAttribute("aria-expanded", "false");
     });
 });
@@ -348,10 +348,10 @@ describe("OrganizationAccessEditor — public and private", () => {
         return handlers;
     };
     const searchPeople = (text: string) => {
-        const search = screen.getByRole("searchbox", { name: "People" });
+        const search = screen.getByRole("searchbox", { name: "Personas" });
         fireEvent.focus(search);
         fireEvent.change(search, { target: { value: text } });
-        return screen.getByRole("listbox", { name: "People matches" });
+        return screen.getByRole("listbox", { name: "Coincidencias de «Personas»" });
     };
 
     it("neither holds nor announces the setting: that lives with the item's details", () => {
@@ -376,11 +376,11 @@ describe("OrganizationAccessEditor — public and private", () => {
     it("offers a private item a people picker, and no deny list", () => {
         renderEditor();
         expect(
-            screen.getByRole("searchbox", { name: "People" }),
+            screen.getByRole("searchbox", { name: "Personas" }),
         ).toBeInTheDocument();
         // No wall to build on an item nobody was let into.
         expect(
-            screen.queryByRole("button", { name: /^Deny list/ }),
+            screen.queryByRole("button", { name: /^Personas bloqueadas/ }),
         ).not.toBeInTheDocument();
     });
 
@@ -392,27 +392,27 @@ describe("OrganizationAccessEditor — public and private", () => {
         // Ownership is the only standing left to hand out, so there is no
         // role to choose and no general people picker.
         expect(
-            screen.queryByRole("searchbox", { name: "People" }),
+            screen.queryByRole("searchbox", { name: "Personas" }),
         ).not.toBeInTheDocument();
         expect(
             screen.queryByRole("button", {
-                name: /^Role for the next person added/,
+                name: /^Rol de the next person added/,
             }),
         ).not.toBeInTheDocument();
         expect(
             screen.getByText(
-                "Add Elite Law LLP members as owners with rights to manage access, settings and delete the project. Everyone in Elite Law LLP can already open and edit it.",
+                "Agrega como propietarios a miembros de Elite Law LLP: podrán administrar el acceso y los ajustes, y eliminar este proyecto. Todas las personas de Elite Law LLP ya lo pueden abrir y editar.",
             ),
         ).toBeInTheDocument();
 
         const owners = screen.getByRole("searchbox", {
-            name: "Project owners",
+            name: "Propietarios del proyecto",
         });
         fireEvent.focus(owners);
         fireEvent.change(owners, { target: { value: "jane" } });
         fireEvent.click(
             within(
-                screen.getByRole("listbox", { name: "Project owners matches" }),
+                screen.getByRole("listbox", { name: "Coincidencias de «Propietarios del proyecto»" }),
             ).getByText("Jane Lee"),
         );
         expect(onAssign).toHaveBeenCalledWith(
@@ -420,10 +420,10 @@ describe("OrganizationAccessEditor — public and private", () => {
             "owner",
         );
         expect(
-            screen.getByText("No additional Owners added."),
+            screen.getByText("No se agregaron otros propietarios."),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole("button", { name: "Deny list" }),
+            screen.getByRole("button", { name: "Personas bloqueadas" }),
         ).toBeInTheDocument();
     });
 
@@ -456,27 +456,27 @@ describe("OrganizationAccessEditor — public and private", () => {
                 SHARED,
             ],
         });
-        const list = screen.getByRole("list", { name: "Project owners list" });
+        const list = screen.getByRole("list", { name: "Lista de «Propietarios del proyecto»" });
         expect(within(list).getByText("me@firm.example")).toBeInTheDocument();
         // The creator is always an Owner: nothing to change or remove.
         expect(
             within(list).queryByRole("button", {
-                name: "Actions for me@firm.example",
+                name: "Acciones de me@firm.example",
             }),
         ).not.toBeInTheDocument();
         expect(within(list).getByText("sam@firm.example")).toBeInTheDocument();
         expect(
             within(list).getByRole("button", {
-                name: "Role for sam@firm.example",
+                name: "Rol de sam@firm.example",
             }),
-        ).toHaveTextContent("Viewer");
+        ).toHaveTextContent("Lector");
 
         await user.click(
             within(list).getByRole("button", {
-                name: "Actions for sam@firm.example",
+                name: "Acciones de sam@firm.example",
             }),
         );
-        await user.click(screen.getByRole("menuitem", { name: "Remove" }));
+        await user.click(screen.getByRole("menuitem", { name: "Quitar" }));
         expect(onRemove).toHaveBeenCalledWith(
             expect.objectContaining({ user_id: "user-sam" }),
         );
@@ -504,11 +504,11 @@ describe("OrganizationAccessEditor — public and private", () => {
                 },
             ],
         });
-        const list = screen.getByRole("list", { name: "Project owners list" });
+        const list = screen.getByRole("list", { name: "Lista de «Propietarios del proyecto»" });
         // The heading already says these are owners.
-        expect(within(list).queryByText("Owner")).not.toBeInTheDocument();
+        expect(within(list).queryByText("Propietario")).not.toBeInTheDocument();
         expect(
-            within(list).queryByRole("button", { name: /^Role for/ }),
+            within(list).queryByRole("button", { name: /^Rol de / }),
         ).not.toBeInTheDocument();
 
         const row = within(list)
@@ -519,19 +519,19 @@ describe("OrganizationAccessEditor — public and private", () => {
             "sm:justify-self-end",
         );
         expect(row.lastElementChild).toHaveAccessibleName(
-            "Actions for jane@firm.example",
+            "Acciones de jane@firm.example",
         );
         expect(row.children).toHaveLength(3);
 
         await user.click(
             within(row).getByRole("button", {
-                name: "Actions for jane@firm.example",
+                name: "Acciones de jane@firm.example",
             }),
         );
         expect(
             screen.getAllByRole("menuitem").map((item) => item.textContent),
-        ).toEqual(["Remove"]);
-        await user.click(screen.getByRole("menuitem", { name: "Remove" }));
+        ).toEqual(["Quitar"]);
+        await user.click(screen.getByRole("menuitem", { name: "Quitar" }));
         expect(onRemove).toHaveBeenCalledWith(
             expect.objectContaining({ user_id: "user-jane" }),
         );
@@ -540,12 +540,12 @@ describe("OrganizationAccessEditor — public and private", () => {
     it("still shows the role of somebody on a public item's list who is not an owner", () => {
         // Without it a Viewer would pass for an owner under that heading.
         renderEditor({ visibility: "organization" });
-        const list = screen.getByRole("list", { name: "Project owners list" });
+        const list = screen.getByRole("list", { name: "Lista de «Propietarios del proyecto»" });
         expect(
             within(list).getByRole("button", {
-                name: "Role for sam@firm.example",
+                name: "Rol de sam@firm.example",
             }),
-        ).toHaveTextContent("Viewer");
+        ).toHaveTextContent("Lector");
     });
 
     it("still lists the creator, as Owner, on a private item", () => {
@@ -561,9 +561,9 @@ describe("OrganizationAccessEditor — public and private", () => {
                 },
             ],
         });
-        const list = screen.getByRole("list", { name: "People with access" });
+        const list = screen.getByRole("list", { name: "Personas con acceso" });
         expect(within(list).getByText("me@firm.example")).toBeInTheDocument();
-        expect(within(list).getByText("Owner")).toBeInTheDocument();
+        expect(within(list).getByText("Propietario")).toBeInTheDocument();
     });
 
     it("keeps showing an existing deny list on a private item", () => {
@@ -581,7 +581,7 @@ describe("OrganizationAccessEditor — public and private", () => {
             ],
         });
         expect(
-            screen.getByRole("button", { name: "Deny list (1)" }),
+            screen.getByRole("button", { name: "Personas bloqueadas (1)" }),
         ).toBeInTheDocument();
     });
 
@@ -591,7 +591,7 @@ describe("OrganizationAccessEditor — public and private", () => {
         // search field.
         expect(
             screen.queryByRole("button", {
-                name: /^Role for the next person added/,
+                name: /^Rol de the next person added/,
             }),
         ).not.toBeInTheDocument();
 
@@ -607,7 +607,7 @@ describe("OrganizationAccessEditor — public and private", () => {
         renderEditor();
         expect(
             screen.getByText(
-                "Share this project with members of Elite Law LLP. They are added as Editors; change a person's role in the list below. It cannot be shared outside the organisation.",
+                "Comparte este proyecto con miembros de Elite Law LLP. Entran como editores; cambia el rol de cada persona en la lista de abajo. No se puede compartir fuera de la organización.",
             ),
         ).toBeInTheDocument();
     });
@@ -636,12 +636,12 @@ describe("OrganizationAccessEditor — public and private", () => {
     it("does not offer the organization's owner on a public item, which they own already", () => {
         renderEditor({ visibility: "organization", assignments: [] });
         const owners = screen.getByRole("searchbox", {
-            name: "Project owners",
+            name: "Propietarios del proyecto",
         });
         fireEvent.focus(owners);
         fireEvent.change(owners, { target: { value: "firm.example" } });
         const matches = screen.getByRole("listbox", {
-            name: "Project owners matches",
+            name: "Coincidencias de «Propietarios del proyecto»",
         });
         expect(within(matches).getByText("Jane Lee")).toBeInTheDocument();
         expect(within(matches).queryByText("Org Owner")).not.toBeInTheDocument();
@@ -650,15 +650,15 @@ describe("OrganizationAccessEditor — public and private", () => {
     it("lists the people it is shared with, each at their role, and changes or removes them", async () => {
         const user = userEvent.setup();
         const { onAssign, onRemove } = renderEditor();
-        const list = screen.getByRole("list", { name: "People with access" });
+        const list = screen.getByRole("list", { name: "Personas con acceso" });
         expect(within(list).getByText("sam@firm.example")).toBeInTheDocument();
 
         await user.click(
             within(list).getByRole("button", {
-                name: "Role for sam@firm.example",
+                name: "Rol de sam@firm.example",
             }),
         );
-        await user.click(screen.getByRole("menuitem", { name: "Owner" }));
+        await user.click(screen.getByRole("menuitem", { name: "Propietario" }));
         expect(onAssign).toHaveBeenCalledWith(
             expect.objectContaining({ user_id: "user-sam" }),
             "owner",
@@ -666,10 +666,10 @@ describe("OrganizationAccessEditor — public and private", () => {
 
         await user.click(
             within(list).getByRole("button", {
-                name: "Actions for sam@firm.example",
+                name: "Acciones de sam@firm.example",
             }),
         );
-        await user.click(screen.getByRole("menuitem", { name: "Remove" }));
+        await user.click(screen.getByRole("menuitem", { name: "Quitar" }));
         expect(onRemove).toHaveBeenCalledWith(
             expect.objectContaining({ user_id: "user-sam" }),
         );
@@ -677,16 +677,16 @@ describe("OrganizationAccessEditor — public and private", () => {
 
     it("lets somebody who cannot change access see it without controls", () => {
         renderEditor({ disabled: true });
-        expect(screen.getByRole("searchbox", { name: "People" })).toBeDisabled();
-        const list = screen.getByRole("list", { name: "People with access" });
-        expect(within(list).getByText("Viewer")).toBeInTheDocument();
+        expect(screen.getByRole("searchbox", { name: "Personas" })).toBeDisabled();
+        const list = screen.getByRole("list", { name: "Personas con acceso" });
+        expect(within(list).getByText("Lector")).toBeInTheDocument();
         expect(within(list).queryByRole("button")).not.toBeInTheDocument();
     });
 
     it("says so when a private item has not been shared yet", () => {
         renderEditor({ assignments: [] });
         expect(
-            screen.getByText("Not shared with anyone yet."),
+            screen.getByText("Todavía no se comparte con nadie."),
         ).toBeInTheDocument();
     });
 });
@@ -725,20 +725,20 @@ describe("OrganizationAccessEditor — public items members only view", () => {
         );
         expect(
             screen.getByText(
-                /Everyone in Firm can already open and run this playbook/,
+                /Todas las personas de Firm ya pueden abrir y ejecutar este manual/,
             ),
         ).toBeInTheDocument();
         expect(
-            screen.getByText("Nobody has been given more than view access."),
+            screen.getByText("Nadie tiene más que acceso de lectura."),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole("button", { name: "Deny list" }),
+            screen.getByRole("button", { name: "Personas bloqueadas" }),
         ).toBeInTheDocument();
 
-        const search = screen.getByRole("searchbox", { name: "People" });
+        const search = screen.getByRole("searchbox", { name: "Personas" });
         fireEvent.focus(search);
         fireEvent.change(search, { target: { value: "firm.example" } });
-        const matches = screen.getByRole("listbox", { name: "People matches" });
+        const matches = screen.getByRole("listbox", { name: "Coincidencias de «Personas»" });
         // Organization owners already own a public item.
         expect(
             within(matches).queryByText("Org Owner"),
@@ -765,7 +765,7 @@ describe("OrganizationAccessEditor — public items members only view", () => {
             screen.getByRole("searchbox", { name: "Workflow owners" }),
         ).toBeInTheDocument();
         expect(
-            screen.getByText("No additional Owners added."),
+            screen.getByText("No se agregaron otros propietarios."),
         ).toBeInTheDocument();
     });
 });
@@ -783,7 +783,7 @@ describe("OrganizationAccessEditor — for someone who cannot change access", ()
         ],
         assignments: [],
         organizationName: "Elite Law LLP",
-        resourceNoun: "tabular review",
+        resourceNoun: "review" as const,
         onAssign: vi.fn(),
         onRemove: vi.fn(),
     };
@@ -791,27 +791,27 @@ describe("OrganizationAccessEditor — for someone who cannot change access", ()
     it("shuts the search and says why", async () => {
         const user = userEvent.setup();
         render(<OrganizationAccessEditor {...props} canManage={false} disabled />);
-        const search = screen.getByRole("searchbox", { name: "People" });
+        const search = screen.getByRole("searchbox", { name: "Personas" });
         expect(search).toBeDisabled();
         // No caret: a click does not put them in it.
         await user.click(search);
         expect(search).not.toHaveFocus();
         expect(search).toHaveAttribute(
             "placeholder",
-            "You don't have permission to share this tabular review",
+            "No tienes permiso para compartir esta revisión",
         );
     });
 
     it("keeps the search open, as before, for someone who can", () => {
         render(<OrganizationAccessEditor {...props} />);
-        const search = screen.getByRole("searchbox", { name: "People" });
+        const search = screen.getByRole("searchbox", { name: "Personas" });
         expect(search).toBeEnabled();
-        expect(search).toHaveAttribute("placeholder", "Search members…");
+        expect(search).toHaveAttribute("placeholder", "Buscar miembros…");
     });
 
     it("draws the list of people with access without a surface of its own", () => {
         render(<OrganizationAccessEditor {...props} />);
-        const list = screen.getByText("Not shared with anyone yet.").parentElement!;
+        const list = screen.getByText("Todavía no se comparte con nadie.").parentElement!;
         expect(list).toHaveClass("max-h-72", "overflow-y-auto");
         expect(list.className).not.toMatch(/(?:^|\s)bg-/);
     });

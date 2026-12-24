@@ -14,6 +14,7 @@ import {
 } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/app/lib/utils";
+import { t } from "@/app/lib/i18n";
 import { usePageSurface } from "./PageSheet";
 import {
     Dropdown,
@@ -631,7 +632,7 @@ export function TablePrimaryCell({
                         aria-label={
                             checkboxTitle ??
                             (typeof label === "string"
-                                ? `Select ${label}`
+                                ? t("Select {name}", { name: label })
                                 : undefined)
                         }
                     />

@@ -154,6 +154,9 @@ describe("AddDocumentsModal upload progress", () => {
                     "failed.pdf could not be uploaded. Please try again.",
                 ),
             ).toBeInTheDocument();
+            expect(
+                screen.getByText("Algunos archivos no se agregaron"),
+            ).toBeInTheDocument();
         });
     });
 
@@ -340,7 +343,7 @@ describe("AddDocumentsModal project assignment", () => {
             </>,
         );
 
-        fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+        fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent(
@@ -372,9 +375,9 @@ describe("AddDocumentsModal project assignment", () => {
             </>,
         );
 
-        fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+        fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
         await screen.findByRole("alert");
-        fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+        fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
         await waitFor(() =>
             expect(addDocumentToProject).toHaveBeenCalledTimes(2),
         );
@@ -410,7 +413,7 @@ describe("AddDocumentsModal project assignment", () => {
             />,
         );
 
-        fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+        fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
 
         await waitFor(() => expect(onSelect).toHaveBeenCalledTimes(1));
         expect(onSelect.mock.calls[0][0]).toHaveLength(30);
@@ -449,7 +452,7 @@ describe("AddDocumentsModal project assignment", () => {
             </>,
         );
 
-        fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+        fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent(
             "Couldn't add Broken.pdf to this project",

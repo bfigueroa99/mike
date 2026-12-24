@@ -137,10 +137,10 @@ describe("ProjectDetailsModal", () => {
                 />,
             );
 
-            const toggle = screen.getByRole("button", { name: "Public" });
+            const toggle = screen.getByRole("button", { name: "Público" });
             expect(toggle).toHaveAttribute("aria-pressed", "false");
             expect(
-                screen.getByRole("button", { name: "Private" }),
+                screen.getByRole("button", { name: "Privado" }),
             ).toHaveAttribute("aria-pressed", "true");
             // Nothing changed yet, so nothing to save.
             expect(screen.getByRole("button", { name: "Actualizar" })).toBeDisabled();
@@ -148,7 +148,7 @@ describe("ProjectDetailsModal", () => {
             await user.click(toggle);
             expect(
                 screen.getByText(
-                    "Everyone in Elite Law LLP can open and edit this project.",
+                    "Todas las personas de Elite Law LLP pueden abrir y editar este proyecto.",
                 ),
             ).toBeInTheDocument();
             await user.click(screen.getByRole("button", { name: "Actualizar" }));
@@ -175,9 +175,9 @@ describe("ProjectDetailsModal", () => {
             );
 
             expect(
-                screen.getByRole("button", { name: "Public" }),
+                screen.getByRole("button", { name: "Público" }),
             ).toHaveAttribute("aria-pressed", "true");
-            await user.click(screen.getByRole("button", { name: "Private" }));
+            await user.click(screen.getByRole("button", { name: "Privado" }));
             await user.click(screen.getByRole("button", { name: "Actualizar" }));
 
             expect(onSave).toHaveBeenCalledWith(
@@ -217,10 +217,10 @@ describe("ProjectDetailsModal", () => {
                     onSave={vi.fn()}
                 />,
             );
-            const toggle = screen.getByRole("button", { name: "Public" });
+            const toggle = screen.getByRole("button", { name: "Público" });
             expect(toggle).toHaveAttribute("aria-pressed", "true");
             expect(toggle).toBeDisabled();
-            expect(screen.getByRole("button", { name: "Private" })).toBeDisabled();
+            expect(screen.getByRole("button", { name: "Privado" })).toBeDisabled();
         });
 
         it("is not offered for a personal project", () => {
@@ -234,7 +234,7 @@ describe("ProjectDetailsModal", () => {
                 />,
             );
             expect(
-                screen.queryByRole("group", { name: "Organisational Access" }),
+                screen.queryByRole("group", { name: "Acceso de la organización" }),
             ).not.toBeInTheDocument();
         });
     });

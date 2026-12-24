@@ -108,7 +108,7 @@ describe("ProjectAssistantTable delete confirmation", () => {
         renderTable(chat({ access_role: "owner", is_owner: false }));
 
         clickDelete();
-        fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+        fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
 
         expect(screen.queryByText("¿Eliminar el chat?")).not.toBeInTheDocument();
         expect(onDeleteChat).not.toHaveBeenCalled();

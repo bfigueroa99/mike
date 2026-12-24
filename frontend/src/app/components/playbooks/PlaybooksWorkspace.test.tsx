@@ -1016,7 +1016,7 @@ describe("playbooks page", () => {
     );
     expect(deletePlaybook).not.toHaveBeenCalled();
     await userEvent.click(
-      within(confirmation).getByRole("button", { name: "Cancel" }),
+      within(confirmation).getByRole("button", { name: "Cancelar" }),
     );
     expect(deletePlaybook).not.toHaveBeenCalled();
 
@@ -1445,7 +1445,7 @@ describe("playbooks page", () => {
     );
     // A personal workspace has no organisation to open it to.
     expect(
-      within(dialog).queryByRole("group", { name: "Organisational Access" }),
+      within(dialog).queryByRole("group", { name: "Acceso de la organización" }),
     ).toBeNull();
     await userEvent.click(create);
 

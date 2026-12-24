@@ -396,7 +396,7 @@ describe("table tree indentation", () => {
 
         expect(
             screen.getByRole("checkbox", {
-                name: "Select Nested workflow",
+                name: "Seleccionar Nested workflow",
             }).parentElement?.parentElement,
         ).toHaveStyle({ paddingLeft: "37px" });
     });

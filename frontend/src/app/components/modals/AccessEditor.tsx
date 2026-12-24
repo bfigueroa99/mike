@@ -13,6 +13,7 @@ import {
     PROJECT_ROLES,
     type ProjectRole,
 } from "@/app/lib/permissions";
+import { t } from "@/app/lib/i18n";
 import { AddUserInput } from "../shared/AddUserInput";
 import { SearchBar } from "../ui/search-bar";
 import {
@@ -24,6 +25,23 @@ import {
     LIQUID_GLASS_HOVER_CLASS,
     LIQUID_GLASS_MODAL_ROW_HOVER_CLASS,
 } from "@mike/ui";
+
+/** The kinds of item that can be shared. */
+export type ResourceNoun =
+    | "project"
+    | "workflow"
+    | "review"
+    | "playbook"
+    | "chat";
+
+// Whole phrases, because the word for "this" follows the noun's gender.
+const THIS_RESOURCE: Record<ResourceNoun, string> = {
+    project: t("this project"),
+    workflow: t("this workflow"),
+    review: t("this review"),
+    playbook: t("this playbook"),
+    chat: t("this chat"),
+};
 
 export type AccessScope = "direct" | "project";
 
@@ -43,7 +61,7 @@ const INPUT_GROUP_ROLE_TRIGGER_CLASS =
     "flex h-10 shrink-0 items-center gap-1.5 px-3 text-xs shadow-none transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500/40 data-[state=open]:opacity-80 [&[data-state=open]>svg]:rotate-180 disabled:cursor-not-allowed disabled:opacity-50";
 
 function accessRoleLabel(role: AccessAssignmentRole): string {
-    return role === "deny" ? "Deny" : PROJECT_ROLE_LABELS[role];
+    return role === "deny" ? t("Denied") : PROJECT_ROLE_LABELS[role];
 }
 
 function accessRoleTone(role: AccessAssignmentRole): string {
@@ -106,7 +124,7 @@ function AccessRolePill({
             <DropdownTrigger asChild>
                 <button
                     type="button"
-                    aria-label={`Role for ${label}`}
+                    aria-label={t("Role for {name}", { name: label })}
                     disabled={disabled}
                     className={`${className} transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 disabled:cursor-wait disabled:opacity-50`}
                 >
@@ -154,7 +172,7 @@ function RemoveActionDropdown({
             <DropdownTrigger asChild>
                 <button
                     type="button"
-                    aria-label={`Actions for ${label}`}
+                    aria-label={t("Actions for {name}", { name: label })}
                     disabled={disabled}
                     className="flex h-6 w-6 items-center justify-center rounded-full text-xs text-gray-500 hover:bg-gray-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 disabled:opacity-50"
                 >
@@ -169,7 +187,7 @@ function RemoveActionDropdown({
                     onSelect={onRemove}
                     className="text-red-500 hover:!bg-red-500/10 focus:!bg-red-500/10 data-[highlighted]:!bg-red-500/10"
                 >
-                    Remove
+                    {t("Remove")}
                 </DropdownItem>
             </DropdownContent>
         </Dropdown>
@@ -258,7 +276,7 @@ function OrganizationMemberPicker({
                         </label>
                     }
                     tooltipId={`${id}-description`}
-                    infoLabel={`About ${label}`}
+                    infoLabel={t("About “{label}”", { label })}
                 >
                     {description}
                 </InfoLabelTooltip>
@@ -284,7 +302,7 @@ function OrganizationMemberPicker({
             {showResults ? (
                 <div
                     role="listbox"
-                    aria-label={`${label} matches`}
+                    aria-label={t("Matches for “{label}”", { label })}
                     className={`absolute left-0 right-0 top-full z-[260] mt-1 max-h-48 overflow-y-auto rounded-xl p-1 ${LIQUID_GLASS_FLOAT_CLASS}`}
                 >
                     {matches.length > 0 ? (
@@ -320,7 +338,7 @@ function OrganizationMemberPicker({
                         })
                     ) : (
                         <p className="px-3 py-2 text-xs text-gray-400">
-                            No matching organization members.
+                            {t("No matching organization members.")}
                         </p>
                     )}
                 </div>
@@ -364,7 +382,7 @@ function OrganizationAssignmentList({
      */
     ownerRoleImplied?: boolean;
 }) {
-    const WITH_ROLE = "grid-cols-[minmax(0,1fr)_5rem_1.5rem] sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_5rem_1.5rem]";
+    const WITH_ROLE = "grid-cols-[minmax(0,1fr)_6rem_1.5rem] sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem_1.5rem]";
     const WITHOUT_ROLE = "grid-cols-[minmax(0,1fr)_1.5rem] sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_1.5rem]";
     return (
         // No surface of its own: the rows sit on the dialog, as its other
@@ -373,7 +391,7 @@ function OrganizationAssignmentList({
             {loading ? (
                 <div className="flex min-h-26 items-center justify-center gap-2 text-xs text-gray-400">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Loading organization members…
+                    {t("Loading organization members…")}
                 </div>
             ) : assignments.length === 0 ? (
                 <div className="flex min-h-26 items-center justify-center text-xs text-gray-400">
@@ -410,7 +428,7 @@ function OrganizationAssignmentList({
                                         label={
                                             assignment.email ??
                                             assignment.display_name ??
-                                            "member"
+                                            t("member")
                                         }
                                         // The creator is always an Owner.
                                         editable={
@@ -429,7 +447,7 @@ function OrganizationAssignmentList({
                                         label={
                                             assignment.email ??
                                             assignment.display_name ??
-                                            "member"
+                                            t("member")
                                         }
                                         onRemove={() =>
                                             void onRemove(assignment)
@@ -468,8 +486,8 @@ export function OrganizationAccessEditor({
     members,
     assignments,
     organizationName,
-    ownerLabel = "Project owners",
-    resourceNoun: resourceNounProp,
+    ownerLabel = t("Project owners"),
+    resourceNoun = "project",
     loading = false,
     disabled = false,
     canManage = true,
@@ -497,10 +515,8 @@ export function OrganizationAccessEditor({
     canManage?: boolean;
     ownerLabel?: string;
     /**
-     * What the item is called in the descriptions. Read off `ownerLabel`
-     * when not given, which only tells a workflow from a project.
-     */
-    resourceNoun?: string;
+     * What kind of item it is, for the descriptions. */
+    resourceNoun?: ResourceNoun;
     loading?: boolean;
     disabled?: boolean;
     error?: string | null;
@@ -597,26 +613,34 @@ export function OrganizationAccessEditor({
             ...current,
             expanded: !current.expanded,
         }));
-    const resourceNoun =
-        resourceNounProp ??
-        (ownerLabel.toLowerCase().startsWith("workflow")
-            ? "workflow"
-            : "project");
-    const organizationLabel = organizationName || "the organisation";
+    const item = THIS_RESOURCE[resourceNoun];
+    const organization = organizationName || t("the organisation");
     const peopleDescription = isPublic
-        ? `Everyone in ${organizationLabel} can already open and run this ${resourceNoun}. Add members who should edit or own it; they are added as Editors, and you can change a person's role in the list below.`
-        : `Share this ${resourceNoun} with members of ${organizationLabel}. They are added as Editors; change a person's role in the list below. It cannot be shared outside the organisation.`;
+        ? t(
+              "Everyone in {organization} can already open and run {item}. Add members who should edit or own it; they are added as Editors, and you can change a person's role in the list below.",
+              { organization, item },
+          )
+        : t(
+              "Share {item} with members of {organization}. They are added as Editors; change a person's role in the list below. It cannot be shared outside the organisation.",
+              { organization, item },
+          );
     // Everyone can already open and edit a public item, so the only standing
     // left to hand out is ownership of it.
-    const ownerDescription = `Add ${organizationLabel} members as owners with rights to manage access, settings and delete the ${resourceNoun}. Everyone in ${organizationLabel} can already open and edit it.`;
-    const denyDescription = `Deny ${organizationLabel} members from accessing this ${resourceNoun}, although it is open to everyone else.`;
+    const ownerDescription = t(
+        "Add {organization} members as owners with rights to manage access, settings and delete {item}. Everyone in {organization} can already open and edit it.",
+        { organization, item },
+    );
+    const denyDescription = t(
+        "Deny {organization} members from accessing {item}, although it is open to everyone else.",
+        { organization, item },
+    );
     // A wall only means something on a public item; on a private one, not
     // being added is the wall. An existing list is still shown, so that
     // making the item public again is not a surprise.
     const showDenySection = isPublic || denyCount > 0;
     const pickerPlaceholder = canManage
-        ? "Search members…"
-        : `You don't have permission to share this ${resourceNoun}`;
+        ? t("Search members…")
+        : t("You don't have permission to share {item}", { item });
     const pickerDisabled = disabled || loading || !canManage;
 
     return (
@@ -641,7 +665,7 @@ export function OrganizationAccessEditor({
                     // be seen beside the person it belongs to.
                     <OrganizationMemberPicker
                         id="organization-people-picker"
-                        label="People"
+                        label={t("People")}
                         placeholder={pickerPlaceholder}
                         description={peopleDescription}
                         members={availableMembers}
@@ -651,15 +675,15 @@ export function OrganizationAccessEditor({
                 )}
                 <OrganizationAssignmentList
                     label={
-                        pickOwners ? `${ownerLabel} list` : "People with access"
+                        pickOwners ? t("{label} list", { label: ownerLabel }) : t("People with access")
                     }
                     assignments={sharedAssignments}
                     emptyMessage={
                         pickOwners
-                            ? "No additional Owners added."
+                            ? t("No additional Owners added.")
                             : isPublic
-                              ? "Nobody has been given more than view access."
-                              : "Not shared with anyone yet."
+                              ? t("Nobody has been given more than view access.")
+                              : t("Not shared with anyone yet.")
                     }
                     loading={loading}
                     disabled={disabled}
@@ -691,8 +715,8 @@ export function OrganizationAccessEditor({
                             >
                                 <span>
                                     {denyCount > 0
-                                        ? `Deny list (${denyCount})`
-                                        : "Deny list"}
+                                        ? t("Deny list ({count})", { count: denyCount })
+                                        : t("Deny list")}
                                 </span>
                                 <ChevronDown
                                     aria-hidden="true"
@@ -701,7 +725,7 @@ export function OrganizationAccessEditor({
                             </button>
                         }
                         tooltipId="organization-deny-description"
-                        infoLabel="About the Deny list"
+                        infoLabel={t("About the Deny list")}
                     >
                         {denyDescription}
                     </InfoLabelTooltip>
@@ -712,7 +736,7 @@ export function OrganizationAccessEditor({
                         >
                             <OrganizationMemberPicker
                                 id="organization-deny-picker"
-                                label="Deny list"
+                                label={t("Deny list")}
                                 showLabel={false}
                                 placeholder={pickerPlaceholder}
                                 members={availableMembers}
@@ -720,9 +744,9 @@ export function OrganizationAccessEditor({
                                 onSelect={(member) => onAssign(member, "deny")}
                             />
                             <OrganizationAssignmentList
-                                label="Deny list entries"
+                                label={t("Deny list entries")}
                                 assignments={deniedAssignments}
-                                emptyMessage="No members denied."
+                                emptyMessage={t("No members denied.")}
                                 loading={loading}
                                 disabled={disabled}
                                 onRemove={onRemove}
@@ -788,21 +812,21 @@ export function AccessEditor({
                     <InfoLabelTooltip
                         label={
                             <h2 className="text-sm font-medium text-gray-700">
-                                Share Access
+                                {t("Share Access")}
                             </h2>
                         }
                         tooltipId="access-role-rights"
-                        infoLabel="About access roles"
+                        infoLabel={t("About access roles")}
                     >
                         <div>
                             <p className="mb-2 text-xs font-medium text-gray-700">
-                                Roles and rights
+                                {t("Roles and rights")}
                             </p>
                             <dl className="space-y-2">
                                 {PROJECT_ROLES.map((role) => (
                                     <div
                                         key={role}
-                                        className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-2 text-xs"
+                                        className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2 text-xs"
                                     >
                                         <dt
                                             className={`font-medium ${accessRoleTextTone(role)}`}
@@ -821,16 +845,16 @@ export function AccessEditor({
                         onAdd={onAdd}
                         validateEmail={validateEmail}
                         busy={busy}
-                        placeholder="Add by email..."
+                        placeholder={t("Add by email...")}
                         autoFocus
-                        submitLabel="Add"
+                        submitLabel={t("Add")}
                         submitVariant="attached"
                         inputEndControl={
                             <Dropdown>
                                 <DropdownTrigger asChild>
                                     <button
                                         type="button"
-                                        aria-label={`Role for the new recipient: ${accessRoleLabel(newRole)}`}
+                                        aria-label={t("Role for the new recipient: {role}", { role: accessRoleLabel(newRole) })}
                                         disabled={busy}
                                         className={`${INPUT_GROUP_ROLE_TRIGGER_CLASS} bg-transparent ${accessRoleTextTone(newRole)}`}
                                     >
@@ -875,18 +899,17 @@ export function AccessEditor({
             <section className="flex min-h-0 flex-1 flex-col">
                 {scope === "project" ? (
                     <p className="mb-3 text-xs text-gray-500">
-                        Access is inherited from the project and must be changed
-                        from the project&apos;s Access panel.
+                        {t("Access is inherited from the project and must be changed from the project's Access panel.")}
                     </p>
                 ) : null}
 
-                <div className="mb-1 hidden sm:grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_5rem_1.5rem] gap-3 px-2 text-xs font-medium text-gray-500">
+                <div className="mb-1 hidden sm:grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem_1.5rem] gap-3 px-2 text-xs font-medium text-gray-500">
                     <div className="flex items-center gap-2">
-                        <span>Name</span>
+                        <span>{t("Name")}</span>
                         {loading ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
                     </div>
-                    <span className="justify-self-start text-left">Email</span>
-                    <span className="justify-self-start text-left">Role</span>
+                    <span className="justify-self-start text-left">{t("Email")}</span>
+                    <span className="justify-self-start text-left">{t("Role")}</span>
                     <span aria-hidden="true" />
                 </div>
 
@@ -895,7 +918,7 @@ export function AccessEditor({
                         {[1, 2].map((item) => (
                             <div
                                 key={item}
-                                className="grid grid-cols-[minmax(0,1fr)_5rem_1.5rem] sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_5rem_1.5rem] items-center gap-x-3 gap-y-0 sm:gap-y-3 rounded-lg px-2 py-2"
+                                className="grid grid-cols-[minmax(0,1fr)_6rem_1.5rem] sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem_1.5rem] items-center gap-x-3 gap-y-0 sm:gap-y-3 rounded-lg px-2 py-2"
                             >
                                 <div className="flex min-w-0 items-center gap-2">
                                     <div className="h-5 w-5 shrink-0 animate-pulse rounded-full bg-gray-100" />
@@ -913,7 +936,7 @@ export function AccessEditor({
                     // underneath it reads as a contradiction.
                     scope === "project" ? null : (
                         <div className="flex min-h-0 flex-1 items-center justify-center text-sm text-gray-400">
-                            No one has access yet.
+                            {t("No one has access yet.")}
                         </div>
                     )
                 ) : (
@@ -935,14 +958,14 @@ export function AccessEditor({
                                     email.toLowerCase() ===
                                         normalizedCurrentEmail);
                             const name = isYou
-                                ? "You"
+                                ? t("You")
                                 : entry.display_name?.trim() || "—";
                             const isPending = pendingEmail === email;
                             return (
                                 <div
                                     key={rowKey}
                                     role="listitem"
-                                    className={`${LIQUID_GLASS_MODAL_ROW_HOVER_CLASS} relative grid grid-cols-[minmax(0,1fr)_5rem_1.5rem] sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_5rem_1.5rem] items-start gap-x-3 gap-y-0 sm:gap-y-3 rounded-lg px-2 py-2 transition-colors`}
+                                    className={`${LIQUID_GLASS_MODAL_ROW_HOVER_CLASS} relative grid grid-cols-[minmax(0,1fr)_6rem_1.5rem] sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem_1.5rem] items-start gap-x-3 gap-y-0 sm:gap-y-3 rounded-lg px-2 py-2 transition-colors`}
                                 >
                                     <div className="flex min-w-0 items-center gap-2 text-xs text-gray-800">
                                         <UserAvatar photo={entry.profile_photo} name={entry.display_name} email={entry.email} />

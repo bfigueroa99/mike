@@ -54,10 +54,10 @@ export function ConfirmPopup({
   open,
   title,
   message,
-  confirmLabel = "Confirm",
+  confirmLabel = t("Confirm"),
   confirmVariant = "default",
   confirmStatus = "idle",
-  cancelLabel = "Cancel",
+  cancelLabel = t("Cancel"),
   onConfirm,
   onCancel,
   confirmDisabled = false,
@@ -114,7 +114,7 @@ export function ConfirmPopup({
       <div
         role="dialog"
         aria-labelledby={title ? titleId : undefined}
-        aria-label={title ? undefined : "Confirm action"}
+        aria-label={title ? undefined : t("Confirm action")}
         className={cn(
           `pointer-events-auto relative w-[min(92vw,520px)] rounded-2xl p-2.5 pl-3 text-sm ${LIQUID_GLASS_FLOAT_CLASS}`,
           className,
@@ -122,7 +122,7 @@ export function ConfirmPopup({
       >
         <CloseButton
           onClick={onCancel}
-          label="Close confirmation"
+          label={t("Close confirmation")}
           size="sm"
           className="absolute right-2.5 top-2.5"
         />

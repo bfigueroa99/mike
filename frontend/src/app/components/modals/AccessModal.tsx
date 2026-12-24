@@ -10,6 +10,7 @@ import type {
 import { getOrg, listOrgMembers } from "@/app/lib/mikeApi";
 import type { ContentVisibility } from "@/app/components/shared/types";
 import { isOrgOwner, type ProjectRole } from "@/app/lib/permissions";
+import { t } from "@/app/lib/i18n";
 import { userFacingApiError } from "@/app/lib/userFacingError";
 import { Modal } from "./Modal";
 import {
@@ -17,6 +18,7 @@ import {
     AccessEditor,
     type OrganizationAccessAssignment,
     type AccessRow,
+    type ResourceNoun,
 } from "./AccessEditor";
 
 export interface SharedResource {
@@ -38,7 +40,7 @@ export interface AccessControls {
     canManage: boolean;
     ownerLabel?: string;
     /** What the item is called where the dialog describes sharing it. */
-    resourceNoun?: string;
+    resourceNoun?: ResourceNoun;
     /**
      * For an organization's project or workflow: whether it is public (open
      * to every member) or private (shared with individuals). It is set on
@@ -113,7 +115,7 @@ export function AccessModal({
           : "direct";
     const canManage = access.canManage;
     const grantsError = access.grantsUnavailable
-        ? "The list of people with access couldn't be loaded, so it may be incomplete. Retry from the notification, or reopen this dialog."
+        ? t("The list of people with access couldn't be loaded, so it may be incomplete. Retry from the notification, or reopen this dialog.")
         : null;
     const orgId = access.orgId ?? null;
     const resourceId = resource?.id ?? null;
@@ -152,7 +154,7 @@ export function AccessModal({
                     setError(
                         userFacingApiError(
                             cause,
-                            "Could not load access details.",
+                            t("Could not load access details."),
                         ),
                     );
                     setLoadedRosterKey(rosterKey);
@@ -259,11 +261,11 @@ export function AccessModal({
     const currentEmail = currentUserEmail?.trim().toLowerCase() ?? null;
 
     function validateEmail(email: string) {
-        if (recipientEmails.includes(email)) return `${email} already has access.`;
+        if (recipientEmails.includes(email)) return t("{email} already has access.", { email });
         if (ownerEmail && email === ownerEmail)
-            return `${email} created this and is already an owner.`;
+            return t("{email} created this and is already an owner.", { email });
         if (currentEmail && email === currentEmail)
-            return "You cannot share this with yourself.";
+            return t("You cannot share this with yourself.");
         return null;
     }
 
@@ -280,7 +282,7 @@ export function AccessModal({
             // A refused grant used to escape as an unhandled rejection with no
             // message; the sibling changeRole/remove paths already report.
             setError(
-                userFacingApiError(cause, "Could not add this user. Try again."),
+                userFacingApiError(cause, t("Could not add this user. Try again.")),
             );
         } finally {
             setBusy(false);
@@ -298,7 +300,7 @@ export function AccessModal({
         try {
             await access.onGrant(row.email, role);
         } catch (cause) {
-            setError(userFacingApiError(cause, "Could not change that role."));
+            setError(userFacingApiError(cause, t("Could not change that role.")));
         } finally {
             setBusy(false);
             setPendingEmail(null);
@@ -313,7 +315,7 @@ export function AccessModal({
         try {
             await access.onRevoke(row.email);
         } catch (cause) {
-            setError(userFacingApiError(cause, "Could not remove access."));
+            setError(userFacingApiError(cause, t("Could not remove access.")));
         } finally {
             setBusy(false);
             setPendingEmail(null);
@@ -405,7 +407,7 @@ export function AccessModal({
                 onClose={onClose}
                 breadcrumbs={[
                     ...breadcrumb.slice(0, -1),
-                    "People",
+                    t("People"),
                 ]}
             >
                 <div className="flex min-h-0 flex-1 flex-col pb-5">
@@ -443,7 +445,7 @@ export function AccessModal({
         <Modal
             open={open}
             onClose={onClose}
-            breadcrumbs={[...breadcrumb.slice(0, -1), "Access"]}
+            breadcrumbs={[...breadcrumb.slice(0, -1), t("Access")]}
         >
             <div className="flex min-h-0 flex-1 flex-col pb-5">
                 <AccessEditor

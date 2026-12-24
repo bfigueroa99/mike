@@ -193,7 +193,7 @@ describe("SignupPage", () => {
             "Couldn't create your account",
         );
         await userEvent.click(
-            screen.getByRole("button", { name: "Dismiss warning" }),
+            screen.getByRole("button", { name: "Cerrar el aviso" }),
         );
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });

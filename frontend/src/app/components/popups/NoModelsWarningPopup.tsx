@@ -10,6 +10,7 @@ import {
     type NoModelsReason,
 } from "@mike/client";
 import { WarningPopup } from "./WarningPopup";
+import { t } from "@/app/lib/i18n";
 
 export function NoModelsWarningPopup({
     reason,
@@ -47,7 +48,7 @@ function VisibleNoModelsWarning({
         <WarningPopup
             open
             onClose={onClose}
-            title="No models available"
+            title={t("No models available")}
             message={NO_MODELS_MESSAGES[reason]}
             icon={
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-600" />
@@ -55,7 +56,7 @@ function VisibleNoModelsWarning({
             primaryAction={
                 settingsHref
                     ? {
-                          label: "Open Organization Settings",
+                          label: t("Open Organization Settings"),
                           onClick: () => {
                               onClose();
                               router.push(settingsHref);
@@ -64,7 +65,7 @@ function VisibleNoModelsWarning({
                     : organizationFix
                       ? undefined
                       : {
-                            label: "Open API Keys",
+                            label: t("Open API Keys"),
                             onClick: () => {
                                 onClose();
                                 router.push("/settings/byok");

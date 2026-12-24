@@ -245,7 +245,7 @@ test("adds a document to a tabular review and the row appears in the table", asy
     // reviewName is already confirmed visible on the detail page by createReview
 
     const row = page.getByText("test.pdf").first();
-    const confirmBtn = page.getByRole("button", { name: "Confirm" });
+    const confirmBtn = page.getByRole("button", { name: "Confirmar" });
 
     // Open AddDocumentsModal (standalone path → AddDocumentsModal, not
     // AddProjectDocsModal). first() handles both toolbar & empty-state CTA.
@@ -255,11 +255,11 @@ test("adds a document to a tabular review and the row appears in the table", asy
     await expect(addDocsBtn).toBeVisible({ timeout: 10_000 });
     await addDocsBtn.click();
 
-    // The footer's "Upload" button programmatically clicks a hidden
+    // The footer's "Subir" button programmatically clicks a hidden
     // <input type="file"> — Playwright intercepts it as a file-chooser event.
     const uploadBtn = page
         .getByRole("dialog", { name: "Agregar documentos" })
-        .getByRole("button", { name: "Upload", exact: true });
+        .getByRole("button", { name: "Subir", exact: true });
     await expect(uploadBtn).toBeVisible({ timeout: 5_000 });
     const fileChooserPromise = page.waitForEvent("filechooser");
     await uploadBtn.click();
@@ -267,7 +267,7 @@ test("adds a document to a tabular review and the row appears in the table", asy
     await fileChooser.setFiles(PDF_FIXTURE);
 
     // After a successful upload the server document is auto-selected and the
-    // "Confirm" button transitions disabled → enabled.
+    // "Confirmar" button transitions disabled → enabled.
     await expect(confirmBtn).toBeEnabled({ timeout: 20_000 });
 
     // Confirm → onSelect() → handleAddDocuments() → updateTabularReview()

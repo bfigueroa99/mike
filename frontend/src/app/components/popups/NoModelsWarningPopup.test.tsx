@@ -49,7 +49,7 @@ describe("NoModelsWarningPopup", () => {
         render(<NoModelsWarningPopup reason="api-keys" onClose={onClose} />);
 
         await user.click(
-            screen.getByRole("button", { name: "Open API Keys" }),
+            screen.getByRole("button", { name: "Abrir Claves de API" }),
         );
 
         expect(onClose).toHaveBeenCalledTimes(1);
@@ -89,13 +89,13 @@ describe("NoModelsWarningPopup", () => {
                 // Not a trip to personal settings, where a member cannot fix it.
                 expect(
                     screen.queryByRole("button", {
-                        name: "Open API Keys",
+                        name: "Abrir Claves de API",
                     }),
                 ).not.toBeInTheDocument();
 
                 await user.click(
                     screen.getByRole("button", {
-                        name: "Open Organization Settings",
+                        name: "Abrir los ajustes de la organización",
                     }),
                 );
 
@@ -124,12 +124,12 @@ describe("NoModelsWarningPopup", () => {
             ).toBeInTheDocument();
             expect(
                 screen.queryByRole("button", {
-                    name: "Open Organization Settings",
+                    name: "Abrir los ajustes de la organización",
                 }),
             ).not.toBeInTheDocument();
             expect(
                 screen.queryByRole("button", {
-                    name: "Open API Keys",
+                    name: "Abrir Claves de API",
                 }),
             ).not.toBeInTheDocument();
         });
@@ -145,7 +145,7 @@ describe("NoModelsWarningPopup", () => {
             );
             expect(
                 screen.getByRole("button", {
-                    name: "Open Organization Settings",
+                    name: "Abrir los ajustes de la organización",
                 }),
             ).toBeInTheDocument();
         });
@@ -155,7 +155,7 @@ describe("NoModelsWarningPopup", () => {
                 <NoModelsWarningPopup reason="router-models" onClose={vi.fn()} />,
             );
             expect(
-                screen.getByRole("button", { name: "Open API Keys" }),
+                screen.getByRole("button", { name: "Abrir Claves de API" }),
             ).toBeInTheDocument();
         });
     });

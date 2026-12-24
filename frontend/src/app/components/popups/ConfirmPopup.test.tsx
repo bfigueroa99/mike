@@ -34,6 +34,9 @@ describe("ConfirmPopup", () => {
     ["Eliminar", "loading", "Eliminando..."],
     ["Quitar", "loading", "Quitando..."],
     ["Continuar", "loading", "Continuando…"],
+    ["Salir", "loading", "Saliendo..."],
+    ["Desactivar", "loading", "Desactivando..."],
+    ["Reemplazar", "loading", "Reemplazando..."],
     // A label it has no words for stays whole.
     ["Archivar", "loading", "Archivar"],
     ["Eliminar", "complete", "Listo"],
@@ -88,7 +91,7 @@ describe("ConfirmPopup", () => {
     render(<ConfirmPopup open message="Sure?" onConfirm={vi.fn()} onCancel={vi.fn()} />);
 
     expect(
-      screen.getByRole("dialog", { name: "Confirm action" }),
+      screen.getByRole("dialog", { name: "Confirmar la acción" }),
     ).toBeInTheDocument();
   });
 

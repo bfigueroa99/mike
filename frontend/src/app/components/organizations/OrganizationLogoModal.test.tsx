@@ -54,8 +54,8 @@ async function loadImage(width = 800, height = 200, decodeIndex = 0) {
   await act(async () => decodes[decodeIndex].resolve(source));
   return source;
 }
-const position = () => screen.getByRole("group", { name: /^Logo position/ });
-const save = () => screen.getByRole("button", { name: "Save" });
+const position = () => screen.getByRole("group", { name: /^Posición del logo/ });
+const save = () => screen.getByRole("button", { name: "Guardar" });
 /** The frame the logo would be saved with. */
 async function savedFrame(user: ReturnType<typeof userEvent.setup>) {
   await user.click(save());
@@ -99,7 +99,7 @@ describe("OrganizationLogoModal", () => {
     await user.keyboard("{ArrowRight}");
     await user.click(save());
     expect(onSave).toHaveBeenCalledWith(RENDERED);
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: "Quitar" }));
     expect(onRemove).toHaveBeenCalledOnce();
   });
 
@@ -107,7 +107,7 @@ describe("OrganizationLogoModal", () => {
     const onRemove = vi.fn();
     const { onCancel } = renderModal({ file: undefined, imageUrl: "data:image/png;base64,aW1hZ2U=", onRemove, removing: true });
     await loadImage(256, 256);
-    expect(screen.getByRole("button", { name: "Removing..." })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Quitando..." })).toBeDisabled();
     expect(save()).toBeDisabled();
     expect(screen.getByLabelText("Zoom")).toBeDisabled();
     await userEvent.keyboard("{Escape}");
@@ -117,7 +117,7 @@ describe("OrganizationLogoModal", () => {
   it("states the file types and the size limit", () => {
     renderModal();
     expect(
-      screen.getByText("PNG, JPEG or WebP, up to 10 MB."),
+      screen.getByText("PNG, JPEG o WebP, de hasta 10 MB."),
     ).toBeInTheDocument();
   });
 
@@ -218,7 +218,7 @@ describe("OrganizationLogoModal", () => {
     await act(async () => decodes[0].reject(new Error("Invalid image")));
 
     expect(
-      screen.getByText("That file could not be read as an image. Choose another."),
+      screen.getByText("Ese archivo no se pudo leer como imagen. Elige otro."),
     ).toBeInTheDocument();
     expect(save()).toBeDisabled();
     expect(screen.queryByLabelText("Zoom")).not.toBeInTheDocument();
@@ -243,7 +243,7 @@ describe("OrganizationLogoModal", () => {
     );
     await user.keyboard("{Escape}");
     expect(onCancel).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: "Saving..." })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Guardando..." })).toBeDisabled();
   });
 
   it("still shows the image when React mounts it twice, releasing the stale decode", async () => {

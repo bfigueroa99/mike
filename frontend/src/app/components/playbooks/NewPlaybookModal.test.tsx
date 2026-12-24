@@ -16,16 +16,16 @@ describe("NewPlaybookModal", () => {
     );
     const dialog = screen.getByRole("dialog", { name: "Nuevo manual" });
     const access = within(dialog).getByRole("group", {
-      name: "Organisational Access",
+      name: "Acceso de la organización",
     });
     expect(access).toHaveAccessibleDescription(
-      "Only the people you share this playbook with can open it.",
+      "Solo pueden abrirlo las personas con quienes compartes este manual.",
     );
     await userEvent.click(
-      within(access).getByRole("button", { name: "Public" }),
+      within(access).getByRole("button", { name: "Público" }),
     );
     expect(access).toHaveAccessibleDescription(
-      "Everyone in Acme can view and run this playbook.",
+      "Todas las personas de Acme pueden ver y ejecutar este manual.",
     );
     await userEvent.type(
       within(dialog).getByLabelText("Nombre del manual"),
