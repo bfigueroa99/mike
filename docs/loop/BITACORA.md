@@ -457,7 +457,7 @@ y por qué: `docs/loop/LOOP.md` §7.
   - Mutación dirigida: el revisor aplicó 22 y sobrevivieron 15. Tras corregir repetí 11 y caen todas salvo una, que quita la limpieza de las marcas `g` e `y` de una expresión regular.
 - Rinde: loop — una prueba que ya no puede fallar tras traducir sale en la puerta, y no depende de que el revisor la vea.
 - Revisión: subagente (opus). Arreglado: el catálogo entero escondía pruebas ciegas de verdad y dejó una ciega; ahora cada comprobación se juzga con los textos de las pantallas que su prueba importa.
-- Skills: revision-adversaria (subagente revisor), crear-loop; de turno, cazar-bugs: un apóstrofo dentro de una expresión regular se tragaba la comprobación siguiente.
+- Skills: revision-adversaria (subagente revisor); de turno, cazar-bugs: un apóstrofo dentro de una expresión regular se tragaba la comprobación siguiente.
 - PR: #37
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: lo que diga el turno; en el backlog sigue UI-ES-E2 (los manuales). Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
