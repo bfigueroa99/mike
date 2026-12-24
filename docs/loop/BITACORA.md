@@ -672,3 +672,18 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #53
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-I4D (modelos, memoria y límites), con las frases de `lib/providerCredentials`.
+
+## Loop 43 · UI-ES-I4D · 2026-12-24 · fusionado (#54)
+- Qué: lo que responde el servidor sobre modelos, claves de API, memoria, consumo y límites de solicitudes se lee en español. Las frases con datos se reconocen por partes, sin expresión regular.
+- Por qué: la persona leía en inglés por qué no podía usar un modelo o qué clave le faltaba; y un mensaje largo podía dejar pegada la página.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 574906fc87) (610 s); el conteo, backend 7088 → 7088 y frontend 5396 → 5400. La línea base salió VERDE (742 s).
+  - Dos puertas rojas antes de la verde: una prueba de los proyectos venía adelantada de UI-ES-I5, y una línea sin cobertura en `serverMessages.ts`.
+  - Con la expresión regular, un mensaje de 12 KB tardaba 136 ms y uno de 240 KB pasó de dos minutos; por partes, 0,2 ms. Una prueba lo cuida.
+  - La prueba del catálogo rellena ahora cada hueco con un texto con espacios: así cae la lista de variables que perdía nombres.
+  - Pruebas de los archivos tocados y del catálogo, `tsc` y ESLint limpios. El servidor no cambia. Sin capturas ni e2e: solo cambian las palabras de avisos que ya había.
+- Rinde: producto — los avisos de modelos, claves y límites se leen en español, y ninguno puede trabar la página.
+- Revisión: subagente (opus), 9 mutaciones y 4 sobrevivían. Comparó la búsqueda nueva con la expresión regular en 150.000 mensajes al azar, sin diferencias. Halló dos frases mal armadas (una lista de variables que perdía nombres y un proveedor que quedaba en inglés) y una indicación que el servidor no da; arregladas, con sus pruebas. La burbuja de error del chat sigue en inglés: es de UI-ES-I6.
+- Skills: revision-adversaria (subagente revisor); de turno, security-review: buscar qué puede poner la persona o un proveedor en un mensaje llevó al tiempo cúbico de la expresión regular
+- PR: #54
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-I5 (documentos, proyectos, manuales y flujos de trabajo).
