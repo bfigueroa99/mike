@@ -124,6 +124,10 @@ describe("searchSettings", () => {
         expect(ids(searchSettings("expo"))).toContain("privacy-export");
     });
 
+    it("folds an English plural into the word it resembles", () => {
+        expect(ids(searchSettings("memories"))).toContain("memory");
+    });
+
     it("matches a longer form of a word it knows", () => {
         expect(ids(searchSettings("exportarlos"))[0]).toBe("privacy-export");
     });
