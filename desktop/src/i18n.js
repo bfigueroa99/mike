@@ -36,6 +36,14 @@
     "Paste and Match Style": "Pegar con el mismo estilo",
     "Delete": "Eliminar",
     "Select All": "Seleccionar todo",
+    "Substitutions": "Sustituciones",
+    "Show Substitutions": "Mostrar sustituciones",
+    "Smart Quotes": "Comillas inteligentes",
+    "Smart Dashes": "Guiones inteligentes",
+    "Text Replacement": "Reemplazo de texto",
+    "Speech": "Voz",
+    "Start Speaking": "Empezar a hablar",
+    "Stop Speaking": "Dejar de hablar",
     "View": "Visualización",
     "Home": "Inicio",
     "Back": "Atrás",
@@ -115,6 +123,7 @@
     "Preparing local workflows…": "Preparando los flujos de trabajo…",
     "Starting data API…": "Iniciando el servicio de datos…",
     "Starting Mike services…": "Iniciando los servicios de Mike…",
+    "Ready": "Todo listo",
   };
 
   const inBrowser = typeof window !== "undefined";

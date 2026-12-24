@@ -5,6 +5,7 @@ const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const vm = require("node:vm");
 const { ES, t } = require("./i18n");
 
 const files = fs
@@ -34,6 +35,48 @@ test("every text has an entry and every entry is used", () => {
   assert.ok(pages.length === 3 && used.size > 60, "the scan reads the shell");
   assert.deepEqual([...used].filter((text) => !(text in ES)), [], "texts without Spanish");
   assert.deepEqual(Object.keys(ES).filter((text) => !used.has(text)), [], "entries nothing shows");
+});
+
+test("no text reaches the screen without t()", () => {
+  // Where the shell hands a text to a person: the progress of the local
+  // workspace, the connection page, a dialog, and what a page writes.
+  const shown =
+    /(?:\bstatus\(|showConnectPage\(|\b(?:title|message|detail|buttonLabel): |textContent = )(?=["'`][^"'`]*\p{L})/u;
+  const bare = code.flatMap((file) =>
+    read(file).split("\n").filter((line) => shown.test(line)).map((line) => `${path.basename(file)}: ${line.trim()}`),
+  );
+  assert.deepEqual(bare, []);
+});
+
+test("each page translates its markup in the shell's language before its own script", () => {
+  for (const page of pages) {
+    const html = read(page);
+    const [first] = html.match(/<script[^>]*>/);
+    assert.equal(first, '<script src="../i18n.js">', path.basename(page));
+    const nodes = markup(html).map((text) => ({ data: `\n  ${text}\n`, parentElement: { closest: () => null } }));
+    for (const language of ["es", "en"]) {
+      const shown = nodes.map((node) => ({ ...node }));
+      let at = -1;
+      const document = {
+        documentElement: {},
+        body: {},
+        createTreeWalker: () => ({
+          nextNode: () => ++at < shown.length,
+          get currentNode() { return shown[at]; },
+        }),
+      };
+      const window = { mikeDesktop: { language } };
+      vm.runInNewContext(read(path.join(__dirname, "i18n.js")), { window, document, NodeFilter: { SHOW_TEXT: 4 } });
+      assert.equal(document.documentElement.lang, language);
+      assert.deepEqual(
+        shown.map((node) => node.data.trim()),
+        markup(html).map((text) => (language === "en" ? text : ES[text])),
+      );
+    }
+  }
+  // Main passes the language to the preload, which gives it to these pages.
+  assert.match(read(path.join(__dirname, "main.js")), /additionalArguments: \[`--mike-language=\$\{language\}`\]/);
+  assert.match(read(path.join(__dirname, "preload.js")), /argv\.includes\("--mike-language=en"\)/);
 });
 
 test("a translation keeps the values of its text", () => {

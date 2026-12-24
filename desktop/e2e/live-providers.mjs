@@ -90,7 +90,7 @@ const deadline = { timeout: 90_000 };
 export async function saveProviderKey(page, origin, provider, value) {
   await page.goto(`${origin}/settings/byok`);
   const manage = page.getByRole("button", { name: `Administrar ${provider.key}`, exact: true });
-  const add = page.getByRole("button", { name: `Add ${provider.key}`, exact: true });
+  const add = page.getByRole("button", { name: `Agregar ${provider.key}`, exact: true });
   await manage.or(add).first().waitFor(deadline);
   const dialog = page.getByRole("dialog", { name: provider.key, exact: true });
   if (await manage.isVisible()) {

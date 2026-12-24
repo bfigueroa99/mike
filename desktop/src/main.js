@@ -949,9 +949,36 @@ function buildMenu(url = "") {
         { role: "cut", label: t("Cut") },
         { role: "copy", label: t("Copy") },
         { role: "paste", label: t("Paste") },
-        ...(isMac ? [{ role: "pasteAndMatchStyle", label: t("Paste and Match Style") }] : []),
-        { role: "delete", label: t("Delete") },
-        { role: "selectAll", label: t("Select All") },
+        // The rest is what Electron's own menu holds on each system.
+        ...(isMac
+          ? [
+              { role: "pasteAndMatchStyle", label: t("Paste and Match Style") },
+              { role: "delete", label: t("Delete") },
+              { role: "selectAll", label: t("Select All") },
+              { type: "separator" },
+              {
+                label: t("Substitutions"),
+                submenu: [
+                  { role: "showSubstitutions", label: t("Show Substitutions") },
+                  { type: "separator" },
+                  { role: "toggleSmartQuotes", label: t("Smart Quotes") },
+                  { role: "toggleSmartDashes", label: t("Smart Dashes") },
+                  { role: "toggleTextReplacement", label: t("Text Replacement") },
+                ],
+              },
+              {
+                label: t("Speech"),
+                submenu: [
+                  { role: "startSpeaking", label: t("Start Speaking") },
+                  { role: "stopSpeaking", label: t("Stop Speaking") },
+                ],
+              },
+            ]
+          : [
+              { role: "delete", label: t("Delete") },
+              { type: "separator" },
+              { role: "selectAll", label: t("Select All") },
+            ]),
       ],
     },
     {

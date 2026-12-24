@@ -404,7 +404,7 @@ async function startLocalStack(app, status = () => {}) {
 
     throwIfAborted();
     running = true;
-    status("Ready");
+    status(t("Ready"));
     return { frontendUrl: FRONTEND_URL };
   } catch (err) {
     await stopLocalStack(paths);
