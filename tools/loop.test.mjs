@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   ALARMA_TOPE_H, aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, frenadasSinAviso, fuentesRotas,
-  lineaCanario, cruzarCanario, MUTADOS, mutadosDesfasados, tocaMutacion, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, parseBacklog, parseBitacora, plantilla, primeraOrden,
+  lineaCanario, cruzarCanario, MUTADOS, mutadosDesfasados, tocaMutacion, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, comprobacionesNegativas, leerCatalogo, negativasCiegas, parseBacklog, parseBitacora, plantilla, primeraOrden,
   promptDeRutina, revisarPrompt, revisarTextos, sesion, sondeo, sondeoSinNovedad, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
 } from './loop.mjs';
 
@@ -987,6 +987,134 @@ process.exit(codigo);
     const r = loop(a, ['issues'], { env: { LOOP_GH: gh(d, { 'state=open': [0, '[]'], 'state=all': [0, '[]'] }) } });
     assert.equal(r.codigo, SALIDA.ENTORNO);
     assert.match(r.salida, /no comprobado/);
+  });
+});
+
+describe('negativas', () => {
+  const CATALOGO = `export const es = {
+    "Delete project": "Eliminar proyecto",
+    Search: "Buscar",
+    Chat: "Chat",
+    "Download {name}":
+        "Descargar {name}",
+    "Delete {count} files?": {
+        one: "¿Eliminar {count} archivo?",
+        other: "¿Eliminar {count} archivos?",
+    },
+    "Your draft was kept": "Se guardó tu borrador",
+    "Couldn't save it": "No se pudo guardar",
+};
+`;
+  const FUENTE = `import { t } from "@/app/lib/i18n";
+export const Boton = () => <button aria-label={t("Delete project")}>{t.plural(n, { one: "Delete {count} file?", other: "Delete {count} files?" })}</button>;`;
+  const RUTA = 'frontend/src/app/a.test.tsx';
+  const USA = 'import { Boton } from "@/app/Boton";\n';
+  /** Las ciegas de una prueba que importa Boton.tsx, con otros archivos del repo si se dan. */
+  const ciegas = (prueba, otros = {}) => {
+    const repoFalso = { 'frontend/src/app/Boton.tsx': FUENTE, ...otros, [RUTA]: USA + prueba };
+    return negativasCiegas({ catalogo: CATALOGO, leer: (r) => repoFalso[r] ?? null, pruebas: [RUTA] }).map((c) => `${c.linea} ${c.texto}`);
+  };
+
+  test('el catálogo se lee entero: claves sueltas, valores en la línea siguiente y plurales', () => {
+    assert.deepEqual(leerCatalogo(CATALOGO).map((p) => p.clave), ['Delete project', 'Search', 'Chat', 'Download {name}', 'Delete {count} files?', 'Your draft was kept', "Couldn't save it"]);
+    assert.deepEqual(leerCatalogo(CATALOGO)[4].valores, ['¿Eliminar {count} archivo?', '¿Eliminar {count} archivos?']);
+  });
+
+  test('ve cada forma de decir «no está» con el texto en inglés', () => {
+    for (const p of [
+      'expect(screen.queryByText("Delete project")).toBeNull();',
+      'expect(screen.queryByText("Delete project")).not.toBeInTheDocument();',
+      'expect(screen.queryAllByText("Delete project")).toHaveLength(0);',
+      'expect(\n  screen.queryByRole("button", { name: "Delete project" }),\n).toBeNull();',
+      'expect(within(screen.getByRole("dialog", { name: "Otro" })).queryByLabelText("Delete project")).toBeNull();',
+      'expect(screen.queryByText("Delete project")).toBeFalsy();',
+      'expect(screen.queryByText("Delete project")).toBe(null);',
+      'expect(screen.queryAllByText("Delete project")).toEqual([]);',
+      'expect(screen.queryByText("Delete project")).not.toBeVisible();',
+      'expect(screen.queryByText("Delete project")).not.toBeTruthy();',
+      'expect(within(screen.queryByRole("dialog", { name: "Otro" })!).queryByText("Delete project")).toBeNull();',
+      'expect(screen.queryByText(/^delete project$/i)).toBeNull();',
+      'expect(screen.queryByText(/delete project/g)).toBeNull();'.replace('delete', 'Delete'),
+      'expect(row).not.toHaveTextContent("draft was");',
+      'expect(row).not.toHaveTextContent("Your draft was kept");',
+      'expect(texto).not.toMatch(/draft was kept/);',
+      // Con el hueco lleno, y un plural.
+      'expect(screen.queryByRole("link", { name: "Download a.pdf" })).toBeNull();',
+      'expect(screen.queryByText("Delete 3 files?")).toBeNull();',
+      'expect(screen.queryByText("Delete 1 file?")).toBeNull();',
+    ]) assert.equal(ciegas(`// una\n${p}`).length, 1, p);
+    assert.deepEqual(ciegas('// una\nexpect(screen.queryByText("Delete project")).toBeNull();'), ['3 "Delete project"']);
+  });
+
+  test('calla cuando la comprobación todavía puede fallar, o no se sabe', () => {
+    for (const p of [
+      'expect(screen.queryByText("Eliminar proyecto")).toBeNull();',
+      'expect(screen.queryByText(/Delete|Eliminar/)).toBeNull();',
+      // Se dice igual en los dos idiomas.
+      'expect(screen.queryByText("Chat")).toBeNull();',
+      // No está en el catálogo: puede ser un dato o un texto sin traducir.
+      'expect(screen.queryByText("Lease.docx")).toBeNull();',
+      // Una comprobación positiva.
+      'expect(screen.getByText("Delete project")).toBeVisible();',
+      'expect(screen.getByRole("button", { name: "Delete project" })).not.toBeDisabled();',
+      // La misma prueba lo dibuja: un componente simulado.
+      'const Falso = () => <button>Delete project</button>;\nexpect(screen.queryByText("Delete project")).toBeNull();',
+      'const Falso = () => <button>Delete {que}</button>;\nexpect(screen.queryByText("Delete project")).toBeNull();',
+      "const datos = ['Delete project'];\nexpect(screen.queryByText(\"Delete project\")).toBeNull();",
+      'expect(screen.getByText(/^Delete project$/)).toBeVisible();\nexpect(screen.queryByText("Delete project")).toBeNull();',
+      // Muy corto para decir algo, y un nombre que está en una variable.
+      'expect(row).not.toHaveTextContent("De");',
+      'expect(screen.queryByText(nombre, "Delete project")).toBeNull();',
+    ]) assert.deepEqual(ciegas(p), [], p);
+    // El texto sigue en inglés en lo que la prueba importa, también de segunda mano: en un atributo, en JSX (con una
+    // entidad, un hueco o partido), en una cadena o en una plantilla.
+    const p = 'expect(screen.queryByText("Delete project")).toBeNull();';
+    for (const f of ['<b title="Delete project" />', '<b>\n  Delete project\n</b>', '<b>Delete {noun}</b>', '<b>Delete{" "}project</b>', "const x = 'Delete project';", 'const x = `Delete ${nombre({ a: 1 })}`;']) {
+      assert.deepEqual(ciegas(p, { 'frontend/src/app/Boton.tsx': `import "./Otro";\n${FUENTE}`, 'frontend/src/app/Otro.tsx': f }), [], f);
+      assert.equal(ciegas(p, { 'frontend/src/app/Ajeno.tsx': f }).length, 1, 'un texto suelto en una pantalla que la prueba no usa no la salva');
+    }
+    assert.deepEqual(ciegas('expect(screen.queryByText("Your draft was kept")).toBeNull();', { 'frontend/src/app/Boton.tsx': '<p>Your draft was kept</p>' }), []);
+    const e = 'expect(screen.queryByText("Couldn\'t save it")).toBeNull();';
+    assert.equal(ciegas(e).length, 1);
+    assert.deepEqual(ciegas(e, { 'frontend/src/app/Boton.tsx': '<p>Couldn&apos;t save it</p>' }), []);
+    assert.deepEqual(ciegas(p, { 'frontend/src/app/Boton.tsx': `import { X } from "@mike/ui";\n${FUENTE}`, 'packages/ui/src/index.ts': 'export { X } from "./X";', 'packages/ui/src/X.tsx': '<b>Delete project</b>' }), []);
+  });
+
+  test('un comentario, un import o un componente simulado entero no dibujan nada', () => {
+    const p = 'expect(screen.queryByText("Delete project")).toBeNull();';
+    for (const f of ['// Delete project: "Delete project"', '/* "Delete project" */', 'import type { X } from "Delete project";']) {
+      assert.equal(ciegas(p, { 'frontend/src/app/Boton.tsx': `${f}\n${FUENTE}` }).length, 1, f);
+    }
+    const otros = { 'frontend/src/app/Boton.tsx': `import "./Otro";\n${FUENTE}`, 'frontend/src/app/Otro.tsx': '<b>Delete project</b>' };
+    assert.equal(ciegas(`vi.mock("./Otro", () => ({}));\n${p}`, otros).length, 1);
+    assert.deepEqual(ciegas(`vi.mock("./Otro", async (importOriginal) => ({ ...(await importOriginal()) }));\n${p}`, otros), []);
+  });
+
+  test('un paréntesis dentro de una cadena no corta la comprobación', () => {
+    assert.equal(comprobacionesNegativas('expect(screen.queryByText("a) b")).toBeNull();')[0].valor, 'a) b');
+    // Un apóstrofo o una comilla dentro de una expresión regular no abren una cadena.
+    const dos = `expect(screen.queryByText(/can't (be|get)/)).toBeNull();\nexpect(screen.queryByText("it's")).toBeNull();`;
+    assert.deepEqual(comprobacionesNegativas(dos).map((c) => [c.linea, c.texto]), [[1, "/can't (be|get)/"], [2, '"it\'s"']]);
+    assert.equal(comprobacionesNegativas('expect(screen.queryByText(/a[/)]b/)).toBeNull();').length, 1);
+  });
+
+  test('la orden sale 1 con el archivo y la línea, 0 sin ninguna y 2 sin catálogo; es un paso de la puerta', () => {
+    const { a } = repo();
+    assert.equal(loop(a, ['negativas']).codigo, SALIDA.ENTORNO);
+    const web = join(a, 'frontend/src/app');
+    mkdirSync(join(web, 'lib/i18n'), { recursive: true });
+    writeFileSync(join(web, 'lib/i18n/es.ts'), CATALOGO);
+    writeFileSync(join(web, 'Boton.tsx'), FUENTE);
+    writeFileSync(join(web, 'Boton.test.tsx'), 'import { Boton } from "./Boton";\nexpect(screen.queryByText("Delete project")).toBeNull();\n');
+    let r = loop(a, ['negativas']);
+    assert.equal(r.codigo, SALIDA.ROJO);
+    assert.match(r.salida, /frontend\/src\/app\/Boton\.test\.tsx:2 busca "Delete project"/);
+    writeFileSync(join(web, 'Boton.test.tsx'), 'expect(screen.queryByText("Eliminar proyecto")).toBeNull();\n');
+    r = loop(a, ['negativas']);
+    assert.equal(r.codigo, SALIDA.OK, r.salida);
+    const paso = PASOS.find((p) => p.id === 'negativas');
+    assert.deepEqual(paso.cmd, ['node', 'tools/loop.mjs', 'negativas']);
+    assert.deepEqual(paso.entorno, [2], 'sin catálogo queda sin evaluar, no roja');
   });
 });
 

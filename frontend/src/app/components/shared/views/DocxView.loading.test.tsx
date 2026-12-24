@@ -202,7 +202,7 @@ it.each(["edit", "view"] as const)("passes the initial %s mode to the native too
     const surface = screen.getByTestId("renderer-scroll");
     expect(surface).toHaveAttribute("data-mode", mode);
     expect(screen.queryByRole("group", { name: "DOCX mode" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Download DOCX" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Download|Descargar/ })).toBeNull();
     // The native toolbar owns mode changes; parent updates must not reset it.
     rerender(<DocxView documentId="modes" cacheBytes={false} defaultMode={mode === "edit" ? "view" : "edit"} />);
     expect(screen.getByTestId("renderer-scroll")).toBe(surface);

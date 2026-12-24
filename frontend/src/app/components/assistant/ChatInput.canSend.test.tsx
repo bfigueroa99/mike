@@ -132,8 +132,8 @@ describe("ChatInput canSend gating", () => {
         const user = userEvent.setup();
         render(<ChatInput onSubmit={vi.fn()} onCancel={vi.fn()} isLoading={false} hideWorkflowButton />);
         await user.click(screen.getByRole("button", { name: "Agregar al mensaje" }));
-        expect(screen.queryByRole("menuitem", { name: "Workflows" })).toBeNull();
-        expect(screen.queryByRole("menuitem", { name: "Playbooks" })).toBeNull();
+        expect(screen.queryByRole("menuitem", { name: /^(Workflows|Flujos de trabajo)$/ })).toBeNull();
+        expect(screen.queryByRole("menuitem", { name: /^(Playbooks|Manuales)$/ })).toBeNull();
     });
 
     it.each(["", "  \n\t", "Replace this draft"])(

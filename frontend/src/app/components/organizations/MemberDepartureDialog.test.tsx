@@ -96,7 +96,7 @@ describe("a member with nothing of their own", () => {
     expect(confirmButton()).toBeDisabled();
     await waitFor(() => expect(confirmButton()).toBeEnabled());
     expect(screen.queryByLabelText("Hand over to")).not.toBeInTheDocument();
-    expect(screen.queryByText(/permanently deleted/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/permanently deleted|para siempre|definitivamente/)).not.toBeInTheDocument();
 
     await user.click(confirmButton());
     await waitFor(() =>

@@ -114,6 +114,12 @@ que `AGENTS.md` pide. **GitHub Actions no corre en este fork**: no hay «CI verd
   `backend/src/__tests__/migrationLedger.test.ts` (recorre todo `docs/`: cada migración citada tiene que existir), y
   esa regla la repiten `check` y `cierre`, también para el registro escrito después del sello. Una prueba nueva que
   lea `docs/loop/` obliga a repetir su regla ahí o a quitar el atajo.
+- **`negativas`**: una comprobación «no está» de la web que busca el texto en inglés de algo ya traducido pasa
+  siempre, y la prueba parece sana. El paso cruza cada una con el catálogo (`frontend/src/app/lib/i18n/es.ts`) y sale
+  rojo con el archivo y la línea; calla si el texto sigue suelto en lo que la prueba importa o en ella misma. Mira
+  las pruebas de `frontend/src`; no ve las e2e ni un texto armado en una variable. Si la pantalla todavía está en
+  inglés, la comprobación nombra los dos (`/Delete|Eliminar/`): escribir solo el español la dejaría ciega. Al traducir una
+  pantalla conviene correrlo solo (`node tools/loop.mjs negativas`, un segundo) antes de la puerta.
 - **Un paso rojo imprime su cola y dice dónde quedó su salida entera**: se lee, no se corre otra vez.
 - **La línea base va antes del cambio** y en otro worktree, en paralelo: `node tools/loop.mjs puerta --linea-base`
   sobre `origin/dev`. Si sale roja, `dev` está roto y arreglarlo es la iteración (`ROJO`). El paso `conteo` de la

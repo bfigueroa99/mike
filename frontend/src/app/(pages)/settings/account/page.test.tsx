@@ -91,7 +91,7 @@ describe("SettingsPage Google email changes", () => {
 
     it("keeps onboarding organisation out of account settings and places the photo below the name", () => {
         render(<SettingsPage />);
-        expect(screen.queryByLabelText("Organisation")).not.toBeInTheDocument();
+        expect(screen.queryByLabelText(/^(Organisation|Organización)$/)).not.toBeInTheDocument();
         expect(screen.queryByDisplayValue("Example LLP")).not.toBeInTheDocument();
         const name = screen.getByLabelText("Display Name");
         const photo = screen.getByText("Profile photo");
@@ -172,7 +172,7 @@ describe("SettingsPage Google email changes", () => {
         await waitFor(() =>
             expect(state.updateDisplayName).toHaveBeenCalledWith("Alex Chen"),
         );
-        expect(screen.queryByText(/not saved/i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/not saved|no se guardó|sin guardar/i)).not.toBeInTheDocument();
     });
 
     it("keeps the session and shows the reason when deletion is refused", async () => {
@@ -214,7 +214,7 @@ describe("SettingsPage Google email changes", () => {
         await waitFor(() =>
             expect(state.updateDisplayName).toHaveBeenCalledWith(""),
         );
-        expect(screen.queryByText("Name is required.")).not.toBeInTheDocument();
+        expect(screen.queryByText(/Name is required|El nombre es obligatorio/)).not.toBeInTheDocument();
     });
 
     async function submitEmailChange(rejection: unknown) {

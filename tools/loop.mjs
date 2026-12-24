@@ -16,6 +16,8 @@
      node tools/loop.mjs issues                los issues abiertos, separados por confianza
      node tools/loop.mjs entorno [--instalar]  LISTO o qué falta (0 · 2); --instalar pone las dependencias
      node tools/loop.mjs check                 el validador del propio loop
+     node tools/loop.mjs negativas             las comprobaciones «no está» de la web que buscan un texto ya traducido
+                                               y no pueden fallar (0 · 1 hay alguna · 2 sin catálogo)
      node tools/loop.mjs formato               la plantilla de una entrada de la bitácora
 
    El estado vive en git, porque cada iteración es una sesión nueva que no recuerda nada: qué falta lo dice
@@ -750,6 +752,7 @@ export const PASOS = [
   { id: 'frontera-config', cmd: ['python3', 'tools/frontera.py', '--validar-config'], requiere: PYTHON },
   { id: 'diff-check', cmd: ['git', 'diff', '--check', '@BASE'], lineaBase: 'sin diff que juzgar' },
   { id: 'lockfiles', cmd: ['node', '-e', "for (const d of ['backend','frontend','word-addin']) for (const f of ['package.json','package-lock.json']) JSON.parse(require('fs').readFileSync(d + '/' + f, 'utf8'))"] },
+  { id: 'negativas', cmd: ['node', 'tools/loop.mjs', 'negativas'], entorno: [2], fuera: SOLO_LOOP },
   { id: 'deps-backend', deps: 'backend', fuera: SOLO_LOOP },
   { id: 'backend-publish-images', dir: 'backend', cmd: ['node', '--test', '../scripts/publish-images.test.mjs'], fuera: SOLO_LOOP },
   { id: 'backend-tests', dir: 'backend', cmd: ['npm', 'run', 'test:coverage'], cuenta: 'backend', fuera: SOLO_LOOP },
@@ -1401,7 +1404,7 @@ export function promptDeRutina(texto) {
   return m ? m[1] : '';
 }
 
-const COMANDOS = ['contexto', 'turno', 'reclamar', 'soltar', 'puerta', 'vecinas', 'cierre', 'fusionada', 'salud', 'issues', 'entorno', 'check', 'formato'];
+const COMANDOS = ['contexto', 'turno', 'reclamar', 'soltar', 'puerta', 'vecinas', 'cierre', 'fusionada', 'salud', 'issues', 'entorno', 'check', 'formato', 'negativas'];
 const RUTA_EN_DOC = /`((?:docs|tools|scripts|backend|frontend|word-addin|packages|e2e|\.claude|\.agents|\.codex|\.github)\/[^`\s]+?)`/g;
 
 export function revisarTextos({ backlog, bitacora, veredictos, lecciones, docs }) {
@@ -1506,6 +1509,232 @@ function informar(problemas, noEvaluados) {
   return SALIDA.OK;
 }
 
+// ---------------------------------------------------------------- negativas
+
+/** La web muestra el español del catálogo; las pruebas la leen como la persona. Una comprobación negativa que quedó
+    con el texto en inglés («no está "Delete project"») pasa siempre: ese texto ya no lo dibuja nadie. */
+export const CATALOGO = 'frontend/src/app/lib/i18n/es.ts';
+const PRUEBAS_WEB = 'frontend/src';
+const CADENA = '"(?:[^"\\\\\\n]|\\\\.)*"';
+const LITERAL = new RegExp(`(${CADENA})|/((?:[^/\\\\\\n[]|\\\\.|\\[(?:[^\\]\\\\\\n]|\\\\.)*\\])+)/([a-z]*)`);
+const HUECO = '\u0000';
+
+const descifrar = (cadena) => {
+  try {
+    return JSON.parse(cadena);
+  } catch {
+    return cadena.slice(1, -1);
+  }
+};
+
+/** Los pares inglés → español del catálogo; un plural da su `other` como clave y sus dos formas como valor. */
+export function leerCatalogo(texto) {
+  const pares = [];
+  const entrada = new RegExp(`^    (?:(${CADENA})|([A-Za-z_]\\w*)):\\s*(?:(${CADENA})|\\{\\s*one:\\s*(${CADENA}),\\s*other:\\s*(${CADENA}))`, 'gm');
+  for (const m of texto.matchAll(entrada)) {
+    const clave = m[1] ? descifrar(m[1]) : m[2];
+    pares.push({ clave, valores: [m[3], m[4], m[5]].filter(Boolean).map(descifrar) });
+  }
+  return pares;
+}
+
+/** El índice que sigue al paréntesis que cierra el que está en `i`, sin mirar dentro de cadenas ni expresiones
+    regulares (en `/don't/` el apóstrofo no abre nada). */
+function cerrar(texto, i) {
+  let hondo = 0;
+  let previo = '';
+  for (let k = i; k < texto.length; k += 1) {
+    const c = texto[k];
+    if (c === '"' || c === '`' || c === "'" || (c === '/' && '(,:=[!&|?{;>'.includes(previo))) {
+      let clase = false;
+      for (k += 1; k < texto.length && (texto[k] !== c || clase); k += 1) {
+        if (texto[k] === '\\') k += 1;
+        else if (c === '/' && texto[k] === '[') clase = true;
+        else if (c === '/' && texto[k] === ']') clase = false;
+      }
+    } else if (c === '(') hondo += 1;
+    else if (c === ')' && (hondo -= 1) === 0) return k + 1;
+    if (/\S/.test(c)) previo = c;
+  }
+  return -1;
+}
+
+/** Las comprobaciones negativas de una prueba: qué texto buscan y si basta con que aparezca dentro de otro. */
+export function comprobacionesNegativas(texto) {
+  const halladas = [];
+  for (const m of texto.matchAll(/\bexpect\(/g)) {
+    const fin = cerrar(texto, m.index + m[0].length - 1);
+    if (fin < 0) continue;
+    const sujeto = texto.slice(m.index, fin);
+    const resto = texto.slice(fin, fin + 600);
+    let busca = null;
+    let parte = false;
+    let hasta = fin;
+    const contenido = /^\s*\.not\s*\.(?:toHaveTextContent|toContain|toMatch)\(/.exec(resto);
+    if (contenido) {
+      hasta = cerrar(texto, fin + contenido[0].length - 1);
+      busca = LITERAL.exec(texto.slice(fin + contenido[0].length, hasta).trimStart());
+      parte = true;
+    } else if (/^\s*\.(?:toBeNull\(|toBeFalsy\(|toHaveLength\(0\)|toBe\(null\)|toEqual\(\[\]\)|not\s*\.toBe(?:InTheDocument|Truthy|Visible)\()/.test(resto)) {
+      const consulta = [...sujeto.matchAll(/\bquery(?:All)?By(\w+)\(/g)].pop();
+      if (consulta) {
+        const abre = consulta.index + consulta[0].length - 1;
+        const args = sujeto.slice(abre + 1, cerrar(sujeto, abre) - 1);
+        const nombre = consulta[1] === 'Role' ? /\bname:\s*/.exec(args) : /^\s*/.exec(args);
+        if (nombre) busca = LITERAL.exec(args.slice(nombre.index + nombre[0].length));
+      }
+    }
+    if (!busca || busca.index !== 0) continue;
+    let rx = null;
+    if (busca[1] === undefined) {
+      try {
+        rx = new RegExp(busca[2], busca[3].replace(/[gy]/g, ''));
+      } catch {
+        continue;
+      }
+    }
+    halladas.push({ desde: m.index, hasta, linea: texto.slice(0, m.index).split('\n').length, texto: busca[0], valor: busca[1] === undefined ? null : descifrar(busca[1]), rx, parte });
+  }
+  return halladas;
+}
+
+const ENTIDADES = { apos: "'", rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', quot: '"', amp: '&', nbsp: ' ', hellip: '…', mdash: '—', ndash: '–' };
+
+/** Los textos que un código podría dibujar tal cual, sin lo que pasa por t(): sus cadenas, sus plantillas y el
+    texto de JSX. Un hueco (`{name}`, `${name}`) vale por cualquier texto. */
+function textosSueltos(codigo) {
+  const sinT = codigo
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|\s)\/\/[^\n]*/g, '$1')
+    .replace(/^\s*(?:import|export)\b[^;"']*["'][^"']*["'];?/gm, '')
+    .replace(new RegExp(`\\bt\\(\\s*${CADENA}`, 'g'), 't(')
+    .replace(new RegExp(`\\bone:\\s*${CADENA},\\s*other:\\s*${CADENA}`, 'g'), '');
+  const cadenas = [...sinT.matchAll(new RegExp(CADENA, 'g'))].map((m) => descifrar(m[0]));
+  const simples = [...sinT.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1'));
+  const plantillas = [...sinT.matchAll(/`((?:[^`\\]|\\.)*)`/g)].map((m) => m[1].replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, HUECO));
+  const jsx = [...sinT.replace(/\{"([^"{}]*)"\}/g, '$1').replace(/\{(?:[^{}]|\{[^{}]*\})*\}/g, HUECO).matchAll(/>([^<>{}]*\p{L}[^<>{}]*)</gu)]
+    .map((m) => m[1].replace(/&(\w+);/g, (todo, n) => ENTIDADES[n] || todo).replace(/\s+/g, ' ').trim());
+  return [...cadenas, ...simples, ...plantillas, ...jsx];
+}
+
+/** Los textos que un código dibuja traducidos: cada clave que pasa por t() o t.plural(), con sus valores. */
+function textosTraducidos(codigo, valores) {
+  const usados = [];
+  for (const m of codigo.matchAll(new RegExp(`\\bt\\(\\s*(${CADENA})`, 'g'))) {
+    const clave = descifrar(m[1]);
+    if (valores.has(clave)) usados.push({ clave, valores: valores.get(clave) });
+  }
+  for (const m of codigo.matchAll(new RegExp(`\\bone:\\s*(${CADENA}),\\s*other:\\s*(${CADENA})`, 'g'))) {
+    const v = valores.get(descifrar(m[2]));
+    if (v) for (const clave of [descifrar(m[1]), descifrar(m[2])]) usados.push({ clave, valores: v });
+  }
+  return usados;
+}
+
+const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const letras = (s) => (s.match(/\p{L}/gu) || []).length;
+
+/** ¿La comprobación `c` encontraría `texto` si estuviera en pantalla? */
+function encuentra(c, texto) {
+  const conHuecos = texto.replace(/\{\w+\}/g, HUECO);
+  if (c.rx) return c.rx.test(conHuecos);
+  if (c.parte && conHuecos.includes(c.valor)) return true;
+  if (conHuecos === c.valor) return true;
+  if (!conHuecos.includes(HUECO) || letras(conHuecos) < 4) return false;
+  return new RegExp(`^${conHuecos.split(HUECO).map(escapar).join('.+')}$`, 's').test(c.valor);
+}
+
+/** El archivo al que lleva un import desde `ruta`, o null si es de un paquete de afuera. */
+function resolverImport(ruta, destino, existe) {
+  let base = null;
+  if (destino.startsWith('.')) base = posix.join(posix.dirname(ruta), destino);
+  else if (destino.startsWith('@/')) base = `frontend/src/${destino.slice(2)}`;
+  else if (destino.startsWith('@mike/')) base = destino.replace(/^@mike\/([\w-]+)(.*)$/, 'packages/$1/src$2');
+  if (!base) return null;
+  return ['', '.ts', '.tsx', '/index.ts', '/index.tsx'].map((e) => base + e).find((r) => /\.tsx?$/.test(r) && existe(r)) || null;
+}
+
+/** Los archivos que importa un código, sin los de solo tipos. */
+function importados(codigo) {
+  const de = /^\s*(?:import|export)\s+(?!type\b)(?:[^;"']*?\sfrom\s+)?["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']/gm;
+  return [...codigo.matchAll(de)].map((m) => m[1] || m[2]);
+}
+
+/** Las comprobaciones negativas que ya no pueden fallar: buscan el inglés de un texto del catálogo que las
+    pantallas de esa prueba (lo que importa, de punta a cabo, sin lo que simula entero) no dibujan en ninguna parte. Calla ante la duda: si el texto sigue
+    suelto en ese código, si la misma prueba lo usa en otra parte o si también calza con el español.
+    `leer(ruta)` da el contenido de un archivo del repo, o null. */
+export function negativasCiegas({ catalogo, leer, pruebas }) {
+  const valores = new Map(leerCatalogo(catalogo).filter((p) => !p.valores.includes(p.clave)).map((p) => [p.clave, p.valores]));
+  const todos = [...valores].map(([clave, v]) => ({ clave, valores: v }));
+  const vistos = new Map();
+  const mirar = (ruta) => {
+    if (!vistos.has(ruta)) {
+      const codigo = leer(ruta) || '';
+      vistos.set(ruta, {
+        importa: importados(codigo).map((d) => resolverImport(ruta, d, (r) => leer(r) !== null)).filter(Boolean),
+        sueltos: textosSueltos(codigo),
+        traducidos: textosTraducidos(codigo, valores),
+      });
+    }
+    return vistos.get(ruta);
+  };
+  const ciegas = [];
+  for (const ruta of pruebas) {
+    const texto = leer(ruta) || '';
+    const negativas = comprobacionesNegativas(texto);
+    if (!negativas.length) continue;
+    const alcance = new Set([ruta, CATALOGO]);
+    for (const m of texto.matchAll(/\bvi\.mock\(\s*["']([^"']+)["']/g)) {
+      const simulado = resolverImport(ruta, m[1], (r) => leer(r) !== null);
+      const fin = cerrar(texto, m.index + 'vi.mock'.length);
+      // Uno que parte del original (importOriginal) todavía dibuja lo suyo.
+      if (simulado && !/original|importActual/i.test(texto.slice(m.index, fin))) alcance.add(simulado);
+    }
+    const pantallas = [];
+    const cola = importados(texto).map((d) => resolverImport(ruta, d, (r) => leer(r) !== null)).filter(Boolean);
+    while (cola.length) {
+      const r = cola.pop();
+      if (alcance.has(r)) continue;
+      alcance.add(r);
+      pantallas.push(mirar(r));
+      cola.push(...mirar(r).importa);
+    }
+    let resto = texto;
+    for (const n of [...negativas].reverse()) resto = resto.slice(0, n.desde) + resto.slice(n.hasta);
+    const propios = textosSueltos(resto);
+    const patrones = [...resto.matchAll(/[(:]\s*\/((?:[^/\\\n]|\\.)+)\/([a-z]*)/g)].map((m) => m[1]);
+    for (const n of negativas) {
+      if (n.valor !== null && letras(n.valor) < 3) continue;
+      const pares = [...pantallas.flatMap((p) => p.traducidos), ...todos].filter((p) => encuentra(n, p.clave));
+      if (!pares.length || pares.some((p) => p.valores.some((v) => encuentra(n, v)))) continue;
+      if (pantallas.some((p) => p.sueltos.some((s) => encuentra(n, s))) || propios.some((s) => encuentra(n, s))) continue;
+      const mismo = n.valor === null ? n.rx.source : n.valor;
+      if (patrones.some((p) => p.replace(/^\^|\$$/g, '') === mismo.replace(/^\^|\$$/g, ''))) continue;
+      ciegas.push({ ruta, linea: n.linea, texto: n.texto });
+    }
+  }
+  return ciegas;
+}
+
+function cmdNegativas() {
+  const memoria = new Map();
+  const leer = (ruta) => {
+    if (!memoria.has(ruta)) memoria.set(ruta, existsSync(join(RAIZ, ruta)) ? leerLocal(ruta) : null);
+    return memoria.get(ruta);
+  };
+  const catalogo = leer(CATALOGO);
+  if (!catalogo || !leerCatalogo(catalogo).length) {
+    console.log(`negativas: no pude leer el catálogo (${CATALOGO})`);
+    return SALIDA.ENTORNO;
+  }
+  const pruebas = git(['ls-files', '--cached', '--others', '--exclude-standard', '--', PRUEBAS_WEB]).split('\n').filter((r) => /\.test\.tsx?$/.test(r) && leer(r) !== null);
+  const ciegas = negativasCiegas({ catalogo, leer, pruebas });
+  for (const c of ciegas) console.log(`negativas: ${c.ruta}:${c.linea} busca ${c.texto}, un texto ya traducido que esa pantalla no muestra: no puede fallar`);
+  console.log(`negativas: ${ciegas.length ? `${ciegas.length} ciega(s); busca lo que la pantalla sí puede mostrar: el texto del catálogo o, si parte sigue en inglés, los dos (/Delete|Eliminar/)` : `ninguna vista en ${pruebas.length} archivos de prueba`}`);
+  return ciegas.length ? SALIDA.ROJO : SALIDA.OK;
+}
+
 // ---------------------------------------------------------------- contexto
 
 function seccion(titulo, fn) {
@@ -1550,6 +1779,7 @@ export function main(argv) {
       case 'issues': return cmdIssues();
       case 'entorno': return cmdEntorno(args);
       case 'check': return cmdCheck();
+      case 'negativas': return cmdNegativas();
       case 'formato':
         console.log(plantilla());
         return SALIDA.OK;

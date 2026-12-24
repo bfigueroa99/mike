@@ -78,9 +78,9 @@ describe("AppSidebar account dropdown", () => {
     await user.click(screen.getByText("Alice").closest("button")!);
 
     expect(screen.getByRole("menuitem", { name: "Ajustes" })).toBeVisible();
-    expect(screen.queryByRole("menuitem", { name: "My Activity" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /^(My Activity|Mi actividad)$/ })).toBeNull();
     expect(screen.queryByRole("menuitem", { name: "Historial" })).toBeNull();
-    expect(screen.queryByRole("menuitem", { name: "Memory" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /^(Memory|Memoria)$/ })).toBeNull();
   });
 
   it("shows the IDE navigation directly below Assistant", () => {

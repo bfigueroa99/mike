@@ -448,3 +448,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #36
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: lo que diga el turno; en el backlog sigue UI-ES-E2 (los manuales). Para el dueño: un flujo nuevo parte con el idioma «Inglés», y convendría que partiera en español. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 26 · META · 2026-12-24 · fusionado (#37)
+- Qué: la puerta tiene un paso nuevo, `negativas`: halla en las pruebas de la web las comprobaciones de «esto no está» que buscan el texto en inglés de una pantalla ya traducida. Ese texto ya no puede aparecer, así que pasaban siempre. Había 22; quedaron corregidas.
+- Por qué: META toca cada diez entradas, y en las iteraciones 18 a 25 el revisor halló a mano varias de estas pruebas ciegas en cada tanda traducida (L-3).
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 64441958bf) (531 s); el conteo, backend 7088 → 7088 y frontend 5307 → 5307. La línea base salió VERDE (512 s). Una primera corrida de la puerta la detuve yo: edité un archivo del árbol por error mientras corría.
+  - `node tools/loop.mjs negativas`: 22 en la web de `dev`, ninguna en los 453 archivos con el cambio.
+  - Mutación dirigida: el revisor aplicó 22 y sobrevivieron 15. Tras corregir repetí 11 y caen todas salvo una, que quita la limpieza de las marcas `g` e `y` de una expresión regular.
+- Rinde: loop — una prueba que ya no puede fallar tras traducir sale en la puerta, y no depende de que el revisor la vea.
+- Revisión: subagente (opus). Arreglado: el catálogo entero escondía pruebas ciegas de verdad y dejó una ciega; ahora cada comprobación se juzga con los textos de las pantallas que su prueba importa.
+- Skills: revision-adversaria (subagente revisor), crear-loop; de turno, cazar-bugs: un apóstrofo dentro de una expresión regular se tragaba la comprobación siguiente.
+- PR: #37
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: lo que diga el turno; en el backlog sigue UI-ES-E2 (los manuales). Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.

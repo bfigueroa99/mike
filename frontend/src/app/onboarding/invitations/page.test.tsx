@@ -47,7 +47,7 @@ describe("OnboardingInvitationsPage", () => {
         render(<OnboardingInvitationsPage />);
         expect(screen.getByText("Step 3 of 4")).toBeVisible();
         expect(screen.getByRole("heading", { name: "Organization invitations" })).toBeVisible();
-        expect(screen.queryByRole("textbox", { name: "Name" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("textbox", { name: /^(Name|Nombre)$/ })).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
         await act(async () => finishLoading([invitation]));
         await user.click(await screen.findByRole("button", { name: "Accept Example LLP" }));

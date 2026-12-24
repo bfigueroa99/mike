@@ -135,7 +135,9 @@ sin ella y se dice.
    hace tu cambio, `node tools/loop.mjs soltar N` y vuelve al paso 1. Si sale 2, no pudo leer las ramas y no comprobó
    nada: se repite, y sin esa respuesta no se fusiona.
 3. **Primero la prueba que falla**, vista fallar por la razón esperada; después el código. Mientras iteras, solo el
-   archivo de prueba: `npm test --prefix backend -- <ruta>` o `npm test --prefix frontend -- <ruta>`.
+   archivo de prueba: `npm test --prefix backend -- <ruta>` o `npm test --prefix frontend -- <ruta>`. Si el
+   cambio traduce textos de la web, `node tools/loop.mjs negativas` dice qué comprobación «no está» quedó buscando el
+   texto en inglés y ya no puede fallar.
 4. **Commits chicos y empujados**: `git push -u origin loop/N` tras cada uno verificado. Lo que muere con la sesión
    y no está en el remoto se pierde.
 5. **La frontera.** Si el cambio borra o salta una prueba, toca la puerta o su configuración, o suma una supresión

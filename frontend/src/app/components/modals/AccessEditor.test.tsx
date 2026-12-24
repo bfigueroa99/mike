@@ -365,12 +365,12 @@ describe("OrganizationAccessEditor — public and private", () => {
             />,
         );
         expect(screen.queryByRole("switch")).not.toBeInTheDocument();
-        expect(screen.queryByText("Private")).not.toBeInTheDocument();
+        expect(screen.queryByText(/^(Private|Privado)$/)).not.toBeInTheDocument();
         unmount();
 
         renderEditor({ visibility: "organization" });
         expect(screen.queryByRole("switch")).not.toBeInTheDocument();
-        expect(screen.queryByText("Public")).not.toBeInTheDocument();
+        expect(screen.queryByText(/^(Public|Público)$/)).not.toBeInTheDocument();
     });
 
     it("offers a private item a people picker, and no deny list", () => {

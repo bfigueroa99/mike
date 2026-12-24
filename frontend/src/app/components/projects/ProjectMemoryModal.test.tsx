@@ -149,7 +149,7 @@ describe("ProjectMemoryModal", () => {
     expect(screen.queryByRole("button", { name: /Delete|Eliminar/ })).toBeNull();
     expect(
       screen.queryByRole("button", {
-        name: "Download project memory.md",
+        name: /Download|Descargar/,
       }),
     ).toBeNull();
     expect(screen.getByRole("dialog", { name: "Memoria del proyecto" })).toHaveClass(
@@ -480,7 +480,7 @@ describe("ProjectMemoryModal", () => {
       name: "Memoria del proyecto",
     });
     expect(
-      screen.queryByRole("button", { name: "Delete project memory" }),
+      screen.queryByRole("button", { name: /Delete|Eliminar/ }),
     ).toBeNull();
 
     await user.clear(editor);

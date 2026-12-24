@@ -119,7 +119,7 @@ describe("RouterSettingsSection", () => {
             screen.getByText("$1.25/M input · $10/M output"),
         ).toBeInTheDocument();
         expect(screen.queryByText("Claude Sonnet 4.5")).not.toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
+        expect(screen.queryByRole("button", { name: /^(Add|Agregar)$/ })).toBeNull();
 
         // Below the field and in normal flow, so the provider modal's
         // scroll container grows to show it instead of clipping it.

@@ -195,7 +195,8 @@ describe("TRSidePanel", () => {
         expect(screen.getByTestId("pdf")).toHaveAttribute("data-quote", "Exact language");
         // The pane highlights the quote without a card for it.
         expect(screen.queryByText(/Exact language/)).not.toBeInTheDocument();
-        expect(screen.queryByTitle("Close citation")).not.toBeInTheDocument();
+        // Only the panel itself can be closed.
+        expect(screen.getAllByTitle(/^(Close|Cerrar)/)).toHaveLength(1);
         const badge = () => screen.getByTitle('Página 4: "Exact language"');
         expect(badge()).toHaveAttribute("aria-pressed", "true");
 
