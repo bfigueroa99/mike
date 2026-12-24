@@ -210,7 +210,8 @@ Con lo que salga:
 node tools/loop.mjs formato
 ```
 
-1. La entrada va al final de `docs/loop/BITACORA.md`, con la plantilla que imprime `formato`. Cada cifra sale de una
+1. La entrada va al final de `docs/loop/BITACORA.md` (o antes de la de número mayor, si otra iteración cerró
+   primero: `cierre` lo comprueba), con la plantilla que imprime `formato`. Cada cifra sale de una
    salida que viste (la línea de la puerta con su tiempo, la prueba que cayó con la mutación). `- Canario:` copia la
    línea del paso `canario` de la puerta (la del cambio o, si no aplicó, la de la línea base).
 2. En `docs/loop/BACKLOG.md`, la tarea pasa a `- [x]` y su línea termina en `— #P`. Una tarea nueva que salió del

@@ -1077,6 +1077,8 @@ function cmdCierre(args) {
       falta.push(`entrada ${n}: el sondeo no dejó nada tomable en el backlog y las fuentes rotas son las de antes: va «- Rinde: nada» (así el turno siguiente espera, en vez de volver a repararlas)`);
     }
   }
+  // `check` lo mira en la puerta, pero la entrada se escribe después: sin esto, una fuera de orden deja roja a `dev`.
+  falta.push(...fueraDeOrden(parseBitacora(texto).entradas));
   if (!fusionado || soloFormato) falta.push(...citasRotas(REGISTRO));
   if (soloFormato) return informarCierre(falta, `cierre: la entrada ${n} tiene el formato que pide el cierre`);
   if (git(['status', '--porcelain']).trim()) falta.push('hay cambios sin commitear en el checkout');
@@ -1422,6 +1424,13 @@ export function promptDeRutina(texto) {
 const COMANDOS = ['contexto', 'turno', 'reclamar', 'soltar', 'puerta', 'vecinas', 'cierre', 'fusionada', 'salud', 'issues', 'entorno', 'check', 'formato', 'negativas'];
 const RUTA_EN_DOC = /`((?:docs|tools|scripts|backend|frontend|word-addin|packages|e2e|\.claude|\.agents|\.codex|\.github)\/[^`\s]+?)`/g;
 
+/** Las entradas van por número: dos iteraciones a la vez pueden cerrar al revés, y la menor va antes de la mayor. */
+function fueraDeOrden(entradas) {
+  const nums = entradas.map((e) => e.n);
+  if (!nums.some((n, i) => i && n <= nums[i - 1])) return [];
+  return [`${BITACORA}: los números no van en orden creciente: ${nums.join(', ')}`];
+}
+
 export function revisarTextos({ backlog, bitacora, veredictos, lecciones, docs }) {
   const p = [];
   const { items, directiva } = parseBacklog(backlog);
@@ -1435,8 +1444,7 @@ export function revisarTextos({ backlog, bitacora, veredictos, lecciones, docs }
   }
   const { entradas, raras } = parseBitacora(bitacora);
   for (const r of raras) p.push(`${BITACORA}: cabecera con otro formato: «${r}» (ver \`node tools/loop.mjs formato\`)`);
-  const nums = entradas.map((e) => e.n);
-  if (nums.some((n, i) => i && n <= nums[i - 1])) p.push(`${BITACORA}: los números no van en orden creciente: ${nums.join(', ')}`);
+  p.push(...fueraDeOrden(entradas));
   for (const e of entradas) for (const x of comprobarEntrada(e)) p.push(`${BITACORA}: entrada ${e.n}: ${x}`);
   for (const linea of fueraDeBloques(veredictos)) {
     if (linea.startsWith('- ') && !VEREDICTO.test(linea)) p.push(`${VEREDICTOS}: línea con otro formato: «${linea}»`);

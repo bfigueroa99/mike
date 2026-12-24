@@ -607,6 +607,19 @@ y por qué: `docs/loop/LOOP.md` §7.
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-I3. Para la próxima META: una puerta roja no borra el sello de una verde anterior sobre el mismo árbol; `cierre` lo aceptaría. Bastaría borrar `sello.json` al empezar la puerta del cambio.
 
+## Loop 38 · UI-ES-I3 · 2026-12-24 · fusionado (#50)
+- Qué: los controles compartidos (el editor de Markdown, el buscador, los menús de ordenar) y lo que dicen los hooks, los contextos y `lib/` se leen en español.
+- Por qué: era lo último de la web, fuera de las respuestas del servidor, que salía en inglés: una respuesta detenida, una descarga fallida, una sesión que no se pudo comprobar.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol d00ce81cd5) (855 s); el conteo, backend 7088 → 7088 y frontend 5383 → 5387. La línea base salió VERDE (708 s).
+  - e2e project-management 4 de 4 y workflows-settings 5 de 7 en el Chromium local: las 2 que caen buscan el flujo «Proofread», que este entorno no tiene porque aquí no está el catálogo de flujos; capturas del asistente, los flujos y los ajustes a 1280 y 390, sin textos cortados fuera de los nombres largos de proyecto de la barra.
+  - La puerta corre sobre `dev` con la 39 traída a la rama (conflicto en el final de `es.ts`, resuelto dejando las dos secciones).
+- Rinde: producto — los controles y los avisos que quedaban en inglés se leen en español.
+- Revisión: subagente (opus), sobre el conjunto I3 a I6; lo que encontró se arregló antes de publicar.
+- Skills: revision-adversaria (subagente revisor); de turno, ux-copy: los textos nuevos se leyeron contra sus patrones de errores, confirmaciones y botones; no hubo nada que cambiar. Saltada: agent-security-hardening (asegura las fronteras de un agente; este cambio solo toca textos).
+- PR: #50
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-I4B (la cuenta). La 40 junta la tabla de la 39 con plantillas para las frases que llevan datos.
+
 ## Loop 39 · UI-ES-I4A · 2026-12-24 · fusionado (#49)
 - Qué: las frases que el servidor escribe sobre el inicio de sesión, la sesión y el origen de la solicitud se leen en español en la web, por una tabla (`frontend/src/app/lib/serverMessages.ts`) que `interfaceMessage` consulta; el servidor sigue respondiendo en inglés.
 - Por qué: UI-ES-I4 no cabía en una iteración; se partió en cuatro (I4A a I4D) y esta es la primera. Una sesión vencida o un acceso rechazado era donde la persona todavía leía el inglés crudo del servidor.
@@ -620,15 +633,14 @@ y por qué: `docs/loop/LOOP.md` §7.
 - Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: UI-ES-I4B, las frases de la cuenta (`modules/user`).
 
-## Loop 38 · UI-ES-I3 · 2026-12-24 · fusionado (#50)
-- Qué: los controles compartidos (el editor de Markdown, el buscador, los menús de ordenar) y lo que dicen los hooks, los contextos y `lib/` se leen en español.
-- Por qué: era lo último de la web, fuera de las respuestas del servidor, que salía en inglés: una respuesta detenida, una descarga fallida, una sesión que no se pudo comprobar.
-- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol d00ce81cd5) (855 s); el conteo, backend 7088 → 7088 y frontend 5383 → 5387. La línea base salió VERDE (708 s).
-  - e2e project-management 4 de 4 y workflows-settings 5 de 7 en el Chromium local: las 2 que caen buscan el flujo «Proofread», que este entorno no tiene porque aquí no está el catálogo de flujos; capturas del asistente, los flujos y los ajustes a 1280 y 390, sin textos cortados fuera de los nombres largos de proyecto de la barra.
-  - La puerta corre sobre `dev` con la 39 traída a la rama (conflicto en el final de `es.ts`, resuelto dejando las dos secciones).
-- Rinde: producto — los controles y los avisos que quedaban en inglés se leen en español.
-- Revisión: subagente (opus), sobre el conjunto I3 a I6; lo que encontró se arregló antes de publicar.
-- Skills: revision-adversaria (subagente revisor); de turno, ux-copy: los textos nuevos se leyeron contra sus patrones de errores, confirmaciones y botones; no hubo nada que cambiar. Saltada: agent-security-hardening (asegura las fronteras de un agente; este cambio solo toca textos).
-- PR: #50
+## Loop 40 · ROJO · 2026-12-24 · fusionado (#51)
+- Qué: la bitácora vuelve a estar en orden (la 38 antes de la 39) y `cierre` rechaza una entrada fuera de orden, antes y después del merge.
+- Por qué: las iteraciones 38 y 39 corrieron a la vez y la 39 cerró primero; la 38 escribió su entrada al final y `dev` quedó roja en `loop-check`. La puerta no podía verlo, porque la entrada se escribe con la puerta ya verde.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 1738c5b41c) (615 s); el conteo, backend 7088 → 7088 y frontend 5383 → 5387. La línea base salió ROJA solo por `loop-check` (749 s): «los números no van en orden creciente: …, 37, 39, 38»; las suites del producto, verdes.
+  - La prueba nueva de `cierre` cae sin el cambio y pasa con él (20 de 20 las de `cierre`); las entradas son las mismas antes y después de ordenar.
+- Rinde: evidencia — `dev` vuelve a estar verde y dos sesiones a la vez no la dejan roja de nuevo por esto.
+- Revisión: subagente (opus), dos mutaciones: una sobrevivía (el orden solo se miraba con `--solo-formato`) y el cierre después del merge no lo miraba. Los dos arreglados.
+- Skills: systematic-debugging, revision-adversaria (subagente revisor); de turno, validate-data: se cruzó el registro (las mismas entradas antes y después, y cada una con su PR en la historia de `dev`). Saltada: prompt-caching-strategy (el cambio no llama a ningún modelo).
+- PR: #51
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
-- Siguiente: UI-ES-I4B (la cuenta). La 40 junta la tabla de la 39 con plantillas para las frases que llevan datos.
+- Siguiente: UI-ES-I4B sigue abierta y está escrita: la toma la 41.
