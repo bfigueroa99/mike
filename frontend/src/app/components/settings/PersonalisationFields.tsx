@@ -26,18 +26,39 @@ import type { PersonalisationDetails } from "@/app/lib/mikeApi";
 import {
   COUNTRY_OPTIONS,
   MAX_PRACTICE_AREAS,
-  OTHER_JURISDICTION_OPTION,
   PRACTICE_AREA_OPTIONS,
   PRACTICE_SETTING_OPTIONS,
+  PROFESSIONAL_TITLE_LABELS,
   PROFESSIONAL_TITLE_OPTIONS,
   type PracticeSetting,
   type ProfessionalTitle,
 } from "@/app/onboarding/options";
+import { t } from "@/app/lib/i18n";
+import { countryLabel, sortByLabel } from "@/app/lib/i18n/names";
+import { practiceLabel } from "@/app/components/workflows/practices";
 
 const COMMON_PRACTICE_AREAS = PRACTICE_AREA_OPTIONS.filter(
   (area) => area !== "Other",
 );
+const COUNTRY_CHOICES = sortByLabel(
+  COUNTRY_OPTIONS.map((country) => ({
+    value: country,
+    label: countryLabel(country),
+  })),
+);
 const NOT_SET_OPTION = "__not_set__";
+
+/** Whether what was typed is one of these names, whatever its capitals. */
+function sameName(typed: string, ...names: string[]) {
+  return names.some((name) => name.toLowerCase() === typed.toLowerCase());
+}
+
+/** The listed area this names, in English or as it reads on screen. */
+function listedArea(typed: string) {
+  return COMMON_PRACTICE_AREAS.find((area) =>
+    sameName(typed, area, practiceLabel(area)),
+  );
+}
 
 /**
  * Stored practice areas as the field holds them: a listed area in the list's
@@ -53,7 +74,7 @@ function splitPracticeAreas(areas: readonly string[]) {
     if (!area) continue;
     const same = (candidate: string) =>
       candidate.toLowerCase() === area.toLowerCase();
-    const common = COMMON_PRACTICE_AREAS.find(same);
+    const common = listedArea(area);
     if (common) {
       if (!listed.includes(common)) listed.push(common);
     } else if (!other.some(same)) {
@@ -146,8 +167,8 @@ export function usePersonalisationFields(
     setJurisdiction(value: string) {
       const typed = value.trim();
       setJurisdictionState(
-        COUNTRY_OPTIONS.find(
-          (country) => country.toLowerCase() === typed.toLowerCase(),
+        COUNTRY_OPTIONS.find((country) =>
+          sameName(typed, country, countryLabel(country)),
         ) ?? typed,
       );
       changed("jurisdiction");
@@ -179,7 +200,7 @@ export function usePersonalisationFields(
       if (!area) return;
       const same = (candidate: string) =>
         candidate.toLowerCase() === area.toLowerCase();
-      const listed = COMMON_PRACTICE_AREAS.find(same);
+      const listed = listedArea(area);
       const chosen = listed
         ? selectedAreas.includes(listed)
         : otherAreas.some(same);
@@ -233,13 +254,13 @@ export function PersonalisationFields({
     professionalTitle: (
       <ProfileDropdown
         id="professional-title"
-        label="Title"
+        label={t("Professional title")}
         status={statusFor?.("professionalTitle")}
         value={form.professionalTitle}
-        placeholder="Select a title"
+        placeholder={t("Select a title")}
         options={PROFESSIONAL_TITLE_OPTIONS.map((title) => ({
           value: title,
-          label: title,
+          label: PROFESSIONAL_TITLE_LABELS[title],
         }))}
         onChange={(value) =>
           form.setProfessionalTitle(value ? (value as ProfessionalTitle) : null)
@@ -249,10 +270,10 @@ export function PersonalisationFields({
     practiceSetting: (
       <ProfileDropdown
         id="practice-setting"
-        label="Professional setting"
+        label={t("Professional setting")}
         status={statusFor?.("practiceSetting")}
         value={form.practiceSetting}
-        placeholder="Select a professional setting"
+        placeholder={t("Select a professional setting")}
         options={PRACTICE_SETTING_OPTIONS}
         onChange={(value) =>
           form.setPracticeSetting(value ? (value as PracticeSetting) : null)
@@ -269,7 +290,7 @@ export function PersonalisationFields({
     practiceAreas: (
       <div>
         <FieldLabelRow
-          label="Practice areas"
+          label={t("Practice areas")}
           status={statusFor?.("practiceAreas")}
         />
         <PracticeAreasDropdown
@@ -346,7 +367,7 @@ function ProfileDropdown({
             }
           >
             <DropdownRadioItem value={NOT_SET_OPTION}>
-              Not set
+              {t("Not set")}
             </DropdownRadioItem>
             {options.map((option) => (
               <DropdownRadioItem key={option.value} value={option.value}>
@@ -387,7 +408,10 @@ function FieldLabelRow({
 
 /** "3 practice areas" */
 export function practiceAreaCount(count: number): string {
-  return count === 1 ? "1 practice area" : `${count} practice areas`;
+  return t.plural(count, {
+    one: "{count} practice area",
+    other: "{count} practice areas",
+  });
 }
 
 /**
@@ -424,7 +448,7 @@ function PracticeAreasDropdown({
           )}
         >
           <span className="truncate">
-            {count ? practiceAreaCount(count) : "Select practice areas"}
+            {count ? practiceAreaCount(count) : t("Select practice areas")}
           </span>
           <ChevronDown className="h-4 w-4 shrink-0 text-gray-400" />
         </button>
@@ -436,8 +460,8 @@ function PracticeAreasDropdown({
       >
         {screen === "other" ? (
           <OtherEntryScreen
-            placeholder="Other practice area"
-            addLabel="Add practice area"
+            placeholder={t("Other practice area")}
+            addLabel={t("Add practice area")}
             onBack={() => setScreen("areas")}
             onAdd={(area) => {
               form.addOtherArea(area);
@@ -448,8 +472,10 @@ function PracticeAreasDropdown({
           <>
             {form.areasFull ? (
               <DropdownLabel className="whitespace-normal text-xs normal-case tracking-normal text-gray-500">
-                {practiceAreaCount(MAX_PRACTICE_AREAS)} is the most. Untick
-                one to choose another.
+                {t(
+                  "{count} practice areas is the most. Untick one to choose another.",
+                  { count: MAX_PRACTICE_AREAS },
+                )}
               </DropdownLabel>
             ) : null}
             {COMMON_PRACTICE_AREAS.map((area) => {
@@ -462,7 +488,7 @@ function PracticeAreasDropdown({
                   onCheckedChange={() => form.toggleArea(area)}
                   onSelect={(event) => event.preventDefault()}
                 >
-                  {area}
+                  {practiceLabel(area)}
                 </DropdownCheckboxItem>
               );
             })}
@@ -483,7 +509,7 @@ function PracticeAreasDropdown({
                 setScreen("other");
               }}
             >
-              Other
+              {t("Other practice")}
               <ChevronRight
                 aria-hidden="true"
                 className="ml-auto h-3.5 w-3.5 text-gray-400"
@@ -522,7 +548,7 @@ function JurisdictionDropdown({
   return (
     <div>
       <FieldLabelRow
-        label="Jurisdiction of practice"
+        label={t("Jurisdiction of practice")}
         htmlFor="jurisdiction"
         status={status}
       />
@@ -537,14 +563,18 @@ function JurisdictionDropdown({
           <button
             id="jurisdiction"
             type="button"
-            aria-label="Jurisdiction of practice"
+            aria-label={t("Jurisdiction of practice")}
             className={cn(
               "flex h-9 w-full items-center justify-between text-left text-sm outline-none",
               authInputUIClassName,
               !jurisdiction && "text-gray-400",
             )}
           >
-            <span className="truncate">{jurisdiction || "Select a country"}</span>
+            <span className="truncate">
+              {jurisdiction
+                ? countryLabel(jurisdiction)
+                : t("Select a country")}
+            </span>
             <ChevronDown className="h-4 w-4 shrink-0 text-gray-400" />
           </button>
         </DropdownTrigger>
@@ -555,8 +585,8 @@ function JurisdictionDropdown({
         >
           {screen === "other" ? (
             <OtherEntryScreen
-              placeholder="Other jurisdiction"
-              addLabel="Use this jurisdiction"
+              placeholder={t("Another jurisdiction")}
+              addLabel={t("Use this jurisdiction")}
               onBack={() => setScreen("countries")}
               onAdd={(value) => {
                 onChange(value);
@@ -573,11 +603,11 @@ function JurisdictionDropdown({
                 }
               >
                 <DropdownRadioItem value={NOT_SET_OPTION}>
-                  Not set
+                  {t("Not set")}
                 </DropdownRadioItem>
-                {COUNTRY_OPTIONS.map((country) => (
-                  <DropdownRadioItem key={country} value={country}>
-                    {country}
+                {COUNTRY_CHOICES.map(({ value, label }) => (
+                  <DropdownRadioItem key={value} value={value}>
+                    {label}
                   </DropdownRadioItem>
                 ))}
                 {typed ? (
@@ -590,7 +620,7 @@ function JurisdictionDropdown({
                   setScreen("other");
                 }}
               >
-                {OTHER_JURISDICTION_OPTION}
+                {t("Other country")}
                 <ChevronRight
                   aria-hidden="true"
                   className="ml-auto h-3.5 w-3.5 text-gray-400"
@@ -639,7 +669,7 @@ function OtherEntryScreen({
     >
       <TextButtonUI size="xs" className="-ml-0.5 min-h-7 pr-2" onClick={onBack}>
         <ChevronLeft aria-hidden="true" className="h-3.5 w-3.5" />
-        Back
+        {t("Back")}
       </TextButtonUI>
       <div className="relative">
         <InputUI

@@ -50,6 +50,8 @@ describe("usePersonalisationFields", () => {
     const { result } = renderHook(() => usePersonalisationFields(initial(["litigation"])));
 
     act(() => result.current.addOtherArea("LITIGATION"));
+    // Typed as it reads on screen, it is the same area.
+    act(() => result.current.addOtherArea("litigios"));
 
     expect(result.current.details.practiceAreas).toEqual(["Litigation"]);
   });
@@ -99,31 +101,31 @@ describe("the practice areas dropdown at its limit", () => {
     const user = userEvent.setup();
     render(<Fields practiceAreas={["Tax", ...typedAreas(MAX_PRACTICE_AREAS - 1)]} />);
 
-    await user.click(screen.getByRole("button", { name: "20 practice areas" }));
+    await user.click(screen.getByRole("button", { name: "20 áreas de práctica" }));
 
     expect(
-      screen.getByText("20 practice areas is the most. Untick one to choose another."),
+      screen.getByText("El máximo es 20 áreas de práctica. Desmarca una para elegir otra."),
     ).toBeVisible();
-    expect(screen.getByRole("menuitemcheckbox", { name: "Litigation" })).toHaveAttribute(
+    expect(screen.getByRole("menuitemcheckbox", { name: "Litigios" })).toHaveAttribute(
       "aria-disabled",
       "true",
     );
-    expect(screen.getByRole("menuitem", { name: "Other" })).toHaveAttribute(
+    expect(screen.getByRole("menuitem", { name: "Otra" })).toHaveAttribute(
       "aria-disabled",
       "true",
     );
     // What is chosen can still be unticked, listed or typed.
-    expect(screen.getByRole("menuitemcheckbox", { name: "Tax" })).not.toHaveAttribute(
+    expect(screen.getByRole("menuitemcheckbox", { name: "Tributario" })).not.toHaveAttribute(
       "aria-disabled",
     );
 
     await user.click(screen.getByRole("menuitemcheckbox", { name: "Niche area 1" }));
 
-    expect(screen.queryByText(/is the most/)).toBeNull();
-    expect(screen.getByRole("menuitemcheckbox", { name: "Litigation" })).not.toHaveAttribute(
+    expect(screen.queryByText(/El máximo es/)).toBeNull();
+    expect(screen.getByRole("menuitemcheckbox", { name: "Litigios" })).not.toHaveAttribute(
       "aria-disabled",
     );
-    expect(screen.getByRole("menuitem", { name: "Other" })).not.toHaveAttribute("aria-disabled");
+    expect(screen.getByRole("menuitem", { name: "Otra" })).not.toHaveAttribute("aria-disabled");
     expect(savedAreas()).toHaveLength(MAX_PRACTICE_AREAS - 1);
   });
 
@@ -131,9 +133,9 @@ describe("the practice areas dropdown at its limit", () => {
     const user = userEvent.setup();
     render(<Fields practiceAreas={["Tax"]} />);
 
-    await user.click(screen.getByRole("button", { name: "1 practice area" }));
+    await user.click(screen.getByRole("button", { name: "1 área de práctica" }));
 
-    expect(screen.queryByText(/is the most/)).toBeNull();
+    expect(screen.queryByText(/El máximo es/)).toBeNull();
   });
 });
 
@@ -141,9 +143,9 @@ describe("an Other box and an input method", () => {
   const openOtherArea = async () => {
     const user = userEvent.setup();
     render(<Fields />);
-    await user.click(screen.getByRole("button", { name: "Select practice areas" }));
-    await user.click(screen.getByRole("menuitem", { name: "Other" }));
-    const box = screen.getByRole("textbox", { name: "Other practice area" });
+    await user.click(screen.getByRole("button", { name: "Elige áreas de práctica" }));
+    await user.click(screen.getByRole("menuitem", { name: "Otra" }));
+    const box = screen.getByRole("textbox", { name: "Otra área de práctica" });
     await user.type(box, "海事法");
     return { user, box };
   };
@@ -155,7 +157,7 @@ describe("an Other box and an input method", () => {
     // Browsers that do not mark the keydown as composing report key code 229.
     fireEvent.keyDown(box, { key: "Enter", keyCode: 229 });
 
-    expect(screen.getByRole("textbox", { name: "Other practice area" })).toHaveValue("海事法");
+    expect(screen.getByRole("textbox", { name: "Otra área de práctica" })).toHaveValue("海事法");
     expect(savedAreas()).toEqual([]);
   });
 
@@ -174,14 +176,14 @@ describe("an Other box and an input method", () => {
   it("keeps the jurisdiction menu open on Enter that picks a candidate", async () => {
     const user = userEvent.setup();
     render(<Fields />);
-    await user.click(screen.getByRole("button", { name: "Jurisdiction of practice" }));
-    await user.click(screen.getByRole("menuitem", { name: "Other" }));
-    const box = screen.getByRole("textbox", { name: "Other jurisdiction" });
+    await user.click(screen.getByRole("button", { name: "Jurisdicción en la que ejerces" }));
+    await user.click(screen.getByRole("menuitem", { name: "Otro" }));
+    const box = screen.getByRole("textbox", { name: "Otra jurisdicción" });
     await user.type(box, "スコットランド");
 
     fireEvent.keyDown(box, { key: "Enter", isComposing: true });
 
-    expect(screen.getByRole("textbox", { name: "Other jurisdiction" })).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "Otra jurisdicción" })).toBeVisible();
     expect(screen.getByTestId("saved-jurisdiction")).toHaveTextContent("");
 
     await user.keyboard("{Enter}");

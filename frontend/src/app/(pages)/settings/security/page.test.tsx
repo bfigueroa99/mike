@@ -87,7 +87,7 @@ describe("SecurityPage", () => {
             await screen.findByText("Something went wrong on our side. Try again."),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole("link", { name: "Contact support" }),
+            screen.getByRole("link", { name: "Contactar a soporte" }),
         ).toHaveAttribute("href", expect.stringContaining("support@mikeoss.com"));
     });
 
@@ -109,9 +109,9 @@ describe("SecurityPage", () => {
         challengeMfa.mockResolvedValue({ id: "challenge-1" });
 
         render(<SecurityPage />);
-        await user.click(await screen.findByRole("button", { name: "Set up" }));
+        await user.click(await screen.findByRole("button", { name: "Configurar" }));
         await user.click(
-            await screen.findByRole("button", { name: "Continue" }),
+            await screen.findByRole("button", { name: "Continuar" }),
         );
 
         await waitFor(() => expect(enrollMfa).toHaveBeenCalledTimes(2));

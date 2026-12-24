@@ -50,70 +50,75 @@ describe("ResponseStyleSection", () => {
   it("shows each saved setting in its selector", async () => {
     render(<ResponseStyleSection />);
 
-    await waitFor(() => expect(trigger("Verbosity")).toHaveTextContent("Balanced"));
-    expect(trigger("Headers and Lists")).toHaveTextContent("Balanced");
-    expect(trigger("Tone")).toHaveTextContent("Plain and Simple");
+    await waitFor(() => expect(trigger("Extensión")).toHaveTextContent("Equilibrado"));
+    expect(trigger("Títulos y listas")).toHaveTextContent("Equilibrado");
+    expect(trigger("Tono")).toHaveTextContent("Claro y sencillo");
     expect(
-      screen.getByText(/everyday words, with legal terms explained/),
+      screen.getByText("Frases cortas y palabras cotidianas, con los términos jurídicos explicados."),
     ).toBeInTheDocument();
   });
 
   it("offers English variants and other languages, and saves the choice", async () => {
     render(<ResponseStyleSection />);
-    await waitFor(() => expect(trigger("Language")).toBeEnabled());
-    expect(trigger("Language")).toHaveTextContent("Automatic");
+    await waitFor(() => expect(trigger("Idioma")).toBeEnabled());
+    expect(trigger("Idioma")).toHaveTextContent("Automático");
     expect(
-      screen.getByText("Mike replies in the language you write in."),
+      screen.getByText("Mike responde en el idioma en que escribes."),
     ).toBeInTheDocument();
 
     fireEvent.pointerDown(
-      trigger("Language"),
+      trigger("Idioma"),
       new MouseEvent("pointerdown", { bubbles: true, cancelable: true }),
     );
     const options = (await screen.findAllByRole("menuitemradio")).map(
       (option) => option.textContent,
     );
-    expect(options.slice(0, 3)).toEqual([
-      "Automatic",
-      "English (US)",
-      "English (UK)",
-    ]);
-    expect(options).toEqual(
-      expect.arrayContaining(["French", "Spanish", "Chinese (Simplified)"]),
+    // Automatic first, then every language by its name in Spanish.
+    expect(options[0]).toBe("Automático");
+    expect(options.slice(1)).toEqual(
+      options.slice(1).toSorted((a, b) => a!.localeCompare(b!, "es")),
     );
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "English (UK)" }));
+    expect(options).toEqual(
+      expect.arrayContaining([
+        "Español (Chile)",
+        "Francés",
+        "Chino simplificado",
+        "Inglés estadounidense",
+      ]),
+    );
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Inglés británico" }));
 
     expect(updateResponseStyle).toHaveBeenCalledWith({ language: "en-GB" });
     await waitFor(() =>
-      expect(trigger("Language")).toHaveTextContent("English (UK)"),
+      expect(trigger("Idioma")).toHaveTextContent("Inglés británico"),
     );
-    expect(screen.getByText("Mike replies in English (UK).")).toBeInTheDocument();
+    expect(screen.getByText("Mike responde en inglés británico.")).toBeInTheDocument();
   });
 
   it("saves only the setting that changed", async () => {
     render(<ResponseStyleSection />);
-    await waitFor(() => expect(trigger("Headers and Lists")).toBeEnabled());
+    await waitFor(() => expect(trigger("Títulos y listas")).toBeEnabled());
 
-    await choose("Headers and Lists", "More");
+    await choose("Títulos y listas", "Más");
 
     expect(updateResponseStyle).toHaveBeenCalledWith({ formatting: "more" });
     await waitFor(() =>
-      expect(trigger("Headers and Lists")).toHaveTextContent("More"),
+      expect(trigger("Títulos y listas")).toHaveTextContent("Más"),
     );
-    expect(trigger("Verbosity")).toHaveTextContent("Balanced");
+    expect(trigger("Extensión")).toHaveTextContent("Equilibrado");
   });
 
   it("reverts and explains a failed save on that setting only", async () => {
     vi.mocked(updateResponseStyle).mockRejectedValue(new Error("boom"));
     render(<ResponseStyleSection />);
-    await waitFor(() => expect(trigger("Verbosity")).toBeEnabled());
+    await waitFor(() => expect(trigger("Extensión")).toBeEnabled());
 
-    await choose("Verbosity", "Detailed");
+    await choose("Extensión", "Detallado");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      /could not be saved/i,
+      "No se pudo guardar este ajuste. Inténtalo de nuevo.",
     );
-    expect(trigger("Verbosity")).toHaveTextContent("Balanced");
+    expect(trigger("Extensión")).toHaveTextContent("Equilibrado");
     expect(screen.getAllByRole("alert")).toHaveLength(1);
   });
 
@@ -121,8 +126,8 @@ describe("ResponseStyleSection", () => {
     vi.mocked(getResponseStyle).mockRejectedValueOnce(new Error("boom"));
     render(<ResponseStyleSection />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Reintentar" }));
 
-    await waitFor(() => expect(trigger("Tone")).toHaveTextContent("Plain and Simple"));
+    await waitFor(() => expect(trigger("Tono")).toHaveTextContent("Claro y sencillo"));
   });
 });

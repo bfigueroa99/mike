@@ -17,25 +17,28 @@ import {
   type ResponseStyleField,
 } from "@/app/lib/mikeApi";
 import { userFacingApiError } from "@/app/lib/userFacingError";
+import { t } from "@/app/lib/i18n";
+import { languageTagLabel, sortByLabel } from "@/app/lib/i18n/names";
 
 type OptionCopy = Omit<SettingsSelectOption, "value">;
 
 type ResponseLanguage = ResponseStyle["language"];
 
-/** Every language reads the same way, so only its name is written out. */
-function languageOptions(
-  names: Record<Exclude<ResponseLanguage, "auto">, string>,
-): Record<ResponseLanguage, OptionCopy> {
+/** Every language reads the same way, so only its name changes. */
+function languageOptions(): Record<ResponseLanguage, OptionCopy> {
   const options = {
     auto: {
-      label: "Automatic",
-      description: "Mike replies in the language you write in.",
+      label: t("Automatic"),
+      description: t("Mike replies in the language you write in."),
     },
   } as Record<ResponseLanguage, OptionCopy>;
-  for (const [code, name] of Object.entries(names)) {
-    options[code as ResponseLanguage] = {
-      label: name,
-      description: `Mike replies in ${name}.`,
+  for (const code of RESPONSE_STYLE_OPTIONS.language) {
+    if (code === "auto") continue;
+    const language = languageTagLabel(code);
+    options[code] = {
+      label:
+        language.charAt(0).toLocaleUpperCase(t.locale) + language.slice(1),
+      description: t("Mike replies in {language}.", { language }),
     };
   }
   return options;
@@ -50,96 +53,78 @@ const SETTINGS: {
   };
 } = {
   verbosity: {
-    label: "Verbosity",
+    label: t("Verbosity"),
     options: {
       concise: {
-        label: "Concise",
-        description: "Short, direct answers that lead with the conclusion.",
+        label: t("Concise"),
+        description: t("Short, direct answers that lead with the conclusion."),
       },
       balanced: {
-        label: "Balanced",
-        description: "Enough explanation to follow the reasoning.",
+        label: t("Balanced"),
+        description: t("Enough explanation to follow the reasoning."),
       },
       detailed: {
-        label: "Detailed",
-        description: "Fuller reasoning, exceptions, and practical next steps.",
+        label: t("Detailed"),
+        description: t("Fuller reasoning, exceptions, and practical next steps."),
       },
     },
   },
   formatting: {
-    label: "Headers and Lists",
+    label: t("Headers and Lists"),
     options: {
       balanced: {
-        label: "Balanced",
-        description: "Mike picks the layout that suits each answer.",
+        label: t("Balanced"),
+        description: t("Mike picks the layout that suits each answer."),
       },
       less: {
-        label: "Less",
-        description: "Mostly prose, with headings and lists only when needed.",
+        label: t("Less"),
+        description: t("Mostly prose, with headings and lists only when needed."),
       },
       more: {
-        label: "More",
-        description: "Headings, bullet points, and tables for easy scanning.",
+        label: t("More"),
+        description: t("Headings, bullet points, and tables for easy scanning."),
       },
     },
   },
   tone: {
-    label: "Tone",
+    label: t("Tone"),
     options: {
       formal: {
-        label: "Formal and Legal",
-        description: "A precise, client-ready legal register.",
+        label: t("Formal and Legal"),
+        description: t("A precise, client-ready legal register."),
       },
       balanced: {
-        label: "Balanced",
-        description: "Mike's usual professional tone.",
+        label: t("Balanced"),
+        description: t("Mike's usual professional tone."),
       },
       plain: {
-        label: "Plain and Simple",
+        label: t("Plain and Simple"),
         description:
-          "Short sentences and everyday words, with legal terms explained.",
+          t("Short sentences and everyday words, with legal terms explained."),
       },
     },
   },
   language: {
-    label: "Language",
-    options: languageOptions({
-      "en-US": "English (US)",
-      "en-GB": "English (UK)",
-      ar: "Arabic",
-      "zh-Hans": "Chinese (Simplified)",
-      "zh-Hant": "Chinese (Traditional)",
-      cs: "Czech",
-      da: "Danish",
-      nl: "Dutch",
-      fi: "Finnish",
-      fr: "French",
-      de: "German",
-      el: "Greek",
-      he: "Hebrew",
-      hi: "Hindi",
-      id: "Indonesian",
-      it: "Italian",
-      ja: "Japanese",
-      ko: "Korean",
-      ms: "Malay",
-      nb: "Norwegian",
-      pl: "Polish",
-      "pt-BR": "Portuguese (Brazil)",
-      "pt-PT": "Portuguese (Portugal)",
-      ru: "Russian",
-      es: "Spanish",
-      "es-CL": "Spanish (Chile)",
-      sv: "Swedish",
-      th: "Thai",
-      tr: "Turkish",
-      uk: "Ukrainian",
-      vi: "Vietnamese",
-    }),
+    label: t("Language"),
+    options: languageOptions(),
   },
 };
 
 const FIELDS = Object.keys(RESPONSE_STYLE_OPTIONS) as ResponseStyleField[];
+
+/** A setting's options as listed: languages by name, after the automatic one. */
+function selectOptions(field: ResponseStyleField): SettingsSelectOption[] {
+  const copy = SETTINGS[field].options as Record<string, OptionCopy>;
+  const options = RESPONSE_STYLE_OPTIONS[field].map((value) => ({
+    value,
+    ...copy[value],
+  }));
+  if (field !== "language") return options;
+  return [
+    ...options.filter((option) => option.value === "auto"),
+    ...sortByLabel(options.filter((option) => option.value !== "auto")),
+  ];
+}
 
 export function ResponseStyleSection() {
   const [style, setStyle] = useState<ResponseStyle | null>(null);
@@ -191,7 +176,7 @@ export function ResponseStyleSection() {
         ...current,
         [field]: userFacingApiError(
           error,
-          "This setting could not be saved. Please try again.",
+          t("This setting could not be saved. Please try again."),
         ),
       }));
     }
@@ -199,15 +184,15 @@ export function ResponseStyleSection() {
 
   return (
     <section className="space-y-3" aria-labelledby="response-style-heading">
-      <SettingsHeading id="response-style-heading">Response style</SettingsHeading>
+      <SettingsHeading id="response-style-heading">{t("Response style")}</SettingsHeading>
       <SettingsDescription>
-        Choose how Mike shapes its answers in chats.
+        {t("Choose how Mike shapes its answers in chats.")}
       </SettingsDescription>
       <GlassCardUI>
         {loadError ? (
           <SettingsRow>
             <p className="text-sm text-red-600" role="alert">
-              Could not load your response style.
+              {t("Could not load your response style.")}
             </p>
             <PillButtonUI
               tone="white"
@@ -217,7 +202,7 @@ export function ResponseStyleSection() {
                 setLoadVersion((current) => current + 1);
               }}
             >
-              Retry
+              {t("Retry")}
             </PillButtonUI>
           </SettingsRow>
         ) : (
@@ -226,12 +211,7 @@ export function ResponseStyleSection() {
               key={field}
               id={`response-${field}`}
               label={SETTINGS[field].label}
-              options={RESPONSE_STYLE_OPTIONS[field].map((option) => ({
-                value: option,
-                ...(SETTINGS[field].options as Record<string, OptionCopy>)[
-                  option
-                ],
-              }))}
+              options={selectOptions(field)}
               value={style ? style[field] : null}
               error={saveErrors[field] ?? null}
               onChange={(next) =>
