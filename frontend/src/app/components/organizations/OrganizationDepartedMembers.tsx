@@ -65,33 +65,87 @@ import { notifySuccess, userFacingApiError } from "@/app/lib/userFacingError";
 import { cn } from "@/app/lib/utils";
 import { DropdownItem } from "@mike/ui";
 import { useIdSet } from "@/app/hooks/useIdSet";
+import { t } from "@/app/lib/i18n";
 
 type Kind = OrgDepartureItem["kind"];
 
 /** The types of work, in the order a departure lists them. */
-const KIND_GROUPS: { kind: Kind; label: string; one: string; many: string }[] =
-  [
-    { kind: "project", label: "Projects", one: "project", many: "projects" },
-    {
-      kind: "workflow",
-      label: "Workflows",
-      one: "workflow",
-      many: "workflows",
-    },
-    { kind: "chat", label: "Chats", one: "chat", many: "chats" },
-    {
-      kind: "tabular_review",
-      label: "Tabular reviews",
-      one: "tabular review",
-      many: "tabular reviews",
-    },
-    {
-      kind: "document",
-      label: "Library files",
-      one: "library file",
-      many: "library files",
-    },
-  ];
+const KIND_GROUPS: {
+  kind: Kind;
+  label: string;
+  /** One person's work of this type, to name its row. */
+  ownedBy: (name: string) => string;
+  /** The same, counted, for the sentence an action asks with. */
+  countedFor: (count: number, name: string) => string;
+}[] = [
+  {
+    kind: "project",
+    label: t("Projects"),
+    ownedBy: (name) => t("{name}'s projects", { name }),
+    countedFor: (count, name) =>
+      t.plural(
+        count,
+        {
+          one: "{name}'s {count} project",
+          other: "{name}'s {count} projects",
+        },
+        { name },
+      ),
+  },
+  {
+    kind: "workflow",
+    label: t("Workflows"),
+    ownedBy: (name) => t("{name}'s workflows", { name }),
+    countedFor: (count, name) =>
+      t.plural(
+        count,
+        {
+          one: "{name}'s {count} workflow",
+          other: "{name}'s {count} workflows",
+        },
+        { name },
+      ),
+  },
+  {
+    kind: "chat",
+    label: t("Chats"),
+    ownedBy: (name) => t("{name}'s chats", { name }),
+    countedFor: (count, name) =>
+      t.plural(
+        count,
+        { one: "{name}'s {count} chat", other: "{name}'s {count} chats" },
+        { name },
+      ),
+  },
+  {
+    kind: "tabular_review",
+    label: t("Tabular reviews"),
+    ownedBy: (name) => t("{name}'s tabular reviews", { name }),
+    countedFor: (count, name) =>
+      t.plural(
+        count,
+        {
+          one: "{name}'s {count} tabular review",
+          other: "{name}'s {count} tabular reviews",
+        },
+        { name },
+      ),
+  },
+  {
+    kind: "document",
+    label: t("Library files"),
+    ownedBy: (name) => t("{name}'s library files", { name }),
+    countedFor: (count, name) =>
+      t.plural(
+        count,
+        {
+          one: "{name}'s {count} library file",
+          other: "{name}'s {count} library files",
+        },
+        { name },
+      ),
+  },
+];
 
 /** A deadline this close is drawn in the warning colour. */
 const SOON_DAYS = 7;
@@ -103,13 +157,20 @@ interface Target {
   label: string;
 }
 
-const count = (n: number, one: string, many = `${one}s`) =>
-  `${n} ${n === 1 ? one : many}`;
+const itemCount = (count: number) =>
+  t.plural(count, { one: "{count} item", other: "{count} items" });
+
+/** Names a selection in the sentence an action asks with. */
+const selectionLabel = (count: number) =>
+  t.plural(count, {
+    one: "the {count} selected item",
+    other: "the {count} selected items",
+  });
 
 function formatDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(t.locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -120,7 +181,11 @@ function formatDate(value: string) {
 function deadline(expiresAt: string, now: number) {
   const days = Math.ceil((new Date(expiresAt).getTime() - now) / DAY_MS);
   const distance =
-    days <= 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+    days <= 0
+      ? t("today")
+      : days === 1
+        ? t("tomorrow")
+        : t("in {days} days", { days });
   return {
     text: `${formatDate(expiresAt)} · ${distance}`,
     soon: days <= SOON_DAYS,
@@ -131,21 +196,32 @@ function deadline(expiresAt: string, now: number) {
 function contentsLabel(item: OrgDepartureItem) {
   if (!item.contents) return "";
   const parts = [
-    item.contents.documents > 0 && count(item.contents.documents, "document"),
-    item.contents.chats > 0 && count(item.contents.chats, "chat"),
+    item.contents.documents > 0 &&
+      t.plural(item.contents.documents, {
+        one: "{count} document",
+        other: "{count} documents",
+      }),
+    item.contents.chats > 0 &&
+      t.plural(item.contents.chats, {
+        one: "{count} chat",
+        other: "{count} chats",
+      }),
     item.contents.tabular_reviews > 0 &&
-      count(item.contents.tabular_reviews, "review"),
+      t.plural(item.contents.tabular_reviews, {
+        one: "{count} review",
+        other: "{count} reviews",
+      }),
   ].filter(Boolean);
   if (parts.length) return parts.join(", ");
   // A workflow with no files of its own still has its steps.
-  return item.kind === "project" ? "Empty" : "";
+  return item.kind === "project" ? t("Empty project") : "";
 }
 
 /** A deleted account leaves no name behind. */
 const departedName = (departure: OrgDeparture) =>
   departure.member?.display_name ||
   departure.member?.email ||
-  "Former member";
+  t("Former member");
 
 const ICON_CLASS = "mr-2 h-4 w-4 shrink-0";
 
@@ -243,7 +319,7 @@ export function OrganizationDepartedMembers({
     } catch (error) {
       if (ticket !== requestRef.current) return;
       setLoadError(
-        userFacingApiError(error, "Could not load departed members."),
+        userFacingApiError(error, t("Could not load departed members.")),
       );
     }
   }, [orgId]);
@@ -311,7 +387,7 @@ export function OrganizationDepartedMembers({
     return selected.length > target.ids.length && isSelected(target.ids)
       ? {
           ids: selected,
-          label: `the ${count(selected.length, "selected item")}`,
+          label: selectionLabel(selected.length),
         }
       : target;
   }
@@ -343,15 +419,23 @@ export function OrganizationDepartedMembers({
       setSelectedIds([]);
       if (result.unresolved > 0)
         setFailure(
-          `${count(result.unresolved, "item")} could not be reassigned: the recovery period has ended, or the member is no longer in the organization.`,
+          t.plural(result.unresolved, {
+            one: "{count} item could not be reassigned: the recovery period has ended, or the member is no longer in the organization.",
+            other:
+              "{count} items could not be reassigned: the recovery period has ended, or the member is no longer in the organization.",
+          }),
         );
       else
         notifySuccess(
-          `Reassigned to ${owner?.display_name || owner?.email || "the selected member"}`,
+          owner?.display_name || owner?.email
+            ? t("Reassigned to {name}", {
+                name: owner.display_name || owner.email || "",
+              })
+            : t("Reassigned to the selected member"),
         );
       await load();
     } catch (error) {
-      setFailure(userFacingApiError(error, "Could not reassign this work."));
+      setFailure(userFacingApiError(error, t("Could not reassign this work.")));
     } finally {
       setWorking(false);
     }
@@ -365,14 +449,17 @@ export function OrganizationDepartedMembers({
       setSelectedIds([]);
       if (result.unresolved > 0)
         setFailure(
-          `${count(result.unresolved, "item")} could not be deleted. Try again.`,
+          t.plural(result.unresolved, {
+            one: "{count} item could not be deleted. Try again.",
+            other: "{count} items could not be deleted. Try again.",
+          }),
         );
-      else notifySuccess("Archived work deleted");
+      else notifySuccess(t("Archived work deleted"));
       await load();
     } catch (error) {
       setDeleting(null);
       if (isMfaRequiredError(error)) setMfaTarget(target);
-      else setFailure(userFacingApiError(error, "Could not delete this work."));
+      else setFailure(userFacingApiError(error, t("Could not delete this work.")));
     } finally {
       setWorking(false);
     }
@@ -391,7 +478,7 @@ export function OrganizationDepartedMembers({
           }}
         >
           <UserRoundCheck className="h-3.5 w-3.5" />
-          {onSelection ? "Reassign selected…" : "Reassign…"}
+          {onSelection ? t("Reassign selected…") : t("Reassign…")}
         </DropdownItem>
         <DropdownItem
           variant="destructive"
@@ -401,7 +488,7 @@ export function OrganizationDepartedMembers({
           }}
         >
           <Trash2 className="h-3.5 w-3.5" />
-          {onSelection ? "Delete selected" : "Delete"}
+          {onSelection ? t("Delete selected") : t("Delete")}
         </DropdownItem>
       </>
     );
@@ -412,12 +499,12 @@ export function OrganizationDepartedMembers({
       title={title}
       items={[
         {
-          label: "Reassign…",
+          label: t("Reassign…"),
           icon: UserRoundCheck,
           onSelect: () => openReassign(target),
         },
         {
-          label: "Delete",
+          label: t("Delete"),
           icon: Trash2,
           variant: "danger",
           onSelect: () => openDelete(target),
@@ -452,7 +539,7 @@ export function OrganizationDepartedMembers({
               renderMenuItems(
                 {
                   ids: selected,
-                  label: `the ${count(selected.length, "selected item")}`,
+                  label: selectionLabel(selected.length),
                 },
                 close,
               )
@@ -468,10 +555,10 @@ export function OrganizationDepartedMembers({
               {loading ? (
                 <SkeletonCheckbox />
               ) : (
-                checkbox(visibleIds, "Select all archived work")
+                checkbox(visibleIds, t("Select all archived work"))
               )}
               <span className="mr-1">
-                Name
+                {t("Name")}
                 {list && !loadError ? (
                   <>
                     {" "}
@@ -482,10 +569,10 @@ export function OrganizationDepartedMembers({
                 ) : null}
               </span>
             </TableStickyCell>
-            <TableHeaderCell className="ml-auto w-64">Email</TableHeaderCell>
-            <TableHeaderCell className="w-56">Contents</TableHeaderCell>
-            <TableHeaderCell className="w-32">Left</TableHeaderCell>
-            <TableHeaderCell className="w-48">Deletes</TableHeaderCell>
+            <TableHeaderCell className="ml-auto w-64">{t("Email")}</TableHeaderCell>
+            <TableHeaderCell className="w-56">{t("Contents")}</TableHeaderCell>
+            <TableHeaderCell className="w-32">{t("Left")}</TableHeaderCell>
+            <TableHeaderCell className="w-48">{t("Deletes")}</TableHeaderCell>
             <TableHeaderCell className="w-10" />
           </TableHeaderRow>
         }
@@ -517,7 +604,7 @@ export function OrganizationDepartedMembers({
           <TableEmptyState>
             <EmptyState
               icon={<OrganizationSkeuoIcon />}
-              title="Departed members"
+              title={t("Departed members")}
               description={loadError}
               tone="error"
               action={
@@ -530,7 +617,7 @@ export function OrganizationDepartedMembers({
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700 hover:text-gray-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
                 >
                   <Loader2 className="h-3.5 w-3.5" />
-                  Try again
+                  {t("Try again")}
                 </button>
               }
             />
@@ -539,29 +626,25 @@ export function OrganizationDepartedMembers({
           <TableEmptyState>
             <EmptyState
               icon={<OrganizationSkeuoIcon />}
-              title="Departed members"
-              description="No work is waiting for a decision. Private work a member leaves behind is kept here for 30 days, then permanently deleted."
+              title={t("Departed members")}
+              description={t("No work is waiting for a decision. Private work a member leaves behind is kept here for 30 days, then permanently deleted.")}
             />
           </TableEmptyState>
         ) : departures.length === 0 ? (
           <TableEmptyState>
             <p className="text-sm text-gray-400">
-              No departed members or archived work match this search.
+              {t("No departed members or archived work match this search.")}
             </p>
           </TableEmptyState>
         ) : (
           <TableBody>
             {departures.map((departure) => {
               const name = departedName(departure);
-              const possessive = departure.member
-                ? `${name}'s`
-                : "this former member's";
+              const owner = departure.member ? name : t("this former member");
               const ids = departure.items.map((item) => item.id);
               const target: Target = {
                 ids,
-                label: departure.member
-                  ? `everything ${name} left`
-                  : "everything this former member left",
+                label: t("everything {name} left", { name: owner }),
               };
               // A search opens what it found, so a match is never hidden
               // inside a closed row.
@@ -584,14 +667,16 @@ export function OrganizationDepartedMembers({
                     onSelectionChange={() => toggle(ids)}
                     selectionIndicator={checkbox(
                       ids,
-                      `Select everything ${name} left`,
+                      t("Select everything {name} left", { name }),
                     )}
                     label={
                       <span className="flex min-w-0 items-center">
                         <button
                           type="button"
                           aria-label={
-                            open ? `Collapse ${name}` : `Expand ${name}`
+                            open
+                              ? t("Collapse {name}", { name })
+                              : t("Expand {name}", { name })
                           }
                           onClick={() =>
                             toggleIn(setOpenDepartures, departure.key)
@@ -617,10 +702,10 @@ export function OrganizationDepartedMembers({
                   <TableCell className="ml-auto w-64">
                     {departure.member
                       ? departure.member.email || "—"
-                      : "Account deleted"}
+                      : t("Account deleted")}
                   </TableCell>
                   <TableCell className="w-56">
-                    {count(departure.items.length, "item")}
+                    {itemCount(departure.items.length)}
                   </TableCell>
                   <TableCell className="w-32">
                     {formatDate(departure.departed_at)}
@@ -631,7 +716,7 @@ export function OrganizationDepartedMembers({
                     {due.text}
                   </TableCell>
                   <TableCell className="flex w-10 justify-end overflow-visible">
-                    {rowMenu(target, `Actions for ${name}`)}
+                    {rowMenu(target, t("Actions for {name}", { name }))}
                   </TableCell>
                 </TableRow>,
                 ...(open
@@ -644,11 +729,11 @@ export function OrganizationDepartedMembers({
                       const groupIds = items.map((item) => item.id);
                       const groupTarget: Target = {
                         ids: groupIds,
-                        label: `${possessive} ${count(items.length, group.one, group.many)}`,
+                        label: group.countedFor(items.length, owner),
                       };
                       const groupOpen = !!query || openGroups.has(groupKey);
                       const groupSelected = isSelected(groupIds);
-                      const groupName = `${possessive} ${group.many}`;
+                      const groupName = group.ownedBy(owner);
                       return [
                         <TableRow
                           key={groupKey}
@@ -669,7 +754,7 @@ export function OrganizationDepartedMembers({
                             onSelectionChange={() => toggle(groupIds)}
                             selectionIndicator={checkbox(
                               groupIds,
-                              `Select ${groupName}`,
+                              t("Select {name}", { name: groupName }),
                             )}
                             label={
                               <span
@@ -682,8 +767,8 @@ export function OrganizationDepartedMembers({
                                   type="button"
                                   aria-label={
                                     groupOpen
-                                      ? `Collapse ${groupName}`
-                                      : `Expand ${groupName}`
+                                      ? t("Collapse {name}", { name: groupName })
+                                      : t("Expand {name}", { name: groupName })
                                   }
                                   onClick={() =>
                                     toggleIn(setOpenGroups, groupKey)
@@ -711,7 +796,10 @@ export function OrganizationDepartedMembers({
                           <TableCell className="w-32" />
                           <TableCell className="w-48" />
                           <TableCell className="flex w-10 justify-end overflow-visible">
-                            {rowMenu(groupTarget, `Actions for ${groupName}`)}
+                            {rowMenu(
+                              groupTarget,
+                              t("Actions for {name}", { name: groupName }),
+                            )}
                           </TableCell>
                         </TableRow>,
                         ...(groupOpen
@@ -754,7 +842,7 @@ export function OrganizationDepartedMembers({
                                     }
                                     selected={itemSelected}
                                     onSelectionChange={() => toggle([item.id])}
-                                    checkboxTitle={`Select ${item.title}`}
+                                    checkboxTitle={t("Select {name}", { name: item.title })}
                                   />
                                   <TableCell className="ml-auto w-64" />
                                   <TableCell className="w-56">
@@ -765,7 +853,7 @@ export function OrganizationDepartedMembers({
                                   <TableCell className="flex w-10 justify-end overflow-visible">
                                     {rowMenu(
                                       itemTarget,
-                                      `Actions for ${item.title}`,
+                                      t("Actions for {name}", { name: item.title }),
                                     )}
                                   </TableCell>
                                 </TableRow>
@@ -779,8 +867,7 @@ export function OrganizationDepartedMembers({
             })}
             {list.truncated ? (
               <p className="px-3 py-3 text-xs text-gray-400">
-                Only the work that is deleted soonest is listed. The rest
-                appears as this is reassigned or deleted.
+                {t("Only the work that is deleted soonest is listed. The rest appears as this is reassigned or deleted.")}
               </p>
             ) : null}
           </TableBody>
@@ -792,34 +879,35 @@ export function OrganizationDepartedMembers({
         onClose={() => {
           if (!working) setReassigning(null);
         }}
-        breadcrumbs={["Organization Settings", "Departed members", "Reassign"]}
+        breadcrumbs={[t("Organization Settings"), t("Departed members"), t("Reassign")]}
         size="sm"
         cancelAction={{
-          label: "Cancel",
+          label: t("Cancel"),
           disabled: working,
           onClick: () => setReassigning(null),
         }}
         primaryAction={{
-          label: working ? "Reassigning..." : "Reassign",
+          label: working ? t("Reassigning...") : t("Reassign"),
           disabled: working || !successor,
           onClick: () => void reassign(),
         }}
       >
         <div className="space-y-4 pb-4">
           <p className="text-sm text-gray-700 [overflow-wrap:anywhere]">
-            Choose who takes over {reassigning?.label}. Projects and workflows
-            keep their contents, and the work stays private to its new owner.
+            {t("Choose who takes over {work}. Projects and workflows keep their contents, and the work stays private to its new owner.", {
+              work: reassigning?.label ?? "",
+            })}
           </p>
           <ModalSelect
             id="departed-work-owner"
-            aria-label="Reassign to"
+            aria-label={t("Reassign to")}
             value={successor}
             onChange={setSuccessor}
             wrapLabels
             disabled={working}
             options={members.map((member) => ({
               value: member.user_id,
-              label: member.display_name || member.email || "Unnamed member",
+              label: member.display_name || member.email || t("Unnamed member"),
               suffix:
                 member.display_name && member.email
                   ? `(${member.email})`
@@ -830,9 +918,11 @@ export function OrganizationDepartedMembers({
       </Modal>
       <ConfirmPopup
         open={deleting !== null}
-        title="Delete archived work?"
-        message={`Permanently delete ${deleting?.label ?? "this work"}, with its contents? This cannot be undone.`}
-        confirmLabel="Delete"
+        title={t("Delete archived work?")}
+        message={t("Permanently delete {work}, with its contents? This cannot be undone.", {
+          work: deleting?.label ?? t("this work"),
+        })}
+        confirmLabel={t("Delete")}
         confirmVariant="danger"
         confirmStatus={working ? "loading" : "idle"}
         onCancel={() => {
@@ -855,8 +945,8 @@ export function OrganizationDepartedMembers({
         open={failure !== null || (loadError !== null && list !== null)}
         title={
           failure !== null
-            ? "Archived work not changed"
-            : "Archived work not refreshed"
+            ? t("Archived work not changed")
+            : t("Archived work not refreshed")
         }
         message={failure ?? loadError}
         onClose={() => {

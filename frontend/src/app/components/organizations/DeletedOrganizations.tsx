@@ -21,6 +21,7 @@ import {
 } from "@/app/components/settings/SettingsText";
 import { SettingsRow } from "@/app/components/settings/SettingsRow";
 import { GlassCardUI, PillButtonUI } from "@mike/ui";
+import { t } from "@/app/lib/i18n";
 
 export function DeletedOrganizations({
   onRestored,
@@ -59,7 +60,7 @@ export function DeletedOrganizations({
       if (isMfaRequiredError(err)) setMfaOrg(id);
       else
         setError(
-          userFacingApiError(err, "Could not restore the organization."),
+          userFacingApiError(err, t("Could not restore the organization.")),
         );
       return;
     } finally {
@@ -79,14 +80,14 @@ export function DeletedOrganizations({
       className="space-y-3"
     >
       <SettingsHeading id="deleted-organizations-heading">
-        Recently deleted
+        {t("Recently deleted")}
       </SettingsHeading>
       <SettingsDescription>
-        Owners can restore an organization within 30 days of deletion.
+        {t("Owners can restore an organization within 30 days of deletion.")}
       </SettingsDescription>
       {loadError ? (
         <PillButtonUI tone="white" size="sm" onClick={() => void load()}>
-          Retry deleted organizations
+          {t("Retry deleted organizations")}
         </PillButtonUI>
       ) : orgs === null ? null : (
         <GlassCardUI>
@@ -95,7 +96,9 @@ export function DeletedOrganizations({
               <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
                 <SettingsLabel>{org.name}</SettingsLabel>
                 <SettingsDescription>
-                  Recover before {new Date(org.purge_after).toLocaleString()}.
+                  {t("Recover before {date}.", {
+                    date: new Date(org.purge_after).toLocaleString(t.locale),
+                  })}
                 </SettingsDescription>
               </div>
               <PillButtonUI
@@ -103,10 +106,10 @@ export function DeletedOrganizations({
                 size="sm"
                 disabled={busy !== null}
                 loading={busy === org.id}
-                aria-label={`Restore ${org.name}`}
+                aria-label={t("Restore {name}", { name: org.name })}
                 onClick={() => void restore(org.id)}
               >
-                Restore
+                {t("Restore")}
               </PillButtonUI>
             </SettingsRow>
           ))}
@@ -123,7 +126,7 @@ export function DeletedOrganizations({
       />
       <WarningPopup
         open={error !== null}
-        title="Restore failed"
+        title={t("Restore failed")}
         message={error}
         onClose={() => setError(null)}
       />

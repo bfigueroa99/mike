@@ -142,10 +142,10 @@ const openJane = async (
   user: ReturnType<typeof userEvent.setup>,
   ...types: string[]
 ) => {
-  await user.click(screen.getByRole("button", { name: "Expand Jane Lee" }));
+  await user.click(screen.getByRole("button", { name: "Expandir Jane Lee" }));
   for (const type of types)
     await user.click(
-      screen.getByRole("button", { name: `Expand Jane Lee's ${type}` }),
+      screen.getByRole("button", { name: `Expandir ${type} de Jane Lee` }),
     );
 };
 
@@ -174,20 +174,20 @@ describe("what it lists", () => {
 
     const jane = within(await waitFor(() => rowOf("Jane Lee")));
     expect(jane.getByText("jane@firm.example")).toBeInTheDocument();
-    expect(jane.getByText("4 items")).toBeInTheDocument();
-    expect(jane.getByText(/· in 12 days$/)).toBeInTheDocument();
+    expect(jane.getByText("4 elementos")).toBeInTheDocument();
+    expect(jane.getByText(/· en 12 días$/)).toBeInTheDocument();
     // How many departures, beside the column's name.
-    expect(screen.getByText("Name")).toHaveTextContent("Name (2)");
+    expect(screen.getByText("Nombre")).toHaveTextContent("Nombre (2)");
   });
 
   it("names a deleted account as a former member, and marks a deadline within a week", async () => {
     renderView();
 
-    const former = within(await waitFor(() => rowOf("Former member")));
-    expect(former.getByText("Account deleted")).toBeInTheDocument();
-    expect(former.getByText(/· in 3 days$/)).toHaveClass("text-red-600");
+    const former = within(await waitFor(() => rowOf("Exmiembro")));
+    expect(former.getByText("Cuenta eliminada")).toBeInTheDocument();
+    expect(former.getByText(/· en 3 días$/)).toHaveClass("text-red-600");
     expect(
-      within(rowOf("Jane Lee")).getByText(/· in 12 days$/),
+      within(rowOf("Jane Lee")).getByText(/· en 12 días$/),
     ).not.toHaveClass("text-red-600");
   });
 
@@ -197,29 +197,29 @@ describe("what it lists", () => {
     await screen.findByText("Jane Lee");
 
     // Closed to begin with: only the people.
-    expect(screen.queryByText("Projects")).not.toBeInTheDocument();
+    expect(screen.queryByText("Proyectos")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Expand Former member" }),
+      screen.getByRole("button", { name: "Expandir Exmiembro" }),
     ).toBeInTheDocument();
 
     // A person opens into their types of work, with how many of each.
     await openJane(user);
-    expect(within(rowOf("Projects")).getByText("(2)")).toBeInTheDocument();
-    expect(screen.getByText("Library files")).toBeInTheDocument();
-    expect(screen.queryByText("Workflows")).not.toBeInTheDocument();
+    expect(within(rowOf("Proyectos")).getByText("(2)")).toBeInTheDocument();
+    expect(screen.getByText("Archivos de la biblioteca")).toBeInTheDocument();
+    expect(screen.queryByText("Flujos de trabajo")).not.toBeInTheDocument();
     expect(screen.queryByText("Harbour acquisition")).not.toBeInTheDocument();
 
     await user.click(
-      screen.getByRole("button", { name: "Expand Jane Lee's projects" }),
+      screen.getByRole("button", { name: "Expandir los proyectos de Jane Lee" }),
     );
     // A project is one line, with what it holds.
     expect(
-      within(rowOf("Harbour acquisition")).getByText("14 documents, 6 chats"),
+      within(rowOf("Harbour acquisition")).getByText("14 documentos, 6 chats"),
     ).toBeInTheDocument();
-    expect(within(rowOf("Empty matter")).getByText("Empty")).toBeInTheDocument();
+    expect(within(rowOf("Empty matter")).getByText("Proyecto vacío")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Collapse Jane Lee" }));
-    expect(screen.queryByText("Projects")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Contraer Jane Lee" }));
+    expect(screen.queryByText("Proyectos")).not.toBeInTheDocument();
     expect(screen.queryByText("Harbour acquisition")).not.toBeInTheDocument();
   });
 
@@ -227,13 +227,13 @@ describe("what it lists", () => {
     const user = userEvent.setup();
     renderView();
     await screen.findByText("Jane Lee");
-    await openJane(user, "projects", "library files");
+    await openJane(user, "los proyectos", "los archivos de la biblioteca");
 
     // No row's cell is padded, so its checkbox sits where the others do.
     for (const name of [
-      "Select everything Jane Lee left",
-      "Select Jane Lee's projects",
-      "Select Harbour acquisition",
+      "Seleccionar todo lo que dejó Jane Lee",
+      "Seleccionar los proyectos de Jane Lee",
+      "Seleccionar Harbour acquisition",
     ]) {
       const cell = screen
         .getByRole("checkbox", { name })
@@ -242,13 +242,13 @@ describe("what it lists", () => {
     }
     // The name steps in a level at a time instead.
     expect(screen.getByText("Jane Lee").parentElement).not.toHaveClass("pl-6");
-    expect(screen.getByText("Projects").parentElement).toHaveClass("pl-6");
+    expect(screen.getByText("Proyectos").parentElement).toHaveClass("pl-6");
     expect(
       screen.getByText("Harbour acquisition").parentElement,
     ).toHaveClass("pl-12");
 
     // A type's row, a project and a file each carry an icon before the name.
-    for (const text of ["Projects", "Library files", "Harbour acquisition"])
+    for (const text of ["Proyectos", "Archivos de la biblioteca", "Harbour acquisition"])
       expect(rowOf(text).querySelector("img")).not.toBeNull();
     expect(
       rowOf("Engagement letter.docx").querySelector("img, svg.lucide"),
@@ -258,8 +258,8 @@ describe("what it lists", () => {
   it("narrows to matching people or items, opening what a search found", async () => {
     const view = renderView("limitation");
     expect(await screen.findByText("Limitation periods")).toBeInTheDocument();
-    expect(screen.queryByText("Projects")).not.toBeInTheDocument();
-    expect(screen.queryByText("Former member")).not.toBeInTheDocument();
+    expect(screen.queryByText("Proyectos")).not.toBeInTheDocument();
+    expect(screen.queryByText("Exmiembro")).not.toBeInTheDocument();
 
     view.rerender(
       <OrganizationDepartedMembers
@@ -271,7 +271,7 @@ describe("what it lists", () => {
     );
     expect(
       screen.getByText(
-        "No departed members or archived work match this search.",
+        "Ningún miembro que salió ni trabajo archivado coincide con esta búsqueda.",
       ),
     ).toBeInTheDocument();
   });
@@ -283,7 +283,7 @@ describe("what it lists", () => {
     });
     const view = renderView();
     expect(
-      await screen.findByText(/No work is waiting for a decision/),
+      await screen.findByText(/Ningún trabajo espera una decisión/),
     ).toBeInTheDocument();
     view.unmount();
 
@@ -293,10 +293,10 @@ describe("what it lists", () => {
     const user = userEvent.setup();
     renderView();
     expect(
-      await screen.findByText("Could not load departed members."),
+      await screen.findByText("No se pudieron cargar los miembros que salieron."),
     ).toBeInTheDocument();
     expect(screen.queryByText(/relation boom/)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
     expect(await screen.findByText("Jane Lee")).toBeInTheDocument();
   });
 });
@@ -308,18 +308,18 @@ describe("reassigning", () => {
     await screen.findByText("Jane Lee");
 
     await user.click(
-      screen.getByRole("button", { name: "Actions for Jane Lee" }),
+      screen.getByRole("button", { name: "Acciones de Jane Lee" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Reassign…" }));
+    await user.click(screen.getByRole("menuitem", { name: "Reasignar…" }));
 
     const dialog = within(screen.getByRole("dialog"));
     expect(
-      dialog.getByText(/Choose who takes over everything Jane Lee left\./),
+      dialog.getByText(/Elige quién se hará cargo de todo lo que dejó Jane Lee\./),
     ).toBeInTheDocument();
     expect(
-      dialog.getByText(/stays private to its new owner/),
+      dialog.getByText(/queda privado para su nuevo propietario/),
     ).toBeInTheDocument();
-    await user.click(dialog.getByRole("button", { name: "Reassign" }));
+    await user.click(dialog.getByRole("button", { name: "Reasignar" }));
 
     // An owner is offered first.
     await waitFor(() =>
@@ -331,7 +331,7 @@ describe("reassigning", () => {
     );
     await waitFor(() =>
       expect(mocks.notifySuccess).toHaveBeenCalledWith(
-        "Reassigned to William Chen",
+        "Reasignado a William Chen",
       ),
     );
     expect(mocks.listOrgDepartures).toHaveBeenCalledTimes(2);
@@ -344,17 +344,17 @@ describe("reassigning", () => {
     await openJane(user);
 
     await user.click(
-      screen.getByRole("button", { name: "Actions for Jane Lee's projects" }),
+      screen.getByRole("button", { name: "Acciones de los proyectos de Jane Lee" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Reassign…" }));
+    await user.click(screen.getByRole("menuitem", { name: "Reasignar…" }));
     expect(
       within(screen.getByRole("dialog")).getByText(
-        /takes over Jane Lee's 2 projects\./,
+        /hará cargo de 2 proyectos de Jane Lee\./,
       ),
     ).toBeInTheDocument();
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", {
-        name: "Reassign",
+        name: "Reasignar",
       }),
     );
     await waitFor(() =>
@@ -374,16 +374,16 @@ describe("reassigning", () => {
       within(screen.getByTestId("toolbar")).queryByRole("button"),
     ).not.toBeInTheDocument();
 
-    await openJane(user, "projects");
+    await openJane(user, "los proyectos");
     await user.click(
-      screen.getByRole("checkbox", { name: "Select Harbour acquisition" }),
+      screen.getByRole("checkbox", { name: "Seleccionar Harbour acquisition" }),
     );
     await user.click(
-      screen.getByRole("checkbox", { name: "Select Jane Lee's chats" }),
+      screen.getByRole("checkbox", { name: "Seleccionar los chats de Jane Lee" }),
     );
     // Part of what she left is selected, not all of it.
     expect(
-      screen.getByRole("checkbox", { name: "Select everything Jane Lee left" }),
+      screen.getByRole("checkbox", { name: "Seleccionar todo lo que dejó Jane Lee" }),
     ).toHaveProperty("indeterminate", true);
 
     await user.click(
@@ -391,15 +391,15 @@ describe("reassigning", () => {
         name: /Acciones/,
       }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Reassign…" }));
+    await user.click(screen.getByRole("menuitem", { name: "Reasignar…" }));
     expect(
       within(screen.getByRole("dialog")).getByText(
-        /takes over the 2 selected items\./,
+        /hará cargo de 2 elementos seleccionados\./,
       ),
     ).toBeInTheDocument();
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", {
-        name: "Reassign",
+        name: "Reasignar",
       }),
     );
     await waitFor(() =>
@@ -421,17 +421,17 @@ describe("reassigning", () => {
     await screen.findByText("Jane Lee");
 
     await user.click(
-      screen.getByRole("button", { name: "Actions for Jane Lee" }),
+      screen.getByRole("button", { name: "Acciones de Jane Lee" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Reassign…" }));
+    await user.click(screen.getByRole("menuitem", { name: "Reasignar…" }));
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", {
-        name: "Reassign",
+        name: "Reasignar",
       }),
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "1 item could not be reassigned",
+      "No se pudo reasignar 1 elemento",
     );
     expect(mocks.notifySuccess).not.toHaveBeenCalled();
   });
@@ -441,21 +441,21 @@ describe("deleting", () => {
   it("confirms first, naming what goes, then deletes it for good", async () => {
     const user = userEvent.setup();
     renderView();
-    await screen.findByText("Former member");
+    await screen.findByText("Exmiembro");
 
     await user.click(
-      screen.getByRole("button", { name: "Actions for Former member" }),
+      screen.getByRole("button", { name: "Acciones de Exmiembro" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+    await user.click(screen.getByRole("menuitem", { name: "Eliminar" }));
     const dialog = within(screen.getByRole("dialog"));
     expect(
       dialog.getByText(
-        /Permanently delete everything this former member left, with its contents\?/,
+        /¿Eliminar para siempre todo lo que dejó este exmiembro, con su contenido\?/,
       ),
     ).toBeInTheDocument();
     expect(mocks.deleteOrgDepartureArchives).not.toHaveBeenCalled();
 
-    await user.click(dialog.getByRole("button", { name: "Delete" }));
+    await user.click(dialog.getByRole("button", { name: "Eliminar" }));
     await waitFor(() =>
       expect(mocks.deleteOrgDepartureArchives).toHaveBeenCalledWith("org-1", [
         "c9",
@@ -463,7 +463,7 @@ describe("deleting", () => {
     );
     await waitFor(() =>
       expect(mocks.notifySuccess).toHaveBeenCalledWith(
-        "Archived work deleted",
+        "Trabajo archivado eliminado",
       ),
     );
   });
@@ -478,15 +478,15 @@ describe("deleting", () => {
     );
     const user = userEvent.setup();
     renderView();
-    await screen.findByText("Former member");
+    await screen.findByText("Exmiembro");
 
     await user.click(
-      screen.getByRole("button", { name: "Actions for Former member" }),
+      screen.getByRole("button", { name: "Acciones de Exmiembro" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+    await user.click(screen.getByRole("menuitem", { name: "Eliminar" }));
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", {
-        name: "Delete",
+        name: "Eliminar",
       }),
     );
     await user.click(await screen.findByRole("button", { name: "Verify MFA" }));
@@ -494,7 +494,7 @@ describe("deleting", () => {
     await waitFor(() =>
       expect(mocks.deleteOrgDepartureArchives).toHaveBeenCalledTimes(2),
     );
-    expect(mocks.notifySuccess).toHaveBeenCalledWith("Archived work deleted");
+    expect(mocks.notifySuccess).toHaveBeenCalledWith("Trabajo archivado eliminado");
   });
 
   it("reports a failed delete without the server's wording", async () => {
@@ -503,20 +503,20 @@ describe("deleting", () => {
     );
     const user = userEvent.setup();
     renderView();
-    await screen.findByText("Former member");
+    await screen.findByText("Exmiembro");
 
     await user.click(
-      screen.getByRole("button", { name: "Actions for Former member" }),
+      screen.getByRole("button", { name: "Acciones de Exmiembro" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+    await user.click(screen.getByRole("menuitem", { name: "Eliminar" }));
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", {
-        name: "Delete",
+        name: "Eliminar",
       }),
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Could not delete this work.",
+      "No se pudo eliminar este trabajo.",
     );
     expect(screen.queryByText(/relation boom/)).not.toBeInTheDocument();
   });

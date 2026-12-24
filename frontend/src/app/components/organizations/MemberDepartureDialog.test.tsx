@@ -66,13 +66,13 @@ const renderDialog = (
       {...props}
     />,
   );
-const confirmButton = (name = "Remove") =>
+const confirmButton = (name = "Quitar") =>
   within(screen.getByRole("dialog")).getByRole("button", { name });
 const chooseSuccessor = async (
   user: ReturnType<typeof userEvent.setup>,
   name: string,
 ) => {
-  await user.click(screen.getByLabelText("Hand over to"));
+  await user.click(screen.getByLabelText("Entregar a"));
   await user.click(await screen.findByRole("menuitem", { name }));
 };
 
@@ -89,14 +89,14 @@ describe("a member with nothing of their own", () => {
     renderDialog();
 
     expect(
-      screen.getByText("Sam Leaver will lose organization access."),
+      screen.getByText("Sam Leaver perderá el acceso a la organización."),
     ).toBeInTheDocument();
     // Not before the answer is in: a removal that turned out to need a
     // successor must not have been sent already.
     expect(confirmButton()).toBeDisabled();
     await waitFor(() => expect(confirmButton()).toBeEnabled());
-    expect(screen.queryByLabelText("Hand over to")).not.toBeInTheDocument();
-    expect(screen.queryByText(/permanently deleted|para siempre|definitivamente/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Entregar a")).not.toBeInTheDocument();
+    expect(screen.queryByText(/se eliminará para siempre/)).not.toBeInTheDocument();
 
     await user.click(confirmButton());
     await waitFor(() =>
@@ -122,17 +122,17 @@ describe("a member who alone owns projects and workflows", () => {
     renderDialog();
 
     expect(
-      await screen.findByText("2 projects and 1 workflow need a new owner. Shared and public work will transfer together."),
+      await screen.findByText("Hay que asignar un nuevo propietario a 2 proyectos y 1 flujo de trabajo. El trabajo compartido y el público se transferirán juntos."),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Transfer ownership" }),
+      screen.getByRole("heading", { name: "Transferir la propiedad" }),
     ).toBeVisible();
     expect(
-      screen.getByRole("heading", { name: "Private work retained for 30 days" }),
+      screen.getByRole("heading", { name: "Trabajo privado que se conserva por 30 días" }),
     ).toBeVisible();
-    const dialog = screen.getByRole("dialog", { name: "Remove" });
+    const dialog = screen.getByRole("dialog", { name: "Quitar" });
     expect(dialog.querySelector("header")).toHaveTextContent(
-      "Organization›Members›Remove",
+      "Organización›Miembros›Quitar",
     );
     expect(screen.getByText("Project Atlas")).not.toBeVisible();
     expect(screen.getByText("Disclosure checklist")).toBeInTheDocument();
@@ -140,15 +140,18 @@ describe("a member who alone owns projects and workflows", () => {
     expect(screen.queryByText("Untitled")).not.toBeInTheDocument();
     expect(
       screen.getByText(
-        "2 private chats and 1 tabular review will be archived for 30 days.",
+        "Se archivará durante 30 días: 2 chats privados y 1 revisión tabular.",
       ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/no se recupere en 30 días se eliminará para siempre/),
     ).toBeInTheDocument();
   });
 
   it("defaults to a remaining organization owner for one bulk handover", async () => {
     const user = userEvent.setup();
     renderDialog();
-    expect(await screen.findByLabelText("Hand over to")).toHaveTextContent("Dana Owner");
+    expect(await screen.findByLabelText("Entregar a")).toHaveTextContent("Dana Owner");
     expect(confirmButton()).toBeEnabled();
     await user.click(confirmButton());
     await waitFor(() => expect(mocks.removeOrgMember).toHaveBeenCalledWith("org-1", "sam", "dana"));
@@ -157,7 +160,7 @@ describe("a member who alone owns projects and workflows", () => {
   it("offers the organization's other members, never the one who is going", async () => {
     const user = userEvent.setup();
     renderDialog();
-    await user.click(await screen.findByLabelText("Hand over to"));
+    await user.click(await screen.findByLabelText("Entregar a"));
 
     const options = (await screen.findAllByRole("menuitem")).map(
       (option) => option.textContent,
@@ -173,11 +176,11 @@ describe("a member who alone owns projects and workflows", () => {
   it("hands the work to the chosen member as it removes them", async () => {
     const user = userEvent.setup();
     renderDialog();
-    await screen.findByLabelText("Hand over to");
+    await screen.findByLabelText("Entregar a");
 
     await chooseSuccessor(user, "Robin Heir (robin@firm.example)");
     // Two members can share a name: the address says which one this is.
-    expect(screen.getByLabelText("Hand over to")).toHaveTextContent(
+    expect(screen.getByLabelText("Entregar a")).toHaveTextContent(
       "Robin Heir (robin@firm.example)",
     );
     await user.click(confirmButton());
@@ -200,7 +203,7 @@ describe("a member who alone owns projects and workflows", () => {
     const refusal = new Error("An organization must keep at least one owner.");
     mocks.removeOrgMember.mockRejectedValue(refusal);
     renderDialog();
-    await screen.findByLabelText("Hand over to");
+    await screen.findByLabelText("Entregar a");
     await chooseSuccessor(user, "Dana Owner (dana@firm.example)");
     await user.click(confirmButton());
 
@@ -216,7 +219,7 @@ describe("a member who alone owns projects and workflows", () => {
     renderDialog({ members: [ROSTER[1]] });
 
     expect(
-      await screen.findByText("There is no other member to hand this to."),
+      await screen.findByText("No hay otro miembro a quien entregarlo."),
     ).toBeInTheDocument();
     expect(confirmButton()).toBeDisabled();
   });
@@ -233,11 +236,11 @@ describe("a member who alone owns projects and workflows", () => {
     renderDialog();
 
     expect(
-      await screen.findByText("9 projects need a new owner. Shared and public work will transfer together."),
+      await screen.findByText("Hay que asignar un nuevo propietario a 9 proyectos. El trabajo compartido y el público se transferirán juntos."),
     ).toBeVisible();
     expect(screen.getByText("Matter 1")).not.toBeVisible();
     expect(screen.getByText("Matter 9")).not.toBeVisible();
-    const disclosure = screen.getByText("View items");
+    const disclosure = screen.getByText("Ver los elementos");
     await user.click(disclosure);
     expect(screen.getByText("Matter 1")).toBeVisible();
     expect(screen.getByText("Matter 9")).toBeVisible();
@@ -262,21 +265,21 @@ describe("leaving", () => {
 
     expect(
       screen.getByText(
-        "You will lose access to this organization's shared resources.",
+        "Perderás el acceso a los recursos compartidos de esta organización.",
       ),
     ).toBeInTheDocument();
     expect(
-      await screen.findByText("1 workflow needs a new owner. Shared and public work will transfer together."),
+      await screen.findByText("Hay que asignar un nuevo propietario a 1 flujo de trabajo. El trabajo compartido y el público se transferirán juntos."),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("1 private chat will be archived for 30 days."),
+      screen.getByText("Se archivará durante 30 días: 1 chat privado."),
     ).toBeInTheDocument();
     expect(screen.getByText("Disclosure checklist")).toBeVisible();
-    expect(screen.queryByText("View items")).not.toBeInTheDocument();
+    expect(screen.queryByText("Ver los elementos")).not.toBeInTheDocument();
     expect(mocks.listOrgMembers).toHaveBeenCalledWith("org-1");
 
     await chooseSuccessor(user, "Dana Owner (dana@firm.example)");
-    await user.click(confirmButton("Leave"));
+    await user.click(confirmButton("Salir"));
     await waitFor(() =>
       expect(mocks.removeOrgMember).toHaveBeenCalledWith(
         "org-1",
@@ -299,14 +302,14 @@ describe("removing several members together", () => {
 
     expect(
       screen.getByText(
-        "2 selected members will lose access to this organization.",
+        "2 miembros seleccionados perderán el acceso a esta organización.",
       ),
     ).toBeInTheDocument();
     expect(
-      await screen.findByText("1 project and 1 workflow need a new owner. Shared and public work will transfer together."),
+      await screen.findByText("Hay que asignar un nuevo propietario a 1 proyecto y 1 flujo de trabajo. El trabajo compartido y el público se transferirán juntos."),
     ).toBeInTheDocument();
     expect(mocks.getOrgMemberHandover).toHaveBeenCalledWith("org-1", "sam", ["sam", "robin"]);
-    await user.click(screen.getByLabelText("Hand over to"));
+    await user.click(screen.getByLabelText("Entregar a"));
     expect(
       (await screen.findAllByRole("menuitem")).map((o) => o.textContent),
     ).toEqual(["Dana Owner (dana@firm.example)", "pat@firm.example"]);
@@ -350,12 +353,12 @@ describe("when what would be handed over cannot be read", () => {
     renderDialog();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Could not check what would be transferred or archived.",
+      "No se pudo comprobar qué se transferiría o archivaría.",
     );
     expect(confirmButton()).toBeDisabled();
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", {
-        name: "Cancel",
+        name: "Cancelar",
       }),
     );
     expect(onCancel).toHaveBeenCalled();
@@ -371,11 +374,11 @@ describe("private work without another owner", () => {
     });
     renderDialog();
     expect(await screen.findByText(
-      "2 private projects, 1 private workflow and 3 documents will be archived for 30 days.",
+      "Se archivará durante 30 días: 2 proyectos privados, 1 flujo de trabajo privado y 3 documentos.",
     )).toBeVisible();
-    expect(screen.getByText(/Only organization owners can recover, reassign or delete this work/)).toBeVisible();
-    expect(screen.queryByLabelText("Hand over to")).not.toBeInTheDocument();
-    expect(screen.queryByText("View items")).not.toBeInTheDocument();
+    expect(screen.getByText(/Solo los propietarios de la organización pueden recuperar, reasignar o eliminar este trabajo/)).toBeVisible();
+    expect(screen.queryByLabelText("Entregar a")).not.toBeInTheDocument();
+    expect(screen.queryByText("Ver los elementos")).not.toBeInTheDocument();
     await user.click(confirmButton());
     expect(mocks.removeOrgMember).toHaveBeenCalledWith("org-1", "sam", undefined);
   });

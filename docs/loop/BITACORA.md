@@ -541,3 +541,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Dueño: UI-ES-G2 — el formulario de soporte nunca se envía: `/api/support` no existe en el backend. Hay que decidir si se crea la ruta (y a qué correo llega) o si la página deja solo el enlace de correo; ese correo hoy es support@mikeoss.com, el del proyecto original.
 - Siguiente: UI-ES-H, que se parte en dos: H1 (la salida de miembros, el trabajo archivado y los datos de privacidad) y H2 (el resto).
+
+## Loop 33 · UI-ES-H1 · 2026-12-24 · fusionado (#44)
+- Qué: la salida de un miembro, el trabajo que deja archivado, los datos de privacidad de la organización y la recuperación de una organización eliminada quedan en español.
+- Por qué: es la primera mitad de UI-ES-H. Son las pantallas donde se borra para siempre o se pierde un acceso, y su texto es lo que avisa qué pasa.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol bc2493b30d) (473 s); el conteo, backend 7088 → 7088 y frontend 5347 → 5347. La línea base salió VERDE (489 s) en su segunda corrida, sola en la máquina; la primera cayó en una prueba del frontend (`TabularReviewView.details`) mientras corrían otras dos cosas pesadas, y esa prueba pasa sola 9 de 9.
+  - La primera puerta salió ROJA en `negativas`: una prueba comprobaba que el diálogo de salir ya no estaba buscando su frase en inglés, que ya no existe. Ahora busca la frase en español, y la segunda puerta es la de arriba.
+  - Las pruebas nuevas fijan los 30 días, el nombre de la organización y el alcance del borrado: lo que cada diálogo dice que se pierde.
+  - Capturas a 1280 y 390 (salidas, salir, privacidad, organizaciones y miembros), sin textos cortados. Lo que rodea a estas pantallas sigue en inglés hasta UI-ES-H2. No hay e2e de organizaciones.
+- Rinde: producto — quien saca a un miembro o recupera una organización lee en español qué se borra y hasta cuándo.
+- Revisión: subagente (opus). Arreglado: el aviso de borrar memoria no decía que incluye la de cada miembro, y faltaban pruebas del plazo, el título y el alcance.
+- Skills: revision-adversaria (subagente revisor); de turno, security-review: se comprobó que cada borrado definitivo detrás de estas pantallas pide en el servidor ser propietario y el segundo factor. No aportó cambios. El mensaje del commit habla de «un hallazgo fuera de ellas»: al revisarlo no lo era, porque `DELETE /orgs/:id/private-content/…` solo cierra un acceso y no borra nada.
+- PR: #44
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-H2, el resto de las organizaciones (miembros, invitaciones y ajustes). Propuesta: el plazo para recuperar una organización muestra hasta los segundos; bastarían el día y la hora.

@@ -290,13 +290,13 @@ describe("leaving", () => {
 
     await user.click(screen.getByRole("button", { name: "Leave" }));
     const dialog = await screen.findByRole("dialog");
-    expect(dialog).toHaveAccessibleName("Leave");
-    expect(dialog.querySelector("header")).toHaveTextContent("Organization›Members›Leave");
+    expect(dialog).toHaveAccessibleName("Salir");
+    expect(dialog.querySelector("header")).toHaveTextContent("Organización›Miembros›Salir");
     expect(mocks.removeOrgMember).not.toHaveBeenCalled();
     // It asks what leaving would hand over and delete before it lets go.
     expect(mocks.getOrgMemberHandover).toHaveBeenCalledWith("org-1", "me");
 
-    const leave = within(dialog).getByRole("button", { name: "Leave" });
+    const leave = within(dialog).getByRole("button", { name: "Salir" });
     await waitFor(() => expect(leave).toBeEnabled());
     await user.click(leave);
 
@@ -324,7 +324,7 @@ describe("leaving", () => {
     await user.click(screen.getByRole("button", { name: "Leave" }));
     const leave = within(await screen.findByRole("dialog")).getByRole(
       "button",
-      { name: "Leave" },
+      { name: "Salir" },
     );
     await waitFor(() => expect(leave).toBeEnabled());
     await user.click(leave);
@@ -338,7 +338,7 @@ describe("leaving", () => {
     // The dialog that asked is gone; only the refusal is left on screen.
     expect(
       screen.queryByText(
-        "You will lose access to this organization's shared resources.",
+        "Perderás el acceso a los recursos compartidos de esta organización.",
       ),
     ).not.toBeInTheDocument();
     expect(mocks.push).not.toHaveBeenCalled();
