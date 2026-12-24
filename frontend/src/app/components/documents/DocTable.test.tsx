@@ -167,6 +167,21 @@ describe("DocTable remove-from-folder failures", () => {
         expect(tableOperations.renameDocument).not.toHaveBeenCalled();
     });
 
+    it("shows a nameless document in Spanish and never saves that name for it", async () => {
+        const user = userEvent.setup();
+        const tableOperations = operations(vi.fn());
+        render(<Harness initialDocuments={[document("doc-1", "Untitled document")]} tableOperations={tableOperations} />);
+        expect(screen.getByText("Documento sin título")).toBeVisible();
+        await user.click(screen.getByLabelText("Seleccionar Documento sin título"));
+        await user.click(screen.getByRole("button", { name: "Acciones" }));
+        await user.click(screen.getByRole("menuitem", { name: "Cambiar el nombre del documento" }));
+        const input = screen.getByDisplayValue("Documento sin título");
+        await waitFor(() => expect(input).toHaveFocus());
+        await user.keyboard("{Enter}");
+        await waitFor(() => expect(input).not.toBeInTheDocument());
+        expect(tableOperations.renameDocument).not.toHaveBeenCalled();
+    });
+
     it("warns when removing one document fails", async () => {
         const user = userEvent.setup();
         const moveDocument = vi.fn().mockRejectedValue(new Error("failed"));

@@ -44,6 +44,7 @@ import {
   PLAYBOOK_PANE_SURFACE_CLASS,
 } from "./playbookPaneStyles";
 import { ruleText } from "./playbookRules";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -93,7 +94,7 @@ export function formatDateTime(iso: string) {
 }
 
 export function runTitle(run: PlaybookRun) {
-  return run.documentName || t("Untitled document");
+  return nameForDisplay(run.documentName || "Untitled document");
 }
 
 /** "2 issues · 1 to review", or the run's state when it has no findings. */

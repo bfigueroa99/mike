@@ -1,3 +1,4 @@
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { FileTypeIcon } from "./FileTypeIcon";
 import { VersionChip } from "./VersionChip";
 
@@ -23,9 +24,9 @@ export function DocumentPaneTitle({
             <div className="flex min-w-0 flex-1 items-center gap-2">
                 <h2
                     className="min-w-0 truncate text-xs font-medium text-gray-900"
-                    title={filename}
+                    title={nameForDisplay(filename)}
                 >
-                    {filename}
+                    {nameForDisplay(filename)}
                 </h2>
                 <VersionChip n={versionNumber} />
             </div>

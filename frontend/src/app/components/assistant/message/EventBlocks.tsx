@@ -17,6 +17,7 @@ import { FileTypeIcon } from "../../shared/FileTypeIcon";
 import { RESPONSE_GLASS_SURFACE, withoutMarkdownNode } from "./messageStyles";
 import { SourceTypeIcon } from "./CitationSources";
 import { approvalTitle } from "@/app/lib/googleTools";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 const THINKING_PHRASES = [
@@ -311,7 +312,9 @@ export function DocCreatedBlock({
                             className="h-3.5 w-3.5"
                         />
                         <span className="truncate">
-                            {isStreaming ? `${filename}...` : filename}
+                            {isStreaming
+                                ? `${nameForDisplay(filename)}...`
+                                : nameForDisplay(filename)}
                         </span>
                     </span>
                 ) : (
@@ -324,7 +327,9 @@ export function DocCreatedBlock({
                             fileType={filename}
                             className="h-3.5 w-3.5"
                         />
-                        <span className="truncate">{filename}</span>
+                        <span className="truncate">
+                            {nameForDisplay(filename)}
+                        </span>
                     </button>
                 )}
             </div>
@@ -417,7 +422,9 @@ export function DocReplicatedBlock({
                             fileType={filename}
                             className="h-3.5 w-3.5 shrink-0"
                         />
-                        <span className="truncate">{filename}</span>
+                        <span className="truncate">
+                            {nameForDisplay(filename)}
+                        </span>
                         {suffix ? <span className="shrink-0">{suffix}</span> : null}
                     </span>
                 )}
@@ -511,7 +518,7 @@ export function DocDownloadBlock({
         <button
             type="button"
             onClick={handleDownload}
-            aria-label={t("Download {name}", { name: filename })}
+            aria-label={t("Download {name}", { name: nameForDisplay(filename) })}
             className="shrink-0 flex items-center bg-white/25 px-4 text-gray-500 transition-colors hover:bg-white/55 hover:text-gray-700 cursor-pointer @md:px-6"
         >
             <Download className="size-3 @md:size-[13px]" />

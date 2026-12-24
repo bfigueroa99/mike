@@ -13,6 +13,7 @@ import {
   type OrgMember,
   type OrgMemberHandover,
 } from "@/app/lib/mikeApi";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 // Shared work is handed to one successor; unshared work is archived for
@@ -131,7 +132,7 @@ export function MemberDepartureDialog({
     !departing.some((gone) => gone.user_id === member.user_id))?.user_id ?? "";
   const selectedSuccessor = successor || defaultSuccessor;
   const titles = [...projects, ...workflows]
-    .map((item) => item.title.trim()).filter(Boolean);
+    .map((item) => nameForDisplay(item.title.trim())).filter(Boolean);
 
   const several = departing.length > 1;
   const lead = leaving

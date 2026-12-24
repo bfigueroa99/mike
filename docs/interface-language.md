@@ -113,7 +113,8 @@ cause are small and visible:
   of legal sources (already in Spanish when it is Chilean).
 - Stored values. A default the backend stores (such as the name "Untitled
   document") stays as stored, because rule 2 below forbids changing stored
-  data; the interface translates it when it shows it.
+  data; the interface translates it when it shows it
+  (`frontend/src/app/lib/storedNames.ts`).
 
 ## The rule every step meets
 

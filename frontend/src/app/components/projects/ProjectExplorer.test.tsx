@@ -257,6 +257,33 @@ describe("ProjectExplorer actions", () => {
             expect(onRenameDoc).toHaveBeenCalledWith("doc-1", "Final.docx"),
         );
     });
+
+    it("does not save a translated placeholder nobody changed", async () => {
+        const onRenameDoc = vi.fn().mockResolvedValue(undefined);
+        render(
+            <ProjectExplorer
+                documents={[
+                    {
+                        id: "doc-1",
+                        filename: "Untitled document",
+                        file_type: "docx",
+                        folder_id: null,
+                    } as Document,
+                ]}
+                onDocClick={vi.fn()}
+                onCreateFolder={vi.fn()}
+                onRenameDoc={onRenameDoc}
+            />,
+        );
+
+        fireEvent.contextMenu(screen.getByText("Documento sin título"));
+        fireEvent.click(screen.getByRole("menuitem", { name: "Cambiar nombre" }));
+        const input = screen.getByDisplayValue("Documento sin título");
+        fireEvent.keyDown(input, { key: "Enter" });
+
+        await waitFor(() => expect(input).not.toBeInTheDocument());
+        expect(onRenameDoc).not.toHaveBeenCalled();
+    });
 });
 
 describe("ProjectExplorer moves", () => {

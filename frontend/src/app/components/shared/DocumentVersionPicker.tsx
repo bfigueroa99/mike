@@ -12,6 +12,7 @@ import {
     TextButtonUI,
 } from "@mike/ui";
 import { VersionChip } from "./VersionChip";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 export function DocumentVersionPicker({
@@ -125,7 +126,7 @@ export function DocumentVersionPicker({
                                 : t("Version")}
                             {version.filename && (
                                 <span className="max-w-48 truncate">
-                                    {version.filename}
+                                    {nameForDisplay(version.filename)}
                                 </span>
                             )}
                             {version.id === result?.current_version_id && (

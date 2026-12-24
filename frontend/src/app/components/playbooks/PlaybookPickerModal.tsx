@@ -13,6 +13,7 @@ import { useDocumentWorkspace } from "@/app/contexts/WorkspaceContext";
 import { useWorkspaceIdentity } from "@/app/hooks/useWorkspaceIdentity";
 import { listPlaybooks, type Playbook } from "@/app/lib/mikeApi";
 import { LIQUID_GLASS_SUBTLE_CLASS } from "@mike/ui";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 import { jurisdictionLabel } from "./playbookJurisdictions";
 import { ruleText } from "./playbookRules";
@@ -86,7 +87,7 @@ function PlaybookPickerModalForWorkspace({
   const filtered = query
     ? playbooks.filter((playbook) =>
         [
-          playbook.name,
+          nameForDisplay(playbook.name),
           playbook.description,
           ...playbook.content.documentTypes,
         ]
@@ -173,7 +174,7 @@ function PlaybookPickerModalForWorkspace({
                           isSelected ? "font-medium text-gray-900" : "text-gray-700"
                         }`}
                       >
-                        {playbook.name || t("Untitled playbook")}
+                        {nameForDisplay(playbook.name || "Untitled playbook")}
                       </span>
                       {!selected && playbook.content.documentTypes.length > 0 && (
                         <span className="max-w-1/2 truncate text-xs text-gray-400">
@@ -214,7 +215,7 @@ function PlaybookPreview({
   return (
     <section
       aria-label={t("Preview of {name}", {
-        name: playbook.name || t("Untitled playbook"),
+        name: nameForDisplay(playbook.name || "Untitled playbook"),
       })}
       className="flex min-h-0 min-w-0 flex-1 flex-col overflow-visible"
     >
@@ -223,7 +224,7 @@ function PlaybookPreview({
       >
         <div className="flex h-9 shrink-0 items-center justify-between px-3">
           <p className="min-w-0 flex-1 truncate text-xs font-medium text-gray-700">
-            {playbook.name || t("Untitled playbook")}
+            {nameForDisplay(playbook.name || "Untitled playbook")}
           </p>
           <button
             type="button"

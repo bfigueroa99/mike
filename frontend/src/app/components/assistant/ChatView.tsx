@@ -1007,7 +1007,7 @@ export function AssistantChatColumn({
             (playbook) =>
                 input.attachPlaybook({
                     id: playbook.id,
-                    title: playbook.name || t("Untitled playbook"),
+                    title: playbook.name || "Untitled playbook",
                 }),
             (error) => notifyError(error, { action: t("attach the playbook") }),
         );

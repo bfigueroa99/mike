@@ -9,6 +9,7 @@ import {
 import type { Document, PanelDocument } from "@/app/components/shared/types";
 import type { TabDropPosition } from "@/app/lib/reorderTabs";
 import type { DocumentPermissions } from "@/app/hooks/useDocumentPermissions";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 interface Props {
@@ -64,7 +65,7 @@ export function ProjectDocumentTabs({
                 return {
                     icon: legalIcon ? <LegalSourceIcon kind={legalIcon} /> : undefined,
                     id: tab.documentId,
-                    title: tab.filename,
+                    title: nameForDisplay(tab.filename),
                     versionNumber:
                         tab.sourceDocument?.version_number ??
                         document?.active_version_number ??

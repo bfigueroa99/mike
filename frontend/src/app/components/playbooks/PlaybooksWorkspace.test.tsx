@@ -852,6 +852,36 @@ describe("playbooks page", () => {
     expect(screen.getByRole("link", { name: "Playbook B" })).toBeVisible();
   });
 
+  it("shows a nameless playbook in Spanish and keeps the name it is stored with", async () => {
+    vi.mocked(listPlaybooks).mockResolvedValue([
+      playbook("pb-b", "Untitled playbook"),
+    ]);
+    render(<PlaybooksPage />);
+    const link = await screen.findByRole("link", { name: "Manual sin título" });
+    fireEvent.contextMenu(link.closest('[role="row"]')!);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Detalles" }));
+    const details = await screen.findByRole("dialog", { name: "Detalles" });
+    const name = within(details).getByLabelText("Nombre del manual");
+    expect(name).toHaveValue("Manual sin título");
+    await userEvent.type(
+      within(details).getByLabelText("Descripción"),
+      "Supply terms",
+    );
+    await userEvent.click(
+      within(details).getByRole("button", { name: "Actualizar" }),
+    );
+    await waitFor(() =>
+      expect(updatePlaybook).toHaveBeenLastCalledWith(
+        "pb-b",
+        expect.objectContaining({
+          name: "Untitled playbook",
+          description: "Supply terms",
+        }),
+        { visibility: "private" },
+      ),
+    );
+  });
+
   it("runs the playbook named by the row menu", async () => {
     render(<PlaybooksPage />);
     await userEvent.click(
@@ -1574,7 +1604,7 @@ describe("playbooks page", () => {
       expect.any(Object),
     );
     const row = (
-      await screen.findByRole("link", { name: "Untitled playbook" })
+      await screen.findByRole("link", { name: "Manual sin título" })
     ).closest('[role="row"]')!;
     // Name, Creator, Access, Type, Represented, Jurisdiction, then Rules.
     expect(

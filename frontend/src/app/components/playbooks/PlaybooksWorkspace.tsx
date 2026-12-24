@@ -115,6 +115,7 @@ import type {
   ContentVisibility,
   Document,
 } from "@/app/components/shared/types";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 const PLAYBOOK_IMPORT_FILE = /\.(docx|pdf)$/i;
@@ -343,7 +344,7 @@ function PlaybooksWorkspace() {
           : item.isCreator);
     return (
       matchesTab &&
-      `${item.name} ${item.description}`
+      `${nameForDisplay(item.name)} ${item.description}`
         .toLowerCase()
         .includes(search.trim().toLowerCase())
     );
@@ -1041,8 +1042,8 @@ function PlaybooksWorkspace() {
                     onClick: () => void backToList(),
                   },
                   {
-                    label: content?.name || selected.name,
-                    title: content?.name || selected.name,
+                    label: nameForDisplay(content?.name || selected.name),
+                    title: nameForDisplay(content?.name || selected.name),
                   },
                 ]
               : [{ label: t("Playbooks") }]
@@ -1416,7 +1417,7 @@ function PlaybooksWorkspace() {
           currentUserId={user?.id ?? null}
           breadcrumb={[
             t("Playbooks"),
-            accessPlaybook.name || t("Untitled playbook"),
+            nameForDisplay(accessPlaybook.name || "Untitled playbook"),
             t("Access"),
           ]}
           access={{
@@ -1483,7 +1484,7 @@ function PlaybooksWorkspace() {
                 "The run of “{name}” and its findings will be deleted. Tracked changes it made stay on the document.",
                 {
                   name:
-                    runDeleteTargets[0].documentName || t("Untitled document"),
+                    nameForDisplay(runDeleteTargets[0].documentName || "Untitled document"),
                 },
               )
             : t.plural(runDeleteTargets?.length ?? 0, {
@@ -1508,7 +1509,7 @@ function PlaybooksWorkspace() {
         message={
           deleteTargets.length === 1
             ? t("“{name}” and its rules will be deleted.", {
-                name: deleteTargets[0].name,
+                name: nameForDisplay(deleteTargets[0].name),
               })
             : t.plural(deleteTargets.length, {
                 one: "{count} selected playbook and its rules will be deleted.",

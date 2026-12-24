@@ -39,6 +39,7 @@ import {
     type ProjectTreeItemKind,
 } from "@/app/lib/projectTreeMoves";
 import { useLatestRef } from "@/app/hooks/useLatestRef";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 interface Props {
@@ -170,7 +171,10 @@ export const ProjectExplorer = forwardRef<ProjectExplorerHandle, Props>(function
     async function commitDocRename(docId: string) {
         const filename = renameValue.trim();
         setRenamingDocId(null);
-        if (!filename || !onRenameDoc) return;
+        const stored = documents.find((doc) => doc.id === docId)?.filename;
+        // A placeholder left as it was shown is not a new name.
+        const unchanged = stored != null && filename === nameForDisplay(stored);
+        if (!filename || unchanged || !onRenameDoc) return;
         await onRenameDoc(docId, filename);
     }
 
@@ -436,7 +440,7 @@ export const ProjectExplorer = forwardRef<ProjectExplorerHandle, Props>(function
                                 />
                             ) : (
                                 <span className="truncate text-xs">
-                                    {doc.filename}
+                                    {nameForDisplay(doc.filename)}
                                 </span>
                             )}
                             <VersionChip
@@ -519,7 +523,7 @@ export const ProjectExplorer = forwardRef<ProjectExplorerHandle, Props>(function
                         onAddToChat: onAddToChat ? () => onAddToChat(contextDocument) : undefined,
                         onDownload: onDownloadDoc ? () => onDownloadDoc(contextDocument) : undefined,
                         onRename: onRenameDoc ? () => {
-                            setRenameValue(contextDocument.filename);
+                            setRenameValue(nameForDisplay(contextDocument.filename));
                             setRenamingDocId(contextDocument.id);
                         } : undefined,
                         onDelete: onDeleteDoc ? () => onDeleteDoc(contextDocument.id) : undefined,

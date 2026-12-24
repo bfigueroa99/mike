@@ -65,6 +65,7 @@ import { notifySuccess, userFacingApiError } from "@/app/lib/userFacingError";
 import { cn } from "@/app/lib/utils";
 import { DropdownItem } from "@mike/ui";
 import { useIdSet } from "@/app/hooks/useIdSet";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 type Kind = OrgDepartureItem["kind"];
@@ -340,7 +341,7 @@ export function OrganizationDepartedMembers({
         `${departure.member?.display_name ?? ""} ${departure.member?.email ?? ""}`.toLowerCase();
       if (who.includes(query)) return [departure];
       const items = departure.items.filter((item) =>
-        item.title.toLowerCase().includes(query),
+        nameForDisplay(item.title).toLowerCase().includes(query),
       );
       return items.length ? [{ ...departure, items }] : [];
     });
@@ -806,7 +807,7 @@ export function OrganizationDepartedMembers({
                           ? items.map((item) => {
                               const itemTarget: Target = {
                                 ids: [item.id],
-                                label: item.title,
+                                label: nameForDisplay(item.title),
                               };
                               const itemSelected = selectedSet.has(item.id);
                               return (
@@ -836,13 +837,13 @@ export function OrganizationDepartedMembers({
                                           filename={item.title}
                                         />
                                         <span className="truncate">
-                                          {item.title}
+                                          {nameForDisplay(item.title)}
                                         </span>
                                       </span>
                                     }
                                     selected={itemSelected}
                                     onSelectionChange={() => toggle([item.id])}
-                                    checkboxTitle={t("Select {name}", { name: item.title })}
+                                    checkboxTitle={t("Select {name}", { name: nameForDisplay(item.title) })}
                                   />
                                   <TableCell className="ml-auto w-64" />
                                   <TableCell className="w-56">
@@ -853,7 +854,7 @@ export function OrganizationDepartedMembers({
                                   <TableCell className="flex w-10 justify-end overflow-visible">
                                     {rowMenu(
                                       itemTarget,
-                                      t("Actions for {name}", { name: item.title }),
+                                      t("Actions for {name}", { name: nameForDisplay(item.title) }),
                                     )}
                                   </TableCell>
                                 </TableRow>

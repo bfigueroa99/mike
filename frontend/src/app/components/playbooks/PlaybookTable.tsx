@@ -35,6 +35,7 @@ import {
 import { EmptyState } from "@/app/components/ui/empty-state";
 import type { ResourceAccessScope } from "@/app/components/shared/types";
 import type { Playbook, PlaybookImport } from "@/app/lib/mikeApi";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 import { jurisdictionLabel } from "./playbookJurisdictions";
 
@@ -676,7 +677,7 @@ export function PlaybookTable({
                 <TableCell role="cell" className={NAME_COLUMN}>
                   <input
                     type="checkbox"
-                    aria-label={t("Select {name}", { name: playbook.name })}
+                    aria-label={t("Select {name}", { name: nameForDisplay(playbook.name) })}
                     className={TABLE_CHECKBOX_CLASS}
                     disabled={disabled}
                     checked={selectedIds.has(playbook.id)}
@@ -689,8 +690,8 @@ export function PlaybookTable({
                     }}
                   />
                   {disabled ? (
-                    <span className={NAME_LINK_CLASS} title={playbook.name}>
-                      <span className="truncate">{playbook.name}</span>
+                    <span className={NAME_LINK_CLASS} title={nameForDisplay(playbook.name)}>
+                      <span className="truncate">{nameForDisplay(playbook.name)}</span>
                     </span>
                   ) : (
                     <Link
@@ -711,9 +712,9 @@ export function PlaybookTable({
                         onOpen(playbook.id);
                       }}
                       className={NAME_LINK_CLASS}
-                      title={playbook.name}
+                      title={nameForDisplay(playbook.name)}
                     >
-                      <span className="truncate">{playbook.name}</span>
+                      <span className="truncate">{nameForDisplay(playbook.name)}</span>
                     </Link>
                   )}
                   {replacing.has(playbook.id) && (
@@ -791,7 +792,7 @@ export function PlaybookTable({
                     </span>
                   ) : (
                     <RowActions
-                      ariaLabel={t("Actions for {name}", { name: playbook.name })}
+                      ariaLabel={t("Actions for {name}", { name: nameForDisplay(playbook.name) })}
                       renderItems={(onActionChosen) =>
                         renderActions(playbook, onActionChosen)
                       }

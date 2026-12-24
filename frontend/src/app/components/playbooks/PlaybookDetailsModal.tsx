@@ -13,6 +13,7 @@ import {
   trimPlaybookDetails,
   type PlaybookDetails,
 } from "./PlaybookDetailsFields";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 /**
@@ -42,7 +43,8 @@ export function PlaybookDetailsModal({
   ) => Promise<boolean>;
   onPeople: () => void;
 }) {
-  const saved = playbookDetailsOf(content);
+  const stored = playbookDetailsOf(content);
+  const saved = { ...stored, name: nameForDisplay(stored.name) };
   const [details, setDetails] = useState(saved);
   const [visibility, setVisibility] = useState(playbook.visibility);
   const [saving, setSaving] = useState(false);
@@ -70,7 +72,9 @@ export function PlaybookDetailsModal({
     setSaving(true);
     setUpdated(false);
     try {
-      if (await onSave(trimmed, visibility)) {
+      // A placeholder left as it was shown keeps the name it is stored with.
+      const name = trimmed.name === saved.name ? stored.name : trimmed.name;
+      if (await onSave({ ...trimmed, name }, visibility)) {
         setDetails(trimmed);
         setUpdated(true);
       }
@@ -85,7 +89,7 @@ export function PlaybookDetailsModal({
       onClose={() => {
         if (!saving) onClose();
       }}
-      breadcrumbs={[t("Playbooks"), playbook.name || t("Untitled playbook"), t("Details")]}
+      breadcrumbs={[t("Playbooks"), nameForDisplay(playbook.name || "Untitled playbook"), t("Details")]}
       secondaryAction={{
         label: t("People"),
         icon: <Users className="h-4 w-4" />,

@@ -35,6 +35,7 @@ import {
     LIQUID_GLASS_SUBTLE_CLASS,
 } from "@/app/components/ui/liquid-surface";
 import { formatBytes } from "@/app/lib/formatBytes";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 const MIN_DOC_COLUMN_WIDTH = 420;
@@ -858,7 +859,7 @@ export function DocumentSidePanel({
                                                             "min-w-0 flex-1 truncate text-xs font-medium text-gray-950",
                                                         )}
                                                     >
-                                                        {filename}
+                                                        {nameForDisplay(filename)}
                                                     </div>
                                                     <span
                                                         className={cn(

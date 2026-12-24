@@ -42,6 +42,7 @@ import {
 } from "@/app/components/ui/liquid-surface";
 import { CloseButton, CitationPillUI } from "@mike/ui";
 import { resolveDocumentViewType } from "@/app/lib/documentViewType";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 import { cellFlagLabel } from "./cellFlag";
 
@@ -524,9 +525,9 @@ export function TRSidePanel({
                                         />
                                         <div
                                             className="min-w-0 flex-1 truncate text-xs leading-6 text-gray-800"
-                                            title={doc?.filename}
+                                            title={doc && nameForDisplay(doc.filename)}
                                         >
-                                            {doc?.filename ?? row.label}
+                                            {nameForDisplay(doc?.filename ?? row.label)}
                                         </div>
                                     </div>
                                 </div>
@@ -570,9 +571,9 @@ export function TRSidePanel({
                                                 />
                                                 <span
                                                     className="min-w-0 flex-1 truncate text-xs leading-6"
-                                                    title={row.label}
+                                                    title={nameForDisplay(row.label)}
                                                 >
-                                                    {row.label}
+                                                    {nameForDisplay(row.label)}
                                                 </span>
                                                 <ChevronDown
                                                     className={cn(
@@ -634,9 +635,9 @@ export function TRSidePanel({
                                             />
                                             <div
                                                 className="min-w-0 flex-1 truncate text-xs leading-6 text-gray-800"
-                                                title={row.label}
+                                                title={nameForDisplay(row.label)}
                                             >
-                                                {row.label}
+                                                {nameForDisplay(row.label)}
                                             </div>
                                         </div>
                                     )}
