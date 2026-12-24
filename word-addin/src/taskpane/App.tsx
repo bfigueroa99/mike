@@ -34,8 +34,9 @@ import type {
   WordChatStorageMode,
   WordEditApplyMode,
 } from "./lib/wordChatSettings";
+import { t } from "@mike/client";
 
-const OPENING_LABEL = "Opening document chats…";
+const OPENING_LABEL = t("Opening document chats…");
 
 export default function App(): React.ReactElement {
   const { user, loading, error, logout } = useAuth();
@@ -53,7 +54,7 @@ export default function App(): React.ReactElement {
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
-        <Spinner label="Loading…" />
+        <Spinner label={t("Loading…")} />
       </div>
     );
   }
@@ -73,7 +74,7 @@ export default function App(): React.ReactElement {
   if (!wordDocument.documentId) {
     return (
       <div className="flex h-full items-center justify-center p-6 text-center text-sm text-red-600">
-        {wordDocument.error ?? "Could not identify this Word document."}
+        {wordDocument.error ?? t("Could not identify this Word document.")}
       </div>
     );
   }

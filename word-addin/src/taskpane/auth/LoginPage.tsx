@@ -11,6 +11,7 @@ import {
 import { Label } from "../../shared/ui/label";
 import { WordAddinLogo } from "../components/shell/WordAddinLogo";
 import { WEB_APP_URL, openExternalUrl } from "../lib/openExternalUrl";
+import { t } from "@mike/client";
 
 function openWebAuthPage(
   event: React.MouseEvent<HTMLAnchorElement>,
@@ -51,7 +52,7 @@ export function LoginPage(): React.ReactElement {
             className={`${authGlassCardUIClassName} mb-4`}
           >
             <h1 className="mb-6 text-left font-serif text-2xl font-medium text-gray-950">
-              Log In
+              {t("Log In")}
             </h1>
 
             <form
@@ -64,7 +65,7 @@ export function LoginPage(): React.ReactElement {
                   htmlFor="email"
                   className="mb-2 block text-sm font-medium text-gray-700"
                 >
-                  Email
+                  {t("Email")}
                 </Label>
                 <InputUI
                   id="email"
@@ -83,7 +84,7 @@ export function LoginPage(): React.ReactElement {
                     htmlFor="password"
                     className="block text-sm font-medium text-gray-700"
                   >
-                    Password
+                    {t("Password")}
                   </Label>
                   <a
                     href={`${WEB_APP_URL}/forgot-password`}
@@ -94,7 +95,7 @@ export function LoginPage(): React.ReactElement {
                     }
                     className="text-xs font-medium text-gray-500 transition-colors hover:text-gray-950"
                   >
-                    Forgot password?
+                    {t("Forgot password?")}
                   </a>
                 </div>
                 <InputUI
@@ -125,7 +126,7 @@ export function LoginPage(): React.ReactElement {
                   disabled={loading}
                   className="w-full"
                 >
-                  {loading ? "Logging in..." : "Log in"}
+                  {loading ? t("Logging in...") : t("Log in")}
                 </PillButton>
               </div>
               <AuthDivider />
@@ -139,12 +140,12 @@ export function LoginPage(): React.ReactElement {
                 onClick={() => void handleGoogleLogin()}
               >
                 <GoogleIconUI className="h-4 w-4" />
-                {googleLoading ? "Continuing…" : "Continue with Google"}
+                {googleLoading ? t("Continuing…") : t("Continue with Google")}
               </PillButton>
             </form>
           </div>
           <div className="text-center text-sm text-gray-500">
-            Don&apos;t have an account?{" "}
+            {t("Don't have an account?")}{" "}
             <a
               href={`${WEB_APP_URL}/signup`}
               target="_blank"
@@ -152,7 +153,7 @@ export function LoginPage(): React.ReactElement {
               onClick={(event) => openWebAuthPage(event, "/signup")}
               className="font-medium transition-colors hover:text-gray-950"
             >
-              Sign up
+              {t("Sign up")}
             </a>
           </div>
         </div>

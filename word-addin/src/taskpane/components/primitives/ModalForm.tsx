@@ -7,6 +7,7 @@ import {
   DropdownItem,
   DropdownTrigger,
 } from "@mike/ui";
+import { t } from "@mike/client";
 
 export function ModalFieldLabel({
   className,
@@ -63,7 +64,7 @@ export function ModalSelect({
   options,
   onChange,
   disabled = false,
-  placeholder = "Select…",
+  placeholder = t("Select…"),
   className,
   "aria-label": ariaLabel,
 }: {

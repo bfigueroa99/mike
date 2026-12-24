@@ -41,17 +41,17 @@ async function recordHistory(
 }
 
 async function openSection(page: Page, name: string): Promise<void> {
-  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
   await page.getByRole("menuitem", { name }).click();
 }
 
 /** Chooses the workspace in Settings, then returns to the Assistant. */
 async function chooseWorkspace(page: Page, name: string): Promise<void> {
-  await openSection(page, "Settings");
-  await page.getByRole("button", { name: "Workspace" }).click();
+  await openSection(page, "Ajustes");
+  await page.getByRole("button", { name: "Espacio de trabajo" }).click();
   await page.getByRole("menuitem", { name }).click();
-  await expect(page.getByRole("button", { name: "Workspace" })).toHaveText(name);
-  await openSection(page, "Assistant");
+  await expect(page.getByRole("button", { name: "Espacio de trabajo" })).toHaveText(name);
+  await openSection(page, "Asistente");
 }
 
 test("Settings offers no Workspace choice without an organization", async ({
@@ -60,19 +60,19 @@ test("Settings offers no Workspace choice without an organization", async ({
 }) => {
   await addin.gotoTaskpane({ token: TOKEN });
   await addin.expectAuthedShell();
-  await openSection(page, "Settings");
+  await openSection(page, "Ajustes");
   await expect(
-    page.getByRole("switch", { name: "Save chats in the cloud" }),
+    page.getByRole("switch", { name: "Guardar los chats en la nube" }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Workspace" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Espacio de trabajo" })).toHaveCount(0);
 });
 
 test("the menu has no Workspace section", async ({ addin, page }) => {
   await mockOrgs(page, [[FIRM]]);
   await addin.gotoTaskpane({ token: TOKEN });
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await expect(page.getByRole("menuitem", { name: "Settings" })).toBeVisible();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await expect(page.getByRole("menuitem", { name: "Ajustes" })).toBeVisible();
   await expect(page.getByRole("menuitemradio")).toHaveCount(0);
 });
 
@@ -105,7 +105,7 @@ test("a chat started in an organization lists and starts there", async ({
   await chooseWorkspace(page, "Firm LLP");
   await expect.poll(() => history.at(-1)).toBe(ORG);
 
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await expect(
     page.getByTestId("chat-history-list-10").getByRole("menuitem", { name: /Firm review/ }),
   ).toBeVisible();
@@ -124,8 +124,8 @@ test("a chat started in an organization lists and starts there", async ({
   // Personal again: its own history, and a new chat without org_id.
   await chooseWorkspace(page, "Personal");
   await expect.poll(() => history.at(-1)).toBe("personal");
-  await page.getByRole("button", { name: "Chat history" }).click();
-  await expect(page.getByText("No chats saved for this document")).toBeVisible();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
+  await expect(page.getByText("No hay chats guardados para este documento")).toBeVisible();
 });
 
 test("an organization with chats on the device explains, and the server's refusal shows", async ({
@@ -149,16 +149,16 @@ test("an organization with chats on the device explains, and the server's refusa
   await addin.gotoTaskpane({ token: TOKEN });
   await addin.expectAuthedShell();
 
-  await openSection(page, "Settings");
-  await page.getByRole("switch", { name: "Save chats in the cloud" }).click();
+  await openSection(page, "Ajustes");
+  await page.getByRole("switch", { name: "Guardar los chats en la nube" }).click();
   await chooseWorkspace(page, "Firm LLP");
 
   await expect(page.getByTestId("workspace-storage-notice")).toHaveText(
-    "Chats in Firm LLP are saved to your account. Turn on cloud chat history in Settings to chat here.",
+    "Los chats de Firm LLP se guardan en tu cuenta. Activa el historial en la nube en Ajustes para chatear aquí.",
   );
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await expect(
-    page.getByRole("menu").getByText(/Chats in Firm LLP are saved to your account/),
+    page.getByRole("menu").getByText(/Los chats de Firm LLP se guardan en tu cuenta/),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   // Device-only chats are Personal: nothing is asked of the server for them.
@@ -203,11 +203,11 @@ test("a workspace the caller has left falls back to Personal with a notice", asy
 
   await expect.poll(() => history).toEqual(["personal", ORG, "personal"]);
   await expect(page.getByTestId("toast")).toContainText(
-    "You're no longer a member of Firm LLP. Showing your Personal workspace.",
+    "Ya no eres miembro de Firm LLP. Ahora ves tu espacio Personal.",
   );
-  await openSection(page, "Settings");
+  await openSection(page, "Ajustes");
   await expect(
-    page.getByRole("switch", { name: "Save chats in the cloud" }),
+    page.getByRole("switch", { name: "Guardar los chats en la nube" }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Workspace" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Espacio de trabajo" })).toHaveCount(0);
 });

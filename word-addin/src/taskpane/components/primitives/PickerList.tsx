@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { Search } from "lucide-react";
 import { Spinner } from "../../../shared/ui/spinner";
+import { t } from "@mike/client";
 
 export interface PickerListItem {
   id: string;
@@ -81,7 +82,7 @@ export function PickerList({
           <p className="py-8 text-center text-sm text-destructive">{error}</p>
         ) : filtered.length === 0 ? (
           <p className="py-8 text-center text-sm text-gray-400">
-            {search ? "No matches found" : emptyMessage}
+            {search ? t("No matches found") : emptyMessage}
           </p>
         ) : (
           <div className="space-y-px">

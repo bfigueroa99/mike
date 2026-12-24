@@ -9,7 +9,7 @@
  *
  * Pure, so each rule can be asserted without a network.
  */
-import { isNetworkError, isOffline, isTimeoutError } from "@mike/client";
+import { isNetworkError, isOffline, isTimeoutError, t } from "@mike/client";
 
 export type SessionRefreshOutcome =
   /** The session came back. Re-run the request that got the 401. */
@@ -21,11 +21,11 @@ export type SessionRefreshOutcome =
 
 /** Shown for `unreachable`. The session may well still be perfectly good. */
 export const SESSION_CHECK_FAILED_MESSAGE =
-  "Couldn't check your session. Check your connection and try again.";
+  t("Couldn't check your session. Check your connection and try again.");
 
 /** Shown for `expired`, by the toast and by any screen that failed on it. */
 export const SESSION_EXPIRED_MESSAGE =
-  "Your session has expired. Sign in again to continue.";
+  t("Your session has expired. Sign in again to continue.");
 
 /**
  * Codes the API client gives the error for a 401 this layer has already

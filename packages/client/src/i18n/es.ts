@@ -210,4 +210,142 @@ export const SHARED_ES: Catalog = {
         "{filename} es demasiado grande o complejo para procesarlo.",
     "{provider} is turned off. Turn it back on in API Keys before using this model.":
         "{provider} está desactivado. Actívalo de nuevo en Claves de API antes de usar este modelo.",
+
+    // word-addin: header, sign-in, settings and history
+    Cancel: "Cancelar",
+    "Chat history": "Historial de chats",
+    "Continue with Google": "Continuar con Google",
+    "Continuing…": "Continuando…",
+    Delete: "Eliminar",
+    Dismiss: "Cerrar",
+    "Don't have an account?": "¿No tienes una cuenta?",
+    "Edit details": "Editar detalles",
+    Email: "Correo",
+    "Forgot password?": "¿Olvidaste tu contraseña?",
+    "Loading…": "Cargando…",
+    "Log In": "Iniciar sesión",
+    "Log in": "Iniciar sesión",
+    "Logging in...": "Iniciando sesión…",
+    "New chat": "Nuevo chat",
+    "New workflow": "Nuevo flujo de trabajo",
+    "No matches found": "No se encontraron coincidencias",
+    Password: "Contraseña",
+    "Quick Actions": "Acciones rápidas",
+    Settings: "Ajustes",
+    "Sign out": "Cerrar sesión",
+    "Sign up": "Crear cuenta",
+    "Try again": "Intentar de nuevo",
+    "Untitled chat": "Chat sin título",
+    Use: "Usar",
+    "Workflow actions": "Acciones del flujo de trabajo",
+    Workflows: "Flujos de trabajo",
+    "sign out": "cerrar la sesión",
+    "this organization": "esta organización",
+
+    // word-addin: header, sign-in, settings and history
+    "All chats loaded": "No hay más chats",
+    "Go back": "Volver",
+    "Back to workflows": "Volver a los flujos de trabajo",
+    "A newer version of Mike updated this device's chats. Close and reopen the add-in to load them.":
+        "Una versión más nueva de Mike actualizó los chats de este dispositivo. Cierra y vuelve a abrir el complemento para cargarlos.",
+    "Failed to open this chat.": "No se pudo abrir este chat.",
+    "Chat History": "Historial de chats",
+    "Chat and actions will fail until you add one.":
+        "El chat y las acciones no funcionarán hasta que agregues una.",
+    "Chat history took too long to load.": "El historial de chats tardó demasiado en cargar.",
+    "Chats in {organization} are saved to your account. Turn on cloud chat history in Settings to chat here.":
+        "Los chats de {organization} se guardan en tu cuenta. Activa el historial en la nube en Ajustes para chatear aquí.",
+    "Chats, documents, workflows and quick actions in this pane belong to the workspace chosen here.":
+        "Los chats, documentos, flujos de trabajo y acciones rápidas de este panel son del espacio de trabajo que elijas aquí.",
+    "Close menu": "Cerrar el menú",
+    "Cloud chats are linked to this Word document and available on your other devices.":
+        "Los chats en la nube quedan unidos a este documento de Word y los ves en tus otros dispositivos.",
+    "Completing sign-in…": "Terminando de iniciar sesión…",
+    "Connecting to Google": "Conectando con Google",
+    "Could not identify this Word document.": "No se pudo identificar este documento de Word.",
+    "Could not notify Word that sign-in completed. Close this window and try again.":
+        "No se pudo avisar a Word que iniciaste sesión. Cierra esta ventana e inténtalo de nuevo.",
+    "Couldn't check your session. Check your connection and try again.":
+        "No se pudo comprobar tu sesión. Revisa tu conexión e inténtalo de nuevo.",
+    "Delete chats": "Eliminar chats",
+    "Delete device-only chats?": "¿Eliminar los chats del dispositivo?",
+    "Deleting…": "Eliminando…",
+    "Details copied": "Detalles copiados",
+    "Device-only chats": "Chats solo en este dispositivo",
+    "Email draft opened": "Se abrió el borrador del correo",
+    "Email {address}": "Escribe a {address}",
+    "Google sign-in closed unexpectedly (Office error {code}).":
+        "La ventana de Google se cerró antes de tiempo (error de Office {code}).",
+    "Google sign-in did not produce a valid handoff.": "Google no completó el inicio de sesión.",
+    "Google sign-in failed. Try again.":
+        "No se pudo iniciar sesión con Google. Inténtalo de nuevo.",
+    "Google sign-in is temporarily unavailable. Try again.":
+        "El inicio de sesión con Google no está disponible por ahora. Inténtalo de nuevo.",
+    "Google sign-in returned an invalid response.":
+        "Google respondió algo que no sirve para iniciar sesión.",
+    "Google sign-in returned from an unexpected origin.":
+        "La respuesta de Google llegó desde una dirección inesperada.",
+    "Google sign-in was cancelled.": "Se canceló el inicio de sesión con Google.",
+    "Local chats remain readable in this device profile after sign-out until you delete them.":
+        "Los chats de este dispositivo se pueden leer en este perfil aunque cierres sesión, hasta que los elimines.",
+    Menu: "Menú",
+    "Mike couldn't complete Google sign-in.":
+        "Mike no pudo terminar de iniciar sesión con Google.",
+    "Mike couldn't complete Google sign-in. Try again.":
+        "Mike no pudo terminar de iniciar sesión con Google. Inténtalo de nuevo.",
+    "Mike couldn't delete the device-only chats. Try again.":
+        "Mike no pudo eliminar los chats de este dispositivo. Inténtalo de nuevo.",
+    "Mike couldn't load your chat history. Try again.":
+        "Mike no pudo cargar tu historial de chats. Inténtalo de nuevo.",
+    "Mike couldn't open Google sign-in. Try again.":
+        "Mike no pudo abrir el inicio de sesión con Google. Inténtalo de nuevo.",
+    "Mike couldn't save that setting. Try again.":
+        "Mike no pudo guardar ese ajuste. Inténtalo de nuevo.",
+    "Mike couldn't sign you in. Try again.": "Mike no pudo iniciar tu sesión. Inténtalo de nuevo.",
+    "Mike couldn't sign you out. Try again.": "Mike no pudo cerrar tu sesión. Inténtalo de nuevo.",
+    "Mike support details": "Detalles para el soporte de Mike",
+    "New quick action": "Nueva acción rápida",
+    "No AI provider key is set up.": "No hay una clave de proveedor de IA configurada.",
+    "No chats in {organization} for this document":
+        "No hay chats de {organization} para este documento",
+    "No chats saved for this document": "No hay chats guardados para este documento",
+    "Open Mike in Word": "Abre Mike en Word",
+    "Open menu": "Abrir el menú",
+    "Opening Google sign-in…": "Abriendo el inicio de sesión con Google…",
+    "Opening document chats…": "Abriendo los chats del documento…",
+    "Organization unavailable": "Organización no disponible",
+    "Paste them into an email to {address}.": "Pégalos en un correo a {address}.",
+    "Save chats in the cloud": "Guardar los chats en la nube",
+    "Search chat history...": "Buscar en el historial de chats…",
+    "Select…": "Elegir…",
+    "Set up API keys": "Configurar claves de API",
+    "Signed in. You can return to Word.": "Sesión iniciada. Puedes volver a Word.",
+    "That email and password don't match an account.":
+        "Ese correo y esa contraseña no corresponden a una cuenta.",
+    "The add-in hit an unexpected error. It has been reported.":
+        "El complemento tuvo un error inesperado. Ya se informó.",
+    "The support details are also on your clipboard.":
+        "Los detalles para el soporte también están en el portapapeles.",
+    "This page is Mike's Word add-in. It works inside Microsoft Word.":
+        "Esta página es el complemento de Mike para Word. Funciona dentro de Microsoft Word.",
+    "This permanently deletes every device-only Word chat saved for this account on this device. Cloud chats are not affected.":
+        "Se eliminan para siempre todos los chats de Word de esta cuenta guardados solo en este dispositivo. Los chats en la nube no cambian.",
+    "This sign-in request is invalid. Close this window and try again.":
+        "Esta solicitud de inicio de sesión no es válida. Cierra esta ventana e inténtalo de nuevo.",
+    "Unable to open Google sign-in.": "No se pudo abrir el inicio de sesión con Google.",
+    "You're no longer a member of this workspace.":
+        "Ya no eres miembro de este espacio de trabajo.",
+    "You're no longer a member of {organization}. Showing your Personal workspace.":
+        "Ya no eres miembro de {organization}. Ahora ves tu espacio Personal.",
+    "You're signed back in": "Volviste a iniciar sesión",
+    "complete Google sign-in": "terminar de iniciar sesión con Google",
+    "complete that action": "completar esa acción",
+    now: "ahora",
+    "sign in": "iniciar sesión",
+    "that organization": "esa organización",
+    "{count}d": "{count} d",
+    "{count}h": "{count} h",
+    "{count}m": "{count} min",
+    "{count}mo": { one: "{count} mes", other: "{count} meses" },
+    "{count}y": { one: "{count} año", other: "{count} años" },
 };

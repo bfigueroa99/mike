@@ -1,7 +1,7 @@
 import React from "react";
 import { Trash2 } from "lucide-react";
 import { ToggleSwitchUI, PillButtonUI as PillButton, GlassCardUI } from "@mike/ui";
-import { workspaceMenuOptions } from "@mike/client";
+import { workspaceMenuOptions, t } from "@mike/client";
 import { PageTitle } from "../primitives/PageTitle";
 import { ModalSelect } from "../primitives/ModalForm";
 import { useAddinWorkspace } from "../../lib/addinWorkspace";
@@ -37,7 +37,7 @@ export function SettingsPage({
     } catch (reason) {
       setError(
         reportFault(reason, {
-          fallback: "Mike couldn't save that setting. Try again.",
+          fallback: t("Mike couldn't save that setting. Try again."),
           operation: "settings.keys",
         }).message,
       );
@@ -48,19 +48,18 @@ export function SettingsPage({
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto p-4">
-      <PageTitle className="mb-5 px-1">Settings</PageTitle>
+      <PageTitle className="mb-5 px-1">{t("Settings")}</PageTitle>
       {workspaceOptions && (
         <section className="mb-3">
           <GlassCardUI>
             <div className="p-4">
-              <h2 className="text-sm font-medium text-gray-900">Workspace</h2>
+              <h2 className="text-sm font-medium text-gray-900">{t("Workspace")}</h2>
               <p className="mt-1 text-xs leading-5 text-gray-500">
-                Chats, documents, workflows and quick actions in this pane
-                belong to the workspace chosen here.
+                {t("Chats, documents, workflows and quick actions in this pane belong to the workspace chosen here.")}
               </p>
               <ModalSelect
                 id="settings-workspace"
-                aria-label="Workspace"
+                aria-label={t("Workspace")}
                 value={workspaceId}
                 options={workspaceOptions.map((option) => ({
                   value: option.id,
@@ -79,15 +78,14 @@ export function SettingsPage({
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <h2 className="text-sm font-medium text-gray-900">
-                  Save chats in the cloud
+                  {t("Save chats in the cloud")}
                 </h2>
                 <p className="mt-1 text-xs leading-5 text-gray-500">
-                  Cloud chats are linked to this Word document and available on
-                  your other devices.
+                  {t("Cloud chats are linked to this Word document and available on your other devices.")}
                 </p>
               </div>
               <ToggleSwitchUI
-                aria-label="Save chats in the cloud"
+                aria-label={t("Save chats in the cloud")}
                 checked={storageMode === "cloud"}
                 disabled={saving}
                 onCheckedChange={(checked) => void updateMode(checked)}
@@ -108,11 +106,10 @@ export function SettingsPage({
           <div className="flex items-center justify-between gap-4 p-4">
             <div className="min-w-0">
               <h2 className="text-sm font-medium text-gray-900">
-                Device-only chats
+                {t("Device-only chats")}
               </h2>
               <p className="mt-1 text-xs leading-5 text-gray-500">
-                Local chats remain readable in this device profile after
-                sign-out until you delete them.
+                {t("Local chats remain readable in this device profile after sign-out until you delete them.")}
               </p>
             </div>
             <PillButton
@@ -121,7 +118,7 @@ export function SettingsPage({
               className="shrink-0"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              Delete
+              {t("Delete")}
             </PillButton>
           </div>
         </GlassCardUI>
@@ -130,9 +127,9 @@ export function SettingsPage({
       <Modal
         open={clearConfirmOpen}
         onClose={() => !clearing && setClearConfirmOpen(false)}
-        title="Delete device-only chats?"
+        title={t("Delete device-only chats?")}
         primaryAction={{
-          label: clearing ? "Deleting…" : "Delete chats",
+          label: clearing ? t("Deleting…") : t("Delete chats"),
           tone: "danger",
           disabled: clearing,
           onClick: () => {
@@ -144,7 +141,7 @@ export function SettingsPage({
                 setError(
                   reportFault(reason, {
                     fallback:
-                      "Mike couldn't delete the device-only chats. Try again.",
+                      t("Mike couldn't delete the device-only chats. Try again."),
                     operation: "settings.keys",
                   }).message,
                 ),
@@ -153,15 +150,14 @@ export function SettingsPage({
           },
         }}
         secondaryAction={{
-          label: "Cancel",
+          label: t("Cancel"),
           disabled: clearing,
           onClick: () => setClearConfirmOpen(false),
         }}
         className="h-auto max-h-[calc(100vh-2rem)]"
       >
         <p className="pb-5 text-sm leading-6 text-gray-600">
-          This permanently deletes every device-only Word chat saved for this
-          account on this device. Cloud chats are not affected.
+          {t("This permanently deletes every device-only Word chat saved for this account on this device. Cloud chats are not affected.")}
         </p>
       </Modal>
     </div>

@@ -33,6 +33,7 @@ import {
   normalizeStoredAssistantEvents,
 } from "../lib/wordChatEvents";
 import type { PersistedWordEditPatch } from "../lib/wordChatTypes";
+import { t } from "@mike/client";
 
 // EnvironmentPlugin substitutes this exact expression at bundle time. Do NOT
 // guard it with `typeof process`: the browser has no `process` global, so the
@@ -54,7 +55,7 @@ async function recheckSession(): Promise<void> {
   if (outcome.kind === "refreshed") {
     // Screens that failed on the unchecked 401 load again by themselves.
     announceSessionRecovered();
-    notifySuccess("You're signed back in");
+    notifySuccess(t("You're signed back in"));
     return;
   }
   if (outcome.kind === "expired") {

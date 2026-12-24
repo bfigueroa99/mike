@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { createSecureUuid } from "./secureUuid";
 import { clearWordEditAnchorRegistry } from "./wordEditAnchors";
 import { reportFault } from "./notify";
+import { t } from "@mike/client";
 
 const WORD_DOCUMENT_ID_SETTING = "mike.word.documentId.v1";
 const WORD_DOCUMENT_URL_SETTING = "mike.word.documentUrl.v1";
@@ -113,7 +114,7 @@ export function useWordDocumentIdentity(): {
         if (!cancelled) {
           setError(
             reportFault(reason, {
-              fallback: "Could not identify this Word document.",
+              fallback: t("Could not identify this Word document."),
               operation: "word.document_read",
             }).message
           );

@@ -204,7 +204,7 @@ async function mockChatStillAnswering(
 }
 
 async function openChatFromHistory(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByTestId("chat-history-list-10")
     .getByRole("menuitem", { name: /Unfinished answer/ })
@@ -331,13 +331,13 @@ test("a finished local turn is not advertised as running when the chat is reopen
   await addin.gotoTaskpane({ token: TOKEN });
   await addin.expectAuthedShell();
 
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Settings" }).click();
-  const cloudSwitch = page.getByRole("switch", { name: "Save chats in the cloud" });
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Ajustes" }).click();
+  const cloudSwitch = page.getByRole("switch", { name: "Guardar los chats en la nube" });
   await cloudSwitch.click();
   await expect(cloudSwitch).not.toBeChecked();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Assistant" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Asistente" }).click();
 
   for (let round = 0; round < 3; round += 1) {
     await page.getByPlaceholder("How can I help?").fill(`Quick local question ${round}`);
@@ -345,8 +345,8 @@ test("a finished local turn is not advertised as running when the chat is reopen
     await expect(page.getByText("Done in one frame.").nth(round)).toBeVisible();
   }
 
-  await page.getByRole("button", { name: "New chat" }).click();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Nuevo chat" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page.getByRole("menu").getByRole("menuitem", { name: /Quick local question 0/ }).click();
   await expect(page.getByText("Done in one frame.").first()).toBeVisible();
   await page.waitForTimeout(1500);
@@ -405,15 +405,15 @@ test("a local turn remains resumable after transport retries are exhausted", asy
 
   await addin.gotoTaskpane({ token: TOKEN });
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Ajustes" }).click();
   const cloudSwitch = page.getByRole("switch", {
-    name: "Save chats in the cloud",
+    name: "Guardar los chats en la nube",
   });
   await cloudSwitch.click();
   await expect(cloudSwitch).not.toBeChecked();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Assistant" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Asistente" }).click();
 
   await page.getByPlaceholder("How can I help?").fill("Resume this answer");
   await page.getByRole("button", { name: "Send" }).click();
@@ -428,8 +428,8 @@ test("a local turn remains resumable after transport retries are exhausted", asy
   ).toHaveCount(0);
   expect(localChatId).not.toBeNull();
 
-  await page.getByRole("button", { name: "New chat" }).click();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Nuevo chat" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByRole("menu")
     .getByRole("menuitem", { name: /Resume this answer/ })

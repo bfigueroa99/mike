@@ -25,8 +25,8 @@ import {
 const WHEN = new Date("2026-09-17T10:20:30.000Z");
 
 const SERVER_FAILURE: SupportErrorFields = {
-    title: "Couldn't save the document",
-    message: "Something went wrong on our side. Try again.",
+    title: "No fue posible guardar el documento",
+    message: "Algo falló de nuestro lado. Inténtalo de nuevo.",
     kind: "server",
     status: 500,
     code: "internal_error",
@@ -45,10 +45,10 @@ describe("buildSupportDiagnostics", () => {
             }),
         ).toBe(
             [
-                "Mike support details",
-                "What happened: Couldn't save the document",
-                "Message shown: Something went wrong on our side. Try again.",
-                "Details: Applying a tracked change.",
+                "Detalles para el soporte de Mike",
+                "Qué pasó: No fue posible guardar el documento",
+                "Mensaje que apareció: Algo falló de nuestro lado. Inténtalo de nuevo.",
+                "Detalles: Applying a tracked change.",
                 "Request ID: req-abc123",
                 "Error code: internal_error",
                 "HTTP status: 500",
@@ -64,7 +64,7 @@ describe("buildSupportDiagnostics", () => {
     it("omits the lines it has nothing for", () => {
         const block = buildSupportDiagnostics(
             {
-                title: "Connection problem",
+                title: "Problema de conexión",
                 message: "Mike couldn't reach the server.",
                 kind: "network",
                 status: null,
@@ -75,9 +75,9 @@ describe("buildSupportDiagnostics", () => {
         );
         expect(block).toBe(
             [
-                "Mike support details",
-                "What happened: Connection problem",
-                "Message shown: Mike couldn't reach the server.",
+                "Detalles para el soporte de Mike",
+                "Qué pasó: Problema de conexión",
+                "Mensaje que apareció: Mike couldn't reach the server.",
                 "Category: network",
                 "Time: 2026-09-17T10:20:30.000Z",
             ].join("\n"),
@@ -105,9 +105,9 @@ describe("supportHandoffResult", () => {
             message: SUPPORT_CLIPBOARD_TOO_MESSAGE,
         });
         // A short headline, with the second fact as its message.
-        expect(SUPPORT_DRAFT_TITLE).toBe("Email draft opened");
+        expect(SUPPORT_DRAFT_TITLE).toBe("Se abrió el borrador del correo");
         expect(SUPPORT_CLIPBOARD_TOO_MESSAGE).toBe(
-            "The support details are also on your clipboard.",
+            "Los detalles para el soporte también están en el portapapeles.",
         );
     });
 
@@ -125,8 +125,8 @@ describe("supportHandoffResult", () => {
         });
         expect(result).toEqual({
             tone: "info",
-            title: "Details copied",
-            message: `Paste them into an email to ${SUPPORT_EMAIL}.`,
+            title: "Detalles copiados",
+            message: `Pégalos en un correo a ${SUPPORT_EMAIL}.`,
         });
         // The address comes from the shared constant, never a literal.
         expect(result.message).toContain("support@mikeoss.com");
@@ -139,7 +139,7 @@ describe("supportHandoffResult", () => {
             supportHandoffResult({ copied: false, opened: false, details }),
         ).toEqual({
             tone: "info",
-            title: `Email ${SUPPORT_EMAIL}`,
+            title: `Escribe a ${SUPPORT_EMAIL}`,
             details,
         });
     });

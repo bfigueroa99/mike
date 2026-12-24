@@ -617,7 +617,7 @@ test("restores tool-applied cards and anchors from the persisted edit rows", asy
 
   await addin.reloadTaskpane();
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByRole("menu")
     .getByRole("menuitem", { name: /Client tool edits/ })
@@ -696,7 +696,7 @@ test("a reloaded failed tool edit still explains itself", async ({
     documentText: "The party shall pay the fee. The party shall pay the fee.",
   });
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByRole("menu")
     .getByRole("menuitem", { name: /Ambiguous edit chat/ })
@@ -798,7 +798,7 @@ test("a proposed row whose change is already in the document restores as applied
 
   await addin.reloadTaskpane();
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByRole("menu")
     .getByRole("menuitem", { name: /Interrupted tool turn/ })

@@ -504,7 +504,7 @@ export const test = base.extend<{ addin: Addin }>({
         // Resolve once React has mounted past the loading spinner into either
         // the login gate or the authenticated floating shell.
         await expect(
-          page.getByRole("button", { name: /^(Log in|Open menu)$/ }).first(),
+          page.getByRole("button", { name: /^(Iniciar sesión|Abrir el menú)$/ }).first(),
         ).toBeVisible({
           timeout: 15_000,
         });
@@ -512,13 +512,13 @@ export const test = base.extend<{ addin: Addin }>({
 
       async expectAuthedShell() {
         await expect(
-          page.getByRole("button", { name: "Open menu" }),
+          page.getByRole("button", { name: "Abrir el menú" }),
         ).toBeVisible();
         await expect(
-          page.getByRole("button", { name: "New chat" }),
+          page.getByRole("button", { name: "Nuevo chat" }),
         ).toHaveCount(0);
         await expect(
-          page.getByRole("button", { name: "Chat history" }),
+          page.getByRole("button", { name: "Historial de chats" }),
         ).toBeVisible();
       },
 
@@ -537,7 +537,7 @@ export const test = base.extend<{ addin: Addin }>({
       async reloadTaskpane() {
         await page.reload();
         await expect(
-          page.getByRole("button", { name: /^(Log in|Open menu)$/ }).first(),
+          page.getByRole("button", { name: /^(Iniciar sesión|Abrir el menú)$/ }).first(),
         ).toBeVisible({ timeout: 15_000 });
       },
 

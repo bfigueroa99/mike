@@ -74,7 +74,7 @@ test("switching chats releases every applied edit in one Word batch", async ({ a
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByRole("button", { name: "Aceptar", exact: true })).toHaveCount(12);
   const before = (await addin.wordCalls()).runs;
-  await page.getByRole("button", { name: "New chat" }).click();
+  await page.getByRole("button", { name: "Nuevo chat" }).click();
   await expect(page.getByRole("button", { name: "Aceptar", exact: true })).toHaveCount(0);
   // At most one untrack batch per apply batch, not one per edit.
   const { trackAllContexts } = await addin.wordCalls();
@@ -171,7 +171,7 @@ test("reopening a chat validates its proposed edits in one Word batch", async ({
   // The last proposal's text is no longer in the document.
   await addin.gotoTaskpane({ documentText: originals.slice(0, -1).join(".\n") });
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   const before = await addin.wordCalls();
   await page.getByRole("menu").getByRole("menuitem", { name: /Proposed review/ }).click();
   await expect(page.getByRole("button", { name: "Aplicar", exact: true })).toHaveCount(9);
@@ -252,7 +252,7 @@ test("Word for Mac restores many edits with one adjacency round trip", async ({ 
   await expect.poll(async () => (await addin.wordDocument()).bookmarks.length).toBe(6);
 
   await addin.reloadTaskpane();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   const before = (await addin.wordCalls()).syncs;
   await page.getByRole("menu").getByRole("menuitem", { name: /Mac restore/ }).click();
   await expect(page.getByRole("button", { name: "Aceptar", exact: true })).toHaveCount(6);

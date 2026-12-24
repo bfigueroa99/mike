@@ -1,4 +1,4 @@
-import { BACKEND_REPORTING_OWNER } from "@mike/client";
+import { BACKEND_REPORTING_OWNER, t } from "@mike/client";
 /**
  * How the task pane tells the user something failed.
  *
@@ -213,7 +213,7 @@ export const notifyError = createErrorNotifier<NotifyErrorOptions>({
     actions: wantsSupport
       ? [
           {
-            label: "Contact support",
+            label: t("Contact support"),
             keepOpen: true,
             onClick: () =>
               handOffToSupport(described, {
@@ -234,7 +234,7 @@ export const notifyError = createErrorNotifier<NotifyErrorOptions>({
 export function notifySessionExpired(): void {
   showToast({
     tone: "error",
-    title: "Sign in required",
+    title: t("Sign in required"),
     message: SESSION_EXPIRED_MESSAGE,
     dedupeKey: "session-expired",
   });
@@ -251,7 +251,7 @@ export function notifySessionCheckFailed(
 ): void {
   showToast({
     tone: "error",
-    title: "Connection problem",
+    title: t("Connection problem"),
     message: SESSION_CHECK_FAILED_MESSAGE,
     // A re-check that fails outright says so again instead of becoming an
     // unhandled rejection from the click.

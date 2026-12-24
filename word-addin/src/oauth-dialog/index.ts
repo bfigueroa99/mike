@@ -3,10 +3,17 @@ import {
   GOOGLE_OAUTH_MESSAGE_TYPE,
   type GoogleOAuthDialogMessage,
 } from "../taskpane/auth/oauthProtocol";
-import { describeError } from "@mike/client";
+import { describeError, t } from "@mike/client";
 import { initAddinErrorReporting } from "../taskpane/lib/errorReporting";
 
 initAddinErrorReporting("oauth-dialog");
+
+// The page is static HTML in English; this gives it the interface's language.
+document.documentElement.lang = t.language;
+document.title = t("Continue with Google");
+const heading = document.querySelector("h1");
+if (heading) heading.textContent = t("Connecting to Google");
+setStatus(t("Opening Google sign-in…"));
 
 const API_BASE = (process.env.REACT_APP_API_BASE_URL || "/api").replace(
   /\/+$/,
@@ -31,7 +38,7 @@ function send(message: GoogleOAuthDialogMessage): boolean {
     return true;
   } catch {
     setStatus(
-      "Could not notify Word that sign-in completed. Close this window and try again.",
+      t("Could not notify Word that sign-in completed. Close this window and try again."),
     );
     return false;
   }
@@ -63,14 +70,14 @@ function clearTemporaryAuthStorage(): void {
  */
 async function responseError(response: Response): Promise<string> {
   if (response.status >= 500) {
-    return "Google sign-in is temporarily unavailable. Try again.";
+    return t("Google sign-in is temporarily unavailable. Try again.");
   }
   const body = (await response.json().catch(() => ({}))) as {
     detail?: unknown;
   };
   return typeof body.detail === "string" && body.detail
     ? body.detail
-    : "Google sign-in failed. Try again.";
+    : t("Google sign-in failed. Try again.");
 }
 
 async function runGoogleOAuth(): Promise<void> {
@@ -83,7 +90,7 @@ async function runGoogleOAuth(): Promise<void> {
     requestedId ?? window.sessionStorage.getItem(REQUEST_STORAGE_KEY) ?? "";
   if (!requestId) {
     setStatus(
-      "This sign-in request is invalid. Close this window and try again.",
+      t("This sign-in request is invalid. Close this window and try again."),
     );
     return;
   }
@@ -99,7 +106,7 @@ async function runGoogleOAuth(): Promise<void> {
 
   const code = currentUrl.searchParams.get("code");
   if (code) {
-    setStatus("Completing sign-in…");
+    setStatus(t("Completing sign-in…"));
     const response = await fetch(`${API_BASE}/auth/exchange`, {
       method: "POST",
       credentials: "include",
@@ -119,7 +126,7 @@ async function runGoogleOAuth(): Promise<void> {
       !/^[A-Za-z0-9_-]{32,256}$/.test(data.handoffTicket)
     ) {
       clearTemporaryAuthStorage();
-      sendError(requestId, "Google sign-in did not produce a valid handoff.");
+      sendError(requestId, t("Google sign-in did not produce a valid handoff."));
       return;
     }
 
@@ -131,7 +138,7 @@ async function runGoogleOAuth(): Promise<void> {
     };
     clearTemporaryAuthStorage();
     if (send(message)) {
-      setStatus("Signed in. You can return to Word.");
+      setStatus(t("Signed in. You can return to Word."));
     }
     return;
   }
@@ -155,7 +162,7 @@ async function runGoogleOAuth(): Promise<void> {
   const data = (await response.json()) as { url?: string };
   if (!data.url) {
     clearTemporaryAuthStorage();
-    sendError(requestId, "Unable to open Google sign-in.");
+    sendError(requestId, t("Unable to open Google sign-in."));
     return;
   }
 
@@ -170,7 +177,7 @@ Office.onReady(() => {
     // Whatever threw here — fetch, Office.js, a bad redirect — its text is
     // for the console. The pane shows this sentence.
     const message = describeError(error, {
-      fallback: "Mike couldn't complete Google sign-in. Try again.",
+      fallback: t("Mike couldn't complete Google sign-in. Try again."),
     }).message;
     if (requestId) {
       sendError(requestId, message);

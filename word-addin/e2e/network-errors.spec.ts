@@ -14,10 +14,10 @@ test("a failed sign-in request names the request instead of only 'Load failed'",
   await addin.gotoTaskpane();
 
   await page
-    .getByRole("textbox", { name: "Email" })
+    .getByRole("textbox", { name: "Correo" })
     .fill("lawyer@firm.com");
-  await page.getByRole("textbox", { name: "Password" }).fill("hunter2");
-  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByRole("textbox", { name: "Contraseña" }).fill("hunter2");
+  await page.getByRole("button", { name: "Iniciar sesión" }).click();
 
   const alert = page.getByRole("alert");
   await expect(alert).toBeVisible();
@@ -47,16 +47,16 @@ test("a rejected sign-in is stated in Mike's words, not GoTrue's", async ({
   await addin.gotoTaskpane();
 
   await page
-    .getByRole("textbox", { name: "Email" })
+    .getByRole("textbox", { name: "Correo" })
     .fill("lawyer@firm.com");
-  await page.getByRole("textbox", { name: "Password" }).fill("wrong");
-  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByRole("textbox", { name: "Contraseña" }).fill("wrong");
+  await page.getByRole("button", { name: "Iniciar sesión" }).click();
 
   // The `invalid_credentials` code — not the provider's sentence — decides
   // what the user reads, so a GoTrue rewording cannot change the screen.
   // "(HTTP 400)" never meant anything to anyone and still must not appear.
   const alert = page.getByRole("alert");
-  await expect(alert).toContainText("That email and password don't match an account.");
+  await expect(alert).toContainText("Ese correo y esa contraseña no corresponden a una cuenta.");
   await expect(alert).not.toContainText("Invalid login credentials");
   await expect(alert).not.toContainText("HTTP 400");
 });
@@ -70,8 +70,8 @@ test("a failed workflow load names the endpoint it could not reach", async ({
   await addin.gotoTaskpane();
   await addin.expectAuthedShell();
 
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Workflows" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Flujos de trabajo" }).click();
 
   // The list says what happened, and the toast adds a Retry.
   await expect(

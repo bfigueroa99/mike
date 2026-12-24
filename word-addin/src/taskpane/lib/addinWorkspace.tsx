@@ -7,7 +7,7 @@ import React, {
   useRef,
   type ReactNode,
 } from "react";
-import { PERSONAL_WORKSPACE } from "@mike/client";
+import { PERSONAL_WORKSPACE, t } from "@mike/client";
 import { useWorkspaceSelection } from "@mike/ui";
 import { listOrgs, type Org } from "../api/mikeApi";
 import { notifyInfo } from "./notify";
@@ -92,7 +92,7 @@ export function AddinWorkspaceProvider({
       return;
     }
     notifyInfo(
-      "Organization unavailable",
+      t("Organization unavailable"),
       workspaceGoneMessage(goneNoticeRef.current.name),
     );
     goneNoticeRef.current = null;

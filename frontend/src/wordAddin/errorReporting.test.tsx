@@ -86,13 +86,13 @@ describe("network failures", () => {
         expect(error.message).toBe(
             "Mike no pudo conectarse con el servidor en http://localhost:3001. Revisa tu conexión y que el servidor esté en marcha, e inténtalo de nuevo.",
         );
-        const described = describeError(error, { action: "sign in" });
+        const described = describeError(error, { action: "iniciar sesión" });
         expect(described.kind).toBe("network");
         expect(described.retryable).toBe(true);
         expect(described.supportable).toBe(false);
         expect(described.message).toContain("http://localhost:3001");
         expect(described.message).not.toContain("Load failed");
-        expect(described.title).toBe("No fue posible sign in");
+        expect(described.title).toBe("No fue posible iniciar sesión");
     });
 
     it("resolves relative URLs against the pane", () => {
@@ -139,7 +139,7 @@ describe("add-in notify", () => {
         expect(alert).toHaveTextContent("No fue posible apply the edit");
         expect(screen.getByRole("button", { name: "Reintentar" })).toBeVisible();
 
-        const support = screen.getByRole("button", { name: "Contact support" });
+        const support = screen.getByRole("button", { name: "Contactar a soporte" });
         await act(async () => {
             support.click();
         });
@@ -170,7 +170,7 @@ describe("add-in notify", () => {
             notifySessionExpired();
         });
         expect(screen.getAllByRole("alert")).toHaveLength(1);
-        expect(screen.getByRole("alert")).toHaveTextContent("session has expired");
+        expect(screen.getByRole("alert")).toHaveTextContent("Tu sesión venció");
         expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
     });
 
@@ -213,7 +213,7 @@ describe("an unreachable session check", () => {
             .mockResolvedValueOnce(undefined);
         act(() => { notifySessionCheckFailed(recheck); });
         await act(async () => { screen.getByRole("button", { name: "Reintentar" }).click(); });
-        expect(screen.getByRole("alert")).toHaveTextContent("Connection problem");
+        expect(screen.getByRole("alert")).toHaveTextContent("Problema de conexión");
         await act(async () => { screen.getByRole("button", { name: "Reintentar" }).click(); });
         expect(recheck).toHaveBeenCalledTimes(2);
         expect(screen.queryByRole("alert")).toBeNull();

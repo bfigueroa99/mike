@@ -78,8 +78,8 @@ async function openWorkflows(
   await addin.mockApiJson("GET", "**/workflows**", workflows);
   await addin.gotoTaskpane({ documentText });
   await addin.expectAuthedShell();
-  await addin.page.getByRole("button", { name: "Open menu" }).click();
-  await addin.page.getByRole("menuitem", { name: "Workflows" }).click();
+  await addin.page.getByRole("button", { name: "Abrir el menú" }).click();
+  await addin.page.getByRole("menuitem", { name: "Flujos de trabajo" }).click();
 }
 
 test("shows a full-pane workflow list and opens skill details", async ({
@@ -115,33 +115,39 @@ test("shows a full-pane workflow list and opens skill details", async ({
   await summaryRow.click();
   const header = page.getByTestId("floating-header");
   await expect(
-    header.getByRole("button", { name: "Back to workflows" }),
+    header.getByRole("button", { name: "Volver a los flujos de trabajo" }),
   ).toBeVisible();
   await expect(
-    header.getByRole("button", { name: "Use", exact: true }),
+    header.getByRole("button", { name: "Usar", exact: true }),
   ).toBeVisible();
   await expect(header.getByTestId("workflow-back-bubble")).toBeVisible();
   await expect(
-    header.getByRole("button", { name: "Back to workflows" }).locator("svg"),
+    header.getByRole("button", { name: "Volver a los flujos de trabajo" }).locator("svg"),
   ).toHaveCount(1);
   await expect(
-    header.getByRole("button", { name: "Back to workflows" }),
-  ).toContainText("Workflows");
+    header.getByRole("button", { name: "Volver a los flujos de trabajo" }),
+  ).toContainText("Volver");
   await expect(
-    header.getByRole("button", { name: "Use", exact: true }).locator("svg"),
+    header.getByRole("button", { name: "Usar", exact: true }).locator("svg"),
   ).toHaveCount(1);
   const actionsButton = header.getByRole("button", {
-    name: "Workflow actions",
+    name: "Acciones del flujo de trabajo",
   });
   await expect(actionsButton).toBeVisible();
   await expect(actionsButton.locator("svg")).toHaveCount(1);
   const actionsBounds = await actionsButton.boundingBox();
   const useBounds = await header
-    .getByRole("button", { name: "Use", exact: true })
+    .getByRole("button", { name: "Usar", exact: true })
     .boundingBox();
   expect(actionsBounds).not.toBeNull();
   expect(useBounds).not.toBeNull();
   expect(actionsBounds!.x).toBeLessThan(useBounds!.x);
+  // Nothing overlaps at the narrowest width Word gives the pane.
+  const viewport = page.viewportSize()!;
+  await page.setViewportSize({ width: 320, height: viewport.height });
+  const back = await header.getByTestId("workflow-back-bubble").boundingBox();
+  expect(back!.x + back!.width).toBeLessThanOrEqual((await actionsButton.boundingBox())!.x);
+  await page.setViewportSize(viewport);
   await expect(page.getByTestId("workflow-skill-content")).toContainText(
     "Summarize the document.",
   );
@@ -168,10 +174,10 @@ test("shows a full-pane workflow list and opens skill details", async ({
     page.getByRole("button", { name: "Run workflow on document" }),
   ).toHaveCount(0);
 
-  await header.getByRole("button", { name: "Back to workflows" }).click();
+  await header.getByRole("button", { name: "Volver a los flujos de trabajo" }).click();
   await expect(page.getByPlaceholder("Search workflows...")).toBeVisible();
   await expect(
-    header.getByRole("button", { name: "Use", exact: true }),
+    header.getByRole("button", { name: "Usar", exact: true }),
   ).toHaveCount(0);
 });
 
@@ -193,7 +199,7 @@ test("opening a workflow and leaving it saves nothing", async ({
   // its own while mounting would be requested here.
   await page
     .getByTestId("floating-header")
-    .getByRole("button", { name: "Back to workflows" })
+    .getByRole("button", { name: "Volver a los flujos de trabajo" })
     .click();
   await expect(page.getByPlaceholder("Search workflows...")).toBeVisible();
   expect(saves).toEqual([]);
@@ -228,7 +234,7 @@ test("creates an assistant workflow and edits its Markdown with Tiptap", async (
 
   const header = page.getByTestId("floating-header");
   const newWorkflowButton = header.getByRole("button", {
-    name: "New workflow",
+    name: "Nuevo flujo de trabajo",
   });
   await expect(newWorkflowButton).toBeVisible();
   await newWorkflowButton.click();
@@ -236,7 +242,7 @@ test("creates an assistant workflow and edits its Markdown with Tiptap", async (
   const modal = page.getByRole("dialog", { name: "New workflow" });
   await expect(modal).toBeVisible();
   await expect(modal.getByText("Type", { exact: true })).toHaveCount(0);
-  await expect(modal.getByText("Assistant", { exact: true })).toHaveCount(0);
+  await expect(modal.getByText("Asistente", { exact: true })).toHaveCount(0);
   const titleInput = modal.getByLabel("Title");
   await expect(titleInput).not.toHaveClass(/font-medium/);
   await titleInput.pressSequentially("Review defined terms");
@@ -270,7 +276,7 @@ test("creates an assistant workflow and edits its Markdown with Tiptap", async (
   await expect(newWorkflowButton).toHaveCount(0);
   const editor = page.locator(".workflow-editor-content");
   await expect(editor).toBeVisible();
-  await expect(header.getByRole("button", { name: "Use" })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Usar" })).toBeVisible();
 
   const updateRequest = page.waitForRequest(
     (request) =>
@@ -346,12 +352,12 @@ test("opens and saves editable workflow metadata from the header", async ({
   const editor = page.locator(".workflow-editor-content");
   await expect(editor).toBeVisible();
   await editor.fill("Summarize the document briefly.");
-  await page.getByRole("button", { name: "Workflow actions" }).click();
-  await page.getByRole("menuitem", { name: "Edit details" }).click();
+  await page.getByRole("button", { name: "Acciones del flujo de trabajo" }).click();
+  await page.getByRole("menuitem", { name: "Editar detalles" }).click();
 
   const modal = page.getByRole("dialog", { name: "View and Edit details" });
   await expect(modal).toBeVisible();
-  await expect(modal.getByText("Assistant", { exact: true })).toHaveCount(0);
+  await expect(modal.getByText("Asistente", { exact: true })).toHaveCount(0);
   await expect(modal.getByText("User", { exact: true })).toHaveCount(0);
   await expect(modal.getByText("1.2", { exact: true })).toHaveCount(0);
   await expect(modal.getByLabel("Title")).toHaveValue("Summarize document");
@@ -410,7 +416,7 @@ test("opens and saves editable workflow metadata from the header", async ({
     "Updated summary workflow",
   );
 
-  await page.getByRole("button", { name: "Back to workflows" }).click();
+  await page.getByRole("button", { name: "Volver a los flujos de trabajo" }).click();
   await expect(
     page.getByRole("button", { name: /Updated summary workflow.*Corporate/ }),
   ).toBeVisible();
@@ -453,8 +459,8 @@ test("surfaces an error when the workflow list fails to load", async ({
   await addin.mockApiError("GET", "**/workflows**", 500, "boom");
   await addin.gotoTaskpane({ documentText: "Doc" });
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Workflows" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Flujos de trabajo" }).click();
 
   // listWorkflows() throws a MikeApiError. The toast is the one report: it
   // carries the classified sentence and Retry, never the 500 body ("boom").
@@ -488,7 +494,7 @@ test("uses a workflow by attaching it to the Assistant chat input", async ({
     .click();
   await page
     .getByTestId("floating-header")
-    .getByRole("button", { name: "Use", exact: true })
+    .getByRole("button", { name: "Usar", exact: true })
     .click();
 
   await expect(page.getByPlaceholder("How can I help?")).toBeVisible();
@@ -530,7 +536,7 @@ test("can go back from one workflow and open another", async ({
     .click();
   await page
     .getByTestId("floating-header")
-    .getByRole("button", { name: "Back to workflows" })
+    .getByRole("button", { name: "Volver a los flujos de trabajo" })
     .click();
   await page.getByRole("button", { name: "Identify risks" }).click();
 

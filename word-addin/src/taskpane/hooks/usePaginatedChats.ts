@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PERSONAL_WORKSPACE } from "@mike/client";
+import { PERSONAL_WORKSPACE, t } from "@mike/client";
 import type { Chat } from "../types";
 import { listCloudWordChats } from "../api/mikeApi";
 import { listLocalWordChats } from "../lib/localWordChats";
@@ -124,13 +124,13 @@ export function usePaginatedChats(
         if (cancelled) return;
         setError(
           timedOut
-            ? "Chat history took too long to load."
+            ? t("Chat history took too long to load.")
             : // The pane moves back to Personal once its organizations are
               // read again (lib/addinWorkspace); until then, say why.
               isWorkspaceGoneError(reason)
-              ? "You're no longer a member of this workspace."
+              ? t("You're no longer a member of this workspace.")
               : reportFault(reason, {
-                fallback: "Mike couldn't load your chat history. Try again.",
+                fallback: t("Mike couldn't load your chat history. Try again."),
                 operation: "word_chat.turn",
               }).message,
         );
