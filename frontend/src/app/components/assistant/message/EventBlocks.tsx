@@ -17,6 +17,7 @@ import { FileTypeIcon } from "../../shared/FileTypeIcon";
 import { RESPONSE_GLASS_SURFACE, withoutMarkdownNode } from "./messageStyles";
 import { SourceTypeIcon } from "./CitationSources";
 import { approvalTitle } from "@/app/lib/googleTools";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 const THINKING_PHRASES = [
@@ -231,7 +232,7 @@ export function DocReadBlock({
 }) {
     return (
         <DocReadBlockUI
-            filename={filename}
+            filename={nameForDisplay(filename)}
             fileIcon={
                 showFileIcon ? (
                     <FileTypeIcon fileType={filename} className="h-3.5 w-3.5" />
@@ -265,7 +266,7 @@ export function DocFindBlock({
 }) {
     return (
         <DocFindBlockUI
-            filename={filename}
+            filename={nameForDisplay(filename)}
             query={query}
             totalMatches={totalMatches}
             isStreaming={isStreaming}
@@ -311,7 +312,9 @@ export function DocCreatedBlock({
                             className="h-3.5 w-3.5"
                         />
                         <span className="truncate">
-                            {isStreaming ? `${filename}...` : filename}
+                            {isStreaming
+                                ? `${nameForDisplay(filename)}...`
+                                : nameForDisplay(filename)}
                         </span>
                     </span>
                 ) : (
@@ -324,7 +327,9 @@ export function DocCreatedBlock({
                             fileType={filename}
                             className="h-3.5 w-3.5"
                         />
-                        <span className="truncate">{filename}</span>
+                        <span className="truncate">
+                            {nameForDisplay(filename)}
+                        </span>
                     </button>
                 )}
             </div>
@@ -402,11 +407,11 @@ export function DocReplicatedBlock({
                                     onClick={() => onOpenCopy(copy)}
                                     className="min-w-0 cursor-pointer truncate text-left transition-colors hover:text-gray-700"
                                 >
-                                    {copy.new_filename}
+                                    {nameForDisplay(copy.new_filename)}
                                 </button>
                             ) : (
                                 <span className="truncate">
-                                    {copy.new_filename}
+                                    {nameForDisplay(copy.new_filename)}
                                 </span>
                             )}
                         </span>
@@ -417,7 +422,9 @@ export function DocReplicatedBlock({
                             fileType={filename}
                             className="h-3.5 w-3.5 shrink-0"
                         />
-                        <span className="truncate">{filename}</span>
+                        <span className="truncate">
+                            {nameForDisplay(filename)}
+                        </span>
                         {suffix ? <span className="shrink-0">{suffix}</span> : null}
                     </span>
                 )}
@@ -446,7 +453,9 @@ export function DocDownloadBlock({
     // Strip any legacy "[Edited V3]" suffix that may still be baked into
     // older saved download filenames — the version is surfaced as a
     // separate tag now.
-    const basename = rawBasename.replace(/\s*\[Edited V\d+\]\s*$/, "").trim();
+    const basename = nameForDisplay(
+        rawBasename.replace(/\s*\[Edited V\d+\]\s*$/, "").trim(),
+    );
     // Only backend-relative URLs are accepted. Downloads stay on the
     // same-origin gateway so HttpOnly auth cookies are never sent elsewhere.
     const isSafeHref = download_url.startsWith("/");
@@ -511,7 +520,7 @@ export function DocDownloadBlock({
         <button
             type="button"
             onClick={handleDownload}
-            aria-label={t("Download {name}", { name: filename })}
+            aria-label={t("Download {name}", { name: nameForDisplay(filename) })}
             className="shrink-0 flex items-center bg-white/25 px-4 text-gray-500 transition-colors hover:bg-white/55 hover:text-gray-700 cursor-pointer @md:px-6"
         >
             <Download className="size-3 @md:size-[13px]" />
@@ -929,7 +938,7 @@ export function DocEditBlock({
     return (
         <DocEditBlockUI
             label={label}
-            filename={filename}
+            filename={nameForDisplay(filename)}
             fileIcon={
                 <FileTypeIcon fileType={filename} className="h-3.5 w-3.5" />
             }

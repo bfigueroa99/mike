@@ -83,6 +83,14 @@ describe("TRTable", () => {
         expect(screen.getAllByRole("checkbox")).toHaveLength(2);
     });
 
+    it("shows a row's stored default name in Spanish", () => {
+        renderTable("folder", [{ ...row, label: "Unknown folder" }]);
+        expect(
+            screen.getByRole("checkbox", { name: "Seleccionar Carpeta desconocida" }),
+        ).toBeInTheDocument();
+        expect(screen.getByText("Carpeta desconocida")).toBeInTheDocument();
+    });
+
     it("gives its rows the header row's 40px, loading or not", () => {
         const { rerender } = renderTable();
         expect(

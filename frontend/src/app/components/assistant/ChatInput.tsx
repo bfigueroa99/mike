@@ -78,6 +78,7 @@ import {
 import { userFacingApiError } from "@/app/lib/userFacingError";
 import { serializeExcerpts, type MessageExcerpt, type NoModelsReason } from "@mike/client";
 import { useConfiguredModels } from "@/app/hooks/useConfiguredModels";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 export interface ChatInputHandle {
@@ -787,7 +788,7 @@ function ChatInputForChatImpl(
                             )}
                             {selectedPlaybook && (
                                 <PlaybookPillUI
-                                    title={selectedPlaybook.title}
+                                    title={nameForDisplay(selectedPlaybook.title)}
                                     icon={<PlaybookSkeuoIcon className="h-3.5 w-3.5" />}
                                     onOpen={() => {
                                         setPlaybookModalInitialId(
@@ -1016,7 +1017,7 @@ function ChatInputForChatImpl(
                 onSelect={(playbook) =>
                     setSelectedPlaybook({
                         id: playbook.id,
-                        title: playbook.name || t("Untitled playbook"),
+                        title: playbook.name || "Untitled playbook",
                     })
                 }
                 breadcrumbs={

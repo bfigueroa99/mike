@@ -11,6 +11,7 @@ import {
     LIQUID_GLASS_SUBTLE_CLASS,
     LIQUID_GLASS_TRANSLUCENT_CLASS,
 } from "@/app/components/ui/liquid-surface";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 type AskInputsEvent = Extract<AssistantEvent, { type: "ask_inputs" }>;
@@ -1001,7 +1002,7 @@ function DocumentInput({
                                                     className="h-2.5 w-2.5"
                                                 />
                                                 <span className="max-w-[160px] truncate">
-                                                    {doc.filename}
+                                                    {nameForDisplay(doc.filename)}
                                                 </span>
                                                 {!disabled && (
                                                     <button

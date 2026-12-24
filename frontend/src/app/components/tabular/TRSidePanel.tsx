@@ -42,6 +42,7 @@ import {
 } from "@/app/components/ui/liquid-surface";
 import { CloseButton, CitationPillUI } from "@mike/ui";
 import { resolveDocumentViewType } from "@/app/lib/documentViewType";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 import { cellFlagLabel } from "./cellFlag";
 
@@ -524,9 +525,9 @@ export function TRSidePanel({
                                         />
                                         <div
                                             className="min-w-0 flex-1 truncate text-xs leading-6 text-gray-800"
-                                            title={doc?.filename}
+                                            title={doc && nameForDisplay(doc.filename)}
                                         >
-                                            {doc?.filename ?? row.label}
+                                            {nameForDisplay(doc?.filename ?? row.label)}
                                         </div>
                                     </div>
                                 </div>
@@ -570,9 +571,9 @@ export function TRSidePanel({
                                                 />
                                                 <span
                                                     className="min-w-0 flex-1 truncate text-xs leading-6"
-                                                    title={row.label}
+                                                    title={nameForDisplay(row.label)}
                                                 >
-                                                    {row.label}
+                                                    {nameForDisplay(row.label)}
                                                 </span>
                                                 <ChevronDown
                                                     className={cn(
@@ -601,9 +602,9 @@ export function TRSidePanel({
                                                                     LIQUID_GLASS_HOVER_CLASS,
                                                                     LIQUID_GLASS_PRESSED_CLASS,
                                                                 )}
-                                                                title={
-                                                                    sourceDocument.filename
-                                                                }
+                                                                title={nameForDisplay(
+                                                                    sourceDocument.filename,
+                                                                )}
                                                             >
                                                                 <FileTypeIcon
                                                                     fileType={
@@ -613,9 +614,9 @@ export function TRSidePanel({
                                                                     className="h-3 w-3 shrink-0"
                                                                 />
                                                                 <span className="min-w-0 flex-1 truncate">
-                                                                    {
-                                                                        sourceDocument.filename
-                                                                    }
+                                                                    {nameForDisplay(
+                                                                        sourceDocument.filename,
+                                                                    )}
                                                                 </span>
                                                             </button>
                                                         ),
@@ -634,9 +635,9 @@ export function TRSidePanel({
                                             />
                                             <div
                                                 className="min-w-0 flex-1 truncate text-xs leading-6 text-gray-800"
-                                                title={row.label}
+                                                title={nameForDisplay(row.label)}
                                             >
-                                                {row.label}
+                                                {nameForDisplay(row.label)}
                                             </div>
                                         </div>
                                     )}
@@ -719,7 +720,7 @@ export function TRSidePanel({
                             <CellNavigatorButton
                                 className="col-start-2 row-start-1"
                                 label={t("Previous row")}
-                                title={previousRow?.label}
+                                title={previousRow ? nameForDisplay(previousRow.label) : undefined}
                                 disabled={!previousRow}
                                 onClick={() =>
                                     previousRow &&
@@ -756,7 +757,7 @@ export function TRSidePanel({
                             <CellNavigatorButton
                                 className="col-start-2 row-start-3"
                                 label={t("Next row")}
-                                title={nextRow?.label}
+                                title={nextRow ? nameForDisplay(nextRow.label) : undefined}
                                 disabled={!nextRow}
                                 onClick={() =>
                                     nextRow &&

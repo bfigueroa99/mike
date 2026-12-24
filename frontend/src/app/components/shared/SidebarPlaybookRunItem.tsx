@@ -17,6 +17,7 @@ import {
     SIDEBAR_TITLE_SLIDE_CLASS,
     useSidebarTitleSlide,
 } from "./useSidebarTitleSlide";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 /** A playbook run in History: "Playbook: document", opening the run. */
@@ -32,8 +33,8 @@ export function SidebarPlaybookRunItem({
     onOpen: () => void;
 }) {
     const { titleRef, titleStyle, slideHandlers } = useSidebarTitleSlide();
-    const documentName = run.documentName?.trim() || t("Untitled document");
-    const playbookName = run.playbookName.trim() || t("Untitled playbook");
+    const documentName = nameForDisplay(run.documentName?.trim() || "Untitled document");
+    const playbookName = nameForDisplay(run.playbookName.trim() || "Untitled playbook");
     const fullTitle = `${playbookName}: ${documentName}`;
     return (
         <Link

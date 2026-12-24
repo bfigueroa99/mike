@@ -27,6 +27,7 @@ import { EmptyState } from "@/app/components/ui/empty-state";
 import type { PlaybookRunListItem } from "@/app/lib/mikeApi";
 import { DropdownItem, PillButtonUI } from "@mike/ui";
 import { formatDateTime, runOutcome, runTitle } from "./PlaybookRuns";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 // The document takes the free width; the details sit together on the right,
@@ -208,7 +209,7 @@ export function PlaybookRunsTable({
       [...new Map(all.map((run) => [run.playbookId, run.playbookName]))]
         .map(([value, label]) => ({
           value,
-          label: label.trim() || t("Untitled playbook"),
+          label: nameForDisplay(label.trim() || "Untitled playbook"),
         }))
         .sort((a, b) => a.label.localeCompare(b.label, t.locale)),
     [all],
@@ -222,7 +223,7 @@ export function PlaybookRunsTable({
 
   const query = search.trim().toLowerCase();
   const searched = all.filter((run) =>
-    `${runTitle(run)} ${run.playbookName}`.toLowerCase().includes(query),
+    `${runTitle(run)} ${nameForDisplay(run.playbookName)}`.toLowerCase().includes(query),
   );
   const displayed = searched.filter(
     (run) =>
@@ -496,9 +497,9 @@ export function PlaybookRunsTable({
                 <TableCell
                   role="cell"
                   className={`${PLAYBOOK_COLUMN} ${DETAIL_TEXT}`}
-                  title={run.playbookName}
+                  title={nameForDisplay(run.playbookName)}
                 >
-                  {run.playbookName || t("Untitled playbook")}
+                  {nameForDisplay(run.playbookName || "Untitled playbook")}
                 </TableCell>
                 <TableCell
                   role="cell"

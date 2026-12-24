@@ -1,3 +1,4 @@
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { FileTypeIcon } from "../../shared/FileTypeIcon";
 import { LegalSourceIcon } from "../../shared/LegalSourceIcon";
 import { legalSourceIconKind } from "../../shared/documentCapabilities";
@@ -33,7 +34,7 @@ function citationSourceLabel(annotation: Citation): string {
         if (caseName && citation) return `${caseName}, ${citation}`;
         return caseName || citation || t("Case {id}", { id: annotation.cluster_id });
     }
-    return annotation.filename;
+    return nameForDisplay(annotation.filename);
 }
 
 export function citationTooltip(annotation: Citation): string {

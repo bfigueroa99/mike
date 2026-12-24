@@ -14,6 +14,12 @@ describe("DocumentPill", () => {
         expect(onRemove).toHaveBeenCalledOnce();
     });
 
+    it("shows the name the server gives a nameless document in Spanish", () => {
+        render(<DocumentPill filename="Untitled document" onRemove={vi.fn()} />);
+        expect(screen.getByTitle("Documento sin título")).toHaveTextContent("Documento sin título");
+        expect(screen.getByRole("button", { name: "Quitar Documento sin título" })).toBeEnabled();
+    });
+
     it("reads a status after the name and can hold removal", () => {
         render(
             <DocumentPill filename="nda.pdf" status="Starting…" onRemove={vi.fn()} removeDisabled />,

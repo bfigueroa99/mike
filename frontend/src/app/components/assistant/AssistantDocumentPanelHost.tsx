@@ -1,5 +1,6 @@
 "use client";
 
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { useState } from "react";
 import { AddDocumentsModal } from "@/app/components/modals/AddDocumentsModal";
 import { ConfirmPopup } from "@/app/components/popups/ConfirmPopup";
@@ -46,7 +47,7 @@ export function AssistantDocumentPanelHost({
                 title={t("Delete file?")}
                 message={
                     deleteTarget?.title
-                        ? t("Delete “{name}” and its versions? This cannot be undone.", { name: deleteTarget.title })
+                        ? t("Delete “{name}” and its versions? This cannot be undone.", { name: nameForDisplay(deleteTarget.title) })
                         : t("Delete this file and its versions? This cannot be undone.")
                 }
                 confirmLabel={t("Delete file")}

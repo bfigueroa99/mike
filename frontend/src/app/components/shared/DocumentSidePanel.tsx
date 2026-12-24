@@ -35,6 +35,7 @@ import {
     LIQUID_GLASS_SUBTLE_CLASS,
 } from "@/app/components/ui/liquid-surface";
 import { formatBytes } from "@/app/lib/formatBytes";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 const MIN_DOC_COLUMN_WIDTH = 420;
@@ -319,7 +320,7 @@ export function DocumentSidePanel({
             );
             return;
         }
-        if (trimmed === selectedFilename) {
+        if (trimmed === nameForDisplay(selectedFilename)) {
             setEditingName(false);
             setNameError(null);
             return;
@@ -696,13 +697,13 @@ export function DocumentSidePanel({
                         ) : (
                             <div className="flex min-h-6 items-center gap-2">
                                 <div className="min-w-0 flex-1 truncate text-xs leading-6 text-gray-800">
-                                    {selectedFilename}
+                                    {nameForDisplay(selectedFilename)}
                                 </div>
                                 {selectedVersionId && !readOnly && (
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            setNameDraft(selectedFilename);
+                                            setNameDraft(nameForDisplay(selectedFilename));
                                             setEditingName(true);
                                             setNameError(null);
                                         }}
@@ -858,7 +859,7 @@ export function DocumentSidePanel({
                                                             "min-w-0 flex-1 truncate text-xs font-medium text-gray-950",
                                                         )}
                                                     >
-                                                        {filename}
+                                                        {nameForDisplay(filename)}
                                                     </div>
                                                     <span
                                                         className={cn(
@@ -1120,7 +1121,7 @@ export function DocumentSidePanel({
                         one: "“{name}” has {count} version. Deleting this document will delete all of its versions.",
                         other: "“{name}” has {count} versions. Deleting this document will delete all of its versions.",
                     },
-                    { name: selectedFilename },
+                    { name: nameForDisplay(selectedFilename) },
                 )}
                 confirmLabel={t("Delete")}
                 confirmVariant="danger"

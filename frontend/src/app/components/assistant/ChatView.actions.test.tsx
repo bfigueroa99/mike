@@ -1085,6 +1085,18 @@ describe("assistant document tab actions", () => {
 describe("ChatView opened from a playbook", () => {
     afterEach(() => window.history.replaceState(null, "", "/"));
 
+    it("sends a nameless playbook with the name the server uses, not its translation", async () => {
+        vi.mocked(getPlaybook).mockResolvedValue({ id: "pb-2", name: "" } as Playbook);
+        window.history.replaceState(null, "", "/assistant?playbook=pb-2");
+        renderView();
+        await waitFor(() =>
+            expect(attachPlaybook).toHaveBeenCalledWith({
+                id: "pb-2",
+                title: "Untitled playbook",
+            }),
+        );
+    });
+
     it("attaches the playbook named in the URL once, then drops it from the URL", async () => {
         vi.mocked(getPlaybook).mockResolvedValue({
             id: "pb-1",

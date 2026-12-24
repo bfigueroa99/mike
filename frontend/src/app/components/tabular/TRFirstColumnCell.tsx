@@ -7,6 +7,7 @@ import { FileTypeIcon } from "../shared/FileTypeIcon";
 import { ClosedFolderSvgIcon } from "../shared/FolderSvgIcon";
 import { TABLE_CHECKBOX_CLASS } from "../shared/TablePrimitive";
 import { TRExpandedCellSurface } from "./TRExpandedCellSurface";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 interface Props {
@@ -51,6 +52,7 @@ export function TRFirstColumnCell({
             document.removeEventListener("mousedown", handleClickOutside);
     }, [expanded]);
 
+    const label = nameForDisplay(row.label);
     const rowDocument =
         sourceDocuments.find((document) => document.id === row.document_id) ??
         sourceDocuments[0];
@@ -62,7 +64,7 @@ export function TRFirstColumnCell({
                 checked={selected}
                 onChange={onToggleSelection}
                 className={TABLE_CHECKBOX_CLASS}
-                aria-label={t("Select {name}", { name: row.label })}
+                aria-label={t("Select {name}", { name: label })}
             />
             {row.row_type === "folder" ? (
                 <button
@@ -72,8 +74,8 @@ export function TRFirstColumnCell({
                     aria-expanded={expanded}
                 >
                     <ClosedFolderSvgIcon className="mr-2 h-3.5 w-3.5 shrink-0" />
-                    <span className="line-clamp-1" title={row.label}>
-                        {row.label}
+                    <span className="line-clamp-1" title={label}>
+                        {label}
                     </span>
                 </button>
             ) : (
@@ -83,15 +85,15 @@ export function TRFirstColumnCell({
                         if (rowDocument) onDocumentOpen(rowDocument);
                     }}
                     disabled={!rowDocument}
-                    aria-label={t("Open {name}", { name: row.label })}
+                    aria-label={t("Open {name}", { name: label })}
                     className="flex min-w-0 flex-1 items-center rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 disabled:cursor-default"
                 >
                     <FileTypeIcon
                         fileType={row.label}
                         className="mr-2 h-3.5 w-3.5"
                     />
-                    <span className="line-clamp-1" title={row.label}>
-                        {row.label}
+                    <span className="line-clamp-1" title={label}>
+                        {label}
                     </span>
                 </button>
             )}
@@ -101,8 +103,8 @@ export function TRFirstColumnCell({
                     <div className="p-2 text-xs text-gray-800">
                         <div className="mb-1.5 flex items-center font-medium">
                             <ClosedFolderSvgIcon className="mr-2 h-3.5 w-3.5 shrink-0" />
-                            <span className="truncate" title={row.label}>
-                                {row.label}
+                            <span className="truncate" title={label}>
+                                {label}
                             </span>
                         </div>
                         <div className="max-h-64 overflow-y-auto">
@@ -116,7 +118,7 @@ export function TRFirstColumnCell({
                                     }}
                                     className="flex min-h-7 w-full items-center rounded-md py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
                                     aria-label={t("Open {name}", {
-                                        name: document.filename,
+                                        name: nameForDisplay(document.filename),
                                     })}
                                 >
                                     <CornerDownRight
@@ -132,9 +134,9 @@ export function TRFirstColumnCell({
                                     />
                                     <span
                                         className="min-w-0 truncate"
-                                        title={document.filename}
+                                        title={nameForDisplay(document.filename)}
                                     >
-                                        {document.filename}
+                                        {nameForDisplay(document.filename)}
                                     </span>
                                 </button>
                             ))}

@@ -71,6 +71,7 @@ export const ES: Catalog = {
     "Untitled review": "Revisión sin título",
     "Untitled document": "Documento sin título",
     "Untitled playbook": "Manual sin título",
+    "Unknown folder": "Carpeta desconocida",
 
     // Page header and title bar
     Actions: "Acciones",
@@ -4956,4 +4957,7 @@ export const ES: Catalog = {
     "mike-chat-export.json": "mike-chats.json",
     "mike-tabular-reviews-export.json": "mike-revisiones-tabulares.json",
     "mike-memory-export.zip": "mike-memoria.zip",
+
+    // Stored names nobody chose (lib/storedNames)
+    Untitled: "Sin título",
 };

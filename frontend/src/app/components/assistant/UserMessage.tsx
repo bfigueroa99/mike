@@ -12,6 +12,7 @@ import {
     parseExcerpts,
     type MessageExcerpt,
 } from "@mike/client";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 interface Props {
@@ -87,12 +88,12 @@ export function UserMessage({
                         {playbook && (
                             <Link
                                 href={playbookPath(playbook.id)}
-                                aria-label={t("Open playbook {title}", { title: playbook.title })}
+                                aria-label={t("Open playbook {title}", { title: nameForDisplay(playbook.title) })}
                                 className="inline-flex min-w-0 items-center gap-1 rounded-full border border-slate-700 bg-slate-700 py-0.5 pl-2 pr-2.5 text-xs text-white shadow transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
                             >
                                 <PlaybookSkeuoIcon className="h-3.5 w-3.5 shrink-0" />
                                 <span className="max-w-[140px] truncate">
-                                    {playbook.title}
+                                    {nameForDisplay(playbook.title)}
                                 </span>
                             </Link>
                         )}
@@ -107,7 +108,7 @@ export function UserMessage({
                                             className="h-2.5 w-2.5"
                                         />
                                         <span className="max-w-[140px] truncate">
-                                            {f.filename}
+                                            {nameForDisplay(f.filename)}
                                         </span>
                                     </>
                                 );
@@ -116,7 +117,7 @@ export function UserMessage({
                                         key={i}
                                         type="button"
                                         onClick={() => onFileClick(f)}
-                                        aria-label={t("Open {name}", { name: f.filename })}
+                                        aria-label={t("Open {name}", { name: nameForDisplay(f.filename) })}
                                         className={`${className} cursor-pointer transition-colors hover:bg-white/80`}
                                     >
                                         {fileContent}

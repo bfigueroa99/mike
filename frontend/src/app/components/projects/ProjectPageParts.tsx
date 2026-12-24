@@ -1,5 +1,6 @@
 "use client";
 
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { useRef, useState } from "react";
 import {
     Brain,
@@ -139,7 +140,10 @@ export function DocVersionHistory({
 
         committingVersionId.current = versionId;
         setEditingVersionId(null);
-        const next = trimmed.length > 0 ? trimmed : null;
+        // A placeholder left as it was shown keeps the name it is stored with.
+        const unchanged =
+            previousFilename && trimmed === nameForDisplay(previousFilename);
+        const next = unchanged ? previousFilename : trimmed || null;
         await onRenameVersion?.(versionId, next);
     };
 
@@ -219,7 +223,8 @@ export function DocVersionHistory({
                         : v.source === "upload"
                           ? t("Original")
                           : "—";
-                const displayLabel = v.filename?.trim() || numberLabel;
+                const displayLabel =
+                    nameForDisplay(v.filename?.trim() ?? "") || numberLabel;
                 const downloadFilename = v.filename?.trim() || filename;
                 const dt = new Date(v.created_at);
                 const dateLabel = Number.isNaN(dt.valueOf())
@@ -364,7 +369,9 @@ export function DocVersionHistory({
                                                   committingVersionId.current = null;
                                                   setEditingVersionId(v.id);
                                                   setEditingValue(
-                                                      v.filename ?? "",
+                                                      nameForDisplay(
+                                                          v.filename ?? "",
+                                                      ),
                                                   );
                                               }
                                             : undefined

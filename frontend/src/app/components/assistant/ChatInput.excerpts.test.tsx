@@ -38,6 +38,13 @@ vi.mock("../modals/AddDocumentsModal", () => ({
 vi.mock("./AssistantWorkflowModal", () => ({
     AssistantWorkflowModal: () => null,
 }));
+vi.mock("../playbooks/PlaybookPickerModal", () => ({
+    PlaybookPickerModal: ({ onSelect }: { onSelect: (p: unknown) => void }) => (
+        <button onClick={() => onSelect({ id: "pb-1", name: "Untitled playbook" })}>
+            pick a playbook
+        </button>
+    ),
+}));
 vi.mock("../popups/ApiKeyMissingPopup", () => ({
     ApiKeyMissingPopup: () => null,
 }));
@@ -152,5 +159,21 @@ describe("ChatInput excerpts", () => {
 
         act(() => ref.current?.addExcerpt({ text: "Clause 4" }));
         expect(screen.queryByText("Excerpt")).toBeNull();
+    });
+
+    it("shows a nameless playbook in Spanish and sends the name it is stored with", async () => {
+        const user = userEvent.setup();
+        const { onSubmit } = renderInput();
+        await user.click(screen.getByRole("button", { name: "pick a playbook" }));
+        expect(screen.getByText("Manual sin título")).toBeVisible();
+
+        await user.type(screen.getByRole("combobox"), "Revisa el contrato{Enter}");
+        await waitFor(() =>
+            expect(onSubmit).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    playbook: { id: "pb-1", title: "Untitled playbook" },
+                }),
+            ),
+        );
     });
 });

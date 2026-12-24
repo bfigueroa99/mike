@@ -25,6 +25,17 @@ function view(saveState: DocxSaveState) {
     );
 }
 
+it("shows a nameless document in Spanish", () => {
+    render(
+        <DocumentTitleRow
+            document={{ ...document, title: "Untitled document" } as PanelDocument}
+            isReloading={false}
+            saveState={state({})}
+        />,
+    );
+    expect(screen.getByRole("heading")).toHaveTextContent("Documento sin título");
+});
+
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 

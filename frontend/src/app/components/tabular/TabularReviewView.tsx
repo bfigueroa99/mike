@@ -118,6 +118,7 @@ import { SUPPORTED_DOCUMENT_ACCEPT } from "@/app/lib/documentUploadValidation";
 import { useConfiguredModels } from "@/app/hooks/useConfiguredModels";
 import { useItemWorkspace } from "@/app/hooks/useItemWorkspace";
 import { notifyTabularReviewsChanged } from "@/app/lib/tabularReviewChanges";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 interface Props {
@@ -1715,7 +1716,7 @@ export function TRView({ reviewId, projectId }: Props) {
 
     const q = search.toLowerCase();
     const filteredRows = q
-        ? rows.filter((row) => row.label.toLowerCase().includes(q))
+        ? rows.filter((row) => nameForDisplay(row.label).toLowerCase().includes(q))
         : rows;
 
     return (

@@ -32,6 +32,7 @@ import {
     LIQUID_GLASS_SELECTED_CLASS,
 } from "@/app/components/ui/liquid-surface";
 import { formatBytes } from "@/app/lib/formatBytes";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 type DirectoryFolder = Pick<
@@ -352,7 +353,7 @@ function WorkspaceFileDirectory({
     ? showTabs && selectedTab === "files" && searchDocuments !== null
       ? searchDocuments
       : directoryStandaloneDocs.filter((doc) =>
-              doc.filename.toLowerCase().includes(q),
+              nameForDisplay(doc.filename).toLowerCase().includes(q),
           )
         : directoryStandaloneDocs;
     const visibleUploadingFilenames = q
@@ -364,7 +365,7 @@ function WorkspaceFileDirectory({
     ? showTabs && selectedTab === "templates" && searchDocuments !== null
       ? searchDocuments
       : directoryTemplateDocs.filter((doc) =>
-              doc.filename.toLowerCase().includes(q),
+              nameForDisplay(doc.filename).toLowerCase().includes(q),
           )
         : directoryTemplateDocs;
     const visibleDirectoryProjects = q
@@ -379,7 +380,7 @@ function WorkspaceFileDirectory({
                       ...project,
                       documents: projectMatches
                           ? docs
-              : docs.filter((doc) => doc.filename.toLowerCase().includes(q)),
+              : docs.filter((doc) => nameForDisplay(doc.filename).toLowerCase().includes(q)),
                   };
               })
               .filter((project) => {
@@ -635,14 +636,14 @@ function WorkspaceFileDirectory({
                     checked={selected}
                     indeterminate={false}
                     disabled={disabled}
-                    label={t("Select {name}", { name: doc.filename })}
+                    label={t("Select {name}", { name: nameForDisplay(doc.filename) })}
                     onChange={() => toggle(doc)}
                 />
                 <DocFileIcon fileType={doc.file_type} />
                 <span
           className={`min-w-0 truncate ${selected ? "text-gray-900" : "text-gray-700"}`}
                 >
-                    {doc.filename}
+                    {nameForDisplay(doc.filename)}
                 </span>
                 <FileDirectoryMetaCells
                     version={versionLabel(doc)}

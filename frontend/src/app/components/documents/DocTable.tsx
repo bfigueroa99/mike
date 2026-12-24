@@ -149,6 +149,7 @@ import {
     settleBulkRequests,
 } from "@/app/lib/bulkRequests";
 import { formatBytes } from "@/app/lib/formatBytes";
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 // Above this many documents the zip is built by a background export job
@@ -1440,7 +1441,7 @@ export function DocTable({
             return;
         }
         const previous = documents.find((d) => d.id === docId);
-        if (!previous || trimmed === previous.filename) {
+        if (!previous || trimmed === nameForDisplay(previous.filename)) {
             setRenamingDocumentId(null);
             return;
         }
@@ -2345,7 +2346,7 @@ export function DocTable({
                             )}
                         </span>
                         <span className="min-w-0 flex-1 truncate text-xs text-gray-400">
-                            {filename}
+                            {nameForDisplay(filename)}
                         </span>
                         {nameTrailingLabel && (
                             <span className="ml-2 shrink-0 text-xs tabular-nums text-gray-400">
@@ -2735,7 +2736,7 @@ export function DocTable({
             [
                 ...childDocs.map((document) => ({
                     key: `document:${document.id}`,
-                    name: document.filename,
+                    name: nameForDisplay(document.filename),
                     createdAt: document.created_at,
                     updatedAt: document.updated_at ?? document.created_at,
                     fallbackGroup: 0,
@@ -2874,7 +2875,7 @@ export function DocTable({
                                                                 )
                                                             }
                                                             onClick={(e) => e.stopPropagation()}
-                                                            aria-label={t("Select {name}", { name: doc.filename })}
+                                                            aria-label={t("Select {name}", { name: nameForDisplay(doc.filename) })}
                                                             className={TABLE_CHECKBOX_CLASS}
                                                         />
                                                     )}
@@ -2914,7 +2915,7 @@ export function DocTable({
                                                         />
                                                     ) : (
                                                         <span className="text-xs text-gray-800 truncate">
-                                                            {docName}
+                                                            {nameForDisplay(docName)}
                                                         </span>
                                                     )}
                                                 </div>
@@ -2975,7 +2976,7 @@ export function DocTable({
                                                                 setViewingDoc(doc);
                                                             }}
                                                             onRename={() => {
-                                                                setRenameDocumentValue(docName);
+                                                                setRenameDocumentValue(nameForDisplay(docName));
                                                                 setRenamingDocumentId(doc.id);
                                                             }}
                                                             renameLabel={t("Rename document")}
@@ -3457,7 +3458,7 @@ export function DocTable({
         await operations.refreshCollection().catch(() => undefined);
         const failedNames = snapshot
             .filter((doc) => failedIdSet.has(doc.id))
-            .map((doc) => doc.filename);
+            .map((doc) => nameForDisplay(doc.filename));
         const one = failedIds.length === 1;
         const names = nameList(failedNames);
         notifyPartialFailure(
@@ -3576,7 +3577,7 @@ export function DocTable({
             const failedIdSet = new Set(failedIds);
             const failedNames = snapshot
                 .filter((doc) => failedIdSet.has(doc.id))
-                .map((doc) => doc.filename);
+                .map((doc) => nameForDisplay(doc.filename));
             notifyPartialFailure(
                 t.plural(
                     failedCount,
@@ -3848,7 +3849,7 @@ export function DocTable({
         if (serverQueryActive) return docs;
 
         const rows = docs
-            .filter((doc) => !q || doc.filename.toLowerCase().includes(q))
+            .filter((doc) => !q || nameForDisplay(doc.filename).toLowerCase().includes(q))
             .filter((doc) => !enableHeaderFilters || !typeFilter || documentTypeValue(doc) === typeFilter)
             // Like the type filter, this narrows documents only: folders stay
             // as the way in to whatever matches inside them.
@@ -3875,7 +3876,7 @@ export function DocTable({
                 return (dateTimeValue(a.updated_at) - dateTimeValue(b.updated_at)) * multiplier;
             }
 
-            return a.filename.localeCompare(b.filename) * multiplier;
+            return nameForDisplay(a.filename).localeCompare(nameForDisplay(b.filename)) * multiplier;
         });
     }, [creatorFilter, docs, effectiveSort, enableHeaderFilters, q, serverQueryActive, showCreator, typeFilter]);
     const filteredDocumentIndex = useMemo(() => indexFolderDirectory(
@@ -4238,7 +4239,7 @@ export function DocTable({
                     setViewingDoc(menuDoc);
                 }}
                 onRename={() => {
-                    setRenameDocumentValue(menuDoc.filename);
+                    setRenameDocumentValue(nameForDisplay(menuDoc.filename));
                     setRenamingDocumentId(menuDoc.id);
                 }}
                 renameLabel={t("Rename document")}
@@ -4341,18 +4342,18 @@ export function DocTable({
         <div className="space-y-2">
             <p>
                 {t("You are about to save “{source}” as a new version of “{target}”.", {
-                    source: pendingVersionDrop.sourceDoc.filename,
-                    target: pendingVersionDrop.targetDoc.filename,
+                    source: nameForDisplay(pendingVersionDrop.sourceDoc.filename),
+                    target: nameForDisplay(pendingVersionDrop.targetDoc.filename),
                 })}
             </p>
             <p>
                 {(currentVersionNumber(pendingVersionDrop.sourceDoc) ?? 1) > 1
                     ? t(
                           "“{source}” will no longer exist as a separate document and its older versions will be deleted.",
-                          { source: pendingVersionDrop.sourceDoc.filename },
+                          { source: nameForDisplay(pendingVersionDrop.sourceDoc.filename) },
                       )
                     : t("“{source}” will no longer exist as a separate document.", {
-                          source: pendingVersionDrop.sourceDoc.filename,
+                          source: nameForDisplay(pendingVersionDrop.sourceDoc.filename),
                       })}
             </p>
         </div>
@@ -4369,7 +4370,7 @@ export function DocTable({
                         one: "“{name}” has {count} version. Deleting this document will delete all of its versions.",
                         other: "“{name}” has {count} versions. Deleting this document will delete all of its versions.",
                     },
-                    { name: pendingDeleteDoc.filename },
+                    { name: nameForDisplay(pendingDeleteDoc.filename) },
                 )}
             </p>
         </div>
@@ -4886,7 +4887,7 @@ export function DocTable({
                                                                                 )
                                                                             }
                                                                             onClick={(e) => e.stopPropagation()}
-                                                                            aria-label={t("Select {name}", { name: docName })}
+                                                                            aria-label={t("Select {name}", { name: nameForDisplay(docName) })}
                                                                             className={TABLE_CHECKBOX_CLASS}
                                                                         />
                                                                     )}
@@ -4930,7 +4931,7 @@ export function DocTable({
                                                                         />
                                                                     ) : (
                                                                         <span className="text-xs text-gray-800 truncate">
-                                                                            {docName}
+                                                                            {nameForDisplay(docName)}
                                                                         </span>
                                                                     )}
                                                                 </div>
@@ -4993,7 +4994,7 @@ export function DocTable({
                                                                                 setViewingDoc(doc);
                                                                             }}
                                                                             onRename={() => {
-                                                                                setRenameDocumentValue(docName);
+                                                                                setRenameDocumentValue(nameForDisplay(docName));
                                                                                 setRenamingDocumentId(doc.id);
                                                                             }}
                                                                             renameLabel={t("Rename document")}
