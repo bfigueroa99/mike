@@ -599,7 +599,7 @@ describe("the organization's logo", () => {
     const user = userEvent.setup();
     mocks.saveOrgLogo.mockRejectedValueOnce(
       new MikeApiError({
-        message: "The logo is too large. Use an image under 512 KB.",
+        message: "La imagen es demasiado grande. Usa una de menos de 512 KB.",
         status: 400,
       }),
     );
@@ -609,7 +609,7 @@ describe("the organization's logo", () => {
     await user.click(screen.getByRole("button", { name: "Save framed logo" }));
     expect(
       await screen.findByText(
-        "The logo is too large. Use an image under 512 KB.",
+        "La imagen es demasiado grande. Usa una de menos de 512 KB.",
       ),
     ).toBeInTheDocument();
     // Still there, to try again without framing it over.
