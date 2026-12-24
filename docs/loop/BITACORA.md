@@ -644,3 +644,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #51
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-I4B sigue abierta y está escrita: la toma la 41.
+
+## Loop 41 · UI-ES-I4B · 2026-12-24 · fusionado (#52)
+- Qué: lo que responde el servidor sobre la cuenta (perfil, preferencias, exportación, eliminación y conectores) se lee en español. La tabla de la 39 admite frases que el servidor rellena, como el nombre de una organización, y su prueba lee el backend con el parser de TypeScript.
+- Por qué: la persona leía en inglés por qué no podía eliminar su cuenta o conectar Google; y 9 de esas frases llevan datos, que la tabla exacta no podía traducir.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 868986358b) (660 s); el conteo, backend 7088 → 7088 y frontend 5387 → 5396. La línea base salió VERDE (596 s).
+  - La prueba nueva cae con una frase sin entrada, con una entrada que nadie escribe, con una frase que llega a otra traducción y con un `detail` que no sabe seguir. Halló «Google integration request failed», escrita en una función.
+  - Pruebas de los archivos tocados y del catálogo, `tsc` y ESLint limpios; la búsqueda cuesta 0,02 ms por frase con la tabla completa.
+  - Sin capturas ni e2e: no cambia ninguna pantalla, solo las palabras de avisos que ya había.
+- Rinde: producto — los avisos de la cuenta se leen en español y conservan los nombres que trae el servidor.
+- Revisión: subagente (opus), 11 mutaciones y 5 sobrevivían. Halló una frase sin traducir que la prueba no veía, que la prueba saltaba en silencio lo que no sabía leer y una traducción que agregaba un dato falso; los tres arreglados.
+- Skills: revision-adversaria (subagente revisor); de turno, performance-and-scaling: se midió la búsqueda; no hubo nada que cambiar. Saltada: migration-safety (no hay migración).
+- PR: #52
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-I4C (las organizaciones). La ventana que cierra la autorización de un conector (`user.routes.ts`) es HTML del servidor y sigue en inglés: cabe en UI-ES-J, con lo que el backend escribe para la persona.

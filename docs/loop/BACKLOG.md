@@ -90,7 +90,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `components/ui`, lo que quede de `components/shared` y los textos visibles que queden en `hooks/`, `contexts/` y `lib/` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Lo que nace en `packages/ui/src` va con UI-ES-K. Sale de partir UI-ES-I (loop 35).
 - [x] **UI-ES-I4A** Las frases del servidor: el acceso, la sesión y el origen de la solicitud — #49
   - Terminada cuando: las frases que escriben para la persona `modules/auth` (`auth.messages.ts`, `auth.routes.ts`, `auth.service.ts`) y `middleware` (`auth.ts`, `trustedOrigin.ts`, `internalErrorResponse.ts`) se leen en español en la web con la regla común de `docs/interface-language.md` («The rule every step meets»), por una tabla de la web (`frontend/src/app/lib/serverMessages.ts`) que `interfaceMessage` consulta; el servidor sigue respondiendo lo mismo; y una prueba lee esos archivos y cae con una frase sin entrada o una entrada que ya ninguno escribe. Sale de partir UI-ES-I4 (loop 39).
-- [ ] **UI-ES-I4B** Las frases del servidor: la cuenta
+- [x] **UI-ES-I4B** Las frases del servidor: la cuenta — #52
   - Terminada cuando: las frases de `modules/user` se leen en español en la web por la tabla de UI-ES-I4A, con sus archivos sumados a `SERVER_MESSAGE_SOURCES`; el servidor sigue respondiendo lo mismo. Sale de partir UI-ES-I4 (loop 39).
 - [ ] **UI-ES-I4C** Las frases del servidor: las organizaciones
   - Terminada cuando: las frases de `modules/orgs` se leen en español en la web por la tabla de UI-ES-I4A, con sus archivos sumados a `SERVER_MESSAGE_SOURCES`; el servidor sigue respondiendo lo mismo. Sale de partir UI-ES-I4 (loop 39).
