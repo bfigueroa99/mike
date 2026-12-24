@@ -307,10 +307,10 @@ export function serverMessage(message: string): string | null {
             const value = filled[template.names.indexOf(name)]!;
             // The remedy is a sentence of the server's too, and one provider
             // is a description and not a name; the rest is data.
-            if (name === "remedy") return serverMessage(value) ?? value;
-            return name.startsWith("provider") && value === "OpenAI-compatible endpoint"
-                ? t("OpenAI-compatible endpoint")
-                : value;
+            if (name.startsWith("provider") && value === "OpenAI-compatible endpoint") {
+                return t("OpenAI-compatible endpoint");
+            }
+            return name === "remedy" ? (serverMessage(value) ?? value) : value;
         });
     }
     return null;
