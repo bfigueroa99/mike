@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listAuditEvents } from "../audit.service";
-import { buildAuditCsv, parseQuery } from "../../../lib/auditExport";
+import { auditCsvFilename, buildAuditCsv, parseQuery } from "../../../lib/auditExport";
 import {
     loadUserExportArtifact,
     startUserExport,
@@ -28,6 +28,7 @@ function database(job?: Record<string, unknown>) {
             org_id: orgId,
             action: "org.created",
             title: "=unsafe",
+            status: "completed",
             user_email: "owner@example.test",
         },
     ];
@@ -128,8 +129,21 @@ describe("organization audit authorization", () => {
             payload: { query: { orgId } },
         });
         const csv = await buildAuditCsv(db, "actor", undefined, query);
-        expect(csv).toContain("organization_id");
-        expect(csv).toContain("'=unsafe");
+        const [header, row] = csv.split("\n");
+        expect(header).toBe(
+            "\uFEFFfecha,persona,acción,estado,título,función,id del proyecto,modelo,id de la organización",
+        );
+        // The action keeps the name the filters use; the status is a word.
+        expect(row).toBe(`,owner@example.test,org.created,Terminado,'=unsafe,,,,${orgId}`);
+        expect(auditCsvFilename(orgId)).toBe("actividad-de-la-organizacion.csv");
+
+        vi.stubEnv("UI_LANGUAGE", "en");
+        const english = (await buildAuditCsv(db, "actor", undefined, query)).split("\n");
+        vi.unstubAllEnvs();
+        expect(english[0]).toBe(
+            "\uFEFFcreated_at,user,action,status,title,application,project_id,model,organization_id",
+        );
+        expect(english[1]).toContain(",completed,");
     });
     it("refuses queueing or downloading after admin access is revoked", async () => {
         const { db } = database({

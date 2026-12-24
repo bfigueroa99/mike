@@ -6,12 +6,13 @@ import {
     buildUserTabularReviewsExport,
     userExportFilename,
 } from "./buildJsonExport";
-import { AUDIT_CSV_FILENAME, buildAuditCsv, type AuditQuery } from "../../lib/auditExport";
+import { auditCsvFilename, buildAuditCsv, type AuditQuery } from "../../lib/auditExport";
 import { createDocumentAccessChecker } from "../../lib/access";
 import { selectInBatches } from "../../lib/batchedQuery";
 import { mapWithConcurrency } from "../../lib/concurrency";
-import { attachActiveVersionPaths, downloadFilenameForVersion } from "../../lib/documentVersions";
+import { attachActiveVersionPaths, documentsZipFilename, downloadFilenameForVersion } from "../../lib/documentVersions";
 import { downloadFile, uploadFile } from "../../lib/storage";
+import { inUiLanguage } from "../../lib/uiLanguage";
 import type { Db } from "../../lib/supabase";
 import type { ExportBuildRequest } from "./exportContracts";
 import { buildMemoryArchive } from "../../lib/memory/archive";
@@ -66,7 +67,7 @@ async function buildAuditCsvExport(db: Db, job: ExportBuildRequest, userId: stri
     const csv = await buildAuditCsv(db, userId, userEmail ?? undefined, query);
     return {
         body: Buffer.from(csv, "utf8"),
-        filename: query.orgId ? "organization-audit.csv" : AUDIT_CSV_FILENAME,
+        filename: auditCsvFilename(query.orgId),
         contentType: "text/csv; charset=utf-8",
     };
 }
@@ -128,7 +129,7 @@ async function buildDocumentsZipExport(db: Db, job: ExportBuildRequest, userId: 
         if (!doc.storage_path) continue;
         const active = {
             storage_path: doc.storage_path,
-            filename: doc.filename ?? "Untitled document",
+            filename: doc.filename ?? null,
             version_number: doc.active_version_number ?? null,
             source: doc.source ?? null,
         };
@@ -159,7 +160,7 @@ async function buildDocumentsZipExport(db: Db, job: ExportBuildRequest, userId: 
             type: "nodebuffer",
             compression: "DEFLATE",
         }),
-        filename: "documents.zip",
+        filename: documentsZipFilename(),
         contentType: "application/zip",
     };
 }
@@ -171,9 +172,7 @@ async function buildMemoryZipExport(
 ): Promise<ExportArtifact> {
     return {
         body: await buildMemoryArchive(db, userId, userEmail, orgId),
-        filename: orgId
-            ? `mike-memory-export-${orgId.slice(0, 8)}.zip`
-            : "mike-memory-export.zip",
+        filename: `${inUiLanguage({ en: "mike-memory-export", es: "mike-memoria" })}${orgId ? `-${orgId.slice(0, 8)}` : ""}.zip`,
         contentType: "application/zip",
     };
 }

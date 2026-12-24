@@ -47,8 +47,9 @@ when a small shared helper can do the job.
   `REACT_APP_UI_LANGUAGE`, which must be added to the `EnvironmentPlugin` list
   in `word-addin/webpack.config.js` (only listed variables reach its bundle).
   The backend reads `UI_LANGUAGE` for what a person reads straight from it, with
-  no interface in between: the page that closes a connector's authorization
-  window (`backend/src/lib/uiLanguage.ts`). Set the three to the same value.
+  no interface in between: the headings, labels and names of the files it
+  exports, and the page that closes a connector's authorization window
+  (`backend/src/lib/uiLanguage.ts`). Set the three to the same value.
   The Electron shell in `desktop/` takes it from its environment at start. This fork defaults to `es`; `en`
   returns the source text unchanged. A per-user switch is not part of this plan:
   it would need a user setting and a provider, and is a decision for the owner.

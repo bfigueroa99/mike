@@ -3,6 +3,7 @@ import { selectInBatches } from "../batchedQuery";
 import { chunkArray } from "../arrays";
 import type { Db } from "../dbq/types";
 import { getMemoryCurrent } from "./files";
+import { inUiLanguage } from "../uiLanguage";
 
 const PROJECT_BATCH_SIZE = 200;
 
@@ -12,7 +13,7 @@ type ProjectLabel = {
   org_id: string | null;
 };
 
-function archiveSegment(value: string): string {
+function archiveSegment(value: string, fallback: string): string {
   const normalized = value
     .normalize("NFKC")
     .replace(/[\\/]/g, "-")
@@ -20,7 +21,7 @@ function archiveSegment(value: string): string {
     .replace(/\.{2,}/g, "-")
     .trim()
     .replace(/[. ]+$/g, "");
-  return Array.from(normalized || "project")
+  return Array.from(normalized || fallback)
     .slice(0, 80)
     .join("");
 }
@@ -44,6 +45,12 @@ async function loadProjectLabels(
       left.id.localeCompare(right.id),
   );
 }
+
+// The folders and files of the archive, as a person sees them after opening it.
+const ARCHIVE_NAMES = {
+  en: { personal: "app", organizations: "organizations", organization: "organization", projects: "projects", project: "project", file: "memory.md" },
+  es: { personal: "personal", organizations: "organizaciones", organization: "organización", projects: "proyectos", project: "proyecto", file: "memoria.md" },
+} as const;
 
 /** The caller's organization name, for the archive's folder. */
 async function organizationName(db: Db, orgId: string): Promise<string | null> {
@@ -70,14 +77,15 @@ export async function buildMemoryArchive(
 ): Promise<Buffer> {
   const JSZip = (await import("jszip")).default;
   const zip = new JSZip();
+  const names = inUiLanguage<(typeof ARCHIVE_NAMES)["en" | "es"]>(ARCHIVE_NAMES);
   const ownMemory = await getMemoryCurrent(db, "user", userId, orgId);
   if (orgId) {
     const safeId = orgId.replace(/[^a-zA-Z0-9-]/g, "") || "organization";
     const name = await organizationName(db, orgId);
-    const directory = `${archiveSegment(name ?? "organization")}--${safeId}`;
-    zip.file(`organizations/${directory}/memory.md`, ownMemory.current.content);
+    const directory = `${archiveSegment(name ?? "", names.organization)}--${safeId}`;
+    zip.file(`${names.organizations}/${directory}/${names.file}`, ownMemory.current.content);
   } else {
-    zip.file("app/memory.md", ownMemory.current.content);
+    zip.file(`${names.personal}/${names.file}`, ownMemory.current.content);
   }
 
   const projectIds = await listAccessibleProjectIds(userId, userEmail, db);
@@ -88,7 +96,7 @@ export async function buildMemoryArchive(
   // when the queued export executes, not when it was requested), so each
   // project is not re-checked one by one, and the memory bodies are read in
   // batches rather than one ensure-or-create round trip per project. A
-  // project with no memory file yet exports an empty memory.md, as before,
+  // project with no memory file yet exports an empty file, as before,
   // without an export creating rows.
   type ProjectMemoryRow = { project_id: string; content: string | null };
   const memoryByProject = new Map(
@@ -107,8 +115,8 @@ export async function buildMemoryArchive(
   );
   for (const project of projects) {
     const safeId = project.id.replace(/[^a-zA-Z0-9-]/g, "") || "project";
-    const directory = `${archiveSegment(project.name ?? "project")}--${safeId}`;
-    zip.file(`projects/${directory}/memory.md`, memoryByProject.get(project.id) ?? "");
+    const directory = `${archiveSegment(project.name ?? "", names.project)}--${safeId}`;
+    zip.file(`${names.projects}/${directory}/${names.file}`, memoryByProject.get(project.id) ?? "");
   }
 
   return zip.generateAsync({

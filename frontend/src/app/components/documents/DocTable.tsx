@@ -3377,7 +3377,7 @@ export function DocTable({
                       };
             const a = document.createElement("a");
             a.href = URL.createObjectURL(blob);
-            a.download = filename ?? "documents.zip";
+            a.download = filename ?? t("documents.zip");
             a.click();
             URL.revokeObjectURL(a.href);
         } catch (error) {

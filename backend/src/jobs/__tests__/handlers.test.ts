@@ -516,10 +516,10 @@ describe("handleExportBuild", () => {
         );
         const [path, , contentType] = uploadFile.mock.calls[0];
         expect(path).toBe(
-            "exports/u1/job-1-mike-memory-export.zip",
+            "exports/u1/job-1-mike-memoria.zip",
         );
         expect(contentType).toBe("application/zip");
-        expect(out.filename).toBe("mike-memory-export.zip");
+        expect(out.filename).toBe("mike-memoria.zip");
         expect(recordAudit).toHaveBeenCalledWith(
             db,
             expect.objectContaining({ action: "export.memory" }),
@@ -541,7 +541,19 @@ describe("handleExportBuild", () => {
 
         expect(memberDataActionAllowed).toHaveBeenCalledWith(db, "u1", "org-1", "export");
         expect(buildMemoryArchive).toHaveBeenCalledWith(db, "u1", "u@x.test", "org-1");
-        expect(out.filename).toBe("mike-memory-export-org-1.zip");
+        expect(out.filename).toBe("mike-memoria-org-1.zip");
+        vi.stubEnv("UI_LANGUAGE", "en");
+        const english = await handleExportBuild(
+            db as never,
+            JOB("export.build", {
+                userId: "u1",
+                userEmail: "u@x.test",
+                type: "memory-zip",
+                orgId: "org-1",
+            }),
+        );
+        vi.unstubAllEnvs();
+        expect(english.filename).toBe("mike-memory-export-org-1.zip");
     });
 
     it("fails an organization's export, without retrying, once its owners turn exports off", async () => {
@@ -576,9 +588,9 @@ describe("handleExportBuild", () => {
             query,
         );
         const [path, , contentType] = uploadFile.mock.calls[0];
-        expect(path).toBe("exports/u1/job-1-my-activity.csv");
+        expect(path).toBe("exports/u1/job-1-mi-actividad.csv");
         expect(contentType).toMatch(/^text\/csv/);
-        expect(out.filename).toBe("my-activity.csv");
+        expect(out.filename).toBe("mi-actividad.csv");
         expect(out.content_type).toMatch(/^text\/csv/);
         // Exporting history does not itself record an audit row.
         expect(recordAudit).not.toHaveBeenCalled();
@@ -618,9 +630,9 @@ describe("handleExportBuild", () => {
             attachActiveVersionPaths.mock.calls.map(([, docs]) => docs.map((doc) => doc.id)),
         ).toEqual([["d1"]]);
         const [path, , contentType] = uploadFile.mock.calls[0];
-        expect(path).toBe("exports/u1/job-1-documents.zip");
+        expect(path).toBe("exports/u1/job-1-documentos.zip");
         expect(contentType).toBe("application/zip");
-        expect(out.filename).toBe("documents.zip");
+        expect(out.filename).toBe("documentos.zip");
         expect(out.content_type).toBe("application/zip");
     });
 

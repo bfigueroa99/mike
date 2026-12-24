@@ -11,6 +11,7 @@ import { mapWithConcurrency } from "./concurrency";
 import { normalizeDisplayName, normalizeEmail } from "./userLookup";
 import type { Db } from "./supabase";
 import { PERSONAL_WORKSPACE } from "./workspace";
+import { inUiLanguage, type UiLanguage } from "./uiLanguage";
 
 /** One CSV export is a single flat page; this caps the artifact size. */
 export const AUDIT_EXPORT_LIMIT = 2000;
@@ -534,7 +535,48 @@ export function csvCell(v: unknown): string {
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-export const AUDIT_CSV_FILENAME = "my-activity.csv";
+/** The download's name: a person's own activity, or an organization's. */
+export function auditCsvFilename(orgId: string | null | undefined): string {
+    return orgId
+        ? inUiLanguage({ en: "organization-audit.csv", es: "actividad-de-la-organizacion.csv" })
+        : inUiLanguage({ en: "my-activity.csv", es: "mi-actividad.csv" });
+}
+
+// A spreadsheet reads the headings, so they are written for a person. The
+// action stays the identifier the activity filters use, in both languages.
+const AUDIT_CSV_TEXTS = {
+    en: {
+        columns: ["created_at", "user", "action", "status", "title", "application", "project_id", "model"],
+        workspace: "workspace",
+        organizationId: "organization_id",
+        personal: "Personal",
+        organization: "Organization",
+        statuses: {},
+        applications: {},
+    },
+    es: {
+        columns: ["fecha", "persona", "acción", "estado", "título", "función", "id del proyecto", "modelo"],
+        workspace: "espacio de trabajo",
+        organizationId: "id de la organización",
+        personal: "Personal",
+        organization: "Organización",
+        statuses: { completed: "Terminado", cancelled: "Cancelado", failed: "Fallido" },
+        applications: {
+            assistant: "Asistente",
+            project: "Proyecto",
+            word: "Complemento de Word",
+            tabular: "Tabular",
+            playbooks: "Manuales",
+            workflows: "Flujos de trabajo",
+            account: "Cuenta",
+            organization: "Organización",
+        },
+    },
+} satisfies Record<UiLanguage, unknown>;
+
+// Excel takes a CSV for the system's old encoding without it, and shows
+// "acciÃ³n".
+const BYTE_ORDER_MARK = "\uFEFF";
 
 /**
  * Render the caller's visible audit events as a CSV document. Throws on a
@@ -561,25 +603,30 @@ export async function buildAuditCsv(
     if (error) throw new Error(error.message, { cause: error });
     // Personal activity spans workspaces, so each row names its own; the
     // organization's export is one workspace and keeps just its id.
-    const header =
-        "created_at,user,action,status,title,application,project_id,model" +
-        (query.orgId ? ",organization_id" : ",workspace,organization_id");
+    const texts = inUiLanguage(AUDIT_CSV_TEXTS);
+    const statuses: Readonly<Record<string, string>> = texts.statuses;
+    const applications: Readonly<Record<string, string>> = texts.applications;
+    const header = [
+        ...texts.columns,
+        ...(query.orgId ? [] : [texts.workspace]),
+        texts.organizationId,
+    ].join(",");
     const rows = ((data ?? []) as Record<string, unknown>[]).map((e) =>
         [
             e.created_at,
             e.user_display_name ?? e.user_email,
             e.action,
-            e.status,
+            statuses[String(e.status)] ?? e.status,
             e.title,
-            e.surface,
+            applications[String(e.surface)] ?? e.surface,
             e.project_id,
             e.model,
             ...(query.orgId
                 ? [e.org_id]
-                : [e.org_id ? (e.org_name ?? "Organization") : "Personal", e.org_id]),
+                : [e.org_id ? (e.org_name ?? texts.organization) : texts.personal, e.org_id]),
         ]
             .map(csvCell)
             .join(","),
     );
-    return [header, ...rows].join("\n");
+    return BYTE_ORDER_MARK + [header, ...rows].join("\n");
 }

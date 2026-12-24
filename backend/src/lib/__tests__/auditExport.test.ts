@@ -62,9 +62,33 @@ describe("buildAuditCsv", () => {
         ]);
         const csv = await buildAuditCsv(db, "u1", "u1@example.com", query);
         expect(csv.split("\n")).toEqual([
-            "created_at,user,action,status,title,application,project_id,model,workspace,organization_id",
-            "2026-08-10T08:30:00.000Z,lawyer@example.com,document.edited,completed,Share purchase agreement,project,p1,gpt-5,Personal,",
+            "\uFEFFfecha,persona,acción,estado,título,función,id del proyecto,modelo,espacio de trabajo,id de la organización",
+            "2026-08-10T08:30:00.000Z,lawyer@example.com,document.edited,Terminado,Share purchase agreement,Proyecto,p1,gpt-5,Personal,",
         ]);
+    });
+
+    it("writes every status and feature as the web app shows them", async () => {
+        const surfaces = [
+            ["assistant", "Asistente"],
+            ["project", "Proyecto"],
+            ["word", "Complemento de Word"],
+            ["tabular", "Tabular"],
+            ["playbooks", "Manuales"],
+            ["workflows", "Flujos de trabajo"],
+            ["account", "Cuenta"],
+            ["organization", "Organización"],
+            ["later-feature", "later-feature"],
+        ];
+        const statuses = [
+            ["completed", "Terminado"],
+            ["cancelled", "Cancelado"],
+            ["failed", "Fallido"],
+        ];
+        const events = surfaces.map(([surface], i) => ({ surface, status: statuses[i % 3][0] }));
+        const lines = (await buildAuditCsv(makeDb(events).db, "u1", undefined, query)).split("\n").slice(1);
+        expect(lines.map((line) => [line.split(",")[5], line.split(",")[3]])).toEqual(
+            surfaces.map(([, name], i) => [name, statuses[i % 3][1]]),
+        );
     });
 
     it("neutralizes spreadsheet formulas smuggled in through a title", async () => {
@@ -213,8 +237,8 @@ describe("audit CSV user column", () => {
         const csv = await buildAuditCsv(db, "u1", undefined, query);
         expect(wasProfileLookupRun()).toBe(false);
         expect(csv.split("\n")).toEqual([
-            "created_at,user,action,status,title,application,project_id,model,workspace,organization_id",
-            "2026-08-10T08:30:00.000Z,lawyer@example.com,document.edited,completed,Share purchase agreement,project,p1,gpt-5,Personal,",
+            "\uFEFFfecha,persona,acción,estado,título,función,id del proyecto,modelo,espacio de trabajo,id de la organización",
+            "2026-08-10T08:30:00.000Z,lawyer@example.com,document.edited,Terminado,Share purchase agreement,Proyecto,p1,gpt-5,Personal,",
         ]);
     });
 });
@@ -497,10 +521,10 @@ describe("personal activity workspaces", () => {
         const { db } = makePagedAuditDb(rows, { organizations });
         const csv = await buildAuditCsv(db, "u1", undefined, ascending);
         expect(csv.split("\n")).toEqual([
-            "created_at,user,action,status,title,application,project_id,model,workspace,organization_id",
-            "2026-08-10T08:30:00.000Z,u1@example.com,chat.message,completed,Personal note,assistant,,,Personal,",
-            `2026-08-10T08:31:00.000Z,u1@example.com,document.edited,completed,Firm memo,project,,,Acme LLP,${ORG_A}`,
-            `2026-08-10T08:32:00.000Z,u1@example.com,document.edited,completed,Old matter,project,,,Organization,${ORG_GONE}`,
+            "\uFEFFfecha,persona,acción,estado,título,función,id del proyecto,modelo,espacio de trabajo,id de la organización",
+            "2026-08-10T08:30:00.000Z,u1@example.com,chat.message,Terminado,Personal note,Asistente,,,Personal,",
+            `2026-08-10T08:31:00.000Z,u1@example.com,document.edited,Terminado,Firm memo,Proyecto,,,Acme LLP,${ORG_A}`,
+            `2026-08-10T08:32:00.000Z,u1@example.com,document.edited,Terminado,Old matter,Proyecto,,,Organización,${ORG_GONE}`,
         ]);
     });
 });

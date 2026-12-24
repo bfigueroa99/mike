@@ -1,5 +1,6 @@
-/** The language of the few texts a person reads straight from this server, like
- *  the page that closes a connector's authorization. Everything the interface
+/** The language of the few texts a person reads straight from this server: the
+ *  files it exports, their names, and the page that closes a connector's
+ *  authorization. Everything the interface
  *  shows is translated there (docs/interface-language.md). */
 export type UiLanguage = "en" | "es";
 

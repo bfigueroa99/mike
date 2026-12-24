@@ -104,7 +104,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: los títulos y las descripciones de las herramientas de Google (Drive, Gmail, Calendar) que se ven en Ajustes → Conectores, en la tarjeta que pide aprobar una acción y en la línea de tiempo del chat se leen en español, traducidos solo al mostrarlos (el modelo sigue leyendo los de siempre), con una prueba que falla si el servidor suma una herramienta sin traducción; y la página que cierra la autorización de un conector (`modules/user/user.routes.ts`) está en español. Sale de la revisión de UI-ES-I6 (loop 45).
 - [x] **UI-ES-J1** Números, tamaños y fechas de la web — #58
   - Terminada cuando: toda fecha, hora, número, tamaño de archivo y tiempo relativo que ve la persona en la web pasa por el helper de `Intl` con `es-CL`, y una prueba falla con un `toLocale*()` sin idioma en el código de producción.
-- [ ] **UI-ES-J2** Las exportaciones, en español
+- [x] **UI-ES-J2** Las exportaciones, en español — #60
   - Terminada cuando: los encabezados, textos y nombres de los archivos que el servidor escribe para una persona (`application/exports`, `lib/auditExport.ts`, `lib/memory/archive.ts`) salen en el idioma del despliegue (`UI_LANGUAGE`), y nada de lo que lee el modelo cambia. Los correos de invitación que pedía UI-ES-J no existen: el servidor no manda correos de `modules/orgs`.
 - [ ] **UI-ES-J3** Los nombres por omisión, en español
   - Terminada cuando: los nombres que el servidor guarda por omisión («Untitled document» y los demás) se ven en español en la web, sin cambiarlos en la base.

@@ -4947,4 +4947,13 @@ export const ES: Catalog = {
     "{count}m": "{count} min",
     "{count}h": "{count} h",
     "{count}d": "{count} d",
+
+    // Names of downloaded files
+    "organization-audit.csv": "actividad-de-la-organizacion.csv",
+    "my-activity.csv": "mi-actividad.csv",
+    "documents.zip": "documentos.zip",
+    "mike-account-export.json": "mike-cuenta.json",
+    "mike-chat-export.json": "mike-chats.json",
+    "mike-tabular-reviews-export.json": "mike-revisiones-tabulares.json",
+    "mike-memory-export.zip": "mike-memoria.zip",
 };
