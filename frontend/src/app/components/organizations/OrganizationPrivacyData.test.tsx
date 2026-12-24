@@ -86,7 +86,7 @@ const confirmDelete = async (
 ) => {
   await user.click(screen.getByRole("button", { name: label }));
   await user.click(
-    within(screen.getByRole("dialog")).getByRole("button", { name: "Delete" }),
+    within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" }),
   );
 };
 
@@ -94,11 +94,11 @@ describe("who may use it", () => {
   it("offers an owner every delete", () => {
     render(<OrganizationPrivacyData />);
     for (const label of [
-      "Delete all chats",
-      "Delete all tabular reviews",
-      "Delete all projects",
-      "Delete all playbooks",
-      "Delete all memory",
+      "Eliminar todos los chats",
+      "Eliminar todas las revisiones tabulares",
+      "Eliminar todos los proyectos",
+      "Eliminar todos los manuales",
+      "Eliminar toda la memoria",
     ]) {
       expect(screen.getByRole("button", { name: label })).toBeEnabled();
     }
@@ -112,13 +112,13 @@ describe("who may use it", () => {
       render(<OrganizationPrivacyData />);
 
       expect(
-        screen.getByText("Only this organization's owners can manage its data."),
+        screen.getByText("Solo los propietarios de esta organización pueden administrar sus datos."),
       ).toBeInTheDocument();
       expect(
-        screen.queryByRole("button", { name: "Delete all projects" }),
+        screen.queryByRole("button", { name: "Eliminar todos los proyectos" }),
       ).not.toBeInTheDocument();
 
-      await user.click(screen.getByRole("button", { name: "Back to General" }));
+      await user.click(screen.getByRole("button", { name: "Volver a General" }));
       expect(mocks.push).toHaveBeenCalledWith("/organizations/org-1/settings/general");
     },
   );
@@ -127,8 +127,9 @@ describe("who may use it", () => {
     const user = userEvent.setup();
     render(<OrganizationPrivacyData />);
 
+    expect(screen.getByText(/se conserva 30 días|durante 30 días|por 30 días/)).toBeInTheDocument();
     await user.click(
-      screen.getByRole("button", { name: "Review departed members" }),
+      screen.getByRole("button", { name: "Revisar los miembros que salieron" }),
     );
     expect(mocks.push).toHaveBeenCalledWith(
       "/organizations/org-1/settings/members?view=departed",
@@ -139,30 +140,32 @@ describe("who may use it", () => {
     mocks.org = null;
     render(<OrganizationPrivacyData />);
     expect(
-      screen.getByRole("button", { name: "Delete all projects" }),
+      screen.getByRole("button", { name: "Eliminar todos los proyectos" }),
     ).toBeDisabled();
   });
 });
 
 describe("deleting organization data", () => {
   it.each([
-    ["Delete all chats", "chats"],
-    ["Delete all tabular reviews", "tabular-reviews"],
-    ["Delete all projects", "projects"],
-    ["Delete all playbooks", "playbooks"],
-    ["Delete all memory", "memories"],
-  ])("%s deletes that kind once confirmed", async (label, kind) => {
+    ["Eliminar todos los chats", "chats", "¿Eliminar todos los chats de la organización?", "el historial de chats"],
+    ["Eliminar todas las revisiones tabulares", "tabular-reviews", "¿Eliminar todas las revisiones tabulares de la organización?", "todas las revisiones tabulares de la organización, con sus celdas"],
+    ["Eliminar todos los proyectos", "projects", "¿Eliminar todos los proyectos de la organización?", "todos los proyectos de la organización, con sus documentos"],
+    ["Eliminar todos los manuales", "playbooks", "¿Eliminar todos los manuales de la organización?", "todos los manuales de la organización, públicos y privados"],
+    ["Eliminar toda la memoria", "memories", "¿Eliminar toda la memoria de la organización?", "todos los proyectos de la organización y la que cada miembro tiene en ella"],
+  ])("%s says what it deletes, and deletes that kind once confirmed", async (label, kind, title, reach) => {
     const user = userEvent.setup();
     render(<OrganizationPrivacyData />);
 
     await user.click(screen.getByRole("button", { name: label }));
     expect(mocks.deleteOrgData).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toHaveTextContent(title);
+    expect(screen.getByRole("dialog")).toHaveTextContent(reach);
     expect(screen.getByRole("dialog")).toHaveTextContent(
-      "This action cannot be undone.",
+      "Esta acción no se puede deshacer.",
     );
 
     await user.click(
-      within(screen.getByRole("dialog")).getByRole("button", { name: "Delete" }),
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" }),
     );
     await waitFor(() =>
       expect(mocks.deleteOrgData).toHaveBeenCalledExactlyOnceWith("org-1", kind),
@@ -176,12 +179,12 @@ describe("deleting organization data", () => {
     const user = userEvent.setup();
     render(<OrganizationPrivacyData />);
 
-    await user.click(screen.getByRole("button", { name: "Delete all projects" }));
+    await user.click(screen.getByRole("button", { name: "Eliminar todos los proyectos" }));
 
     const dialog = screen.getByRole("dialog");
-    expect(dialog).toHaveTextContent("for every member");
+    expect(dialog).toHaveTextContent("para todos los miembros");
     expect(dialog).toHaveTextContent(
-      "Consider exporting anything you need to keep first.",
+      "Si quieres conservar algo, expórtalo antes.",
     );
   });
 
@@ -189,7 +192,7 @@ describe("deleting organization data", () => {
     const user = userEvent.setup();
     render(<OrganizationPrivacyData />);
 
-    await confirmDelete(user, "Delete all chats");
+    await confirmDelete(user, "Eliminar todos los chats");
 
     await waitFor(() => expect(mocks.loadChats).toHaveBeenCalledTimes(1));
     expect(mocks.setCurrentChatId).toHaveBeenCalledWith(null);
@@ -200,7 +203,7 @@ describe("deleting organization data", () => {
     mocks.needsMfaVerification.mockResolvedValueOnce(true);
     render(<OrganizationPrivacyData />);
 
-    await confirmDelete(user, "Delete all projects");
+    await confirmDelete(user, "Eliminar todos los proyectos");
     expect(mocks.deleteOrgData).not.toHaveBeenCalled();
 
     await user.click(await screen.findByRole("button", { name: "Verify MFA" }));
@@ -219,10 +222,10 @@ describe("deleting organization data", () => {
     );
     render(<OrganizationPrivacyData />);
 
-    await confirmDelete(user, "Delete all tabular reviews");
+    await confirmDelete(user, "Eliminar todas las revisiones tabulares");
 
     expect(
-      await screen.findByText("Failed to delete data. Please try again."),
+      await screen.findByText("No se pudieron eliminar los datos. Inténtalo de nuevo."),
     ).toBeInTheDocument();
     expect(screen.queryByText(/relation boom/)).not.toBeInTheDocument();
   });
@@ -235,10 +238,10 @@ describe("OrganizationPrivacyData member data policy", () => {
     render(<OrganizationPrivacyData />);
 
     expect(
-      screen.getByRole("switch", { name: "Let members export their data" }),
+      screen.getByRole("switch", { name: "Permitir que los miembros exporten sus datos" }),
     ).toHaveAttribute("aria-checked", "false");
     expect(
-      screen.getByRole("switch", { name: "Let members delete their data in bulk" }),
+      screen.getByRole("switch", { name: "Permitir que los miembros eliminen todos sus datos de una vez" }),
     ).toHaveAttribute("aria-checked", "false");
   });
 
@@ -252,7 +255,7 @@ describe("OrganizationPrivacyData member data policy", () => {
     render(<OrganizationPrivacyData />);
 
     await user.click(
-      screen.getByRole("switch", { name: "Let members export their data" }),
+      screen.getByRole("switch", { name: "Permitir que los miembros exporten sus datos" }),
     );
 
     await waitFor(() =>
@@ -284,7 +287,7 @@ describe("OrganizationPrivacyData member data policy", () => {
     render(<OrganizationPrivacyData />);
 
     await user.click(
-      screen.getByRole("switch", { name: "Let members delete their data in bulk" }),
+      screen.getByRole("switch", { name: "Permitir que los miembros eliminen todos sus datos de una vez" }),
     );
     await user.click(await screen.findByRole("button", { name: "Verify MFA" }));
 

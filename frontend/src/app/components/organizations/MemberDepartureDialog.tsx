@@ -13,6 +13,7 @@ import {
   type OrgMember,
   type OrgMemberHandover,
 } from "@/app/lib/mikeApi";
+import { t } from "@/app/lib/i18n";
 
 // Shared work is handed to one successor; unshared work is archived for
 // 30 days. Existing co-owned items stay with their remaining owners.
@@ -30,22 +31,25 @@ export interface MemberDepartureResult {
   error: unknown | null;
 }
 
-const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
-
-function joinCounts(parts: string[]): string {
-  return parts.length <= 1
-    ? (parts[0] ?? "")
-    : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+/** "2 projects, 1 workflow and 3 chats", in the interface language. */
+function joinCounts(parts: (string | false)[]): string {
+  const kept = parts.filter((part): part is string => part !== false);
+  return kept.length <= 1
+    ? (kept[0] ?? "")
+    : t("{first} and {last}", {
+        first: kept.slice(0, -1).join(", "),
+        last: kept[kept.length - 1],
+      });
 }
 
 const nameOf = (member: DepartingMember) =>
-  member.display_name?.trim() || member.email || "This member";
+  member.display_name?.trim() || member.email || t("This member");
 
 export function MemberDepartureDialog({
   orgId,
   departing,
   leaving = false,
-  areaName = "Organization",
+  areaName = t("Organization"),
   members,
   onCancel,
   onDone,
@@ -105,7 +109,7 @@ export function MemberDepartureDialog({
           const name = member.display_name?.trim();
           return {
             value: member.user_id,
-            label: name || member.email || "Unnamed member",
+            label: name || member.email || t("Unnamed member"),
             suffix: name && member.email ? `(${member.email})` : undefined,
           };
         }),
@@ -130,29 +134,68 @@ export function MemberDepartureDialog({
     .map((item) => item.title.trim()).filter(Boolean);
 
   const several = departing.length > 1;
-  const who = leaving
-    ? "You"
-    : several
-      ? "These members"
-      : nameOf(departing[0] ?? { user_id: "" });
   const lead = leaving
-    ? "You will lose access to this organization's shared resources."
+    ? t("You will lose access to this organization's shared resources.")
     : several
-      ? `${departing.length} selected members will lose access to this organization.`
-      : `${who} will lose organization access.`;
+      ? t("{count} selected members will lose access to this organization.", {
+          count: departing.length,
+        })
+      : t("{name} will lose organization access.", {
+          name: nameOf(departing[0] ?? { user_id: "" }),
+        });
   const owedSummary = joinCounts([
-    ...(projects.length ? [count(projects.length, "project")] : []),
-    ...(workflows.length ? [count(workflows.length, "workflow")] : []),
-    ...(sharedChats ? [count(sharedChats, "shared chat")] : []),
-    ...(sharedReviews ? [count(sharedReviews, "shared tabular review")] : []),
-    ...(sharedDocuments ? [count(sharedDocuments, "document")] : []),
+    projects.length > 0 &&
+      t.plural(projects.length, {
+        one: "{count} project",
+        other: "{count} projects",
+      }),
+    workflows.length > 0 &&
+      t.plural(workflows.length, {
+        one: "{count} workflow",
+        other: "{count} workflows",
+      }),
+    sharedChats > 0 &&
+      t.plural(sharedChats, {
+        one: "{count} shared chat",
+        other: "{count} shared chats",
+      }),
+    sharedReviews > 0 &&
+      t.plural(sharedReviews, {
+        one: "{count} shared tabular review",
+        other: "{count} shared tabular reviews",
+      }),
+    sharedDocuments > 0 &&
+      t.plural(sharedDocuments, {
+        one: "{count} document",
+        other: "{count} documents",
+      }),
   ]);
   const archivedSummary = joinCounts([
-    ...(privateProjects ? [count(privateProjects, "private project")] : []),
-    ...(privateWorkflows ? [count(privateWorkflows, "private workflow")] : []),
-    ...(chats ? [count(chats, "private chat")] : []),
-    ...(reviews ? [count(reviews, "tabular review")] : []),
-    ...(documents ? [count(documents, "document")] : []),
+    privateProjects > 0 &&
+      t.plural(privateProjects, {
+        one: "{count} private project",
+        other: "{count} private projects",
+      }),
+    privateWorkflows > 0 &&
+      t.plural(privateWorkflows, {
+        one: "{count} private workflow",
+        other: "{count} private workflows",
+      }),
+    chats > 0 &&
+      t.plural(chats, {
+        one: "{count} private chat",
+        other: "{count} private chats",
+      }),
+    reviews > 0 &&
+      t.plural(reviews, {
+        one: "{count} tabular review",
+        other: "{count} tabular reviews",
+      }),
+    documents > 0 &&
+      t.plural(documents, {
+        one: "{count} document",
+        other: "{count} documents",
+      }),
   ]);
 
   const ready = handover !== null && roster !== null && !loadFailed;
@@ -189,22 +232,22 @@ export function MemberDepartureDialog({
       onClose={() => {
         if (!working) onCancel();
       }}
-      breadcrumbs={[areaName, "Members", leaving ? "Leave" : "Remove"]}
+      breadcrumbs={[areaName, t("Members"), leaving ? t("Leave") : t("Remove")]}
       size="sm"
       className="h-auto max-h-[calc(100vh-2rem)]"
       cancelAction={{
-        label: "Cancel",
+        label: t("Cancel"),
         disabled: working,
         onClick: onCancel,
       }}
       primaryAction={{
         label: working
           ? leaving
-            ? "Leaving..."
-            : "Removing..."
+            ? t("Leaving...")
+            : t("Removing...")
           : leaving
-            ? "Leave"
-            : "Remove",
+            ? t("Leave")
+            : t("Remove"),
         variant: "danger",
         disabled: !canConfirm,
         onClick: () => void confirm(),
@@ -218,12 +261,12 @@ export function MemberDepartureDialog({
 
         {loadFailed ? (
           <p role="alert" className="text-sm text-red-600">
-            Could not check what would be transferred or archived. Close this and try again.
+            {t("Could not check what would be transferred or archived. Close this and try again.")}
           </p>
         ) : !ready ? (
           <div
             role="status"
-            aria-label="Checking what would be transferred or archived"
+            aria-label={t("Checking what would be transferred or archived")}
             className="space-y-5"
           >
             <div className="space-y-2">
@@ -249,10 +292,18 @@ export function MemberDepartureDialog({
                   id="member-departure-transfer"
                   className="text-sm font-medium text-gray-700"
                 >
-                  Transfer ownership
+                  {t("Transfer ownership")}
                 </h2>
                 <p className="text-sm text-gray-500">
-                  {owedSummary} {owed === 1 ? "needs" : "need"} a new owner. Shared and public work will transfer together.
+                  {t.plural(
+                    owed,
+                    {
+                      one: "{items} needs a new owner. Shared and public work will transfer together.",
+                      other:
+                        "{items} need a new owner. Shared and public work will transfer together.",
+                    },
+                    { items: owedSummary },
+                  )}
                 </p>
                 {titles.length === 0 ? null : titles.length === 1 ? (
                   <p className="text-xs text-gray-500 [overflow-wrap:anywhere]">
@@ -266,7 +317,7 @@ export function MemberDepartureDialog({
                           "list-none px-0 [&::-webkit-details-marker]:hidden",
                       })}
                     >
-                      View items
+                      {t("View items")}
                       <ChevronDown className="h-3.5 w-3.5 transition-transform group-open/items:rotate-180" />
                     </summary>
                     <ul className="mt-2 space-y-1 text-xs text-gray-500">
@@ -284,17 +335,17 @@ export function MemberDepartureDialog({
                 {candidates.length > 0 ? (
                   <ModalSelect
                     id="member-departure-successor"
-                    aria-label="Hand over to"
+                    aria-label={t("Hand over to")}
                     value={selectedSuccessor}
                     onChange={setSuccessor}
                     options={candidates}
-                    placeholder="Choose a member"
+                    placeholder={t("Choose a member")}
                     disabled={working}
                     wrapLabels
                   />
                 ) : (
                   <p role="alert" className="text-sm text-red-600">
-                    There is no other member to hand this to.
+                    {t("There is no other member to hand this to.")}
                   </p>
                 )}
               </section>
@@ -309,13 +360,15 @@ export function MemberDepartureDialog({
                   id="member-departure-private-activity"
                   className="text-sm font-medium text-gray-700"
                 >
-                  Private work retained for 30 days
+                  {t("Private work retained for 30 days")}
                 </h2>
                 <p className="text-sm text-gray-500">
-                  {archivedSummary} will be archived for 30 days.
+                  {t("{items} will be archived for 30 days.", {
+                    items: archivedSummary,
+                  })}
                 </p>
                 <p className="text-xs text-gray-500">
-                  Only organization owners can recover, reassign or delete this work. Anything not recovered within 30 days will be permanently deleted, including its contents.
+                  {t("Only organization owners can recover, reassign or delete this work. Anything not recovered within 30 days will be permanently deleted, including its contents.")}
                 </p>
               </section>
             ) : null}

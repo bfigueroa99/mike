@@ -575,10 +575,10 @@ describe("OrganizationMembers", () => {
     // The dialog first asks what removing her would hand over and delete.
     const dialog = await screen.findByRole("dialog");
     expect(
-      within(dialog).getByText("Jane Lee will lose organization access."),
+      within(dialog).getByText("Jane Lee perderá el acceso a la organización."),
     ).toBeInTheDocument();
     expect(mocks.getOrgMemberHandover).toHaveBeenCalledWith("org-1", "u2");
-    const remove = within(dialog).getByRole("button", { name: "Remove" });
+    const remove = within(dialog).getByRole("button", { name: "Quitar" });
     await waitFor(() => expect(remove).toBeEnabled());
     await user.click(remove);
     await waitFor(() =>

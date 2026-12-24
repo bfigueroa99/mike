@@ -39,9 +39,9 @@ describe("organization recovery", () => {
     const changed = vi.fn(async () => {});
     render(<DeletedOrganizations onRestored={changed} />);
     const restore = await screen.findByRole("button", {
-      name: "Restore Synthetic firm",
+      name: "Restaurar Synthetic firm",
     });
-    expect(screen.getByText(/Recover before/)).toBeInTheDocument();
+    expect(screen.getByText(/^Plazo para recuperarla: 1[23]-11-2026, /)).toBeInTheDocument();
     mocks.list.mockResolvedValue([]);
     await user.click(restore);
     await waitFor(() => expect(changed).toHaveBeenCalled());
@@ -49,7 +49,7 @@ describe("organization recovery", () => {
     expect(mocks.refresh).toHaveBeenCalled();
     await waitFor(() =>
       expect(
-        screen.queryByRole("button", { name: "Restore Synthetic firm" }),
+        screen.queryByRole("button", { name: "Restaurar Synthetic firm" }),
       ).not.toBeInTheDocument(),
     );
   });
@@ -58,14 +58,14 @@ describe("organization recovery", () => {
     const user = userEvent.setup();
     render(<DeletedOrganizations onRestored={vi.fn()} />);
     await user.click(
-      await screen.findByRole("button", { name: "Restore Synthetic firm" }),
+      await screen.findByRole("button", { name: "Restaurar Synthetic firm" }),
     );
-    await screen.findByText("Could not restore the organization.");
+    await screen.findByText("No se pudo restaurar la organización.");
     expect(
       screen.queryByText("internal database detail"),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Restore Synthetic firm" }),
+      screen.getByRole("button", { name: "Restaurar Synthetic firm" }),
     ).not.toBeDisabled();
   });
   it("shows nothing, not even a skeleton, while the deleted organizations load", async () => {
@@ -80,12 +80,12 @@ describe("organization recovery", () => {
     );
     expect(container).toBeEmptyDOMElement();
     resolve([org]);
-    await screen.findByRole("button", { name: "Restore Synthetic firm" });
-    expect(screen.getByText("Recently deleted")).toBeInTheDocument();
+    await screen.findByRole("button", { name: "Restaurar Synthetic firm" });
+    expect(screen.getByText("Eliminadas hace poco")).toBeInTheDocument();
   });
   it("does not mistake a failed list request for an empty recovery list", async () => {
     mocks.list.mockRejectedValue(new Error("offline"));
     render(<DeletedOrganizations onRestored={vi.fn()} />);
-    await screen.findByRole("button", { name: "Retry deleted organizations" });
+    await screen.findByRole("button", { name: "Volver a cargar las organizaciones eliminadas" });
   });
 });

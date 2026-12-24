@@ -33,6 +33,7 @@ import {
   organizationSettingsHref,
   useOrganizationSettings,
 } from "./OrganizationSettingsShell";
+import { t } from "@/app/lib/i18n";
 
 // The Privacy & Data section of an organization's settings: the
 // organization-wide twin of a person's own Privacy & Data page. Each action
@@ -48,48 +49,48 @@ const DELETE_ROWS: {
 }[] = [
   {
     kind: "chats",
-    label: "Delete all chats",
+    label: t("Delete all chats"),
     description:
-      "Permanently delete the organization's assistant, project and tabular review chat history.",
-    title: "Delete all organization chats?",
+      t("Permanently delete the organization's assistant, project and tabular review chat history."),
+    title: t("Delete all organization chats?"),
     message:
-      "This will permanently delete assistant, project and tabular review chat history across the organization, for every member. Consider exporting anything you need to keep first. This action cannot be undone.",
+      t("This will permanently delete assistant, project and tabular review chat history across the organization, for every member. Consider exporting anything you need to keep first. This action cannot be undone."),
   },
   {
     kind: "tabular-reviews",
-    label: "Delete all tabular reviews",
+    label: t("Delete all tabular reviews"),
     description:
-      "Permanently delete every tabular review in the organization, including cells and review chats.",
-    title: "Delete all organization tabular reviews?",
+      t("Permanently delete every tabular review in the organization, including cells and review chats."),
+    title: t("Delete all organization tabular reviews?"),
     message:
-      "This will permanently delete every tabular review in the organization, including their cells and review chats, for every member. Consider exporting anything you need to keep first. This action cannot be undone.",
+      t("This will permanently delete every tabular review in the organization, including their cells and review chats, for every member. Consider exporting anything you need to keep first. This action cannot be undone."),
   },
   {
     kind: "projects",
-    label: "Delete all projects",
+    label: t("Delete all projects"),
     description:
-      "Permanently delete every project in the organization, including documents, chats, and tabular reviews.",
-    title: "Delete all organization projects?",
+      t("Permanently delete every project in the organization, including documents, chats, and tabular reviews."),
+    title: t("Delete all organization projects?"),
     message:
-      "This will permanently delete every project in the organization, including their documents, chats, and tabular reviews, for every member. Consider exporting anything you need to keep first. This action cannot be undone.",
+      t("This will permanently delete every project in the organization, including their documents, chats, and tabular reviews, for every member. Consider exporting anything you need to keep first. This action cannot be undone."),
   },
   {
     kind: "playbooks",
-    label: "Delete all playbooks",
+    label: t("Delete all playbooks"),
     description:
-      "Permanently delete every playbook in the organization, including review history and reference documents.",
-    title: "Delete all organization playbooks?",
+      t("Permanently delete every playbook in the organization, including review history and reference documents."),
+    title: t("Delete all organization playbooks?"),
     message:
-      "This will permanently delete every playbook in the organization, public and private, including their review history and reference documents, for every member. Consider exporting anything you need to keep first. This action cannot be undone.",
+      t("This will permanently delete every playbook in the organization, public and private, including their review history and reference documents, for every member. Consider exporting anything you need to keep first. This action cannot be undone."),
   },
   {
     kind: "memories",
-    label: "Delete all memory",
+    label: t("Delete all memory"),
     description:
-      "Permanently delete the memory of every project in the organization.",
-    title: "Delete all organization memory?",
+      t("Permanently delete the memory of every project in the organization and each member's own memory for it."),
+    title: t("Delete all organization memory?"),
     message:
-      "This permanently deletes the memory of every project in the organization. Memory remains enabled and can be rebuilt from future conversations. This action cannot be undone.",
+      t("This permanently deletes the memory of every project in the organization and each member's own memory for it. Memory remains enabled and can be rebuilt from future conversations. This action cannot be undone."),
   },
 ];
 
@@ -100,15 +101,19 @@ const POLICY_ROWS: {
 }[] = [
   {
     key: "allow_member_exports",
-    label: "Let members export their data",
+    label: t("Let members export their data"),
     description: (orgName) =>
-      `Members can export their own chats, tabular reviews, projects and memory in ${orgName} from Settings › Privacy & Data. Owners always can.`,
+      t("Members can export their own chats, tabular reviews, projects and memory in {organization} from Settings › Privacy & Data. Owners always can.", {
+        organization: orgName,
+      }),
   },
   {
     key: "allow_member_deletes",
-    label: "Let members delete their data in bulk",
+    label: t("Let members delete their data in bulk"),
     description: (orgName) =>
-      `Members can delete all of their own chats, tabular reviews, projects or memory in ${orgName} at once. Deleting one item at a time is not affected.`,
+      t("Members can delete all of their own chats, tabular reviews, projects or memory in {organization} at once. Deleting one item at a time is not affected.", {
+        organization: orgName,
+      }),
   },
 ];
 
@@ -154,14 +159,14 @@ function MemberDataPolicySection() {
 
   return (
     <section aria-labelledby="org-privacy-members" className="space-y-3">
-      <SettingsHeading id="org-privacy-members">Members&apos; data</SettingsHeading>
+      <SettingsHeading id="org-privacy-members">{t("Members' data")}</SettingsHeading>
       <GlassCardUI>
         {POLICY_ROWS.map((row) => (
           <SettingsRow key={row.key}>
             <div className="space-y-1">
               <SettingsLabel>{row.label}</SettingsLabel>
               <SettingsDescription>
-                {row.description(org?.name ?? "this organization")}
+                {row.description(org?.name ?? t("this organization"))}
               </SettingsDescription>
             </div>
             <ToggleSwitchUI
@@ -184,8 +189,8 @@ function MemberDataPolicySection() {
           setPendingMfa(null);
           if (pending) void save(pending.next, pending.key);
         }}
-        title="Two-factor verification required"
-        message="This setting is sensitive. Enter a code from your authenticator app to continue."
+        title={t("Two-factor verification required")}
+        message={t("This setting is sensitive. Enter a code from your authenticator app to continue.")}
       />
     </section>
   );
@@ -204,15 +209,15 @@ export function OrganizationPrivacyData() {
     return (
       <EmptyState
         icon={<OrganizationSkeuoIcon />}
-        title="Privacy & Data"
-        description="Only this organization's owners can manage its data."
+        title={t("Privacy & Data")}
+        description={t("Only this organization's owners can manage its data.")}
         action={
           <PillButtonUI
             tone="white"
             size="sm"
             onClick={() => router.push(organizationSettingsHref(orgId, "general"))}
           >
-            Back to General
+            {t("Back to General")}
           </PillButtonUI>
         }
       />
@@ -239,7 +244,7 @@ export function OrganizationPrivacyData() {
         setMfaKind(kind);
         return;
       }
-      setWarningMessage("Failed to delete data. Please try again.");
+      setWarningMessage(t("Failed to delete data. Please try again."));
     } finally {
       setDeletingKind(null);
     }
@@ -255,22 +260,19 @@ export function OrganizationPrivacyData() {
       {org && isOrgOwner(org.role) ? (
         <section aria-labelledby="org-privacy-departed" className="space-y-3">
           <SettingsHeading id="org-privacy-departed">
-            Departed members
+            {t("Departed members")}
           </SettingsHeading>
           <GlassCardUI>
             <SettingsRow>
               <div className="space-y-1">
-                <SettingsLabel>Work left by departed members</SettingsLabel>
+                <SettingsLabel>{t("Work left by departed members")}</SettingsLabel>
                 <SettingsDescription>
-                  Private, unshared work a member leaves behind is kept for 30
-                  days, then permanently deleted. Reassign or delete it from
-                  the Members page.
+                  {t("Private, unshared work a member leaves behind is kept for 30 days, then permanently deleted. Reassign or delete it from the Members page.")}
                 </SettingsDescription>
               </div>
               <PillButtonUI
                 tone="black"
                 size="sm"
-                aria-label="Review departed members"
                 onClick={() =>
                   router.push(
                     `${organizationSettingsHref(orgId, "members")}?view=departed`,
@@ -278,14 +280,14 @@ export function OrganizationPrivacyData() {
                 }
                 className="w-full shrink-0 sm:w-auto"
               >
-                Review
+                {t("Review departed members")}
               </PillButtonUI>
             </SettingsRow>
           </GlassCardUI>
         </section>
       ) : null}
       <section aria-labelledby="org-privacy-delete" className="space-y-3">
-        <SettingsHeading id="org-privacy-delete">Delete data</SettingsHeading>
+        <SettingsHeading id="org-privacy-delete">{t("Delete data")}</SettingsHeading>
         <GlassCardUI>
           {DELETE_ROWS.map((row) => (
             <SettingsRow key={row.kind}>
@@ -304,7 +306,7 @@ export function OrganizationPrivacyData() {
                 className="w-full shrink-0 sm:w-auto"
               >
                 <Trash2 className="h-4 w-4 shrink-0" />
-                Delete
+                {t("Delete")}
               </PillButtonUI>
             </SettingsRow>
           ))}
@@ -314,10 +316,10 @@ export function OrganizationPrivacyData() {
         open={pendingKind !== null}
         title={pendingRow?.title}
         message={pendingRow?.message}
-        confirmLabel="Delete"
+        confirmLabel={t("Delete")}
         confirmVariant="danger"
         confirmStatus={deletingKind ? "loading" : "idle"}
-        cancelLabel="Cancel"
+        cancelLabel={t("Cancel")}
         onCancel={() => {
           if (deletingKind) return;
           setPendingKind(null);
@@ -335,12 +337,12 @@ export function OrganizationPrivacyData() {
           setMfaKind(null);
           if (kind) void deleteData(kind);
         }}
-        title="Two-factor verification required"
-        message="This action is sensitive. Enter a code from your authenticator app to continue."
+        title={t("Two-factor verification required")}
+        message={t("This action is sensitive. Enter a code from your authenticator app to continue.")}
       />
       <WarningPopup
         open={!!warningMessage}
-        title="Action failed"
+        title={t("Action failed")}
         message={warningMessage}
         onClose={() => setWarningMessage(null)}
       />

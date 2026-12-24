@@ -78,8 +78,10 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `login`, `signup`, `forgot-password`, `reset-password`, `verify-mfa`, `auth`, `setup`, `components/auth` (menos `OnboardingInvitations`), `MfaVerificationPopup`, `MfaLoginGate` y la tabla de `lib/authMessages.ts` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-G (loop 31).
 - [x] **UI-ES-G2** Primeros pasos y soporte — #43
   - Terminada cuando: `onboarding`, `support` y `components/auth/OnboardingInvitations` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), con las e2e que buscan sus textos (`e2e/onboarding.ts`).
-- [ ] **UI-ES-H** Organizaciones
-  - Terminada cuando: `(pages)/organizations` y `components/organizations` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
+- [ ] **UI-ES-H1** Organizaciones: salidas, trabajo archivado y organizaciones eliminadas
+  - Terminada cuando: `MemberDepartureDialog`, `OrganizationDepartedMembers`, `OrganizationPrivacyData` y `DeletedOrganizations` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), y sus pruebas comprueban lo que se borra, a quién pasa y el plazo para recuperarlo. Sale de partir UI-ES-H (loop 33).
+- [ ] **UI-ES-H2** Organizaciones: miembros, invitaciones, ajustes y uso
+  - Terminada cuando: el resto de `(pages)/organizations` y de `components/organizations`, con `organizationSettingsSearch`, está en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-H (loop 33).
 - [ ] **UI-ES-I** Lo común: errores, avisos, ventanas y primitivas
   - Terminada cuando: `components/modals`, `components/popups`, `components/ui`, lo que quede de `components/shared`, `packages/ui/src`, las frases de `lib/userFacingError.ts` y de `packages/client/src/userError.ts` (las que lee la persona, no los códigos) los avisos (`toastStore`, `errorNotifier`) y los textos visibles que queden en `hooks/`, `contexts/` y `lib/` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
 - [ ] **UI-ES-J** Fechas, números y lo que manda el servidor

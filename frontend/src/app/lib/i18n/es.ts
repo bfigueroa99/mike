@@ -3175,4 +3175,188 @@ export const ES: Catalog = {
     "We'll respond to:": "Te responderemos a:",
     "Email support directly": "Escribir a soporte por correo",
     Submit: "Enviar",
+
+    // Organizations: departures and data
+    "Could not restore the organization.": "No se pudo restaurar la organización.",
+    "Recently deleted": "Eliminadas hace poco",
+    "Owners can restore an organization within 30 days of deletion.":
+        "Los propietarios pueden restaurar una organización dentro de los 30 días siguientes a su eliminación.",
+    "Retry deleted organizations": "Volver a cargar las organizaciones eliminadas",
+    "Recover before {date}.": "Plazo para recuperarla: {date}",
+    "Restore {name}": "Restaurar {name}",
+    Restore: "Restaurar",
+    "Restore failed": "No se restauró",
+    "{first} and {last}": "{first} y {last}",
+    "This member": "Este miembro",
+    "Unnamed member": "Miembro sin nombre",
+    "You will lose access to this organization's shared resources.":
+        "Perderás el acceso a los recursos compartidos de esta organización.",
+    "{count} selected members will lose access to this organization.":
+        "{count} miembros seleccionados perderán el acceso a esta organización.",
+    "{name} will lose organization access.": "{name} perderá el acceso a la organización.",
+    Members: "Miembros",
+    "Could not check what would be transferred or archived. Close this and try again.":
+        "No se pudo comprobar qué se transferiría o archivaría. Cierra esta ventana e inténtalo de nuevo.",
+    "Checking what would be transferred or archived":
+        "Comprobando qué se transferiría o archivaría",
+    "Transfer ownership": "Transferir la propiedad",
+    "View items": "Ver los elementos",
+    "Hand over to": "Entregar a",
+    "Choose a member": "Elige un miembro",
+    "There is no other member to hand this to.": "No hay otro miembro a quien entregarlo.",
+    "Private work retained for 30 days": "Trabajo privado que se conserva por 30 días",
+    "{items} will be archived for 30 days.": "Se archivará durante 30 días: {items}.",
+    "Only organization owners can recover, reassign or delete this work. Anything not recovered within 30 days will be permanently deleted, including its contents.":
+        "Solo los propietarios de la organización pueden recuperar, reasignar o eliminar este trabajo. Lo que no se recupere en 30 días se eliminará para siempre, con su contenido.",
+    "{count} projects": { one: "{count} proyecto", other: "{count} proyectos" },
+    "{count} shared chats": { one: "{count} chat compartido", other: "{count} chats compartidos" },
+    "{count} shared tabular reviews": {
+        one: "{count} revisión tabular compartida",
+        other: "{count} revisiones tabulares compartidas",
+    },
+    "{count} documents": { one: "{count} documento", other: "{count} documentos" },
+    "{count} private projects": {
+        one: "{count} proyecto privado",
+        other: "{count} proyectos privados",
+    },
+    "{count} private workflows": {
+        one: "{count} flujo de trabajo privado",
+        other: "{count} flujos de trabajo privados",
+    },
+    "{count} private chats": { one: "{count} chat privado", other: "{count} chats privados" },
+    "{count} tabular reviews": {
+        one: "{count} revisión tabular",
+        other: "{count} revisiones tabulares",
+    },
+    "{items} need a new owner. Shared and public work will transfer together.": {
+        one: "Hay que asignar un nuevo propietario a {items}. El trabajo compartido y el público se transferirán juntos.",
+        other: "Hay que asignar un nuevo propietario a {items}. El trabajo compartido y el público se transferirán juntos.",
+    },
+    "{name}'s projects": "los proyectos de {name}",
+    "{name}'s workflows": "los flujos de trabajo de {name}",
+    "{name}'s chats": "los chats de {name}",
+    "{name}'s tabular reviews": "las revisiones tabulares de {name}",
+    "Library files": "Archivos de la biblioteca",
+    "{name}'s library files": "los archivos de la biblioteca de {name}",
+    "{name}'s {count} projects": {
+        one: "{count} proyecto de {name}",
+        other: "{count} proyectos de {name}",
+    },
+    "{name}'s {count} workflows": {
+        one: "{count} flujo de trabajo de {name}",
+        other: "{count} flujos de trabajo de {name}",
+    },
+    "{name}'s {count} chats": { one: "{count} chat de {name}", other: "{count} chats de {name}" },
+    "{name}'s {count} tabular reviews": {
+        one: "{count} revisión tabular de {name}",
+        other: "{count} revisiones tabulares de {name}",
+    },
+    "{name}'s {count} library files": {
+        one: "{count} archivo de la biblioteca de {name}",
+        other: "{count} archivos de la biblioteca de {name}",
+    },
+    "this former member": "este exmiembro",
+    "Could not load departed members.": "No se pudieron cargar los miembros que salieron.",
+    "Reassigned to {name}": "Reasignado a {name}",
+    "Reassigned to the selected member": "Reasignado al miembro seleccionado",
+    "Empty project": "Proyecto vacío",
+    "Could not reassign this work.": "No se pudo reasignar este trabajo.",
+    "Archived work deleted": "Trabajo archivado eliminado",
+    "Could not delete this work.": "No se pudo eliminar este trabajo.",
+    "Reassign selected…": "Reasignar la selección…",
+    "Reassign…": "Reasignar…",
+    "Delete selected": "Eliminar la selección",
+    "Select all archived work": "Seleccionar todo el trabajo archivado",
+    Contents: "Contenido",
+    Left: "Salió",
+    Deletes: "Se elimina",
+    "Departed members": "Miembros que salieron",
+    "No work is waiting for a decision. Private work a member leaves behind is kept here for 30 days, then permanently deleted.":
+        "Ningún trabajo espera una decisión. El trabajo privado que deja un miembro se conserva aquí por 30 días y después se elimina para siempre.",
+    "No departed members or archived work match this search.":
+        "Ningún miembro que salió ni trabajo archivado coincide con esta búsqueda.",
+    "everything {name} left": "todo lo que dejó {name}",
+    "Select everything {name} left": "Seleccionar todo lo que dejó {name}",
+    "Account deleted": "Cuenta eliminada",
+    "Only the work that is deleted soonest is listed. The rest appears as this is reassigned or deleted.":
+        "Solo se muestra el trabajo que se eliminará primero. El resto aparece a medida que reasignas o eliminas este.",
+    Reassign: "Reasignar",
+    "Reassigning...": "Reasignando…",
+    "Choose who takes over {work}. Projects and workflows keep their contents, and the work stays private to its new owner.":
+        "Elige quién se hará cargo de {work}. Los proyectos y los flujos de trabajo conservan su contenido, y el trabajo queda privado para su nuevo propietario.",
+    "Reassign to": "Reasignar a",
+    "Delete archived work?": "¿Eliminar el trabajo archivado?",
+    "Permanently delete {work}, with its contents? This cannot be undone.":
+        "¿Eliminar para siempre {work}, con su contenido? Esta acción no se puede deshacer.",
+    "this work": "este trabajo",
+    "Archived work not changed": "El trabajo archivado no cambió",
+    "Archived work not refreshed": "No se actualizó el trabajo archivado",
+    "{count} items": { one: "{count} elemento", other: "{count} elementos" },
+    "the {count} selected items": {
+        one: "{count} elemento seleccionado",
+        other: "{count} elementos seleccionados",
+    },
+    "{count} chats": { one: "{count} chat", other: "{count} chats" },
+    "{count} reviews": { one: "{count} revisión", other: "{count} revisiones" },
+    today: "hoy",
+    tomorrow: "mañana",
+    "in {days} days": "en {days} días",
+    "{count} items could not be reassigned: the recovery period has ended, or the member is no longer in the organization.": {
+        one: "No se pudo reasignar {count} elemento: terminó el plazo para recuperarlo o el miembro ya no está en la organización.",
+        other: "No se pudieron reasignar {count} elementos: terminó el plazo para recuperarlos o el miembro ya no está en la organización.",
+    },
+    "{count} items could not be deleted. Try again.": {
+        one: "No se pudo eliminar {count} elemento. Inténtalo de nuevo.",
+        other: "No se pudieron eliminar {count} elementos. Inténtalo de nuevo.",
+    },
+    "this organization": "esta organización",
+    "Permanently delete the organization's assistant, project and tabular review chat history.":
+        "Elimina para siempre el historial de chats de la organización: los del asistente, los de los proyectos y los de las revisiones tabulares.",
+    "Delete all organization chats?": "¿Eliminar todos los chats de la organización?",
+    "This will permanently delete assistant, project and tabular review chat history across the organization, for every member. Consider exporting anything you need to keep first. This action cannot be undone.":
+        "Se eliminará para siempre el historial de chats del asistente, de los proyectos y de las revisiones tabulares de toda la organización, para todos los miembros. Si quieres conservar algo, expórtalo antes. Esta acción no se puede deshacer.",
+    "Permanently delete every tabular review in the organization, including cells and review chats.":
+        "Elimina para siempre todas las revisiones tabulares de la organización, con sus celdas y sus chats.",
+    "Delete all organization tabular reviews?":
+        "¿Eliminar todas las revisiones tabulares de la organización?",
+    "This will permanently delete every tabular review in the organization, including their cells and review chats, for every member. Consider exporting anything you need to keep first. This action cannot be undone.":
+        "Se eliminarán para siempre todas las revisiones tabulares de la organización, con sus celdas y sus chats, para todos los miembros. Si quieres conservar algo, expórtalo antes. Esta acción no se puede deshacer.",
+    "Permanently delete every project in the organization, including documents, chats, and tabular reviews.":
+        "Elimina para siempre todos los proyectos de la organización, con sus documentos, chats y revisiones tabulares.",
+    "Delete all organization projects?": "¿Eliminar todos los proyectos de la organización?",
+    "This will permanently delete every project in the organization, including their documents, chats, and tabular reviews, for every member. Consider exporting anything you need to keep first. This action cannot be undone.":
+        "Se eliminarán para siempre todos los proyectos de la organización, con sus documentos, chats y revisiones tabulares, para todos los miembros. Si quieres conservar algo, expórtalo antes. Esta acción no se puede deshacer.",
+    "Delete all playbooks": "Eliminar todos los manuales",
+    "Permanently delete every playbook in the organization, including review history and reference documents.":
+        "Elimina para siempre todos los manuales de la organización, con su historial de revisiones y sus documentos de referencia.",
+    "Delete all organization playbooks?": "¿Eliminar todos los manuales de la organización?",
+    "This will permanently delete every playbook in the organization, public and private, including their review history and reference documents, for every member. Consider exporting anything you need to keep first. This action cannot be undone.":
+        "Se eliminarán para siempre todos los manuales de la organización, públicos y privados, con su historial de revisiones y sus documentos de referencia, para todos los miembros. Si quieres conservar algo, expórtalo antes. Esta acción no se puede deshacer.",
+    "Permanently delete the memory of every project in the organization and each member's own memory for it.":
+        "Elimina para siempre la memoria de todos los proyectos de la organización y la que cada miembro tiene en ella.",
+    "Delete all organization memory?": "¿Eliminar toda la memoria de la organización?",
+    "This permanently deletes the memory of every project in the organization and each member's own memory for it. Memory remains enabled and can be rebuilt from future conversations. This action cannot be undone.":
+        "Se eliminará para siempre la memoria de todos los proyectos de la organización y la que cada miembro tiene en ella. La memoria sigue activada y puede volver a formarse con conversaciones futuras. Esta acción no se puede deshacer.",
+    "Let members export their data": "Permitir que los miembros exporten sus datos",
+    "Members can export their own chats, tabular reviews, projects and memory in {organization} from Settings › Privacy & Data. Owners always can.":
+        "Los miembros pueden exportar sus propios chats, revisiones tabulares, proyectos y memoria de {organization} desde Ajustes › Privacidad y datos. Los propietarios siempre pueden.",
+    "Let members delete their data in bulk":
+        "Permitir que los miembros eliminen todos sus datos de una vez",
+    "Members can delete all of their own chats, tabular reviews, projects or memory in {organization} at once. Deleting one item at a time is not affected.":
+        "Los miembros pueden eliminar de una vez todos sus chats, revisiones tabulares, proyectos o memoria de {organization}. Eliminar elementos de a uno no cambia.",
+    "Members' data": "Datos de los miembros",
+    "This setting is sensitive. Enter a code from your authenticator app to continue.":
+        "Este ajuste es delicado. Escribe un código de tu app de autenticación para continuar.",
+    "Only this organization's owners can manage its data.":
+        "Solo los propietarios de esta organización pueden administrar sus datos.",
+    "Back to General": "Volver a General",
+    "Failed to delete data. Please try again.":
+        "No se pudieron eliminar los datos. Inténtalo de nuevo.",
+    "Work left by departed members": "Trabajo de los miembros que salieron",
+    "Private, unshared work a member leaves behind is kept for 30 days, then permanently deleted. Reassign or delete it from the Members page.":
+        "El trabajo privado que un miembro deja sin compartir se conserva por 30 días y después se elimina para siempre. Reasígnalo o elimínalo desde la página Miembros.",
+    "Review departed members": "Revisar los miembros que salieron",
+    "Action failed": "No se completó la acción",
+
+    // Confirmations
 };
