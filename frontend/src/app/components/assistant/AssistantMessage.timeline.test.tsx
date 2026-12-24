@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AssistantMessage } from "./AssistantMessage";
 import type { AssistantEvent, DocumentCitation } from "../shared/types";
+import { toolCallLabel } from "./message/eventUtils";
 
 // Settings > Features > Response details, off unless a test turns it on.
 const profileState = vi.hoisted(() => ({ responseDetailsVisible: false }));
@@ -200,7 +201,7 @@ describe("AssistantMessage timeline", () => {
         render(<AssistantMessage events={[approvalRequest]} />);
 
         expect(screen.getByText("Pidiendo aprobación")).toBeVisible();
-        expect(screen.getByText("Gmail: Send email")).toBeVisible();
+        expect(screen.getByText("Gmail: Enviar correo")).toBeVisible();
     });
 
     it("records the decision and the approved action's result", () => {
@@ -239,7 +240,50 @@ describe("AssistantMessage timeline", () => {
         );
         fireEvent.click(screen.getByText("Pidió aprobación"));
         expect(screen.getByText("Aprobado")).toBeVisible();
-        expect(screen.getByText("Gmail: Gmail send")).toBeVisible();
+        // The approval and its result, both in the interface's language.
+        const rows = screen.getAllByText("Gmail: Enviar correo");
+        expect(rows).toHaveLength(2);
+        for (const row of rows) expect(row).toBeVisible();
+    });
+
+    it("names Google's tools, and keeps another connector's own words", () => {
+        const call = {
+            type: "mcp_tool_call",
+            connector_id: "c1",
+            status: "ok",
+        } as const;
+        render(
+            <AssistantMessage
+                events={[
+                    {
+                        ...call,
+                        connector_name: "Google Drive",
+                        tool_name: "search",
+                        openai_tool_name: "google_drive_search",
+                    },
+                    {
+                        ...call,
+                        connector_name: "Mailer",
+                        tool_name: "gmail_send",
+                        tool_title: "Send email",
+                        openai_tool_name: "mcp_c1_gmail_send",
+                    },
+                    { type: "content", text: "Done." },
+                ]}
+            />,
+        );
+        fireEvent.click(
+            screen.getByRole("button", { name: "Completed in 2 steps" }),
+        );
+        expect(screen.getByText("Google Drive: Buscar archivos")).toBeVisible();
+        expect(screen.getByText("Mailer: Send email")).toBeVisible();
+    });
+
+    it("names a Google tool while it runs", () => {
+        expect(toolCallLabel("gmail_search")).toBe("Buscar correos...");
+        expect(toolCallLabel("mcp_c1_gmail_search")).toBe(
+            "Usando el conector...",
+        );
     });
 
     it("marks the response failed for a top-level error event", () => {

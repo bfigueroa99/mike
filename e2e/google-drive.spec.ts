@@ -108,7 +108,7 @@ test("Google Drive add, cancel and delete work like Slack", async ({
     await expect(drive).toHaveCount(0);
     await installed.getByRole("button", { name: "Administrar Google Drive" }).click();
     const dialog = page.getByRole("dialog", { name: "Google Drive", exact: true });
-    await expect(dialog.getByText("Search files")).toBeVisible();
+    await expect(dialog.getByText("Buscar archivos")).toBeVisible();
     const writeApproval = dialog.getByRole("switch", { name: "Pedir permiso para las acciones de escritura" });
     await expect(writeApproval).toBeVisible();
     await expect(writeApproval).toHaveAttribute("aria-checked", "false");

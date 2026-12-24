@@ -57,6 +57,7 @@ import {
     type CourtListenerBlockItem,
 } from "./message/EventBlocks";
 import { shownAnswerText } from "@/app/lib/chatTurnFailure";
+import { GOOGLE_TOOLS } from "@/app/lib/googleTools";
 import { t } from "@/app/lib/i18n";
 
 const EMPTY_CITATIONS: Citation[] = [];
@@ -491,7 +492,7 @@ function AssistantMessageImpl({
             const label = event.interrupted
                 ? t("Connector call stopped")
                 : event.connector_name
-                  ? `${event.connector_name}: ${connectorToolLabel(event.tool_name, event.tool_title)}`
+                  ? `${event.connector_name}: ${connectorToolLabel(event.tool_name, GOOGLE_TOOLS.get(event.openai_tool_name)?.title ?? event.tool_title)}`
                   : toolCallLabel(event.openai_tool_name);
             return (
                 <EventBlock

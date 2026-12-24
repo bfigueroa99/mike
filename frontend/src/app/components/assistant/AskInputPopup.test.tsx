@@ -275,7 +275,7 @@ describe("AskInputPopup", () => {
         );
 
         expect(screen.getByText("Aprobación")).toBeInTheDocument();
-        expect(screen.getByText("Send email")).toBeInTheDocument();
+        expect(screen.getByText("Enviar correo")).toBeInTheDocument();
         expect(screen.getByText("Gmail · me@example.com")).toBeInTheDocument();
         expect(screen.getByText("counsel@example.com")).toBeInTheDocument();
         expect(screen.getByText("Please review.")).toBeInTheDocument();

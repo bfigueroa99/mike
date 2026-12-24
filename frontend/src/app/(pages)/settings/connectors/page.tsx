@@ -75,6 +75,7 @@ import {
   LIQUID_GLASS_SUBTLE_CLASS,
   ToggleSwitchUI,
 } from "@mike/ui";
+import { GOOGLE_TOOLS } from "@/app/lib/googleTools";
 import { t } from "@/app/lib/i18n";
 
 /**
@@ -431,8 +432,8 @@ function googleDetailsView(
     name: connector.name,
     tools: status.tools.map((tool) => ({
       id: tool.name,
-      title: tool.title,
-      description: tool.description,
+      title: GOOGLE_TOOLS.get(tool.name)?.title ?? tool.title,
+      description: GOOGLE_TOOLS.get(tool.name)?.description ?? tool.description,
       enabled: tool.enabled,
       write: tool.write,
     })),

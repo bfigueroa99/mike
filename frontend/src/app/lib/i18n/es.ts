@@ -4865,4 +4865,81 @@ export const ES: Catalog = {
         "Las direcciones MCP de Google llevan la versión. Revisa la dirección del servidor (por ejemplo, la de Drive es https://drivemcp.googleapis.com/mcp/v1, no /mcp).",
     "Slack's hosted MCP endpoint is https://mcp.slack.com/mcp — other slack.com URLs answer with redirects or HTML error pages.":
         "La dirección MCP de Slack es https://mcp.slack.com/mcp. Las otras direcciones de slack.com responden con redirecciones o páginas de error.",
+
+    // Las herramientas de Google
+    "{action} on {connector}": "{action} en {connector}",
+    "Search files": "Buscar archivos",
+    "Search your Google Drive by file name and text. With per-file access, Mike only sees the files it created and the ones you added.":
+        "Busca en tu Google Drive por nombre y por texto. Con el acceso por archivo, Mike solo ve los archivos que creó y los que agregaste.",
+    "Read file": "Leer archivo",
+    "Read the text of a Google Drive file. Google Sheets includes only the first worksheet, and long texts are cut.":
+        "Lee el texto de un archivo de Google Drive. De Google Sheets lee solo la primera hoja, y los textos largos se cortan.",
+    "List recent files": "Ver archivos recientes",
+    "List your most recently modified Google Drive files.":
+        "Muestra los archivos de Google Drive que cambiaron hace poco.",
+    "Create file": "Crear archivo",
+    "Create a text file or a Google Doc from plain text, in My Drive or in the folder you choose.":
+        "Crea un archivo de texto o un Google Doc a partir de texto sin formato, en Mi unidad o en la carpeta que elijas.",
+    "Create folder": "Crear carpeta",
+    "Create a folder in Google Drive, optionally inside a parent folder.":
+        "Crea una carpeta en Google Drive, dentro de otra si se indica.",
+    "Rename or describe file": "Cambiar nombre o descripción",
+    "Rename a Google Drive file or folder and/or update its description. Does not change its contents or sharing permissions.":
+        "Cambia el nombre o la descripción de un archivo o una carpeta de Google Drive. No cambia su contenido ni con quién se comparte.",
+    "Replace file contents": "Reemplazar el contenido",
+    "Replace ALL contents of a plain-text file or Google Doc. Google Doc formatting is replaced. Does not support PDF, Word, Sheets or Slides.":
+        "Reemplaza TODO el contenido de un archivo de texto o de un Google Doc. El formato del Google Doc se reemplaza. No sirve para PDF, Word, Google Sheets ni Google Slides.",
+    "Move file": "Mover archivo",
+    "Move a file or folder into a destination folder, removing its current parent. May change inherited access; review the destination.":
+        "Mueve un archivo o una carpeta a otra carpeta y lo saca de la actual. Puede cambiar quién tiene acceso: revisa la carpeta de destino.",
+    "Copy file": "Copiar archivo",
+    "Copy a Google Drive file with a new name, optionally into a destination folder. Does not copy folders.":
+        "Copia un archivo de Google Drive con otro nombre, en otra carpeta si se indica. No copia carpetas.",
+    "Move to Trash": "Mover a la papelera",
+    "Move a Google Drive file or folder to Trash. A trashed folder affects its contents. This does not permanently delete it; Google may automatically delete trashed files after its retention period.":
+        "Mueve un archivo o una carpeta de Google Drive a la papelera. Si es una carpeta, también afecta lo que contiene. No lo elimina para siempre, pero Google puede eliminarlo cuando venza el plazo de la papelera.",
+    "Restore from Trash": "Restaurar de la papelera",
+    "Restore a Google Drive file or folder from Trash.":
+        "Saca un archivo o una carpeta de Google Drive de la papelera.",
+    "Search email": "Buscar correos",
+    "Search your email with Gmail's own search terms (from:, subject:, after:, etc.).":
+        "Busca en tu correo con los términos de búsqueda de Gmail (from:, subject:, after:, etc.).",
+    "Read email": "Leer correo",
+    "Read message headers, body, and attachment metadata. Attachment bytes are not included. Text can be truncated.":
+        "Lee los datos y el texto de un correo, y los nombres de sus adjuntos. No abre los adjuntos. El texto puede quedar cortado.",
+    "Read email thread": "Leer conversación",
+    "Read up to 20 messages of an email thread. Long texts are cut.":
+        "Lee hasta 20 correos de una conversación. Los textos largos se cortan.",
+    "List labels": "Ver etiquetas",
+    "List your mailbox labels.": "Muestra las etiquetas de tu correo.",
+    "List drafts": "Ver borradores",
+    "List your drafts, optionally with a Gmail search.":
+        "Muestra tus borradores, todos o los de una búsqueda de Gmail.",
+    "Read draft": "Leer borrador",
+    "Read an existing draft.": "Lee un borrador que ya existe.",
+    "Send email": "Enviar correo",
+    "Send a new plain-text email. No attachments.":
+        "Envía un correo nuevo de texto sin formato. Sin adjuntos.",
+    "Save draft": "Guardar borrador",
+    "Create a plain-text draft or replace an existing draft without attachments.":
+        "Crea un borrador de texto sin formato o reemplaza uno que ya existe y no tiene adjuntos.",
+    "Delete draft": "Eliminar borrador",
+    "Delete a draft.": "Elimina un borrador.",
+    "List calendars": "Ver calendarios",
+    "List accessible calendars and their access roles.":
+        "Muestra los calendarios a los que tienes acceso y qué puedes hacer en cada uno.",
+    "List events": "Ver eventos",
+    "Search the events of one calendar between two dates. Recurring events are shown one by one.":
+        "Busca los eventos de un calendario entre dos fechas. Los que se repiten aparecen uno por uno.",
+    "Read event": "Leer evento",
+    "Read one event, including its attendees.": "Lee un evento, con sus invitados.",
+    "Create event": "Crear evento",
+    "Create a single event. Google notifies attendees.":
+        "Crea un solo evento. Google avisa a los invitados.",
+    "Update event": "Cambiar evento",
+    "Edit one event or occurrence, not an entire recurring series. New attendees replace all the previous ones. Google notifies attendees.":
+        "Cambia un evento o una de sus repeticiones, no toda la serie. Los invitados nuevos reemplazan a todos los anteriores. Google avisa a los invitados.",
+    "Delete event": "Eliminar evento",
+    "Delete one event or occurrence, not an entire recurring series. Google sends cancellation notifications to attendees.":
+        "Elimina un evento o una de sus repeticiones, no toda la serie. Google avisa de la cancelación a los invitados.",
 };

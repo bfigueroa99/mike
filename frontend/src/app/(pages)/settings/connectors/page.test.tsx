@@ -996,7 +996,7 @@ describe("Google Drive connection lifecycle", () => {
         });
         expect(updateGoogleDriveSettings).toHaveBeenCalledWith({ requireWriteApproval: true }, "personal");
         await act(async () => {
-            fireEvent.click(dialog.getByRole("switch", { name: "Usar Move to Trash" }));
+            fireEvent.click(dialog.getByRole("switch", { name: "Usar Mover a la papelera" }));
             await flushMicrotasks();
         });
         expect(setGoogleDriveToolEnabled).toHaveBeenCalledWith("google_drive_trash_file", false, "personal");
@@ -1157,7 +1157,7 @@ describe("Google Drive connection lifecycle", () => {
             await flushMicrotasks();
         });
         const dialog = within(screen.getByRole("dialog"));
-        expect(dialog.getByText("Search files")).toBeTruthy();
+        expect(dialog.getByText("Buscar archivos")).toBeTruthy();
         expect(
             dialog.getByRole("switch", { name: "Pedir permiso para las acciones de escritura" }),
         ).toHaveAttribute("aria-checked", "false");
@@ -1370,9 +1370,15 @@ describe("Connector write approval settings", () => {
         );
         expect(approval).toHaveAttribute("aria-checked", "true");
 
+        fireEvent.click(
+            dialog.getByRole("button", { name: "Expandir Enviar correo" }),
+        );
+        expect(
+            dialog.getByText("Envía un correo nuevo de texto sin formato. Sin adjuntos."),
+        ).toBeInTheDocument();
         await act(async () => {
             fireEvent.click(
-                dialog.getByRole("switch", { name: "Usar Send email" }),
+                dialog.getByRole("switch", { name: "Usar Enviar correo" }),
             );
             await flushMicrotasks();
         });

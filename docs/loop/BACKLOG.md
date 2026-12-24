@@ -100,11 +100,31 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: las frases que el servidor responde sobre proyectos, documentos, cargas, flujos de trabajo y manuales se leen en español en la web con la regla común de `docs/interface-language.md` («The rule every step meets»); el servidor sigue respondiendo lo mismo. Sale de partir UI-ES-I (loop 35).
 - [x] **UI-ES-I6** Las frases del servidor: chat, revisiones tabulares y conectores — #56
   - Terminada cuando: las frases que el servidor responde en el chat, las revisiones tabulares, los conectores y las fallas de proveedores y herramientas se leen en español en la web con la regla común de `docs/interface-language.md` («The rule every step meets»); lo que lee el modelo no cambia. Sale de partir UI-ES-I (loop 35).
-- [ ] **UI-ES-I7** Las herramientas de Google y la ventana de autorización, en español
+- [x] **UI-ES-I7** Las herramientas de Google y la ventana de autorización, en español — #57
   - Terminada cuando: los títulos y las descripciones de las herramientas de Google (Drive, Gmail, Calendar) que se ven en Ajustes → Conectores, en la tarjeta que pide aprobar una acción y en la línea de tiempo del chat se leen en español, traducidos solo al mostrarlos (el modelo sigue leyendo los de siempre), con una prueba que falla si el servidor suma una herramienta sin traducción; y la página que cierra la autorización de un conector (`modules/user/user.routes.ts`) está en español. Sale de la revisión de UI-ES-I6 (loop 45).
-- [ ] **UI-ES-J** Fechas, números y lo que manda el servidor
-  - Terminada cuando: toda fecha, hora, número y tiempo relativo que ve la persona en la web y el complemento pasa por el helper de `Intl` con `es-CL` (ningún `toLocale*()` sin idioma en el código de producción, con una prueba que lo busca); lo que el backend escribe para que lo lea una persona está en español con la regla común de `docs/interface-language.md` («The rule every step meets»): los correos de invitación (`modules/orgs`, `lib/orgs.ts`) y los encabezados y textos de las exportaciones (`application/exports`, `lib/auditExport.ts`); los nombres por omisión que el backend guarda («Untitled document», `lib/documentVersions.ts`) no se cambian en la base, la interfaz los muestra traducidos; buscar un proyecto por el nombre en español de su área de práctica lo encuentra (la base guarda el área en inglés y la búsqueda del servidor compara con eso, loop 17); y nada de lo que lee el modelo cambia.
-- [ ] **UI-ES-K** El complemento de Word y la app de escritorio
-  - Terminada cuando: el traductor y el catálogo pasan de `frontend/src/app/lib/i18n/` a `@mike/client` (eso toca `packages/`, y la puerta pide construir las imágenes Docker: en la sesión en la nube los contenedores no tienen red, loop 10), el complemento arma su `t` con `REACT_APP_UI_LANGUAGE`, que se suma a `EnvironmentPlugin` en `word-addin/webpack.config.js`, y `word-addin/src` y los textos que ve la persona en `desktop/src` (menús contextuales y títulos de diálogos de Electron) están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), con sus e2e (`npm run test:e2e --prefix word-addin`).
-- [ ] **UI-ES-L** Cierre: nada visible queda en inglés por descuido
-  - Terminada cuando: una prueba recorre `frontend/src`, `word-addin/src`, `packages/ui/src` y `desktop/src` y falla con un texto visible fuera de `t()`: un nodo de texto de JSX, o un `aria-label`, `title`, `alt` o `placeholder` literal, que tenga al menos una letra, salvo una lista corta y comentada de lo que queda en inglés por la nota (nombres, formatos); se le inyecta un texto sin envolver y la ve fallar; corre en la puerta; y `docs/interface-language.md` deja de decir que es un plan.
+- [ ] **UI-ES-J1** Números, tamaños y fechas de la web
+  - Terminada cuando: toda fecha, hora, número, tamaño de archivo y tiempo relativo que ve la persona en la web pasa por el helper de `Intl` con `es-CL`, y una prueba falla con un `toLocale*()` sin idioma en el código de producción.
+- [ ] **UI-ES-J2** Las exportaciones, en español
+  - Terminada cuando: los encabezados, textos y nombres de los archivos que el servidor escribe para una persona (`application/exports`, `lib/auditExport.ts`, `lib/memory/archive.ts`) salen en el idioma del despliegue (`UI_LANGUAGE`), y nada de lo que lee el modelo cambia. Los correos de invitación que pedía UI-ES-J no existen: el servidor no manda correos de `modules/orgs`.
+- [ ] **UI-ES-J3** Los nombres por omisión, en español
+  - Terminada cuando: los nombres que el servidor guarda por omisión («Untitled document» y los demás) se ven en español en la web, sin cambiarlos en la base.
+- [ ] **UI-ES-J4** Buscar un proyecto por su área en español
+  - Terminada cuando: buscar un proyecto por el nombre en español de su área de práctica lo encuentra (la base guarda el área en inglés; loop 17), con su migración y la prueba de la ruta.
+- [ ] **UI-ES-L1** Una prueba que impide el inglés en la web
+  - Terminada cuando: una prueba recorre `frontend/src` y `packages/ui/src` y falla con un texto visible fuera de `t()`, salvo una lista corta y comentada de lo que queda en inglés; se le inyecta un texto sin envolver y falla; corre en la puerta.
+- [ ] **UI-ES-K1** El traductor y los controles compartidos
+  - Terminada cuando: el traductor pasa a `@mike/client` con un catálogo compartido, el complemento arma su `t` con `REACT_APP_UI_LANGUAGE`, los textos de `packages/ui` están en español con la regla común de `docs/interface-language.md` («The rule every step meets») y las tres imágenes Docker construyen.
+- [ ] **UI-ES-K2** Las frases de `@mike/client`
+  - Terminada cuando: los avisos, errores y nombres que escribe `packages/client/src` se leen en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
+- [ ] **UI-ES-K3** El marco del complemento de Word
+  - Terminada cuando: el inicio de sesión, la cabecera, los ajustes y el historial del complemento están en español, con sus e2e.
+- [ ] **UI-ES-K4** El asistente en Word
+  - Terminada cuando: el chat, las tarjetas de cambios y los avisos sobre el documento están en español en el complemento, con sus e2e; lo que recibe el modelo no cambia.
+- [ ] **UI-ES-K5** Flujos, documentos y acciones rápidas en Word
+  - Terminada cuando: los flujos de trabajo, los documentos, las pautas y las acciones rápidas del complemento están en español, con sus e2e; los valores guardados no cambian.
+- [ ] **UI-ES-K6** Lo que responde el servidor, en Word
+  - Terminada cuando: las respuestas del servidor que ya se leen en español en la web se leen igual en el complemento, desde una sola tabla.
+- [ ] **UI-ES-K7** La app de escritorio
+  - Terminada cuando: los menús, las páginas propias y los avisos de arranque de `desktop/src` están en español (`UI_LANGUAGE`), con una prueba que falla si un texto no tiene traducción.
+- [ ] **UI-ES-L2** La prueba contra el inglés, también en Word
+  - Terminada cuando: la prueba de UI-ES-L1 recorre además `packages/client/src` y `word-addin/src`, y `docs/interface-language.md` deja de decir que es un plan.

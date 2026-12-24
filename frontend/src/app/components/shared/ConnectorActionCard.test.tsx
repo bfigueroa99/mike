@@ -2,6 +2,16 @@ import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { ConnectorActionCard } from "./ConnectorActionCard";
 
+it("names a Google action and where it runs in the interface's language", () => {
+    render(<ConnectorActionCard item={{
+        id: "approval", kind: "approval", title: "Send email", connector_name: "Gmail",
+        tool_name: "gmail_send", arguments: {},
+        binding: { type: "google", provider: "gmail", grant_id: "g" },
+    }} />);
+    expect(screen.getByRole("article", { name: "Enviar correo en Gmail" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Enviar correo" })).toBeInTheDocument();
+});
+
 it("renders prototype-named MCP argument keys literally at every depth", () => {
     render(<ConnectorActionCard item={{
         id: "approval", kind: "approval", title: "Custom action", connector_name: "MCP",

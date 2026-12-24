@@ -351,7 +351,8 @@ describe("Google Drive callback and disconnect", () => {
             "/user/integrations/google-drive/oauth/finish?state=s&code=c",
         );
         expect(res.status).toBe(200);
-        expect(res.text).toContain("Authorization complete");
+        expect(res.text).toContain("Autorización lista");
+        expect(res.text).toContain('<html lang="es">');
         expect(res.headers["content-security-policy"]).toContain(
             "script-src 'nonce-",
         );
@@ -361,6 +362,17 @@ describe("Google Drive callback and disconnect", () => {
             "c",
             expect.anything(),
         );
+    });
+
+    it("closes in English for a deployment that asks for it", async () => {
+        vi.stubEnv("UI_LANGUAGE", "en");
+        completeGoogleDriveOAuth.mockResolvedValue({ userId: "u1" });
+        const res = await request(app).get(
+            "/user/integrations/google-drive/oauth/finish?state=s&code=c",
+        );
+        vi.unstubAllEnvs();
+        expect(res.text).toContain("Authorization complete");
+        expect(res.text).toContain('<html lang="en">');
     });
 
     it("never embeds arbitrary provider/database/crypto text in the popup or logs", async () => {
@@ -375,6 +387,8 @@ describe("Google Drive callback and disconnect", () => {
         expect(res.text).toContain(
             "Google Drive authorization could not be completed",
         );
+        // The state is single use: a reload of a page that worked lands here.
+        expect(res.text).toContain("si allí no aparece conectado");
         expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(
             "secret-internal-sentinel",
         );

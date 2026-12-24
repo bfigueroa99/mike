@@ -164,7 +164,7 @@ test("Google SSO does not auto-connect Gmail; Add asks Google for access and Man
   await expect(approval).toHaveAttribute("aria-checked", "false");
   await approval.click();
   await expect(approval).toHaveAttribute("aria-checked", "true");
-  const send = dialog.getByRole("switch", { name: "Usar Send email" });
+  const send = dialog.getByRole("switch", { name: "Usar Enviar correo" });
   await send.click();
   await expect(send).toHaveAttribute("aria-checked", "false");
   expect(patches).toEqual([

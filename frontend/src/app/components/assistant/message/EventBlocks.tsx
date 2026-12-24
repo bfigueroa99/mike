@@ -16,6 +16,7 @@ import type { AssistantEvent } from "../../shared/types";
 import { FileTypeIcon } from "../../shared/FileTypeIcon";
 import { RESPONSE_GLASS_SURFACE, withoutMarkdownNode } from "./messageStyles";
 import { SourceTypeIcon } from "./CitationSources";
+import { approvalTitle } from "@/app/lib/googleTools";
 import { t } from "@/app/lib/i18n";
 
 const THINKING_PHRASES = [
@@ -782,7 +783,7 @@ export function AskInputsBlock({
                                         ? item.document_types.join(", ") ||
                                           t("Documents requested")
                                         : item.kind === "approval"
-                                          ? `${item.connector_name}: ${item.title}`
+                                          ? `${item.connector_name}: ${approvalTitle(item)}`
                                           : item.question}
                                 </p>
                                 {responseText !== null && (
