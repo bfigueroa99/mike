@@ -390,7 +390,7 @@ describe("notifyError", () => {
         });
         // The server's sentence, in the interface's language (serverMessages.ts).
         expect(screen.getByRole("alert")).toHaveTextContent(
-            "La contraseña puede tener como máximo 72 bytes UTF-8. Las letras con tilde y los emoji pueden ocupar más de un byte.",
+            "La contraseña puede ocupar 72 bytes en UTF-8 como máximo. Las letras con tilde y los emojis pueden ocupar más de un byte.",
         );
         expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
         expect(
