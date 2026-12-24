@@ -550,7 +550,7 @@ describe("NewProjectModal sharing", () => {
 
         expect(
             await screen.findByText(
-                /El proyecto se creó, pero no se pudo dar acceso a counsel@firm.test: The project creator already has owner access/,
+                /El proyecto se creó, pero no se pudo dar acceso a counsel@firm.test: Quien creó el proyecto ya es propietario/,
             ),
         ).toBeInTheDocument();
         // The dialog stays open on the only screen that knows sharing failed.

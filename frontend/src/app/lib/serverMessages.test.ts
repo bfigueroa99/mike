@@ -476,6 +476,15 @@ describe("serverMessage", () => {
         expect(userFacingApiError(refusal, "x")).toBe(ES["Single sign-on is not available for this domain."]);
     });
 
+    it("reads a long message in time that grows with its length", () => {
+        const long =
+            `Model ${" is not in your saved ".repeat(6400)}` +
+            `${" models — open ".repeat(6400)}x`;
+        const started = performance.now();
+        expect(serverMessage(long)).toBeNull();
+        expect(performance.now() - started).toBeLessThan(1000);
+    });
+
     it("says the two reasons an account cannot be deleted as one", () => {
         const members =
             "You are the only owner of Acme, Beta. Make another member an owner, or delete the organization, before deleting your account.";
@@ -485,6 +494,12 @@ describe("serverMessage", () => {
             "Eres la única persona propietaria de Acme, Beta, que tiene otros miembros, y de Gamma, donde no hay más miembros. Antes de eliminar tu cuenta, nombra a otra persona propietaria en cada una o elimina la organización.",
         );
         expect(serverMessage(content)).toMatch(/propietaria de Gamma\. Antes/);
+    });
+
+    it("does not translate what the person wrote", () => {
+        expect(
+            serverMessage('Model "Project not found" is not available. Select another model.'),
+        ).toBe("El modelo «Project not found» no está disponible. Elige otro.");
     });
 
     it("translates a fixed sentence", () => {
