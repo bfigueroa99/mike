@@ -336,7 +336,7 @@ describe("leaving", () => {
       screen.getByText("An organization must keep at least one owner."),
     ).toBeInTheDocument();
     // The dialog that asked is gone; only the refusal is left on screen.
-    expect(
+        "Perderás el acceso a los recursos compartidos de esta organización.",
       screen.queryByText(
         "You will lose access to this organization's shared resources.",
       ),
