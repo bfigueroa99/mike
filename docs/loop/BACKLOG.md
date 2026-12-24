@@ -66,7 +66,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `(pages)/tabular-reviews` y `components/tabular` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); los nombres de columnas que el usuario creó no se traducen, los preajustes que trae mike sí.
 - [x] **UI-ES-E1** Workflows — #36
   - Terminada cuando: `(pages)/workflows` y `components/workflows` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); el contenido de un workflow del catálogo no se traduce, su marco sí.
-- [ ] **UI-ES-E2** Playbooks
+- [x] **UI-ES-E2** Playbooks — #38
   - Terminada cuando: `(pages)/playbooks` y `components/playbooks` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); el contenido de un playbook del catálogo no se traduce, su marco sí.
 - [ ] **UI-ES-F** Ajustes
   - Terminada cuando: `(pages)/settings`, `components/settings` y `components/usage` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), incluida la búsqueda de ajustes (`e2e/settings-search.spec.ts`).
