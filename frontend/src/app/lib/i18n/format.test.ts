@@ -13,12 +13,10 @@ const FOLDERS = ["frontend/src", "packages/ui/src", "packages/client/src"];
 const ALLOWED = [
     /Intl\.DateTimeFormat\(\)\.resolvedOptions\(\)\.timeZone/g, // the browser's time zone
     /new Intl\.DisplayNames\("en",/g, // lib/i18n/names.ts: the stored English names
-    /new Intl\.PluralRules\(locale\)/g, // lib/i18n/translator.ts, where `t.locale` is made
-    /value\.toLocaleString\(locale\)/g, // the same
 ];
 
 const NOT_IN_THE_INTERFACE_LANGUAGE = [
-    /\.toLocale(?:Date|Time)?String\((?!\s*t\.locale\b)/,
+    /\.toLocale(?:Date|Time)?String(?:\?\.)?\((?!\s*t\.locale\b)/,
     /\bIntl\.[A-Z]\w+\((?!\s*t\.locale\b)/,
     /\.(?:toFixed|toPrecision|toDateString|toTimeString)\(/,
 ];
@@ -46,6 +44,8 @@ it("knows a date or a number that is not in the interface's language", () => {
     expect(offends('date.toLocaleDateString("en-US")')).toBe(true);
     expect(offends("count.toLocaleString(navigator.language)")).toBe(true);
     expect(offends("new Intl.NumberFormat([]).format(count)")).toBe(true);
+    expect(offends("date.toLocaleDateString?.(undefined, {})")).toBe(true);
+    expect(offends("count.toLocaleString(locale)")).toBe(true);
     expect(offends("date.toDateString()")).toBe(true);
     expect(offends("size.toFixed(1)")).toBe(true);
     expect(offends("date.toLocaleDateString(t.locale)")).toBe(false);
@@ -57,5 +57,6 @@ it("writes every date and number in the interface's language", () => {
         FOLDERS.flatMap((folder) => sourceFiles(join(ROOT, folder)))
             .filter((path) => offends(readFileSync(path, "utf8")))
             .map((path) => relative(ROOT, path)),
-    ).toEqual([]);
+        // Where `t.locale` is made, from the language of the deployment.
+    ).toEqual(["frontend/src/app/lib/i18n/translator.ts"]);
 });

@@ -502,7 +502,7 @@ export function NewProjectModal({ open, onClose, onCreated }: Props) {
             secondaryAction={
                 step === "documents"
                     ? {
-                          label: `${t("Upload")}${pendingFiles.length > 0 ? ` (${pendingFiles.length})` : ""}`,
+                          label: `${t("Upload")}${pendingFiles.length > 0 ? ` (${pendingFiles.length.toLocaleString(t.locale)})` : ""}`,
                           icon: <Upload className="h-3.5 w-3.5" />,
                           onClick: () => fileInputRef.current?.click(),
                           disabled: loading,

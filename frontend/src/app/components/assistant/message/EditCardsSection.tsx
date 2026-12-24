@@ -151,7 +151,7 @@ function BulkEditActions({
             </PillButtonUI>
             {progress && (
                 <span className="text-xs font-sans text-gray-500">
-                    {progress.done}/{progress.total}
+                    {progress.done.toLocaleString(t.locale)}/{progress.total.toLocaleString(t.locale)}
                 </span>
             )}
         </div>

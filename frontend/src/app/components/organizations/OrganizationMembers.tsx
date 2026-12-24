@@ -789,7 +789,7 @@ function PeopleTable({
                 <>
                   {" "}
                   <span className="font-normal text-gray-400">
-                    ({visibleMembers.length})
+                    ({visibleMembers.length.toLocaleString(t.locale)})
                   </span>
                 </>
               ) : null}

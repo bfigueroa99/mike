@@ -71,6 +71,7 @@ describe("createTranslator", () => {
         const es = createTranslator("es", catalog);
         expect(es.plural(12345, { one: "{count} file", other: "{count} files" })).toBe("12.345 archivos");
         expect(es("Case {id}", { id: 4812345 })).toBe("Case 4812345");
+        expect(es("{failed} of {total}", { failed: 1200, total: 3400 })).toBe("1.200 of 3.400");
         expect(createTranslator("en", catalog)("{count} of {total}", { count: 1200, total: 3400 })).toBe(
             "1,200 of 3,400",
         );

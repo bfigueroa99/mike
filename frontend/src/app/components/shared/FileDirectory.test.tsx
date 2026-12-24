@@ -100,6 +100,7 @@ describe("FileDirectory", () => {
             filename: "Agreement.pdf",
             file_type: "pdf",
             folder_id: folder.id,
+            size_bytes: null,
         } as Document;
 
         render(

@@ -30,7 +30,7 @@ export function parseUiLanguage(value: string | null | undefined): UiLanguage {
 
 // Placeholders that hold a quantity. Any other number is a position, a version
 // or an identifier ("Case 4812345") and is written digit by digit.
-const QUANTITIES = new Set(["count", "total"]);
+const QUANTITIES = new Set(["count", "total", "failed", "started", "resumed", "documents", "max"]);
 
 function fill(text: string, values: TranslationValues | undefined, locale: string): string {
     if (!values) return text;

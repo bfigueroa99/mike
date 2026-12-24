@@ -122,7 +122,7 @@ export function ProjectPickerModal({
                                             )}
                                         </span>
                                         <span className="shrink-0 text-gray-400">
-                                            {documentCount}
+                                            {documentCount.toLocaleString(t.locale)}
                                         </span>
                                     </label>
                                 );
