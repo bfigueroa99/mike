@@ -3041,6 +3041,7 @@ export const ES: Catalog = {
     "Enter a valid company email address.": "Escribe un correo de tu empresa que sea válido.",
     "Unable to start single sign-on. Try again.":
         "No se pudo usar el inicio de sesión único (SSO). Inténtalo de nuevo.",
+    "you@company.com": "tu@empresa.cl",
     "SSO Login": "Iniciar sesión con SSO",
     "Back to login": "Volver al inicio de sesión",
     "This password-reset link has expired. Request a new one.":
