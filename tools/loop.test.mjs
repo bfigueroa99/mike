@@ -523,6 +523,13 @@ describe('piezas sueltas', () => {
     assert.ok(aplica(producto, [], true), 'en la línea base corre');
   });
 
+  test('los pasos tempranos van primero y no son las suites', () => {
+    const tempranos = PASOS.filter((p) => p.temprano).map((p) => p.id);
+    assert.deepEqual(PASOS.slice(0, tempranos.length).map((p) => p.id), tempranos);
+    for (const id of ['frontera', 'diff-check', 'negativas']) assert.ok(tempranos.includes(id), id);
+    assert.ok(PASOS.every((p) => !p.temprano || (!p.dir && !p.cuenta && !p.deps && !p.interno)));
+  });
+
   test('contarPruebas lee la línea de vitest, con color o sin él', () => {
     assert.deepEqual(contarPruebas(' Test Files  3 passed (3)\n      Tests  6837 passed | 108 skipped (6945)\n'), { pasaron: 6837, fallaron: 0 });
     assert.deepEqual(contarPruebas('\x1b[2m      Tests \x1b[22m \x1b[1m\x1b[31m2 failed\x1b[39m | 10 passed (12)\n'), { pasaron: 10, fallaron: 2 });
@@ -665,6 +672,33 @@ describe('puerta, cierre y fusionada', () => {
     r = loop(a, ['puerta'], { env: pasos(ok, { id: 'sin-entorno', cmd: ['node', '-e', 'process.exit(2)'], entorno: [2] }) });
     assert.equal(r.codigo, SALIDA.ENTORNO);
     assert.match(r.salida, /INCOMPLETA \(no evaluados: sin-entorno\)/);
+  });
+
+  test('un rojo de los pasos tempranos termina la puerta del cambio antes de las suites; la línea base sigue', () => {
+    const { a } = repo();
+    const sale = (id, codigo, mas = {}) => ({ id, cmd: ['node', '-e', `console.log("corrió ${id}"); process.exit(${codigo})`], ...mas });
+    const rojo = sale('rapido-rojo', 1, { temprano: true });
+    const otro = sale('rapido-otro', 1, { temprano: true });
+    const suite = sale('suite', 0);
+    let r = loop(a, ['puerta'], { env: pasos(rojo, otro, sale('rapido-ok', 0, { temprano: true }), suite, ok) });
+    assert.equal(r.codigo, SALIDA.ROJO);
+    assert.match(r.salida, /ROJO\s+rapido-otro/, 'los tempranos corren todos: se arreglan de una vez');
+    assert.match(r.salida, /sin correr\s+2 pasos, desde suite/);
+    assert.doesNotMatch(r.salida, /\bok\s+(suite|bien)/);
+    assert.match(r.salida, /puerta: ROJA \(rapido-rojo, rapido-otro\)/);
+    assert.ok(!existsSync(join(a, '.git', 'loop', 'sello.json')), 'sin sello');
+    assert.equal(JSON.parse(readFileSync(join(a, '.git', 'loop', 'puerta.json'), 'utf8')).cortadaEn, 'suite');
+
+    // Un temprano sin evaluar no corta: la puerta sale incompleta y dice qué más hay. Uno rojo que no es temprano, tampoco.
+    r = loop(a, ['puerta'], { env: pasos(sale('sin-entorno', 2, { temprano: true, entorno: [2] }), suite) });
+    assert.equal(r.codigo, SALIDA.ENTORNO);
+    assert.match(r.salida, /ok\s+suite/);
+    r = loop(a, ['puerta'], { env: pasos(sale('build', 1), suite) });
+    assert.match(r.salida, /ok\s+suite/);
+
+    r = loop(a, ['puerta', '--linea-base'], { env: pasos(rojo, suite) });
+    assert.equal(r.codigo, SALIDA.ROJO);
+    assert.match(r.salida, /ok\s+suite/, 'con dev roto se quiere saber todo lo que está roto');
   });
 
   test('el canario: la puerta lo corre después del build del backend y no la frena; deja la línea para la entrada', () => {

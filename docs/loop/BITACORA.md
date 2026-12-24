@@ -593,3 +593,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #47
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-I3, los controles compartidos y lo que queda en hooks, contextos y lib.
+
+## Loop 37 · META · 2026-12-24 · fusionado (#48)
+- Qué: la puerta se corta apenas falla uno de los pasos que tardan segundos, en vez de correr después ocho minutos de suites.
+- Por qué: en los loops 33 y 34 dos puertas corrieron enteras con `negativas` y `frontera` ya rojas en el primer medio minuto. Costaron 16 minutos sin decir nada nuevo.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 0df84c3317) (456 s); el conteo, backend 7088 → 7088 y frontend 5378 → 5378. La línea base salió VERDE (509 s).
+  - Pruebas nuevas en `tools/loop.test.mjs`: el corte, que los tempranos corran todos, que uno sin evaluar no corte, que la línea base siga y que no quede sello. Sin el cambio caen.
+  - Mutación dirigida: mirar solo el último resultado (`hechos.slice(-1)`) dejaba las pruebas en verde; con un paso verde después de los rojos, cae.
+- Rinde: loop — una puerta que va a salir roja por algo rápido lo dice en medio minuto.
+- Revisión: subagente (opus), 8 mutaciones: sobrevivió una, arreglada. También hizo corregir dos frases que decían que corren todos los pasos y dejar en `puerta.json` dónde se cortó.
+- Skills: revision-adversaria (subagente revisor); de turno, tech-debt: puso puntaje a las deudas del propio loop (impacto, riesgo y esfuerzo) y ordenó cuál va primero: esta. La segunda queda en «Siguiente». Saltadas: postgres-patterns (no hay consultas) y eval-harness (no hay respuestas de un modelo que evaluar).
+- PR: #48
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-I3. Para la próxima META: una puerta roja no borra el sello de una verde anterior sobre el mismo árbol; `cierre` lo aceptaría. Bastaría borrar `sello.json` al empezar la puerta del cambio.

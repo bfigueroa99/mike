@@ -94,8 +94,8 @@ español, como los demás loops del dueño y las copias comunes que trae (`tools
 
 ## 4. La puerta
 
-`node tools/loop.mjs puerta` corre todos los pasos en orden y termina en una línea `puerta: VERDE`, `puerta: ROJA
-(…)` o `puerta: INCOMPLETA (…)`, con un solo código (0, 1 o 2). Los pasos y su orden están en `PASOS`, en
+`node tools/loop.mjs puerta` corre los pasos en orden (todos, salvo que uno de los primeros salga rojo) y termina en
+una línea `puerta: VERDE`, `puerta: ROJA (…)` o `puerta: INCOMPLETA (…)`, con un solo código (0, 1 o 2). Los pasos y su orden están en `PASOS`, en
 `tools/loop.mjs`: los del propio loop (su validador y sus pruebas, la guardia, la frontera, `git diff --check`) y los
 de `.github/workflows/ci.yml` (lockfiles, `npm ci`, pruebas con cobertura, build, tipos, lint y catálogo del backend
 y del frontend), más los condicionales de `word-addin`, la base de datos de Google Workspace y las imágenes Docker
@@ -120,6 +120,9 @@ que `AGENTS.md` pide. **GitHub Actions no corre en este fork**: no hay «CI verd
   las pruebas de `frontend/src`; no ve las e2e ni un texto armado en una variable. Si la pantalla todavía está en
   inglés, la comprobación nombra los dos (`/Delete|Eliminar/`): escribir solo el español la dejaría ciega. Al traducir una
   pantalla conviene correrlo solo (`node tools/loop.mjs negativas`, un segundo) antes de la puerta.
+- **Los pasos que tardan segundos van primero** (`temprano` en `PASOS`: el validador, la frontera, `diff-check`,
+  `negativas`) y corren todos; si alguno sale rojo, la puerta del cambio termina ahí, ROJA, sin las suites. La línea
+  base sigue hasta el final: con `dev` roto se quiere saber todo lo que está roto.
 - **Un paso rojo imprime su cola y dice dónde quedó su salida entera**: se lee, no se corre otra vez.
 - **La línea base va antes del cambio** y en otro worktree, en paralelo: `node tools/loop.mjs puerta --linea-base`
   sobre `origin/dev`. Si sale roja, `dev` está roto y arreglarlo es la iteración (`ROJO`). El paso `conteo` de la

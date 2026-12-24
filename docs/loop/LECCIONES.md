@@ -59,3 +59,8 @@ Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace M
   texto solo existe en español. La revisión halló siete en el loop 23 y seis en el 24, leyendo, y en `dev` quedaban 22
   más en `frontend/src` (se corrigen aquí). El paso cruza cada comprobación con el catálogo y con lo que la prueba
   importa. La primera versión miraba toda la web a la vez y hallaba cinco: la revisión mostró las que callaba.
+- 2026-12-24 · META (iteración 37): **la puerta se corta si un paso de segundos sale rojo** (`temprano` y
+  `cortaTemprano`). Falla: en los loops 33 y 34 dos puertas corrieron sus ocho minutos de suites después de que
+  `negativas` y `frontera` ya habían salido rojas en el primer medio minuto, y cada una obligó a otra corrida entera.
+  Los tempranos corren todos, para arreglarlos de una vez; la línea base no se corta. La puerta cortada es ROJA y no
+  sella; `puerta.json` guarda en `cortadaEn` el paso en que paró.
