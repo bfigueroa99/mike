@@ -542,6 +542,18 @@ describe("handleExportBuild", () => {
         expect(memberDataActionAllowed).toHaveBeenCalledWith(db, "u1", "org-1", "export");
         expect(buildMemoryArchive).toHaveBeenCalledWith(db, "u1", "u@x.test", "org-1");
         expect(out.filename).toBe("mike-memoria-org-1.zip");
+        vi.stubEnv("UI_LANGUAGE", "en");
+        const english = await handleExportBuild(
+            db as never,
+            JOB("export.build", {
+                userId: "u1",
+                userEmail: "u@x.test",
+                type: "memory-zip",
+                orgId: "org-1",
+            }),
+        );
+        vi.unstubAllEnvs();
+        expect(english.filename).toBe("mike-memory-export-org-1.zip");
     });
 
     it("fails an organization's export, without retrying, once its owners turn exports off", async () => {

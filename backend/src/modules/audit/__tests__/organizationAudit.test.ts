@@ -131,7 +131,7 @@ describe("organization audit authorization", () => {
         const csv = await buildAuditCsv(db, "actor", undefined, query);
         const [header, row] = csv.split("\n");
         expect(header).toBe(
-            "\uFEFFfecha,persona,acción,estado,título,aplicación,id del proyecto,modelo,id de la organización",
+            "\uFEFFfecha,persona,acción,estado,título,función,id del proyecto,modelo,id de la organización",
         );
         // The action keeps the name the filters use; the status is a word.
         expect(row).toBe(`,owner@example.test,org.created,Terminado,'=unsafe,,,,${orgId}`);

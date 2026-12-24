@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { getMemoryCurrent, listAccessibleProjectIds } =
   vi.hoisted(() => ({
@@ -59,6 +59,8 @@ describe("buildMemoryArchive", () => {
     memory_files: ["p1", "p2", "p3"].map((id) => ({ project_id: id, content: `# Project ${id}` })),
   };
 
+  afterEach(() => vi.unstubAllEnvs());
+
   beforeEach(() => {
     vi.clearAllMocks();
     // p2 was revoked before the queued export ran: this run's verdict omits it.
@@ -95,6 +97,26 @@ describe("buildMemoryArchive", () => {
     expect(names.some((name) => name.includes("--p3/"))).toBe(false);
     expect(names.some((name) => name.startsWith("organizaciones/"))).toBe(false);
     expect(getMemoryCurrent).not.toHaveBeenCalledWith(db, "project", "p2");
+  });
+
+  it("names a project or an organization that has no name", async () => {
+    const unnamed = {
+      ...rows,
+      projects: [{ id: "p1", name: null, org_id: null }, { id: "p3", name: "..", org_id: "org-1" }],
+      organizations: [],
+    };
+    const own = await files(await buildMemoryArchive(fakeDb(unnamed) as never, "u1", "u1@example.test"));
+    expect(own.names).toEqual(["personal/memoria.md", "proyectos/proyecto--p1/memoria.md"]);
+    const org = await files(await buildMemoryArchive(fakeDb(unnamed) as never, "u1", "u1@example.test", "org-1"));
+    expect(org.names[0]).toBe("organizaciones/organización--org-1/memoria.md");
+  });
+
+  it("keeps the English folders in a deployment in English", async () => {
+    vi.stubEnv("UI_LANGUAGE", "en");
+    const own = await files(await buildMemoryArchive(fakeDb({ ...rows, projects: [{ id: "p1", name: null, org_id: null }] }) as never, "u1", "u1@example.test"));
+    expect(own.names).toEqual(["app/memory.md", "projects/project--p1/memory.md"]);
+    const org = await files(await buildMemoryArchive(fakeDb({ ...rows, organizations: [] }) as never, "u1", "u1@example.test", "org-1"));
+    expect(org.names[0]).toBe("organizations/organization--org-1/memory.md");
   });
 
   it("reads project memories in batches instead of once per project", async () => {

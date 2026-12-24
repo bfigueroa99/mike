@@ -555,7 +555,7 @@ const AUDIT_CSV_TEXTS = {
         applications: {},
     },
     es: {
-        columns: ["fecha", "persona", "acción", "estado", "título", "aplicación", "id del proyecto", "modelo"],
+        columns: ["fecha", "persona", "acción", "estado", "título", "función", "id del proyecto", "modelo"],
         workspace: "espacio de trabajo",
         organizationId: "id de la organización",
         personal: "Personal",

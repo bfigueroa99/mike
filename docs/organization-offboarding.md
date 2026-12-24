@@ -94,8 +94,8 @@ Authorization is rechecked when listing, queuing, building and downloading.
 **Settings → My Activity** is the person's own actions across every workspace.
 For someone with an organization, each row names its workspace (Personal or the
 organization's current name, still shown after they leave it) and a workspace
-filter narrows the list and its export to one. The CSV adds `workspace` and
-`organization_id` columns. The organization audit log is one workspace and has
+filter narrows the list and its export to one. The CSV adds a workspace and
+an organization id column, headed in the deployment's language (`UI_LANGUAGE`). The organization audit log is one workspace and has
 neither.
 
 Events carry an immutable organization identifier independent of the actor's
