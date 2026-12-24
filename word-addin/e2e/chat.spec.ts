@@ -19,7 +19,7 @@ const TOKEN = "test-jwt-token";
  */
 async function openActivityStrip(page: Page): Promise<void> {
   await page
-    .getByRole("button", { name: /^(Working|Completed in \d+ steps?)/ })
+    .getByRole("button", { name: /^(Trabajando|Terminado en \d+ pasos?)/ })
     .first()
     .click();
 }
@@ -323,14 +323,14 @@ test("history button loads and opens a previous chat", async ({
   await historyButton.click();
   const dropdown = page.getByRole("menu");
   await expect(
-    dropdown.getByPlaceholder("Search chats…"),
+    dropdown.getByPlaceholder("Buscar chats…"),
   ).toBeVisible();
   await dropdown.getByRole("menuitem", { name: /Lease review/ }).click();
 
   await expect(page.getByText("Review this lease")).toBeVisible();
   await expect(page.getByText("The lease has three risks.")).toBeVisible();
-  await page.getByRole("button", { name: "Completed in 1 step" }).click();
-  await expect(page.getByText("Read", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Terminado en 1 paso" }).click();
+  await expect(page.getByText("Leído", { exact: true })).toBeVisible();
   await expect(page.getByText("Demo Contract.docx")).toBeVisible();
 });
 
@@ -515,7 +515,7 @@ test("history preserves assistant event order and stored errors", async ({
     .click();
 
   const intro = page.getByText("I’ll inspect the document.", { exact: true });
-  const activity = page.getByRole("button", { name: "Completed in 2 steps" });
+  const activity = page.getByRole("button", { name: "Terminado en 2 pasos" });
   const summary = page.getByText("The document has three risks.", {
     exact: true,
   });
@@ -569,7 +569,7 @@ test("typing + Send streams an assistant bubble that concatenates content_delta 
   );
   await expect(
     assistant.getByRole("button", {
-      name: /^(Working|Completed in \d+ steps?)/,
+      name: /^(Trabajando|Terminado en \d+ pasos?)/,
     }),
   ).toHaveCount(0);
   // Initial quick actions are gone once messages exist.
@@ -673,7 +673,7 @@ test("a reasoning delta replaces Thinking with a live reasoning trace", async ({
   });
   await expect(assistant.getByText("The agreement is valid.")).toBeVisible();
 
-  await assistant.getByRole("button", { name: "Completed in 1 step" }).click();
+  await assistant.getByRole("button", { name: "Terminado en 1 paso" }).click();
   await assistant.getByRole("button", { name: "Thought process" }).click();
   await expect(
     assistant.getByText("I should inspect the agreement first.", {
@@ -700,7 +700,7 @@ test("a pre-[DONE] error event surfaces in the assistant bubble", async ({
   // and a toast offers a Retry that resends the turn.
   await expect(page.getByText("model rate limited").first()).toBeVisible();
   await expect(
-    page.getByTestId("toast").getByRole("button", { name: "Retry" }),
+    page.getByTestId("toast").getByRole("button", { name: "Reintentar" }),
   ).toBeVisible();
 });
 
@@ -716,7 +716,7 @@ test("the failed-answer Retry re-sends in its own chat, never in one opened sinc
 
   await page.getByPlaceholder("How can I help?").fill("Prompt from chat A");
   await page.getByRole("button", { name: "Send" }).click();
-  const retry = page.getByTestId("toast").getByRole("button", { name: "Retry" });
+  const retry = page.getByTestId("toast").getByRole("button", { name: "Reintentar" });
   await expect(retry).toBeVisible();
 
   // Same chat: Retry re-sends the same prompt.
@@ -764,9 +764,9 @@ test("sends a document snapshot without claiming the model read it", async ({
   expect(body.document_id).toMatch(
     /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
   );
-  await expect(page.getByText("Read", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Leído", { exact: true })).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: /Completed in \d+ steps?/ }),
+    page.getByRole("button", { name: /Terminado en \d+ pasos?/ }),
   ).toHaveCount(0);
 });
 
@@ -940,7 +940,7 @@ test("shows Reading and Read only when the model triggers the read tool", async 
   await page.getByPlaceholder("How can I help?").fill("What law governs?");
   await page.getByRole("button", { name: "Send" }).click();
 
-  await expect(page.getByText("Reading", { exact: true })).toBeVisible();
+  await expect(page.getByText("Leyendo", { exact: true })).toBeVisible();
   await expect(page.getByText("Demo Contract.docx...")).toBeVisible();
   await page.evaluate(() => {
     (
@@ -950,8 +950,8 @@ test("shows Reading and Read only when the model triggers the read tool", async 
   await expect(
     page.getByText("The agreement uses Delaware law."),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Completed in 1 step" }).click();
-  await expect(page.getByText("Read", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Terminado en 1 paso" }).click();
+  await expect(page.getByText("Leído", { exact: true })).toBeVisible();
   await expect(page.getByText("Demo Contract.docx")).toBeVisible();
 });
 
@@ -1007,11 +1007,11 @@ test("removes an unfinished Reading event when the stream is stopped", async ({
 
   await page.getByPlaceholder("How can I help?").fill("Review the document");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByText("Reading", { exact: true })).toBeVisible();
+  await expect(page.getByText("Leyendo", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Stop" }).click();
   await expect(page.getByRole("button", { name: "Send" })).toBeVisible();
-  await expect(page.getByText("Reading", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Leyendo", { exact: true })).toHaveCount(0);
 });
 
 test("document context and tracked-edit behavior are fixed on without switches", async ({
@@ -1110,7 +1110,7 @@ test("the composer swaps Send for a Stop control while streaming, then restores"
     page
       .locator("[data-assistant-message-id]")
       .last()
-      .getByRole("button", { name: /^(Working|Completed in \d+ steps?)/ }),
+      .getByRole("button", { name: /^(Trabajando|Terminado en \d+ pasos?)/ }),
   ).toHaveCount(0);
   await expect
     .poll(() =>
@@ -1563,7 +1563,7 @@ for (const model of [
     await addin.gotoTaskpane({ documentText: "Current Word document" });
     await addin.expectAuthedShell();
 
-    await page.getByRole("button", { name: "Choose model" }).click();
+    await page.getByRole("button", { name: "Elegir modelo" }).click();
     const group = page.getByRole("menuitem", { name: model.group, exact: true });
     if ((await group.getAttribute("aria-expanded")) !== "true") {
       await group.click();
@@ -1595,7 +1595,7 @@ test("composer controls fit a narrow Word task pane", async ({
   ).toBeVisible();
   await expect(page.getByTestId("edit-apply-toggle")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Choose model" }),
+    page.getByRole("button", { name: "Elegir modelo" }),
   ).toBeVisible();
   const sendButton = page.getByRole("button", { name: "Send" });
   await expect(sendButton).toHaveClass(/rounded-\[11px\]/);
@@ -1615,7 +1615,7 @@ test("composer controls fit a narrow Word task pane", async ({
     .getByTestId("edit-apply-toggle")
     .boundingBox();
   const modelBounds = await page
-    .getByRole("button", { name: "Choose model" })
+    .getByRole("button", { name: "Elegir modelo" })
     .boundingBox();
   expect(placeholderBounds).not.toBeNull();
   expect(plusBounds).not.toBeNull();
@@ -1641,7 +1641,7 @@ test("composer controls fit a narrow Word task pane", async ({
   expect(documentsBounds).not.toBeNull();
   expect(documentsBounds!.x).toBeGreaterThanOrEqual(0);
   expect(documentsBounds!.x + documentsBounds!.width).toBeLessThanOrEqual(360);
-  await documentsModal.getByRole("button", { name: "Close" }).click();
+  await documentsModal.getByRole("button", { name: "Cerrar" }).click();
 
   expect(
     await page.evaluate(
@@ -1751,27 +1751,27 @@ test("streams sealed edit cards into Word and resolves their exact revisions", a
   // Both per-card and grouped resolution controls are available once Word has
   // returned the exact generated TrackedChange proxies.
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(2);
   await expect(
-    page.getByRole("button", { name: "Reject", exact: true }),
+    page.getByRole("button", { name: "Rechazar", exact: true }),
   ).toHaveCount(2);
   await expect(page.getByRole("button", { name: "Accept all" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Reject all" })).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "View", exact: true }),
+    page.getByRole("button", { name: "Ver", exact: true }),
   ).toHaveCount(2);
 
   // Only pre-response work belongs in the activity strip; tracked edits are
   // represented by the edit cards below the streamed response.
   await expect(
-    page.getByRole("button", { name: /Completed in 1 step/ }),
+    page.getByRole("button", { name: /Terminado en 1 paso/ }),
   ).toBeVisible();
   await openActivityStrip(page);
   await expect(page.getByText("Tracked change ready for review")).toHaveCount(
     0,
   );
-  await expect(page.getByText("Read", { exact: true })).toBeVisible();
+  await expect(page.getByText("Leído", { exact: true })).toBeVisible();
 
   let calls = await addin.wordCalls();
   expect(calls.trackedChanges).toEqual([
@@ -1786,7 +1786,7 @@ test("streams sealed edit cards into Word and resolves their exact revisions", a
   expect(calls.inserts).toEqual([]);
 
   await page
-    .getByRole("button", { name: "Accept", exact: true })
+    .getByRole("button", { name: "Aceptar", exact: true })
     .first()
     .click();
   await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
@@ -1796,7 +1796,7 @@ test("streams sealed edit cards into Word and resolves their exact revisions", a
   await expect(scrollToBottom).toBeVisible();
   await scrollToBottom.click();
   const rejectButton = page
-    .getByRole("button", { name: "Reject", exact: true })
+    .getByRole("button", { name: "Rechazar", exact: true })
     .first();
   await rejectButton.click();
   await expect(page.getByText("Rejected.", { exact: true })).toBeVisible();
@@ -1885,7 +1885,7 @@ test("hides a provisional edit card until it can be reviewed and applied", async
   await expect(page.locator("body")).not.toContainText("<EDITS>");
   expect((await addin.wordCalls()).trackedChanges).toEqual([]);
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(0);
 
   await expect
@@ -1915,17 +1915,17 @@ test("hides a provisional edit card until it can be reviewed and applied", async
   });
 
   await expect(
-    page.getByRole("button", { name: "Apply", exact: true }),
+    page.getByRole("button", { name: "Aplicar", exact: true }),
   ).toBeVisible();
   expect((await addin.wordCalls()).trackedChanges).toEqual([]);
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
   await expect
     .poll(async () => (await addin.wordCalls()).trackedChanges)
     .toEqual([
       { text: "The Supplier", location: "After", original: "The Suplier" },
     ]);
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Tracked change ready for review")).toHaveCount(
     0,
@@ -1947,7 +1947,7 @@ test("View scrolls Word to a proposed change before it is applied", async ({
   await page.getByPlaceholder("How can I help?").fill("Fix the typo");
   await page.getByRole("button", { name: "Send" }).click();
 
-  const view = page.getByRole("button", { name: "View", exact: true });
+  const view = page.getByRole("button", { name: "Ver", exact: true });
   await expect(view).toBeVisible();
   expect((await addin.wordCalls()).revealedChanges).toEqual([]);
 
@@ -1960,7 +1960,7 @@ test("View scrolls Word to a proposed change before it is applied", async ({
   // Viewing is navigation only: the proposal remains unapplied.
   await expect(view).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Apply", exact: true }),
+    page.getByRole("button", { name: "Aplicar", exact: true }),
   ).toBeVisible();
   const calls = await addin.wordCalls();
   expect(calls.trackedChanges).toEqual([]);
@@ -1985,7 +1985,7 @@ test("View falls back to a second anchor when Word invalidates the first", async
   await page.getByPlaceholder("How can I help?").fill("Fix the typo");
   await page.getByRole("button", { name: "Send" }).click();
 
-  await page.getByRole("button", { name: "View", exact: true }).click();
+  await page.getByRole("button", { name: "Ver", exact: true }).click();
   await expect
     .poll(async () => (await addin.wordCalls()).revealedChanges)
     .toEqual([
@@ -2010,7 +2010,7 @@ test("a change Word cannot scroll to reports plain language, not a Word error co
   await page.getByPlaceholder("How can I help?").fill("Fix the typo");
   await page.getByRole("button", { name: "Send" }).click();
 
-  await page.getByRole("button", { name: "View", exact: true }).click();
+  await page.getByRole("button", { name: "Ver", exact: true }).click();
   await expect(
     page.getByText("Word couldn’t scroll to this proposed change."),
   ).toBeVisible();
@@ -2019,7 +2019,7 @@ test("a change Word cannot scroll to reports plain language, not a Word error co
   // A failed jump is navigation trouble, not a lifecycle change: the proposal
   // is still ready to apply.
   await expect(
-    page.getByRole("button", { name: "Apply", exact: true }),
+    page.getByRole("button", { name: "Aplicar", exact: true }),
   ).toBeEnabled();
   await expect(page.getByText("Tracked change ready for review")).toHaveCount(
     0,
@@ -2088,7 +2088,7 @@ test("stopping a stream leaves sealed edits reviewable and marks its tail incomp
   await page.getByRole("button", { name: "Send" }).click();
 
   await expect(
-    page.getByRole("button", { name: "Apply", exact: true }),
+    page.getByRole("button", { name: "Aplicar", exact: true }),
   ).toBeEnabled();
   expect((await addin.wordCalls()).trackedChanges).toEqual([]);
   await expect(page.getByText("Receiving change…")).toHaveCount(0);
@@ -2098,11 +2098,11 @@ test("stopping a stream leaves sealed edits reviewable and marks its tail incomp
   await expect(
     page.getByText("Incomplete change — not applied."),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toBeEnabled();
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByRole("button", { name: "Aceptar", exact: true }).click();
   await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
 });
 
@@ -2136,7 +2136,7 @@ test("Accept all resolves every pending tracked-change handle", async ({
   await expect(page.locator('[data-edit-status="accepted"]')).toHaveCount(2);
   await expect(page.getByText("Accepted.", { exact: true })).toHaveCount(2);
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(0);
   await expect(acceptAll).toHaveCount(0);
 
@@ -2176,10 +2176,10 @@ test("skips an edit whose target already contains an unrelated tracked revision"
     ),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Reject", exact: true }),
+    page.getByRole("button", { name: "Rechazar", exact: true }),
   ).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Accept all" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Reject all" })).toHaveCount(0);
@@ -2255,14 +2255,14 @@ test("keeps an edit reviewable through its passage when Word withholds revision 
   await page.getByPlaceholder("How can I help?").fill("Fix the typo");
   await page.getByRole("button", { name: "Send" }).click();
 
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
 
   // Word exposed no revision proxies, but the edited passage is still tracked,
   // so the card stays actionable instead of deferring to Word's Review tab.
-  const view = page.getByRole("button", { name: "View", exact: true });
+  const view = page.getByRole("button", { name: "Ver", exact: true });
   await expect(view).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText("Applied in Word — review it from Word’s Review tab."),
@@ -2282,7 +2282,7 @@ test("keeps an edit reviewable through its passage when Word withholds revision 
   // decision falls through to the document-level collection — which is
   // exactly how Word for the web behaves — and still resolves only this
   // edit's Added/Deleted pair.
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByRole("button", { name: "Aceptar", exact: true }).click();
   await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
   const calls = await addin.wordCalls();
   expect(calls.acceptedChanges).toEqual([
@@ -2306,7 +2306,7 @@ test("says it cannot confirm the outcome when the mutation sync failed mid-batch
 
   await page.getByPlaceholder("How can I help?").fill("Fix the typo");
   await page.getByRole("button", { name: "Send" }).click();
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
 
   // Word was sent the mutation and then faulted. Re-reading the exact target
   // ranges proves nothing either way, so the card must not claim the change
@@ -2337,7 +2337,7 @@ test("reports an unmanaged edit only when a failed mutation sync left the expect
 
   await page.getByPlaceholder("How can I help?").fill("Fix the typo");
   await page.getByRole("button", { name: "Send" }).click();
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
 
   await expect(
     page.getByText("Applied in Word — review it from Word’s Review tab."),
@@ -2369,9 +2369,9 @@ test("edits sharing replacement text resolve independently by location", async (
 
   await page.getByPlaceholder("How can I help?").fill("Fix the first typo");
   await page.getByRole("button", { name: "Send" }).click();
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toBeVisible();
 
   await addin.mockChatStream([
@@ -2379,15 +2379,15 @@ test("edits sharing replacement text resolve independently by location", async (
   ]);
   await page.getByPlaceholder("How can I help?").fill("Fix the second typo");
   await page.getByRole("button", { name: "Send" }).click();
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(2);
 
   // Accept the FIRST edit while the second's identical Added text is still
   // pending — the collision the location narrowing exists for.
   await page
-    .getByRole("button", { name: "Accept", exact: true })
+    .getByRole("button", { name: "Aceptar", exact: true })
     .first()
     .click();
   await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
@@ -2395,7 +2395,7 @@ test("edits sharing replacement text resolve independently by location", async (
     0,
   );
 
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByRole("button", { name: "Aceptar", exact: true }).click();
   await expect(page.getByText("Accepted.", { exact: true })).toHaveCount(2);
 
   const calls = await addin.wordCalls();
@@ -2430,7 +2430,7 @@ test("does not broaden one edit across repeated exact passages", async ({
     ),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(0);
   const calls = await addin.wordCalls();
   expect(calls.searches).toBeGreaterThan(0);
@@ -2462,15 +2462,15 @@ test("an applied card names the paragraph the change landed in", async ({
 
   await page.getByPlaceholder("How can I help?").fill("Clarify the supplier");
   await page.getByRole("button", { name: "Send" }).click();
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
 
   // The surrounding paragraph is shown so a wrong-location match is
   // catchable before Accept.
   await expect(
-    page.getByText("In: “The Buyer will notify the Supplier before Friday.”"),
+    page.getByText("En: «The Buyer will notify the Supplier before Friday.»"),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toBeVisible();
 });
 
@@ -2489,10 +2489,10 @@ test("plain prose answers offer no document mutation controls", async ({
   ).toBeVisible();
 
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Reject", exact: true }),
+    page.getByRole("button", { name: "Rechazar", exact: true }),
   ).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Accept all" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Reject all" })).toHaveCount(0);

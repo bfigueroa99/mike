@@ -442,7 +442,7 @@ test("keeps the submitted turn at 80px while Working becomes Completed", async (
     "xpath=following-sibling::div[1]",
   );
   await expect(
-    assistantTurn.getByRole("button", { name: "Working" }),
+    assistantTurn.getByRole("button", { name: "Trabajando" }),
   ).toBeVisible();
 
   const readPosition = async () => {
@@ -489,7 +489,7 @@ test("keeps the submitted turn at 80px while Working becomes Completed", async (
   });
 
   await expect(
-    assistantTurn.getByRole("button", { name: "Completed in 1 step" }),
+    assistantTurn.getByRole("button", { name: "Terminado en 1 paso" }),
   ).toBeVisible();
   await expect(
     assistantTurn.getByText("The agreement review is complete."),
@@ -616,7 +616,7 @@ test("keeps the pinned turn steady when a tall activity strip completes", async 
     "xpath=following-sibling::div[1]",
   );
   await expect(
-    assistantTurn.getByRole("button", { name: "Working" }),
+    assistantTurn.getByRole("button", { name: "Trabajando" }),
   ).toBeVisible();
   await expect(
     assistantTurn.getByText("Considering clause 50", { exact: false }),
@@ -669,7 +669,7 @@ test("keeps the pinned turn steady when a tall activity strip completes", async 
   });
 
   await expect(
-    assistantTurn.getByRole("button", { name: /Completed in \d+ steps?/ }),
+    assistantTurn.getByRole("button", { name: /Terminado en \d+ pasos?/ }),
   ).toBeVisible();
   await expect(
     assistantTurn.getByText("The agreement review is complete."),

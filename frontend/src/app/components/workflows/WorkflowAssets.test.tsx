@@ -270,7 +270,7 @@ describe("WorkflowAssets", () => {
 
         uploadWorkflowAssets.mockClear();
         uploadWorkflowAssets.mockResolvedValue([]);
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
         await waitFor(() =>
             expect(uploadWorkflowAssets).toHaveBeenCalledWith("workflow-1", [
@@ -315,7 +315,7 @@ describe("WorkflowAssets", () => {
         act(() => { ref.current?.uploadFiles([refused]); });
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent("Notes.pdf is not a valid PDF file.");
-        expect(screen.queryByRole("button", {name: "Retry"})).toBeNull();
+        expect(screen.queryByRole("button", {name: "Reintentar"})).toBeNull();
         expect(uploadWorkflowAssets).toHaveBeenCalledTimes(1);
     });
     it("retry does not resend the successful same-name file", async () => {
@@ -331,7 +331,7 @@ describe("WorkflowAssets", () => {
         await screen.findByText("Precedent.docx");
         act(() => { ref.current?.uploadFiles([good,bad]); });
         await screen.findByRole("alert");
-        await user.click(screen.getByRole("button", {name: "Retry"}));
+        await user.click(screen.getByRole("button", {name: "Reintentar"}));
         await waitFor(() => expect(uploadWorkflowAssets).toHaveBeenCalledTimes(2));
         expect(uploadWorkflowAssets.mock.calls[1][1]).toHaveLength(1);
         expect(uploadWorkflowAssets.mock.calls[1][1][0].file).toBe(bad);

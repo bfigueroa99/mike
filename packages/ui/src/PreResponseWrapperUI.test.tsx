@@ -18,7 +18,7 @@ describe("PreResponseWrapperUI", () => {
             </PreResponseWrapperUI>,
         );
 
-        const toggle = screen.getByRole("button", { name: "Working" });
+        const toggle = screen.getByRole("button", { name: "Trabajando" });
         expect(toggle).toHaveAttribute("aria-expanded", "true");
         expect(toggle).toHaveClass("text-sm");
         expect(screen.getByText("Reading document").parentElement).toHaveClass(
@@ -37,7 +37,7 @@ describe("PreResponseWrapperUI", () => {
             </PreResponseWrapperUI>,
         );
         const classes = screen
-            .getByRole("region", { name: "Assistant activity" })
+            .getByRole("region", { name: "Actividad del asistente" })
             .className.split(/\s+/);
         expect(classes.filter((name) => name.startsWith("rounded"))).toEqual([]);
         expect(classes).toContain("focus-visible:rounded-b-xl");
@@ -55,7 +55,7 @@ describe("PreResponseWrapperUI", () => {
         );
 
         expect(
-            screen.getByRole("button", { name: "Completed in 1 step" }),
+            screen.getByRole("button", { name: "Terminado en 1 paso" }),
         ).toHaveAttribute("aria-expanded", "false");
         expect(screen.queryByText("Read agreement")).toBeNull();
 
@@ -123,7 +123,7 @@ describe("activity scroll fade", () => {
 
     it("fades only unread overflow and updates as events grow or the viewport resizes", () => {
         render(activity());
-        const viewport = screen.getByRole("region", { name: "Assistant activity" });
+        const viewport = screen.getByRole("region", { name: "Actividad del asistente" });
         const content = viewport.firstElementChild!;
         const size = { content: 80, viewport: 320 };
         Object.defineProperties(viewport, {
@@ -159,7 +159,7 @@ describe("activity scroll fade", () => {
 
     it("coalesces measurements during streaming and cleans up when collapsed or unmounted", () => {
         const view = render(activity());
-        const viewport = screen.getByRole("region", { name: "Assistant activity" });
+        const viewport = screen.getByRole("region", { name: "Actividad del asistente" });
         const content = viewport.firstElementChild!;
         const readHeight = vi.fn(() => 600);
         Object.defineProperties(viewport, {
@@ -177,14 +177,14 @@ describe("activity scroll fade", () => {
 
         const resize = observers.get(content)!;
         resize();
-        fireEvent.click(screen.getByRole("button", { name: "Working" }));
+        fireEvent.click(screen.getByRole("button", { name: "Trabajando" }));
         expect(frames.size).toBe(0);
         expect(observers.size).toBe(0);
         resize();
         fireEvent.scroll(viewport);
         expect(frames.size).toBe(0);
 
-        fireEvent.click(screen.getByRole("button", { name: "Working" }));
+        fireEvent.click(screen.getByRole("button", { name: "Trabajando" }));
         expect(observers.size).toBe(2);
         expect(frames.size).toBe(1);
         view.unmount();

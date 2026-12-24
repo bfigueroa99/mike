@@ -188,11 +188,11 @@ describe("AssistantMessage document events", () => {
 
         // The wrapper's own actions are Accept all and Reject all; there is
         // one View per edit and none for the wrapper.
-        const viewButtons = screen.getAllByRole("button", { name: "View" });
+        const viewButtons = screen.getAllByRole("button", { name: "Ver" });
         expect(viewButtons).toHaveLength(2);
         expect(
             screen
-                .getByRole("group", { name: "Tracked change actions" })
+                .getByRole("group", { name: "Acciones sobre los cambios" })
                 .querySelector("button"),
         ).toHaveTextContent("Aceptar todo");
 
@@ -270,7 +270,7 @@ it("renders a saved document search in the pre-response timeline", () => {
         { type: "doc_search", search_id: "search-1", scope: "templates", query: "assignment", offset: 0, match_count: 3, next_offset: null },
         { type: "content", text: "I found three relevant templates." },
     ]} />);
-    fireEvent.click(screen.getByRole("button", { name: "Completed in 1 step" }));
+    fireEvent.click(screen.getByRole("button", { name: "Terminado en 1 paso" }));
     expect(screen.getByText(/en la biblioteca de plantillas/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /Se buscó «assignment» en la biblioteca de plantillas/ }));
     expect(screen.getByText("3 coincidencias")).toBeVisible();
@@ -282,7 +282,7 @@ it("shows the specific failure reason from saved search history", () => {
         { type: "doc_search", search_id: "search-1", scope: "library", query: "assignment", offset: 0, error_code: "schema_out_of_date", error },
         { type: "content", text: "I could not search your documents." },
     ]} />);
-    fireEvent.click(screen.getByRole("button", { name: "Completed in 1 step" }));
+    fireEvent.click(screen.getByRole("button", { name: "Terminado en 1 paso" }));
     fireEvent.click(screen.getByRole("button", { name: /No se pudo buscar/ }));
     expect(
         screen.getByText(/^La búsqueda en documentos no está disponible porque/),

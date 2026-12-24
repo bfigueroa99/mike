@@ -83,7 +83,7 @@ describe("EditCard", () => {
             />,
         );
 
-        expect(screen.getByLabelText("Tracked change 3")).toHaveTextContent(
+        expect(screen.getByLabelText("Control de cambios, cambio 3")).toHaveTextContent(
             "3",
         );
         expect(screen.getByText(annotation.reason)).toHaveClass(
@@ -97,13 +97,13 @@ describe("EditCard", () => {
             "role",
             "button",
         );
-        fireEvent.click(screen.getByRole("button", { name: "View" }));
+        fireEvent.click(screen.getByRole("button", { name: "Ver" }));
         expect(onViewClick).toHaveBeenCalledWith(annotation);
     });
 
     it.each([
-        ["accept", "Accept", "Accepting...", "Accepted"],
-        ["reject", "Reject", "Rejecting...", "Rejected"],
+        ["accept", "Aceptar", "Aceptando...", "Aceptado"],
+        ["reject", "Rechazar", "Rechazando...", "Rechazado"],
     ] as const)(
         "shows the %s action while the request is pending",
         async (verb, idleLabel, busyLabel, resolvedLabel) => {
@@ -124,7 +124,7 @@ describe("EditCard", () => {
             ).toBeDisabled();
             expect(
                 screen.getByRole("button", {
-                    name: verb === "accept" ? "Reject" : "Accept",
+                    name: verb === "accept" ? "Rechazar" : "Aceptar",
                 }),
             ).toBeDisabled();
 

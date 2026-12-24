@@ -262,6 +262,10 @@ module.exports = async (_env, options) => {
         // Mike backend so HttpOnly auth cookies are never third-party cookies.
         REACT_APP_API_BASE_URL:
           process.env.REACT_APP_API_BASE_URL || "/api",
+        // The interface's language: "es" when empty, or "en". The second name is
+        // the web app's, which @mike/client reads too (docs/interface-language.md).
+        REACT_APP_UI_LANGUAGE: process.env.REACT_APP_UI_LANGUAGE || "",
+        NEXT_PUBLIC_UI_LANGUAGE: "",
         // Deployment override only. Leaving it empty makes DEFAULT_MODEL_ID in
         // src/taskpane/lib/modelCatalog.ts the single source of the default
         // model — this config file cannot import that TypeScript constant, so

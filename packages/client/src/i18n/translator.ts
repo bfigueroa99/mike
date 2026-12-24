@@ -1,8 +1,8 @@
 // The interface translator (docs/interface-language.md). The key of every
 // entry is the English text the code already shows, so a missing entry falls
-// back to English and code stays readable. Framework-free, so it can move to
-// @mike/client when the Word add-in needs it (UI-ES-K). Each application
-// chooses its language and builds its own `t` once.
+// back to English and code stays readable. Framework-free. The web app
+// builds its own `t` with its own catalog (frontend/src/app/lib/i18n); the
+// packages and the Word add-in share the one in index.ts.
 
 export type UiLanguage = "en" | "es";
 

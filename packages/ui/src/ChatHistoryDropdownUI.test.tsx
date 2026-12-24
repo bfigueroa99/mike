@@ -38,7 +38,7 @@ describe("ChatHistoryDropdownUI", () => {
             screen.getByRole("menuitem", { name: "NDA triage" }),
         ).toHaveAttribute("aria-current", "page");
         expect(
-            screen.getByRole("searchbox", { name: "Search chats" }),
+            screen.getByRole("searchbox", { name: "Buscar chats" }),
         ).toHaveAttribute("data-dropdown-input", "flush");
     });
 
@@ -59,7 +59,7 @@ describe("ChatHistoryDropdownUI", () => {
         expect(onSelect).toHaveBeenCalledWith("a");
         expect(onOpenChange).not.toHaveBeenCalled();
         expect(
-            screen.getByRole("status", { name: "Opening Lease review" }),
+            screen.getByRole("status", { name: "Abriendo Lease review" }),
         ).toBeVisible();
     });
 
@@ -71,7 +71,7 @@ describe("ChatHistoryDropdownUI", () => {
             "History unavailable",
         );
         expect(screen.queryByRole("menuitem")).toBeNull();
-        fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+        fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
         expect(onRetry).toHaveBeenCalledOnce();
     });
 
@@ -89,7 +89,7 @@ describe("ChatHistoryDropdownUI", () => {
                 loading
             />,
         );
-        expect(screen.getByRole("status")).toHaveTextContent("Loading chats…");
+        expect(screen.getByRole("status")).toHaveTextContent("Cargando los chats…");
         unmount();
 
         renderMenu({ items: [] });
@@ -106,6 +106,6 @@ describe("ChatHistoryDropdownUI", () => {
 
         fireEvent.scroll(screen.getByTestId("history-list"));
         expect(onReachEnd).toHaveBeenCalledOnce();
-        expect(screen.getByText("Loading more chats…")).toBeVisible();
+        expect(screen.getByText("Cargando más chats…")).toBeVisible();
     });
 });

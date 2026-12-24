@@ -30,7 +30,7 @@ test("streams a format block into Word as a formatted tracked change and resolve
 
   await page.getByPlaceholder("How can I help?").fill("Bold the heading");
   await page.getByRole("button", { name: "Send" }).click();
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
 
   // The formatting write happened under TrackAll and no text was replaced.
   await expect
@@ -52,7 +52,7 @@ test("streams a format block into Word as a formatted tracked change and resolve
   await expect(card).toContainText("bold");
   await expect(card.locator("span.line-through")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByRole("button", { name: "Aceptar", exact: true }).click();
   await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
   expect((await addin.wordCalls()).acceptedChanges).toEqual([
     {
@@ -81,7 +81,7 @@ test("rejecting a format edit leaves the passage's styling decision to Word", as
 
   await page.getByPlaceholder("How can I help?").fill("Style the heading");
   await page.getByRole("button", { name: "Send" }).click();
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
 
   // Both font properties were written; the mock coalesces them into one
   // Formatted revision, mirroring Word's per-run coalescing.
@@ -94,7 +94,7 @@ test("rejecting a format edit leaves the passage's styling decision to Word", as
   );
   await expect(card).toContainText("italic, underline");
 
-  await page.getByRole("button", { name: "Reject", exact: true }).click();
+  await page.getByRole("button", { name: "Rechazar", exact: true }).click();
   await expect(page.getByText("Rejected.", { exact: true })).toBeVisible();
   expect((await addin.wordCalls()).rejectedChanges).toHaveLength(1);
   expect((await addin.wordCalls()).acceptedChanges).toEqual([]);
@@ -126,7 +126,7 @@ test("Edit mode applies a format edit immediately and leaves it pending", async 
     ]);
   expect((await addin.wordCalls()).acceptedChanges).toEqual([]);
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toBeVisible();
 });
 
@@ -148,7 +148,7 @@ test("a heading format applies the paragraph style as a reviewable tracked chang
 
   await page.getByPlaceholder("How can I help?").fill("Make it a heading");
   await page.getByRole("button", { name: "Send" }).click();
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
 
   // The style write is recorded against the paragraph, tracked like any
   // other formatting revision — and "heading 1" normalizes to heading1.
@@ -164,7 +164,7 @@ test("a heading format applies the paragraph style as a reviewable tracked chang
   const card = page.locator("[data-edit-status='pending']");
   await expect(card).toContainText("heading 1");
 
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByRole("button", { name: "Aceptar", exact: true }).click();
   await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
   expect((await addin.wordCalls()).acceptedChanges).toEqual([
     {

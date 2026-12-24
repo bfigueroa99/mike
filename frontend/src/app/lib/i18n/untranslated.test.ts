@@ -1,5 +1,5 @@
 // A text on screen written outside `t()` stays in English for everyone. This
-// reads the web app's own source and fails with the file and the text, so a
+// reads the source of the web app and of packages/ui, and fails with the file and the text, so a
 // new one goes through the catalog. It looks in two ways:
 //
 //   1. Where a text is always shown (JSX text, a label, a title, a
@@ -15,6 +15,7 @@ import ts from "typescript";
 import { expect, it } from "vitest";
 
 const SRC = resolve(__dirname, "../../..");
+const ROOT = resolve(SRC, "../..");
 
 const SHOWN =
     /^(aria-(label|description|roledescription|valuetext|placeholder)|title|alt|placeholder|label|description|subtitle|breadcrumbs|\w+(Label|Title|Description|Placeholder))$/;
@@ -29,6 +30,7 @@ const reads = (text: string) =>
 // it in the same way.
 const NAMES = [
     "Airtable",
+    "Alibaba",
     "Amazon Bedrock",
     "Anthropic",
     "Anthropic (Claude)",
@@ -39,6 +41,7 @@ const NAMES = [
     "DeepSeek Search",
     "DuckDuckGo",
     "Gmail",
+    "Google",
     "Google (Gemini)",
     "Google Calendar",
     "Google Drive",
@@ -52,6 +55,7 @@ const NAMES = [
     "Midpage",
     "Mike",
     "Mistral AI",
+    "Moonshot AI",
     "Notion",
     "Open-Legal-Products/mike-workflows",
     "OpenAI",
@@ -63,6 +67,8 @@ const NAMES = [
     "V",
     "Vercel AI Gateway",
     "us-east-1",
+    "Xiaomi",
+    "Zhipu AI",
     "x", // "3x4", the size of a table
     "xAI",
     '{"X-API-Key":"secret"}',
@@ -129,6 +135,11 @@ const NOT_SHOWN: { file: string; texts?: string[]; why: string }[] = [
     { file: "app/components/settings/WebSearchSection.tsx", texts: ["the organization's"], why: "an option of ApiKeyField" },
     { file: "app/components/shared/views/docxReplay.ts", why: "names of the .docx format" },
     { file: "app/lib/settingsSearch.ts", why: "words the search passes over" },
+    {
+        file: "packages/ui/src/ModelToggleUI.tsx",
+        texts: ["Configured", "Local", "Other providers"],
+        why: "ids of groups, shown through GROUP_LABELS",
+    },
 ];
 
 // An address reads the same in every language.
@@ -145,6 +156,8 @@ const CODE = [
     /(^|\s)(focus-visible:\S+|grid|inline-flex|flex|truncate|(h|w|p[xylrtb]?|m[xylrtb]?|bg|text|font|outline|transition|rounded|shadow|gap|items)-[\w[.-]+)(\s|$)/,
     /^0 solid /, // a border
     /^inset\(/,
+    /^\[&/, // more CSS classes
+    /^stop-color /, // a transition
     /^<\w+ /, // markup
 ];
 
@@ -285,13 +298,19 @@ it.each([
     expect(texts(source)).toEqual([]);
 });
 
-const files = sourceFiles(SRC).map((path) => relative(SRC, path).split(sep).join("/"));
-const found = files.flatMap((file) => untranslated(file, readFileSync(join(SRC, file), "utf8")));
+// The web app's files by their path in src/; the shared controls' from the root.
+const named = [
+    ...sourceFiles(SRC).map((path) => [relative(SRC, path), path] as const),
+    ...sourceFiles(join(ROOT, "packages/ui/src")).map((path) => [relative(ROOT, path), path] as const),
+].map(([name, path]) => ({ file: name.split(sep).join("/"), path }));
+const files = named.map(({ file }) => file);
+const found = named.flatMap(({ file, path }) => untranslated(file, readFileSync(path, "utf8")));
 const isListed = ({ file, text }: Finding) =>
     NOT_SHOWN.some((item) => item.file === file && (item.texts?.includes(text) ?? true));
 
-it("shows no text of the web app outside t()", () => {
+it("shows no text of the web app or the shared controls outside t()", () => {
     expect(files.length).toBeGreaterThan(400);
+    expect(files).toContain("packages/ui/src/ToastUI.tsx");
     expect(
         found
             .filter((item) => !NAMES.includes(item.text) && !isListed(item))

@@ -58,5 +58,5 @@ it("writes every date and number in the interface's language", () => {
             .filter((path) => offends(readFileSync(path, "utf8")))
             .map((path) => relative(ROOT, path)),
         // Where `t.locale` is made, from the language of the deployment.
-    ).toEqual(["frontend/src/app/lib/i18n/translator.ts"]);
+    ).toEqual(["packages/client/src/i18n/translator.ts"]);
 });

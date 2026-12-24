@@ -115,7 +115,7 @@ describe("DocTable version upload Retry", () => {
             new File(["v2"], "Lease v2.pdf", { type: "application/pdf" }),
         ]);
 
-        await user.click(await screen.findByRole("button", { name: "Retry" }));
+        await user.click(await screen.findByRole("button", { name: "Reintentar" }));
 
         await waitFor(() =>
             expect(api.listDocumentVersions).toHaveBeenCalledTimes(2),
@@ -139,7 +139,7 @@ describe("DocTable version upload Retry", () => {
         const second = new File(["b"], "B.pdf", { type: "application/pdf" });
         dropFilesOnRow("doc-1", [first, second]);
 
-        await user.click(await screen.findByRole("button", { name: "Retry" }));
+        await user.click(await screen.findByRole("button", { name: "Reintentar" }));
 
         await waitFor(() =>
             expect(api.uploadDocumentVersion).toHaveBeenCalledTimes(3),

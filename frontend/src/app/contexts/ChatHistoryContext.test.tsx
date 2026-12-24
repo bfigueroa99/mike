@@ -85,7 +85,7 @@ describe("ChatHistoryProvider failures", () => {
         renderProvider();
 
         await waitFor(() => screen.getByRole("alert"));
-        fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+        fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
 
         await waitFor(() => expect(listChats).toHaveBeenCalledTimes(2));
     });

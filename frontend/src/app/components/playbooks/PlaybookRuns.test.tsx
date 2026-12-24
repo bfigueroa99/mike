@@ -256,7 +256,7 @@ describe("playbook runs", () => {
     expect(
       screen.queryByRole("region", { name: "Documento revisado" }),
     ).toBeNull();
-    await userEvent.click(within(issues).getByRole("button", { name: "View" }));
+    await userEvent.click(within(issues).getByRole("button", { name: "Ver" }));
     expect(
       screen.getByRole("region", { name: "Documento revisado" }),
     ).toBeVisible();
@@ -347,7 +347,7 @@ describe("playbook runs", () => {
     expect(within(issues).queryByText("Cambios recomendados")).toBeNull();
 
     await userEvent.click(
-      within(issues).getByRole("button", { name: "Accept" }),
+      within(issues).getByRole("button", { name: "Aceptar" }),
     );
 
     expect(api.resolveDocumentEdit).toHaveBeenCalledWith(

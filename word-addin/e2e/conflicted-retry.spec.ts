@@ -64,10 +64,10 @@ test("Accept & apply supersedes the occupying revisions and lands the edit", asy
 
   // The target passage carries a pending revision → conflicted card with
   // the retry action, and nothing has been written to the document.
-  const retryButton = page.getByRole("button", { name: "Accept & apply" });
+  const retryButton = page.getByRole("button", { name: "Aceptar y aplicar" });
   await retryButton.waitFor();
   await expect(retryButton).toHaveClass(/bg-blue-600/);
-  const viewButton = page.getByRole("button", { name: "View", exact: true });
+  const viewButton = page.getByRole("button", { name: "Ver", exact: true });
   await expect(viewButton).toBeVisible();
   const [retryBounds, viewBounds] = await Promise.all([
     retryButton.boundingBox(),
@@ -90,7 +90,7 @@ test("Accept & apply supersedes the occupying revisions and lands the edit", asy
   const releaseAcceptAndApply = await pauseNextWordRun(page);
   await retryButton.click();
   await expect(
-    page.getByRole("button", { name: "Accepting & applying..." }),
+    page.getByRole("button", { name: "Aceptando y aplicando..." }),
   ).toBeDisabled();
   await releaseAcceptAndApply();
 
@@ -106,7 +106,7 @@ test("Accept & apply supersedes the occupying revisions and lands the edit", asy
     .poll(async () => (await addin.wordCalls()).trackedChanges.length)
     .toBe(1);
   const acceptButton = page.getByRole("button", {
-    name: "Accept",
+    name: "Aceptar",
     exact: true,
   });
   await expect(acceptButton).toHaveCount(1);
@@ -115,7 +115,7 @@ test("Accept & apply supersedes the occupying revisions and lands the edit", asy
   const releaseAccept = await pauseNextWordRun(page);
   await acceptButton.click();
   await expect(
-    page.getByRole("button", { name: "Accepting..." }),
+    page.getByRole("button", { name: "Aceptando..." }),
   ).toBeDisabled();
   await releaseAccept();
   await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();

@@ -408,6 +408,8 @@ services:
         # The browser-side Sentry DSN is inlined by `next build`, so it is a
         # build argument, not a runtime variable (docs/observability.md).
         NEXT_PUBLIC_SENTRY_DSN: ${FRONTEND_SENTRY_DSN:-}
+        # The interface's language (docs/interface-language.md).
+        NEXT_PUBLIC_UI_LANGUAGE: ${UI_LANGUAGE:-}
         NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
         NEXT_PUBLIC_SENTRY_RELEASE: ${SENTRY_RELEASE:-}
         # Opt-out and install kind reach the browser bundle at build time.

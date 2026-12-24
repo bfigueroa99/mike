@@ -75,7 +75,7 @@ describe("NoticeCardUI", () => {
         const card = screen.getByTestId("card");
         expect(card).toHaveClass("p-3");
         // Centred on the title's first line, 12px from the side.
-        expect(screen.getByRole("button", { name: "Dismiss notification" }))
+        expect(screen.getByRole("button", { name: "Cerrar la notificación" }))
             .toHaveClass("right-3", "top-3.5");
         // The title wraps before the close button rather than under it.
         expect(screen.getByText("T")).toHaveClass("pr-5");

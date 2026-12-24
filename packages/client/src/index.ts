@@ -13,6 +13,9 @@ export * from "./toastStore";
 export * from "./errorNotifier";
 export * from "./reportedUpstream";
 
+// Interface language
+export * from "./i18n";
+
 // Model catalog shared by both pickers
 export * from "./modelCatalog";
 

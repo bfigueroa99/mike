@@ -461,7 +461,7 @@ describe("AddDocumentsModal project assignment", () => {
         vi.mocked(addDocumentToProject).mockResolvedValue(
             document("doc-2", "Broken.pdf") as never,
         );
-        fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+        fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
 
         await waitFor(() => expect(onSelect).toHaveBeenCalledTimes(1));
         expect(vi.mocked(addDocumentToProject).mock.calls.at(-1)).toEqual([
@@ -507,7 +507,7 @@ describe("AddDocumentsModal directory loading", () => {
             documents: [],
             folders: [],
         } as never);
-        fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+        fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
 
         await waitFor(() => expect(getProject).toHaveBeenCalledTimes(2));
     });

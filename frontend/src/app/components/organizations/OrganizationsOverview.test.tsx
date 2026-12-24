@@ -507,7 +507,7 @@ describe("OrganizationsOverview", () => {
     // The organization exists on the server but never reached onCreated, so
     // dismissal has to refetch or the card stays invisible until a reload.
     mocks.listOrgs.mockResolvedValue([ORG, created]);
-    await user.click(screen.getByRole("button", { name: "Close" }));
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
     expect(await screen.findByText("New Chambers")).toBeInTheDocument();
   });
 

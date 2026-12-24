@@ -59,7 +59,7 @@ async function chooseApplyMode(
 }
 
 async function applyReviewProposal(page: Page): Promise<void> {
-  const apply = page.getByRole("button", { name: "Apply", exact: true });
+  const apply = page.getByRole("button", { name: "Aplicar", exact: true });
   await expect(apply).toHaveCount(1);
   await apply.click();
 }
@@ -82,7 +82,7 @@ test("review mode: accepting a full-item deletion removes the paragraph and renu
     .toEqual([
       { text: "", location: "DeleteParagraph", original: "Bar goes second." },
     ]);
-  const accept = page.getByRole("button", { name: "Accept", exact: true });
+  const accept = page.getByRole("button", { name: "Aceptar", exact: true });
   await expect(accept).toHaveCount(1);
   await accept.click();
   await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
@@ -112,7 +112,7 @@ test("edit mode: the item is applied immediately as a tracked change", async ({
     .toEqual([
       { text: "", location: "DeleteParagraph", original: "Bar goes second." },
     ]);
-  const accept = page.getByRole("button", { name: "Accept", exact: true });
+  const accept = page.getByRole("button", { name: "Aceptar", exact: true });
   await expect(accept).toHaveCount(1);
   expect((await addin.wordCalls()).acceptedChanges).toEqual([]);
   await accept.click();
@@ -135,7 +135,7 @@ test("rejecting the deletion restores the item with its original number", async 
   await page.getByRole("button", { name: "Send" }).click();
   await applyReviewProposal(page);
 
-  const reject = page.getByRole("button", { name: "Reject", exact: true });
+  const reject = page.getByRole("button", { name: "Rechazar", exact: true });
   await expect(reject).toHaveCount(1);
   await reject.click();
   await expect(page.getByText("Rejected.", { exact: true })).toBeVisible();
@@ -176,7 +176,7 @@ test("a partial deletion inside an item never escalates to the paragraph", async
   await expect
     .poll(async () => (await addin.wordCalls()).trackedChanges)
     .toEqual([{ text: "", location: "Delete", original: "and wanders on." }]);
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByRole("button", { name: "Aceptar", exact: true }).click();
   await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
 
   const context = await nextDocumentContext(addin, page);
@@ -267,7 +267,7 @@ test("a whole plain paragraph deletes too, leaving no empty line", async ({
         original: "This aside adds nothing.",
       },
     ]);
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByRole("button", { name: "Aceptar", exact: true }).click();
   await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
 
   const context = await nextDocumentContext(addin, page);

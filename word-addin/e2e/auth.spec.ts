@@ -378,7 +378,7 @@ test.describe("auth flow", () => {
     await addin.expectAuthedShell();
 
     // The toast's Retry signs out again.
-    await page.getByRole("button", { name: "Retry" }).click();
+    await page.getByRole("button", { name: "Reintentar" }).click();
     await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
   });
 

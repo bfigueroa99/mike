@@ -191,7 +191,7 @@ describe("NewTRModal", () => {
 
         const reviewNameInput = screen.getByLabelText("Nombre de la revisión");
         const modelSelect = screen.getByRole("button", {
-            name: "Choose model",
+            name: "Elegir modelo",
         });
         expect(
             reviewNameInput.compareDocumentPosition(modelSelect) &
@@ -613,7 +613,7 @@ describe("NewTRModal load failures", () => {
         expect(alert).not.toHaveTextContent("Failed to fetch");
 
         vi.mocked(listWorkflows).mockResolvedValue([]);
-        fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+        fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
         await waitFor(() => expect(listWorkflows).toHaveBeenCalledTimes(2));
     });
 

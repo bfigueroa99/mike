@@ -241,7 +241,7 @@ test("creates an assistant workflow and edits its Markdown with Tiptap", async (
   await expect(titleInput).not.toHaveClass(/font-medium/);
   await titleInput.pressSequentially("Review defined terms");
   await expect(titleInput).toBeFocused();
-  await expect(modal.getByRole("button", { name: "Close" })).not.toBeFocused();
+  await expect(modal.getByRole("button", { name: "Cerrar" })).not.toBeFocused();
   await modal.getByLabel("Practice area").click();
   await page.getByRole("menuitem", { name: "Corporate", exact: true }).click();
   await modal.getByLabel("Jurisdiction").click();
@@ -463,7 +463,7 @@ test("surfaces an error when the workflow list fails to load", async ({
   await expect(toast).toContainText(
     "Something went wrong on our side. Try again.",
   );
-  await expect(toast.getByRole("button", { name: "Retry" })).toBeVisible();
+  await expect(toast.getByRole("button", { name: "Reintentar" })).toBeVisible();
   await expect(page.getByText(/boom/)).toHaveCount(0);
   // The failure is reported once, and the list does not claim that there
   // are no workflows.

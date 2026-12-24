@@ -27,9 +27,9 @@ test("cloud edit resolution is persisted on the normalized edit row", async ({
   await addin.expectAuthedShell();
   await page.getByPlaceholder("How can I help?").fill("Correct the typo");
   await page.getByRole("button", { name: "Send" }).click();
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toBeEnabled();
 
   const persistenceRequest = page.waitForRequest(
@@ -39,7 +39,7 @@ test("cloud edit resolution is persisted on the normalized edit row", async ({
         .url()
         .includes(`/word-chat/messages/${ASSISTANT_MESSAGE_ID}/edits/0`),
   );
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByRole("button", { name: "Aceptar", exact: true }).click();
   const request = await persistenceRequest;
 
   expect(request.postDataJSON()).toEqual({ resolution_status: "accepted" });
@@ -102,8 +102,8 @@ test("cloud is default and local mode persists document chats in IndexedDB", asy
     page.getByTestId("user-message-content").getByText("Keep this chat local"),
   ).toBeVisible();
   await expect(page.getByText("A locally stored answer.")).toBeVisible();
-  await page.getByRole("button", { name: "Completed in 1 step" }).click();
-  await expect(page.getByText("Read", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Terminado en 1 paso" }).click();
+  await expect(page.getByText("Leído", { exact: true })).toBeVisible();
   await expect(page.getByText("Demo Contract.docx")).toBeVisible();
   const [userBox, assistantBox] = await Promise.all([
     page.getByTestId("user-message-content").boundingBox(),
@@ -153,23 +153,23 @@ test("device-only history restores accepted and rejected edit outcomes", async (
   await expect(page.getByRole("button", { name: "Send" })).toBeVisible();
 
   await page
-    .getByRole("button", { name: "Apply", exact: true })
+    .getByRole("button", { name: "Aplicar", exact: true })
     .first()
     .click();
   await expect(page.locator('[data-edit-status="pending"]')).toHaveCount(1);
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
   await expect(page.locator('[data-edit-status="pending"]')).toHaveCount(2);
 
   await page
     .locator('[data-edit-status="pending"]')
     .first()
-    .getByRole("button", { name: "Accept", exact: true })
+    .getByRole("button", { name: "Aceptar", exact: true })
     .click();
   await expect(page.locator('[data-edit-status="accepted"]')).toHaveCount(1);
   await page
     .locator('[data-edit-status="pending"]')
     .first()
-    .getByRole("button", { name: "Reject", exact: true })
+    .getByRole("button", { name: "Rechazar", exact: true })
     .click();
   await expect(page.locator('[data-edit-status="rejected"]')).toHaveCount(1);
 
@@ -271,7 +271,7 @@ test("stopping a local edit stream preserves the assistant turn for reload", asy
     .getByPlaceholder("How can I help?")
     .fill("Correct the supplier typo");
   await page.getByRole("button", { name: "Send" }).click();
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
   await expect
     .poll(async () => (await addin.wordDocument()).bookmarks.length)
     .toBe(1);
@@ -287,10 +287,10 @@ test("stopping a local edit stream preserves the assistant turn for reload", asy
     .click();
 
   await expect(
-    page.getByRole("button", { name: "View", exact: true }),
+    page.getByRole("button", { name: "Ver", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toBeVisible();
 });
 
@@ -536,7 +536,7 @@ test("opening a device-only chat reads only that chat's edits", async ({ addin, 
     assistantMessageId: ASSISTANT_MESSAGE_ID,
   });
   await sendLocally(addin, page, "Correct the typo", "The Suplier shall deliver the goods.");
-  await expect(page.getByRole("button", { name: "Apply", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Aplicar", exact: true })).toBeVisible();
   const chat = await firstLocalChat(page);
   // Another chat about the same document with a long edit history.
   const otherMessageId = "other-assistant-message";
@@ -555,7 +555,7 @@ test("opening a device-only chat reads only that chat's edits", async ({ addin, 
   await page.getByRole("button", { name: "Chat history" }).click();
   const before = await idbReads(page, "word-document-edits");
   await page.getByRole("menu").getByRole("menuitem", { name: /Correct the typo/ }).click();
-  await expect(page.getByRole("button", { name: "Apply", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Aplicar", exact: true })).toBeVisible();
   expect(await idbReads(page, "word-document-edits") - before).toBe(1);
 
   // Deleting device-only chats still removes every chat, message and edit.

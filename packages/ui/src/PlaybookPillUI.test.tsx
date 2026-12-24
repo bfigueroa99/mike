@@ -18,10 +18,10 @@ describe("PlaybookPillUI", () => {
             </form>,
         );
         const open = screen.getByRole("button", {
-            name: "Open playbook NDA review",
+            name: "Abrir el manual NDA review",
         });
         const remove = screen.getByRole("button", {
-            name: "Remove playbook NDA review",
+            name: "Quitar el manual NDA review",
         });
         // Inside a form, neither may submit it.
         expect(open).toHaveAttribute("type", "button");

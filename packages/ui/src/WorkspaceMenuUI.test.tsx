@@ -30,7 +30,7 @@ describe("WorkspaceMenuUI", () => {
     it("offers Personal and each organization, the active one checked", () => {
         renderMenu();
 
-        expect(screen.getByRole("group", { name: "Workspace" })).toBeVisible();
+        expect(screen.getByRole("group", { name: "Espacio de trabajo" })).toBeVisible();
         const items = screen.getAllByRole("menuitemradio");
         expect(items.map((item) => item.textContent)).toEqual([
             "Personal",
@@ -78,6 +78,6 @@ describe("WorkspaceMenuUI", () => {
 
     it("renders nothing outside a workspace", () => {
         renderMenu({ workspaceId: null });
-        expect(screen.queryByText("Workspace")).toBeNull();
+        expect(screen.queryByText("Espacio de trabajo")).toBeNull();
     });
 });

@@ -4,6 +4,7 @@ import { useContext, type ReactNode } from "react";
 import { EditCardsSectionContext } from "./EditCardsSectionContext";
 import { PillButtonUI } from "./PillButtonUI";
 import { TextSlabUI } from "./TextSlabUI";
+import { t } from "@mike/client";
 
 export type EditCardUIBusyAction =
     | "view"
@@ -94,8 +95,8 @@ export function EditCardUI({
                 <div className="mb-2 flex items-start gap-2">
                     {changeNumber !== undefined && (
                         <span
-                            aria-label={`Tracked change ${changeNumber}`}
-                            title={`Tracked change ${changeNumber}`}
+                            aria-label={t("Tracked change {number}", { number: changeNumber })}
+                            title={t("Tracked change {number}", { number: changeNumber })}
                             className="mt-0.5 inline-flex h-4 w-4 shrink-0 self-start items-center justify-center rounded-full bg-gray-200 text-[9px] font-medium leading-none text-gray-600"
                         >
                             {changeNumber}
@@ -141,7 +142,7 @@ export function EditCardUI({
                     className="mt-1 truncate font-sans text-[11px] text-gray-400"
                     title={locationHint}
                 >
-                    In: “{locationHint}”
+                    {t("In: “{place}”", { place: locationHint })}
                 </p>
             )}
 
@@ -149,7 +150,7 @@ export function EditCardUI({
                 <div
                     className="mt-2 flex items-center gap-2"
                     role="group"
-                    aria-label="Edit actions"
+                    aria-label={t("Edit actions")}
                 >
                     {showAcceptAndApply && (
                         <PillButtonUI
@@ -162,9 +163,9 @@ export function EditCardUI({
                             loading={busyAction === "accept-and-apply"}
                         >
                             {busyAction === "accept-and-apply" ? (
-                                "Accepting & applying..."
+                                t("Accepting & applying...")
                             ) : (
-                                "Accept & apply"
+                                t("Accept & apply")
                             )}
                         </PillButtonUI>
                     )}
@@ -177,9 +178,9 @@ export function EditCardUI({
                             loading={busyAction === "apply"}
                         >
                             {busyAction === "apply" ? (
-                                "Applying..."
+                                t("Applying...")
                             ) : (
-                                "Apply"
+                                t("Apply")
                             )}
                         </PillButtonUI>
                     )}
@@ -192,11 +193,11 @@ export function EditCardUI({
                             loading={busyAction === "accept"}
                         >
                             {busyAction === "accept" ? (
-                                "Accepting..."
+                                t("Accepting...")
                             ) : status === "accepted" ? (
-                                "Accepted"
+                                t("Accepted")
                             ) : (
-                                "Accept"
+                                t("Accept")
                             )}
                         </PillButtonUI>
                     )}
@@ -209,11 +210,11 @@ export function EditCardUI({
                             loading={busyAction === "reject"}
                         >
                             {busyAction === "reject" ? (
-                                "Rejecting..."
+                                t("Rejecting...")
                             ) : status === "rejected" ? (
-                                "Rejected"
+                                t("Rejected")
                             ) : (
-                                "Reject"
+                                t("Reject")
                             )}
                         </PillButtonUI>
                     )}
@@ -226,12 +227,12 @@ export function EditCardUI({
                             loading={busyAction === "view"}
                             title={
                                 resolved
-                                    ? "This change has been resolved and is no longer in the document."
+                                    ? t("This change has been resolved and is no longer in the document.")
                                     : undefined
                             }
                             className="ml-auto"
                         >
-                            View
+                            {t("View")}
                         </PillButtonUI>
                     )}
                 </div>

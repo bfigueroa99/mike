@@ -1,8 +1,9 @@
 // Spanish (Chile) for the interface: English source text → Spanish
 // (docs/interface-language.md). The catalog test keeps it in step with the
 // code: no missing entry and no unused one. Grouped by where the text first
-// appears; a text shared by several screens is listed once.
-import type { Catalog } from "./translator";
+// appears; a text shared by several screens is listed once. What starts in
+// packages/ is in packages/client/src/i18n/es.ts.
+import type { Catalog } from "@mike/client";
 
 export const ES: Catalog = {
     // Navigation

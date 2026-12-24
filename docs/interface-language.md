@@ -5,9 +5,10 @@ split into steps, `UI-ES-A` to `UI-ES-L` in
 [`docs/loop/BACKLOG.md`](loop/BACKLOG.md), which together cover every screen of
 the web app, the Word add-in and the desktop shell. This note is the contract those steps follow:
 the mechanism, how the translation lives alongside upstream, what stays in
-English, and the rule every step meets. The web app and the texts the backend
-writes for a person are translated; the Word add-in and the texts that
-start in `packages/` wait for `UI-ES-K` and stay in English.
+English, and the rule every step meets. The web app, the desktop shell, the
+texts the backend writes for a person and the controls in `packages/ui` are
+translated; the sentences of `packages/client` and the Word add-in follow in
+the rest of `UI-ES-K` and stay in English until then.
 
 ## Mechanism
 
@@ -16,19 +17,17 @@ left out: each needs a provider or a compiler plugin in both the Next.js app
 and the add-in's webpack build, and `AGENTS.md` asks for no new UI dependency
 when a small shared helper can do the job.
 
-- **One translator; each app sets its language.** `createTranslator(language,
-  catalog)` and the Spanish catalog live in `frontend/src/app/lib/i18n/`, which
-  also builds the web app's `t`; screens import `t` from `@/app/lib/i18n`. The
-  translator is framework-free and never reads `process.env`, so step
-  `UI-ES-K` moves it and the catalog to `@mike/client` when the Word add-in
-  needs them, and the add-in builds its own `t`. It starts in the web app
-  because any change under `packages/` makes the loop gate build the Docker
-  images, and the loop's cloud session cannot (its containers have no
-  network).
+- **One translator, two catalogs.** `createTranslator(language, catalog)`
+  lives in `packages/client/src/i18n/translator.ts` and reads no environment.
+  Beside it, `index.ts` builds the `t` of the packages and the Word add-in,
+  exported by `@mike/client`, with the catalog in `es.ts` there. The web app
+  builds its own `t` in `frontend/src/app/lib/i18n/` with a larger catalog that
+  the task pane's bundle does not carry; its screens import `t` from
+  `@/app/lib/i18n`. A text both catalogs hold says the same in both, and a test
+  names the few that differ.
 - **The key is the English text.** Code keeps the English sentence it has
   today and wraps it: `"Upload files"` becomes `t("Upload files")`. The Spanish
-  lives in a catalog, `es.ts` beside the translator, a plain object from
-  English to Spanish. There are no invented message ids to keep in sync.
+  lives in a catalog, `es.ts`, a plain object from English to Spanish. There are no invented message ids to keep in sync.
   When one English word needs two Spanish ones ("To" is "Para" in an email and
   "Hasta" in a date range), the later use takes a more specific English text,
   such as "End date", which `en` deployments then show too.
@@ -45,12 +44,14 @@ when a small shared helper can do the job.
 - **The language is per deployment.** The web app reads
   `NEXT_PUBLIC_UI_LANGUAGE`, which Next.js inlines at build time, so server and
   client components agree with no context provider. The add-in reads
-  `REACT_APP_UI_LANGUAGE`, which must be added to the `EnvironmentPlugin` list
-  in `word-addin/webpack.config.js` (only listed variables reach its bundle).
+  `REACT_APP_UI_LANGUAGE`, listed in the `EnvironmentPlugin` of
+  `word-addin/webpack.config.js` (only listed variables reach its bundle).
   The backend reads `UI_LANGUAGE` for what a person reads straight from it, with
   no interface in between: the headings, labels and names of the files it
   exports, and the page that closes a connector's authorization window
   (`backend/src/lib/uiLanguage.ts`). Set the three to the same value.
+  The web app's and the add-in's images take theirs as a build argument;
+  Compose passes `UI_LANGUAGE` to the web app's.
   The Electron shell in `desktop/` reads the same `UI_LANGUAGE` when it starts
   and passes it to the local backend; its texts are in `desktop/src/i18n.js`,
   checked by `desktop/src/i18n.test.js` (`npm test --prefix desktop`). This fork defaults to `es`; `en`
@@ -63,16 +64,16 @@ when a small shared helper can do the job.
   `Intl` with the matching locale (`es-CL`) from one helper instead of
   `toLocaleString()` with no locale.
 - **The gate checks the catalog.** A Vitest test next to the helper reads the
-  sources of `frontend/src`, `word-addin/src` and `packages/ui/src`, collects
+  sources of `frontend/src`, `packages/` and `word-addin/src`, collects
   every literal passed to `t()` and `t.plural()`, and fails when one has no
   Spanish entry or when an entry is no longer used. `untranslated.test.ts`,
-  beside it, reads the web app's sources the other way round: it fails on any
+  beside it, reads the sources of the web app and `packages/ui` the other way round: it fails on any
   letter in the places where a text is always shown (JSX text, a label, a title,
   a placeholder) and, anywhere else, on a string that reads like English, and it
   holds the lists of what is right to leave: names that are the same in every
   language, and stored or diagnostic texts nobody reads as they are. It does not
   see a single lowercase word outside those places. The add-in and
-  `packages/client` join it in `UI-ES-L2`, `packages/ui` in `UI-ES-K1`, once they are translated.
+  `packages/client` join it in `UI-ES-L2`.
 
 ## Living with upstream
 
@@ -83,7 +84,7 @@ cause are small and visible:
 - **English stays in the code**, so a wrapped string differs from upstream on
   its own line plus one `import { t }` per file (and any line a formatter
   rewraps), and the Spanish sits in files upstream does not have
-  (`frontend/src/app/lib/i18n/es.ts`).
+  (`frontend/src/app/lib/i18n/es.ts`, `packages/client/src/i18n/es.ts`).
 - **When upstream changes a wrapped string**, the merge conflicts on that line.
   Keep upstream's line and wrap its new text again. The catalog test then fails
   twice: the new English text has no Spanish entry, and the old entry is

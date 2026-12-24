@@ -334,7 +334,7 @@ describe("ProjectExplorer moves", () => {
 
         onMoveDoc.mockClear();
         onMoveDoc.mockResolvedValue(undefined);
-        fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+        fireEvent.click(within(alert).getByRole("button", { name: "Reintentar" }));
         await waitFor(() =>
             expect(onMoveDoc).toHaveBeenCalledWith("doc-1", "folder-1"),
         );

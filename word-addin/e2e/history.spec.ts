@@ -51,7 +51,7 @@ test("header dropdown loads 10 chats and fetches 10 more at the bottom", async (
   await expect(dropdown.getByText("Chat History", { exact: true })).toHaveCount(
     0,
   );
-  const search = dropdown.getByPlaceholder("Search chats…");
+  const search = dropdown.getByPlaceholder("Buscar chats…");
   await expect(search).toBeVisible();
   const list = page.getByTestId("chat-history-list-10");
   await expect(list.getByRole("menuitem")).toHaveCount(10);
@@ -166,7 +166,7 @@ test("history reports a failed request and retries it", async ({
   await expect(dropdown.getByRole("alert")).toContainText(
     "Mike is temporarily unavailable",
   );
-  await dropdown.getByRole("button", { name: "Retry" }).click();
+  await dropdown.getByRole("button", { name: "Reintentar" }).click();
   await expect(dropdown.getByRole("menuitem", { name: /Chat 1/ })).toBeVisible();
   expect(attempts).toBe(2);
 });

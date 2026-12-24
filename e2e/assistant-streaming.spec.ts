@@ -116,7 +116,7 @@ for (const scope of ["assistant", "project", "tabular"] as const) {
                     : "/assistant/chat/streaming-regression");
             const input = page.getByPlaceholder("¿En qué te ayudo?");
             await expect(input).toBeVisible();
-            await expect(page.getByRole("button", { name: "Choose model", exact: true }).last()).toHaveAttribute("title", "Choose model — Test model");
+            await expect(page.getByRole("button", { name: "Elegir modelo", exact: true }).last()).toHaveAttribute("title", "Elegir modelo: Test model");
             // Continue beyond the customer's eight messages in the same conversation.
             for (let turn = 1; turn <= (streamKind === "reasoning" ? 8 : 4); turn++) {
                 await test.step(`Stream follow-up ${turn} in the same conversation`, async () => {
@@ -245,7 +245,7 @@ test("scoped document search activity streams, renders mocked history after relo
     // its stored question, search result and answer.
     await page.goto("/assistant");
     const input = page.getByPlaceholder("¿En qué te ayudo?");
-    await expect(page.getByRole("button", { name: "Choose model", exact: true })).toHaveAttribute("title", "Choose model — Claude Sonnet 5.5");
+    await expect(page.getByRole("button", { name: "Elegir modelo", exact: true })).toHaveAttribute("title", "Elegir modelo: Claude Sonnet 5.5");
     await input.fill("Find documents containing a change of control clause in my document library.");
     await input.press("Enter");
     await expect(page).toHaveURL(/\/assistant\/chat\/search-activity$/);
@@ -255,7 +255,7 @@ test("scoped document search activity streams, renders mocked history after relo
     await testInfo.attach("Document search in progress", { path: progress, contentType: "image/png" });
     await page.evaluate(() => (window as Window & { completeDocumentSearch?: () => void }).completeDocumentSearch?.());
     await expect(page.getByRole("button", { name: "Detener la respuesta", exact: true })).toBeHidden();
-    await page.getByRole("button", { name: "Completed in 1 step", exact: true }).click();
+    await page.getByRole("button", { name: "Terminado en 1 paso", exact: true }).click();
     await page.getByRole("button", { name: /Se buscó «change of control» en la biblioteca de documentos/ }).click();
     await expect(page.getByText("3 coincidencias", { exact: true })).toBeVisible();
     await expect(page.getByText(/20 of 24 document versions searchable/)).toHaveCount(0);
@@ -263,7 +263,7 @@ test("scoped document search activity streams, renders mocked history after relo
     await page.screenshot({ path: completed });
     await testInfo.attach("Document search dropdown and match count", { path: completed, contentType: "image/png" });
     await page.reload();
-    await page.getByRole("button", { name: "Completed in 1 step", exact: true }).click();
+    await page.getByRole("button", { name: "Terminado en 1 paso", exact: true }).click();
     await page.getByRole("button", { name: /Se buscó «change of control» en la biblioteca de documentos/ }).click();
     await expect(page.getByText("3 coincidencias", { exact: true })).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });

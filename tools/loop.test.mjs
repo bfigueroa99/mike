@@ -1163,6 +1163,13 @@ export const Boton = () => <button aria-label={t("Delete project")}>{t.plural(n,
     writeFileSync(join(web, 'Boton.test.tsx'), 'expect(screen.queryByText("Eliminar proyecto")).toBeNull();\n');
     r = loop(a, ['negativas']);
     assert.equal(r.codigo, SALIDA.OK, r.salida);
+    // El catálogo de los paquetes también cuenta: la web muestra sus textos.
+    mkdirSync(join(a, 'packages/client/src/i18n'), { recursive: true });
+    writeFileSync(join(a, 'packages/client/src/i18n/es.ts'), 'export const ES = {\n    "Shared words": "Palabras comunes",\n};\n');
+    writeFileSync(join(web, 'Boton.test.tsx'), 'expect(screen.queryByText("Shared words")).toBeNull();\n');
+    r = loop(a, ['negativas']);
+    assert.equal(r.codigo, SALIDA.ROJO, r.salida);
+    assert.match(r.salida, /busca "Shared words"/);
     const paso = PASOS.find((p) => p.id === 'negativas');
     assert.deepEqual(paso.cmd, ['node', 'tools/loop.mjs', 'negativas']);
     assert.deepEqual(paso.entorno, [2], 'sin catálogo queda sin evaluar, no roja');
@@ -1257,6 +1264,12 @@ describe('e2e-ingles', () => {
     writeFileSync(join(a, 'e2e/helpers.ts'), 'await page.getByText("Guardar").click();\n');
     r = loop(a, ['e2e-ingles']);
     assert.equal(r.codigo, SALIDA.OK, r.salida);
+    // El catálogo de los paquetes también cuenta.
+    mkdirSync(join(a, 'packages/client/src/i18n'), { recursive: true });
+    writeFileSync(join(a, 'packages/client/src/i18n/es.ts'), 'export const ES = {\n    "Shared words": "Palabras comunes",\n};\n');
+    writeFileSync(join(a, 'e2e/helpers.ts'), 'await page.getByText("Shared words").click();\n');
+    r = loop(a, ['e2e-ingles']);
+    assert.equal(r.codigo, SALIDA.ROJO, r.salida);
     const paso = PASOS.find((p) => p.id === 'e2e-ingles');
     assert.deepEqual(paso.cmd, ['node', 'tools/loop.mjs', 'e2e-ingles']);
     assert.deepEqual(paso.entorno, [2], 'sin catálogo queda sin evaluar, no roja');

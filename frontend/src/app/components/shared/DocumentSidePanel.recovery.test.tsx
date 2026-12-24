@@ -99,7 +99,7 @@ describe("DocumentSidePanel failures", () => {
         const { onClose } = renderPanel({ onDelete });
 
         await user.click(screen.getByRole("button", { name: /^Eliminar$/ }));
-        await user.click(await screen.findByRole("button", { name: "Retry" }));
+        await user.click(await screen.findByRole("button", { name: "Reintentar" }));
 
         expect(onDelete).toHaveBeenCalledTimes(2);
         await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
@@ -188,7 +188,7 @@ describe("DocumentSidePanel failures", () => {
     await user.click(within(dialog).getByRole("button", {name: /^Eliminar$/}));
     await screen.findByRole("alert");
     await user.click(within(dialog).getByRole("button", {name: "Cancelar"}));
-    await user.click(screen.getByRole("button", {name: "Retry"}));
+    await user.click(screen.getByRole("button", {name: "Reintentar"}));
     expect(onDelete).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("dialog", {name: "¿Eliminar el documento?"})).toBeVisible();
  });

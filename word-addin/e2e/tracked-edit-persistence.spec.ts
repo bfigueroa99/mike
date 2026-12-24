@@ -83,9 +83,9 @@ async function applyPersistedEdit(
   await page.getByRole("button", { name: "Send" }).click();
 
   await expect(
-    page.getByRole("button", { name: "View", exact: true }),
+    page.getByRole("button", { name: "Ver", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
   await expect
     .poll(async () => (await addin.wordDocument()).bookmarks.length)
     .toBe(1);
@@ -134,13 +134,13 @@ test("rehydrates View from a hidden Word bookmark after the task pane reloads", 
   await reloadAndOpenPersistedChat(addin, page);
   expect((await addin.wordCalls()).searches).toBe(0);
 
-  const view = page.getByRole("button", { name: "View", exact: true });
+  const view = page.getByRole("button", { name: "Ver", exact: true });
   await expect(view).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Reject", exact: true }),
+    page.getByRole("button", { name: "Rechazar", exact: true }),
   ).toBeVisible();
 
   const afterRestore = await addin.wordCalls();
@@ -154,7 +154,7 @@ test("rehydrates View from a hidden Word bookmark after the task pane reloads", 
   // The exact stored range is selected; View never searches for source text.
   expect((await addin.wordCalls()).searches).toBe(0);
 
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByRole("button", { name: "Aceptar", exact: true }).click();
   await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
   await expect
     .poll(async () => (await addin.wordDocument()).bookmarks.length)
@@ -185,13 +185,13 @@ test("restores from the deterministic bookmark name when the settings registry i
 
   await reloadAndOpenPersistedChat(addin, page);
 
-  const view = page.getByRole("button", { name: "View", exact: true });
+  const view = page.getByRole("button", { name: "Ver", exact: true });
   await expect(view).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Reject", exact: true }),
+    page.getByRole("button", { name: "Rechazar", exact: true }),
   ).toBeVisible();
   const callsAfterRestore = await addin.wordCalls();
   expect(callsAfterRestore.bookmarkLookups).toEqual([bookmark.name]);
@@ -223,7 +223,7 @@ test("ignores a corrupt registry entry instead of touching an unrelated bookmark
   await reloadAndOpenPersistedChat(addin, page);
 
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toBeVisible();
   const calls = await addin.wordCalls();
   expect(calls.bookmarkLookups).toEqual([bookmark.name]);
@@ -259,13 +259,13 @@ test("prunes a stale bookmark after its revisions were resolved directly in Word
     .toBe(0);
 
   await expect(
-    page.getByRole("button", { name: "View", exact: true }),
+    page.getByRole("button", { name: "Ver", exact: true }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Reject", exact: true }),
+    page.getByRole("button", { name: "Rechazar", exact: true }),
   ).toHaveCount(0);
   const afterRestore = await addin.wordDocument();
   expect(afterRestore.settings[ANCHOR_SETTINGS_KEY]).toBeUndefined();
@@ -296,9 +296,9 @@ test("keeps review controls when the bookmark holds an unrelated sibling revisio
 
   // Word ranges report sibling revisions from the same passage; Mike's own
   // Added/Deleted pair is still unambiguous, so the card stays actionable.
-  const view = page.getByRole("button", { name: "View", exact: true });
+  const view = page.getByRole("button", { name: "Ver", exact: true });
   await expect(view).toBeVisible();
-  const accept = page.getByRole("button", { name: "Accept", exact: true });
+  const accept = page.getByRole("button", { name: "Aceptar", exact: true });
   await expect(accept).toBeVisible();
 
   // Accepting resolves exactly Mike's pair — never the injected revision.
@@ -327,13 +327,13 @@ test("stays View-only when the bookmark's revisions no longer identify the edit"
 
   await reloadAndOpenPersistedChat(addin, page);
 
-  const view = page.getByRole("button", { name: "View", exact: true });
+  const view = page.getByRole("button", { name: "Ver", exact: true });
   await expect(view).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Reject", exact: true }),
+    page.getByRole("button", { name: "Rechazar", exact: true }),
   ).toHaveCount(0);
   await view.click();
   await expect
@@ -361,7 +361,7 @@ test("View never deletes the bookmark of an edit resolved outside Mike", async (
   ).toBe(true);
   await reloadAndOpenPersistedChat(addin, page);
 
-  const view = page.getByRole("button", { name: "View", exact: true });
+  const view = page.getByRole("button", { name: "Ver", exact: true });
   await expect(view).toBeVisible();
 
   // Accepting everything from Word's own Review tab empties the bookmark.

@@ -185,7 +185,7 @@ describe("WorkflowDetailPage failures", () => {
         // The user keeps typing; Retry must save what is in the editor now.
         vi.mocked(updateWorkflow).mockResolvedValue(assistantWorkflow());
         await user.type(editor, " and more");
-        await user.click(within(alert).getByRole("button", { name: "Retry" }));
+        await user.click(within(alert).getByRole("button", { name: "Reintentar" }));
 
         await waitFor(() =>
             expect(updateWorkflow).toHaveBeenLastCalledWith("wf-1", {
@@ -268,7 +268,7 @@ describe("WorkflowDetailPage failures", () => {
 
         // Retry never deletes from the notice; the confirmation does.
         vi.mocked(deleteWorkflow).mockClear();
-        await user.click(within(alert).getByRole("button", { name: "Retry" }));
+        await user.click(within(alert).getByRole("button", { name: "Reintentar" }));
         expect(deleteWorkflow).not.toHaveBeenCalled();
         expect(
             await screen.findByRole("button", { name: "Eliminar" }),
@@ -406,7 +406,7 @@ describe("WorkflowDetailPage failures", () => {
         expect(await screen.findByText("Party")).toBeVisible();
 
         vi.mocked(updateWorkflow).mockResolvedValue(tabularWorkflow());
-        await user.click(within(alert).getByRole("button", { name: "Retry" }));
+        await user.click(within(alert).getByRole("button", { name: "Reintentar" }));
 
         await waitFor(() => expect(screen.queryByText("Party")).toBeNull());
         expect(screen.getByText("Date")).toBeVisible();

@@ -458,7 +458,7 @@ describe("UserProfileProvider failure reporting", () => {
 
         // Retry re-runs the same mutation with the same argument.
         updateUserProfile.mockClear();
-        fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+        fireEvent.click(within(alert).getByRole("button", { name: "Reintentar" }));
         await waitFor(() =>
             expect(updateUserProfile).toHaveBeenCalledWith({
                 displayName: "Ada Lovelace",
@@ -488,7 +488,7 @@ describe("UserProfileProvider failure reporting", () => {
         expect(alert).toHaveTextContent("No fue posible guardar tu preferencia de modelo");
 
         updateUserProfile.mockClear();
-        fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+        fireEvent.click(within(alert).getByRole("button", { name: "Reintentar" }));
         await waitFor(() =>
             expect(updateUserProfile).toHaveBeenCalledWith({
                 titleModel: "gpt-5.6-luna",
@@ -609,7 +609,7 @@ describe("UserProfileProvider when the server omits apiKeyStatus", () => {
 
         await screen.findByTestId("loaded");
         expect(screen.getByTestId("keys")).toHaveTextContent("unknown");
-        expect(screen.queryByText("No Models")).toBeNull();
+        expect(screen.queryByText("Sin modelos")).toBeNull();
         expect(screen.getByText("Gemini 3.8 Flash")).toBeInTheDocument();
     });
 

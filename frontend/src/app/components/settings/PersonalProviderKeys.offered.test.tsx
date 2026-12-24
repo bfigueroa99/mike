@@ -117,7 +117,7 @@ describe("a backend that does not offer the Vercel AI Gateway (the desktop app)"
         renderSettings();
         await screen.findByRole("button", { name: "Administrar OpenRouter" });
 
-        await user.click(screen.getByRole("button", { name: "Choose model" }));
+        await user.click(screen.getByRole("button", { name: "Elegir modelo" }));
 
         expect(screen.getByRole("menuitem", { name: /GPT 5\.5/ })).toBeVisible();
         expect(screen.queryByRole("menuitem", { name: /GPT 5\.4/ })).not.toBeInTheDocument();
@@ -150,7 +150,7 @@ describe("a backend that offers every provider (the web app)", () => {
                 name: "Administrar Vercel AI Gateway",
             }),
         ).toBeVisible();
-        await user.click(screen.getByRole("button", { name: "Choose model" }));
+        await user.click(screen.getByRole("button", { name: "Elegir modelo" }));
         expect(screen.getByRole("menuitem", { name: /GPT 5\.4/ })).toBeVisible();
     });
 
