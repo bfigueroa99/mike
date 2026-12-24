@@ -256,6 +256,36 @@ maybeDescribe("Supabase projects-overview pagination", () => {
         ).toBe(true);
     });
 
+    it("finds projects by the practice areas a search names in another language", async () => {
+        const search = {
+            p_user_id: ownerId, p_user_email: ownerEmail, p_scope: "all",
+            p_limit: 100, p_offset: 0, p_search_term: "litigios",
+            p_practice: null, p_owner_user_id: null,
+        };
+        const litigation = [...myProjectIds, ownedSharedProjectId, orgProjectId].sort();
+        for (const [fn, sort] of [
+            ["get_projects_overview", { p_sort_key: "created", p_sort_direction: "desc" }],
+            ["get_project_ids_overview", {}],
+        ] as const) {
+            const translated = await admin.rpc(fn, {
+                ...search, ...sort, p_search_practices: ["Litigation"],
+            });
+            expect(translated.error).toBeNull();
+            const ids = (translated.data ?? []).map((row: { id: string }) => row.id);
+            // Only the areas named, and only projects this person can see.
+            expect(ids.sort()).toEqual(litigation);
+
+            const untranslated = await admin.rpc(fn, { ...search, ...sort });
+            expect(untranslated.error).toBeNull();
+            expect(untranslated.data).toEqual([]);
+
+            const narrowed = await admin.rpc(fn, {
+                ...search, ...sort, p_search_practices: ["Litigation"], p_practice: "Corporate",
+            });
+            expect(narrowed.data).toEqual([]);
+        }
+    });
+
     it("separates collaborative projects from projects with no other users", async () => {
         const collaborative = await admin.rpc("get_projects_overview", {
             p_user_id: ownerId,

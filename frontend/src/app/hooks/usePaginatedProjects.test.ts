@@ -36,6 +36,26 @@ describe("usePaginatedProjects select-all", () => {
         vi.clearAllMocks();
     });
 
+    it("asks for the areas a search names in Spanish, in the list and in select all", async () => {
+        listProjectsPageMock.mockResolvedValue(
+            Array.from({ length: 31 }, (_, index) => project(`row-${index}`)),
+        );
+        listProjectIdsMock.mockResolvedValue([]);
+        const { result } = renderHook(() => usePaginatedProjects({ search: "tributario" }));
+        await waitFor(() => expect(result.current.loading).toBe(false));
+        await act(() => result.current.loadMore());
+        await act(() => result.current.selectAllMatching());
+
+        const asked = expect.objectContaining({
+            search: "tributario",
+            searchPractices: ["Tax"],
+        });
+        expect(listProjectsPageMock).toHaveBeenCalledTimes(2);
+        expect(listProjectsPageMock).toHaveBeenNthCalledWith(1, asked);
+        expect(listProjectsPageMock).toHaveBeenNthCalledWith(2, asked);
+        expect(listProjectIdsMock).toHaveBeenCalledWith(asked);
+    });
+
     it("clears selectingAll when the search changes while the ids request is in flight", async () => {
         // 30 rows + 1 over-fetch row, so hasMore is true and select-all has
         // to go to the network.

@@ -10727,7 +10727,8 @@ create or replace function public.get_projects_overview(
   p_practice text,
   p_owner_user_id text,
   p_workspace text default null,
-  p_participating_only boolean default false
+  p_participating_only boolean default false,
+  p_search_practices text[] default null
 )
 returns table (
   id uuid,
@@ -10812,6 +10813,9 @@ as $$
         or lower(coalesce(p.practice, '')) like
           '%' || replace(replace(replace(lower(p_search_term), '\', '\\'), '%', '\%'), '_', '\_') || '%'
           escape '\'
+        -- Areas whose translated name matches: the interface knows it, the
+        -- database stores the English one.
+        or p.practice = any(p_search_practices)
       )
       and (p_practice is null or p.practice = p_practice)
       and (p_owner_user_id is null or p.user_id = (case when p_owner_user_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then p_owner_user_id::uuid end))
@@ -10893,8 +10897,8 @@ as $$
     vp.created_at desc,
     vp.id asc;
 $$;
-revoke all on function public.get_projects_overview(text,text,text,integer,integer,text,text,text,text,text,text,boolean) from public,anon,authenticated;
-grant execute on function public.get_projects_overview(text,text,text,integer,integer,text,text,text,text,text,text,boolean) to service_role;
+revoke all on function public.get_projects_overview(text,text,text,integer,integer,text,text,text,text,text,text,boolean,text[]) from public,anon,authenticated;
+grant execute on function public.get_projects_overview(text,text,text,integer,integer,text,text,text,text,text,text,boolean,text[]) to service_role;
 
 
 create or replace function public.get_project_ids_overview(
@@ -10906,7 +10910,8 @@ create or replace function public.get_project_ids_overview(
   p_owner_user_id text,
   p_limit integer,
   p_offset integer,
-  p_workspace text default null
+  p_workspace text default null,
+  p_search_practices text[] default null
 )
 returns table (
   id uuid,
@@ -10962,6 +10967,7 @@ as $$
       or lower(coalesce(p.practice, '')) like
         '%' || replace(replace(replace(lower(p_search_term), '\', '\\'), '%', '\%'), '_', '\_') || '%'
         escape '\'
+      or p.practice = any(p_search_practices)
     )
     and (p_practice is null or p.practice = p_practice)
     and (p_owner_user_id is null or p.user_id = (case when p_owner_user_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then p_owner_user_id::uuid end))
@@ -10969,6 +10975,8 @@ as $$
   limit greatest(coalesce(p_limit, 1000), 1)
   offset greatest(coalesce(p_offset, 0), 0);
 $$;
+revoke all on function public.get_project_ids_overview(text,text,text,text,text,text,integer,integer,text,text[]) from public,anon,authenticated;
+grant execute on function public.get_project_ids_overview(text,text,text,text,text,text,integer,integer,text,text[]) to service_role;
 
 create or replace function public.get_project_filter_options(
   p_user_id text,
@@ -12829,5 +12837,6 @@ insert into public.schema_migrations (filename) values
   ('20261201_40_member_removal_auth_probe.sql'),
   ('20261206_01_user_chile_legal_connections.sql'),
   ('20261209_01_api_key_usage.sql'),
-  ('20261210_01_api_key_usage_batches.sql')
+  ('20261210_01_api_key_usage_batches.sql'),
+  ('20261224_01_project_search_practices.sql')
 on conflict (filename) do nothing;

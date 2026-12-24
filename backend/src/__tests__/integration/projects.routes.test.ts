@@ -592,6 +592,23 @@ describe("projects.routes", () => {
             expect(rpcMock.mock.calls[0][0]).toBe("get_project_ids_overview");
         });
 
+        it.each([
+            ["/projects", "get_projects_overview"],
+            ["/projects/ids", "get_project_ids_overview"],
+        ])("passes the practice areas a search names on %s", async (path, fn) => {
+            supabaseState.rpc = { data: [], error: null };
+            const res = await request(app)
+                .get(`${path}?search=tributario&search_practice=Tax&search_practice=Real%20Estate`)
+                .set(...AUTH);
+            expect(res.status).toBe(200);
+            expect(supabaseState.rpcCalls).toEqual([
+                { fn, args: expect.objectContaining({
+                    p_search_term: "tributario",
+                    p_search_practices: ["Tax", "Real Estate"],
+                }) },
+            ]);
+        });
+
         it("returns 500 with detail when the RPC errors", async () => {
             supabaseState.rpc = { data: null, error: { message: "boom" } };
 

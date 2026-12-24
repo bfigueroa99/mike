@@ -420,6 +420,8 @@ export async function listProjectsPage(pagination?: {
     limit?: number;
     offset?: number;
     search?: string;
+    /** Stored practice areas the search names in the interface's language. */
+    searchPractices?: string[];
     sortKey?: string;
     sortDirection?: "asc" | "desc";
     scope?:
@@ -439,6 +441,8 @@ export async function listProjectsPage(pagination?: {
     if (pagination?.limit) params.set("limit", String(pagination.limit));
     if (pagination?.offset) params.set("offset", String(pagination.offset));
     if (pagination?.search) params.set("search", pagination.search);
+    for (const practice of pagination?.searchPractices ?? [])
+        params.append("search_practice", practice);
     if (pagination?.sortKey) params.set("sort_key", pagination.sortKey);
     if (pagination?.sortDirection)
         params.set("sort_direction", pagination.sortDirection);
@@ -524,6 +528,8 @@ export async function searchProjectDirectory(options: {
 
 export async function listProjectIds(options?: {
     search?: string;
+    /** Stored practice areas the search names in the interface's language. */
+    searchPractices?: string[];
     scope?:
         | "all"
         | "mine"
@@ -539,6 +545,8 @@ export async function listProjectIds(options?: {
 }): Promise<{ id: string; user_id: string }[]> {
     const params = new URLSearchParams();
     if (options?.search) params.set("search", options.search);
+    for (const practice of options?.searchPractices ?? [])
+        params.append("search_practice", practice);
     if (options?.scope && options.scope !== "all")
         params.set("scope", options.scope);
     if (options?.practice) params.set("practice", options.practice);

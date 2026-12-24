@@ -14,7 +14,7 @@ import {
   DOCUMENT_WORKSPACE_MISMATCH_DETAIL,
 } from "../../lib/documentWorkspace";
 import { parsePaginationQuery } from "../../lib/pagination";
-import { normalizeSearchTerm } from "../../lib/search";
+import { normalizeSearchTerm, normalizeSearchValues } from "../../lib/search";
 import {
   resolveWorkspaceFilter,
   sendWorkspaceFailure,
@@ -154,6 +154,7 @@ projectsRouter.get("/", requireAuth, asyncRoute(async (req, res) => {
             req.query as Record<string, unknown>,
           ),
           searchTerm: normalizeSearchTerm(req.query.search),
+          searchPractices: normalizeSearchValues(req.query.search_practice),
           sort: parseProjectSort(req.query as Record<string, unknown>),
           practice: normalizeSearchTerm(req.query.practice),
           ownerUserId: normalizeSearchTerm(req.query.owner_user_id),
@@ -270,6 +271,7 @@ projectsRouter.get("/ids", requireAuth, asyncRoute(async (req, res) => {
     userEmail,
     scope: parseProjectScope(req.query.scope),
     searchTerm: normalizeSearchTerm(req.query.search),
+    searchPractices: normalizeSearchValues(req.query.search_practice),
     practice: normalizeSearchTerm(req.query.practice),
     ownerUserId: normalizeSearchTerm(req.query.owner_user_id),
     workspace: workspace.workspace,

@@ -1680,6 +1680,7 @@ describe("listProjectsPage", () => {
             limit: 30,
             offset: 60,
             search: "acquisitions",
+            searchPractices: ["Real Estate", "Tax"],
             sortKey: "files",
             sortDirection: "desc",
             scope: "mine",
@@ -1692,6 +1693,7 @@ describe("listProjectsPage", () => {
         expect(url).toBe(
             "/api/projects" +
                 "?limit=30&offset=60&search=acquisitions" +
+                "&search_practice=Real+Estate&search_practice=Tax" +
                 "&sort_key=files&sort_direction=desc&scope=mine" +
                 "&practice=Litigation&owner_user_id=user-2",
         );
@@ -1819,6 +1821,7 @@ describe("listProjectIds", () => {
 
         const ids = await listProjectIds({
             search: "nda",
+            searchPractices: ["Real Estate", "Tax"],
             scope: "mine",
             practice: "Litigation",
             ownerUserId: "user-2",
@@ -1830,7 +1833,8 @@ describe("listProjectIds", () => {
         // Select-all-then-delete deletes whatever this returns; if the query
         // here is broader than the list query, users delete unseen projects.
         expect(url).toBe(
-            "/api/projects/ids?search=nda&scope=mine" +
+            "/api/projects/ids?search=nda" +
+                "&search_practice=Real+Estate&search_practice=Tax&scope=mine" +
                 "&practice=Litigation&owner_user_id=user-2",
         );
         expect(init.signal).toBe(controller.signal);
