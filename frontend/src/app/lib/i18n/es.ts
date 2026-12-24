@@ -4272,9 +4272,9 @@ export const ES: Catalog = {
     "The {provider} API key was rejected. If you added your own key, check it in Settings → API Keys; otherwise contact your administrator.":
         "{provider} rechazó la clave de API. Si agregaste la tuya, revísala en Ajustes → Claves de API; si no, contacta a tu administrador.",
     "OpenAI-compatible endpoint is not configured. Add an API key and base URL in Settings → API Keys.":
-        "Falta configurar el proveedor compatible con OpenAI. Agrega una clave de API y una URL base en Ajustes → Claves de API.",
+        "Falta configurar el endpoint compatible con OpenAI. Agrega una clave de API y una URL base en Ajustes → Claves de API.",
     "Your OpenAI-compatible endpoint's base URL does not resolve to a public address. Update it in Model Providers or select another model.":
-        "La URL base de tu proveedor compatible con OpenAI no lleva a una dirección pública. Cámbiala en Proveedores de modelos o elige otro modelo.",
+        "La URL base de tu endpoint compatible con OpenAI no lleva a una dirección pública. Cámbiala en Proveedores de modelos o elige otro modelo.",
     "This is not a valid {provider} model id. Choose a model saved in Model Providers.":
         "Ese no es un modelo válido de {provider}. Elige uno guardado en Proveedores de modelos.",
     "Amazon Bedrock models are not available in the desktop app while its environment sets {variables}. Select another model.":
@@ -4303,7 +4303,7 @@ export const ES: Catalog = {
     "Too many tool results. Please try again later.":
         "Demasiadas respuestas de herramientas. Inténtalo de nuevo más tarde.",
     "Too many chat requests. Please try again later.":
-        "Demasiados mensajes en el chat. Inténtalo de nuevo más tarde.",
+        "Demasiadas solicitudes al asistente. Inténtalo de nuevo más tarde.",
     "Too many export requests. Please try again later.":
         "Demasiadas exportaciones. Inténtalo de nuevo más tarde.",
     "Too many workflow imports. Please try again later.":
@@ -4331,7 +4331,7 @@ export const ES: Catalog = {
     "{label} models are not available in the desktop app. Select another model.":
         "Los modelos de {label} no están disponibles en la app de escritorio. Elige otro.",
     "This upload endpoint has been replaced by /upload-sessions.":
-        "Esta forma de subir archivos ya no existe. Actualiza la página.",
+        "Esta forma de subir archivos se reemplazó por /upload-sessions.",
     "A ZIP download can include at most {documents} documents.":
         "Una descarga ZIP puede incluir {documents} documentos como máximo.",
     "A ZIP download can include at most 2 GB of source files.":

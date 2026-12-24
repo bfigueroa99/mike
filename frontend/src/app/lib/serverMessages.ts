@@ -281,9 +281,10 @@ function fillings(message: string, { parts, names }: Template): string[] | null 
     const found: string[] = [];
     let from = first.length;
     for (const [index, part] of parts.slice(1, -1).entries()) {
-        // A reason the server quotes may hold quotation marks.
+        // A reason the server quotes may hold quotation marks, and a list
+        // before "is" or "are" holds spaces.
         const at =
-            names[index] === "reason"
+            names[index] === "reason" || names[index + 1] === "verb"
                 ? message.lastIndexOf(part, end - part.length)
                 : message.indexOf(part, from);
         if (at < from) return null;
@@ -304,8 +305,12 @@ export function serverMessage(message: string): string | null {
         if (!filled) continue;
         return template.text.replace(PLACEHOLDER, (_, name: string) => {
             const value = filled[template.names.indexOf(name)]!;
-            // The remedy is a sentence of the server's too; the rest is data.
-            return name === "remedy" ? (serverMessage(value) ?? value) : value;
+            // The remedy is a sentence of the server's too, and one provider
+            // is a description and not a name; the rest is data.
+            if (name === "remedy") return serverMessage(value) ?? value;
+            return name.startsWith("provider") && value === "OpenAI-compatible endpoint"
+                ? t("OpenAI-compatible endpoint")
+                : value;
         });
     }
     return null;

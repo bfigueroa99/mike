@@ -441,7 +441,9 @@ describe("the server's sentences", () => {
 
     it("takes a filled-in sentence to its own text and no other", () => {
         const fill = (text: string) =>
-            text.replace(/\{(\w+)\}/g, (_, name: string) => `<${name}>`);
+            text.replace(/\{(\w+)\}/g, (_, name: string) =>
+                // What fills a gap may hold spaces; a verb is one word.
+                name === "verb" ? "are" : `<a ${name}>`);
         for (const [sentence, text] of SERVER_MESSAGES) {
             expect(serverMessage(fill(sentence)), sentence).toBe(fill(text));
         }
@@ -494,6 +496,27 @@ describe("serverMessage", () => {
             "Eres la única persona propietaria de Acme, Beta, que tiene otros miembros, y de Gamma, donde no hay más miembros. Antes de eliminar tu cuenta, nombra a otra persona propietaria en cada una o elimina la organización.",
         );
         expect(serverMessage(content)).toMatch(/propietaria de Gamma\. Antes/);
+    });
+
+    it("keeps a whole list, a repeated phrase and nothing out of too short a message", () => {
+        expect(
+            serverMessage(
+                "Amazon Bedrock models are not available in the desktop app while AWS_REGION, AWS_PROFILE are set in its environment. Select another model.",
+            ),
+        ).toContain("defina AWS_REGION, AWS_PROFILE.");
+        expect(
+            serverMessage('Model "a" is not available. b" is not available. Select another model.'),
+        ).toBe("El modelo «a\" is not available. b» no está disponible. Elige otro.");
+        // The end of the sentence overlaps what comes before the gap.
+        expect(serverMessage("A ZIP download can include at most documents.")).toBeNull();
+    });
+
+    it("names the provider that is a description in the interface's language", () => {
+        expect(
+            serverMessage(
+                "The OpenAI-compatible endpoint API key is not configured. Add your own key in Settings → API Keys or contact your administrator.",
+            ),
+        ).toContain("Endpoint compatible con OpenAI");
     });
 
     it("does not translate what the person wrote", () => {
