@@ -388,8 +388,9 @@ describe("notifyError", () => {
                 { onRetry: () => {} },
             );
         });
+        // The server's sentence, in the interface's language (serverMessages.ts).
         expect(screen.getByRole("alert")).toHaveTextContent(
-            "Password must be at most 72 UTF-8 bytes. Accented characters and emoji can use more than one byte.",
+            "La contraseña puede tener como máximo 72 bytes UTF-8. Las letras con tilde y los emoji pueden ocupar más de un byte.",
         );
         expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
         expect(

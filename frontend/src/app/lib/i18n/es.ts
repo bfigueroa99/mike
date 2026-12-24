@@ -3947,4 +3947,91 @@ export const ES: Catalog = {
     "send your message": "enviar tu mensaje",
     "verify your identity": "verificar tu identidad",
     "load your authenticator": "cargar tu app de autenticación",
+
+    // Server sentences: signing in, the session and the request (serverMessages.ts)
+    "Password must be at least 10 characters.":
+        "La contraseña debe tener al menos 10 caracteres.",
+    "Password must be at most 72 UTF-8 bytes. Accented characters and emoji can use more than one byte.":
+        "La contraseña puede tener como máximo 72 bytes UTF-8. Las letras con tilde y los emoji pueden ocupar más de un byte.",
+    "The authentication request is invalid.":
+        "La solicitud de autenticación no es válida.",
+    "Too many attempts. Wait a few minutes and try again.":
+        "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+    "Confirm your email address before signing in. Check your inbox for the confirmation link.":
+        "Confirma tu correo antes de iniciar sesión. Busca el enlace de confirmación en tu bandeja de entrada.",
+    "Confirm your phone number before signing in.":
+        "Confirma tu número de teléfono antes de iniciar sesión.",
+    "An account with this email already exists. Sign in instead.":
+        "Ya existe una cuenta con este correo. Inicia sesión.",
+    "This password is too weak. Use at least 10 characters with a mix of letters, numbers and symbols.":
+        "Esta contraseña es muy débil. Usa al menos 10 caracteres, con letras, números y símbolos.",
+    "The new password must be different from your current one.":
+        "La contraseña nueva debe ser distinta de la actual.",
+    "This email address can't be used to sign up. Contact support if you think this is a mistake.":
+        "Este correo no se puede usar para crear una cuenta. Escribe a soporte si crees que es un error.",
+    "New sign-ups are currently disabled.":
+        "Por ahora no se pueden crear cuentas nuevas.",
+    "This account has been suspended. Contact support for help.":
+        "Esta cuenta está suspendida. Escribe a soporte para recibir ayuda.",
+    "Too many emails were sent to this address. Wait a few minutes and try again.":
+        "Se enviaron demasiados correos a esta dirección. Espera unos minutos e inténtalo de nuevo.",
+    "This sign-in method is not available.":
+        "Esta forma de iniciar sesión no está disponible.",
+    "This sign-in attempt expired. Start again.":
+        "Este intento de inicio de sesión venció. Empieza de nuevo.",
+    "This sign-in attempt is no longer valid. Start again.":
+        "Este intento de inicio de sesión ya no es válido. Empieza de nuevo.",
+    "Sign in again to make this change.":
+        "Vuelve a iniciar sesión para hacer este cambio.",
+    "Verify with your authenticator app to continue.":
+        "Verifica con tu app de autenticación para continuar.",
+    "The verification code was rejected. Try again.":
+        "El código de verificación fue rechazado. Inténtalo de nuevo.",
+    "The verification challenge expired. Try again.":
+        "La verificación venció. Inténtalo de nuevo.",
+    "An authenticator with that name already exists.":
+        "Ya hay una app de autenticación con ese nombre.",
+    "That authenticator was not found.":
+        "No se encontró esa app de autenticación.",
+    "Authenticator apps are not enabled.":
+        "Las apps de autenticación no están activadas.",
+    "You have reached the maximum number of authenticators. Remove one first.":
+        "Llegaste al máximo de apps de autenticación. Quita una primero.",
+    "This sign-in method is not enabled.":
+        "Esta forma de iniciar sesión no está activada.",
+    "Verify the email address on your sign-in provider first.":
+        "Primero verifica tu correo en el servicio con que inicias sesión.",
+    "That sign-in method is already linked to another account.":
+        "Esa forma de iniciar sesión ya está vinculada a otra cuenta.",
+    "That sign-in method is not linked to this account.":
+        "Esa forma de iniciar sesión no está vinculada a esta cuenta.",
+    "You can't remove your only sign-in method.":
+        "No puedes quitar tu única forma de iniciar sesión.",
+    "The security check failed. Try again.":
+        "La verificación de seguridad falló. Inténtalo de nuevo.",
+    "A cookie-authenticated session is required.":
+        "Se necesita una sesión iniciada en este navegador.",
+    "Single sign-on is not available for this domain.":
+        "El inicio de sesión único (SSO) no está disponible para este dominio.",
+    "Unable to start single sign-on for this domain.":
+        "No se pudo abrir el inicio de sesión único (SSO) para este dominio.",
+    "The authentication handoff origin is not allowed.":
+        "El origen desde el que se pasó la sesión no está permitido.",
+    "This authentication handoff is invalid or has expired.":
+        "Este traspaso de la sesión no es válido o venció.",
+    "Authentication handoff could not be completed.":
+        "No se pudo completar el traspaso de la sesión.",
+    "Unable to verify authentication. Please sign in again.":
+        "No se pudo verificar tu sesión. Vuelve a iniciar sesión.",
+    "MFA verification required":
+        "Se necesita la verificación en dos pasos",
+    "The request origin is not allowed.":
+        "El origen de la solicitud no está permitido.",
+    "Invalid or expired session": "La sesión no es válida o venció",
+    "This account is being deleted.": "Esta cuenta se está eliminando.",
+    "Missing auth session": "Falta la sesión iniciada",
+    "Request body must contain valid JSON.":
+        "La solicitud debe traer un JSON válido.",
+    "The request body is too large.":
+        "La solicitud es demasiado grande.",
 };
