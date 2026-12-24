@@ -99,7 +99,7 @@ describe("cookie auth client", () => {
                 status: 503,
                 code: "upstream_unavailable",
                 requestId: "req-2",
-                message: "The server is temporarily unreachable. Please try again shortly.",
+                message: "No hay comunicación con el servidor por ahora. Inténtalo de nuevo en un rato.",
             });
             // reportApiFailure deduplicates only the explicit protocol owner.
             expect(reporting.reportApiFailure).toHaveBeenCalledExactlyOnceWith(

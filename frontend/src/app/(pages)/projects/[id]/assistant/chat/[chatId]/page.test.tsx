@@ -621,7 +621,7 @@ describe("explorer uploads", () => {
         ]);
         const dialog = await findUploadWarning();
         expect(dialog).toHaveTextContent(
-            "Broken.pdf could not be uploaded. Please try again.",
+            "No se pudo subir Broken.pdf. Inténtalo de nuevo.",
         );
         expect(dialog).not.toHaveTextContent("Alpha.pdf");
     });
@@ -654,7 +654,7 @@ describe("explorer uploads", () => {
         });
         expect(
             await screen.findByText(
-                "Each uploaded file must be 100 MB or smaller.",
+                "Cada archivo puede pesar hasta 100 MB.",
             ),
         ).toBeVisible();
     });
@@ -668,7 +668,7 @@ describe("explorer uploads", () => {
         dropOnExplorer([pdf, new File(["png"], "Photo.png")]);
         const dialog = await findUploadWarning();
         expect(dialog).toHaveTextContent("Tipo de archivo no admitido.");
-        expect(dialog).toHaveTextContent("Broken.pdf could not be uploaded.");
+        expect(dialog).toHaveTextContent("No se pudo subir Broken.pdf.");
         expect(state.uploadProjectDocuments).toHaveBeenCalledWith(
             "p1",
             [expect.objectContaining({ file: pdf })],
@@ -716,7 +716,7 @@ describe("explorer uploads", () => {
         ]);
         const dialog = await findUploadWarning();
         expect(dialog).toHaveTextContent(
-            "Alpha.pdf, Beta.docx could not be uploaded. Please try again.",
+            "No se pudieron subir Alpha.pdf, Beta.docx. Inténtalo de nuevo.",
         );
     });
 

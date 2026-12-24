@@ -6,9 +6,9 @@ split into steps, `UI-ES-A` to `UI-ES-L` in
 the web app, the Word add-in and the desktop shell. This note is the contract those steps follow:
 the mechanism, how the translation lives alongside upstream, what stays in
 English, and the rule every step meets. The web app, the desktop shell, the
-texts the backend writes for a person and the controls in `packages/ui` are
-translated; the sentences of `packages/client` and the Word add-in follow in
-the rest of `UI-ES-K` and stay in English until then.
+texts the backend writes for a person, the controls in `packages/ui` and the
+sentences of `packages/client` are translated; the Word add-in follows in the
+rest of `UI-ES-K` and stays in English until then.
 
 ## Mechanism
 

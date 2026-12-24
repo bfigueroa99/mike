@@ -565,7 +565,7 @@ describe("NewTRModal", () => {
 
         await waitFor(() =>
             expect(screen.getByRole("alert")).toHaveTextContent(
-                "Rejected.pdf could not be uploaded. Please try again.",
+                "No se pudo subir Rejected.pdf. Inténtalo de nuevo.",
             ),
         );
     });

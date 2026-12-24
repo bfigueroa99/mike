@@ -12,6 +12,7 @@
  * framework-free and must not import from an application (`frontend/src/app/` or `word-addin/src/`).
  */
 
+import { t } from "./i18n";
 import {
     GATEWAY_MISCONFIGURED_CODE,
     GATEWAY_MISCONFIGURED_MESSAGE,
@@ -84,24 +85,25 @@ export class UserVisibleError extends Error {
     }
 }
 
-export const GENERIC_FAILURE_MESSAGE =
-    "Something went wrong. Try again, and contact support if it keeps happening.";
+export const GENERIC_FAILURE_MESSAGE = t(
+    "Something went wrong. Try again, and contact support if it keeps happening.",
+);
 
 const KIND_TITLES: Record<UserErrorKind, string> = {
-    offline: "You're offline",
-    network: "Connection problem",
-    timeout: "Request timed out",
-    aborted: "Cancelled",
-    unauthenticated: "Sign in required",
-    forbidden: "Permission denied",
-    not_found: "Not found",
-    conflict: "Conflict",
-    validation: "Check your input",
-    payload_too_large: "Too large",
-    rate_limited: "Slow down",
-    unavailable: "Service unavailable",
-    server: "Something went wrong",
-    unknown: "Something went wrong",
+    offline: t("You're offline"),
+    network: t("Connection problem"),
+    timeout: t("Request timed out"),
+    aborted: t("Cancelled"),
+    unauthenticated: t("Sign in required"),
+    forbidden: t("Permission denied"),
+    not_found: t("Not found"),
+    conflict: t("Conflict"),
+    validation: t("Check your input"),
+    payload_too_large: t("Too large"),
+    rate_limited: t("Slow down"),
+    unavailable: t("Service unavailable"),
+    server: t("Something went wrong"),
+    unknown: t("Something went wrong"),
 };
 
 /**
@@ -116,32 +118,35 @@ export function networkMessage(origin?: string): string {
     // Naming the origin is for self-hosters, whose own server may be the
     // thing that is down, so that variant also says to check the server.
     if (origin) {
-        return `Mike couldn't reach the server at ${origin}. Check your connection and that the server is running, then try again.`;
+        return t(
+            "Mike couldn't reach the server at {origin}. Check your connection and that the server is running, then try again.",
+            { origin },
+        );
     }
-    return "Mike couldn't reach the server. Check your connection and try again.";
+    return t("Mike couldn't reach the server. Check your connection and try again.");
 }
 
 /**
  * What a server failure says. Exported so the add-in's API client, which
  * replaces every 5xx body with it, says the same sentence.
  */
-export const SERVER_FAILURE_MESSAGE =
-    "Something went wrong on our side. Try again.";
+export const SERVER_FAILURE_MESSAGE = t(
+    "Something went wrong on our side. Try again.",
+);
 
 const KIND_MESSAGES: Record<UserErrorKind, string> = {
-    offline: "Your device is offline. Check your connection and try again.",
+    offline: t("Your device is offline. Check your connection and try again."),
     network: networkMessage(),
-    timeout: "The server took too long to respond. Try again.",
-    aborted: "The request was cancelled.",
-    unauthenticated: "Your session has expired. Sign in again to continue.",
-    forbidden: "You don't have permission to do this.",
-    not_found: "That item no longer exists or was moved.",
-    conflict: "This was changed somewhere else. Refresh and try again.",
-    validation: "Some of the information provided isn't valid.",
-    payload_too_large: "That's too large to upload.",
-    rate_limited: "Too many requests. Wait a moment and try again.",
-    unavailable:
-        "Mike is temporarily unavailable. Try again in a moment.",
+    timeout: t("The server took too long to respond. Try again."),
+    aborted: t("The request was cancelled."),
+    unauthenticated: t("Your session has expired. Sign in again to continue."),
+    forbidden: t("You don't have permission to do this."),
+    not_found: t("That item no longer exists or was moved."),
+    conflict: t("This was changed somewhere else. Refresh and try again."),
+    validation: t("Some of the information provided isn't valid."),
+    payload_too_large: t("That's too large to upload."),
+    rate_limited: t("Too many requests. Wait a moment and try again."),
+    unavailable: t("Mike is temporarily unavailable. Try again in a moment."),
     server: SERVER_FAILURE_MESSAGE,
     unknown: GENERIC_FAILURE_MESSAGE,
 };
@@ -309,12 +314,21 @@ function withoutTrailingPunctuation(text: string): string {
     return text.slice(0, end);
 }
 
+/**
+ * The headline for an action that failed. `action` is the imperative the call
+ * site names, in the interface's language ("load your chats").
+ */
+export function failedActionTitle(action: string): string {
+    return t("Couldn't {action}", {
+        // The template ends the sentence itself.
+        action: withoutTrailingPunctuation(action.trim()),
+    });
+}
+
 function titleFor(kind: UserErrorKind, action?: string): string {
-    if (action) {
-        const trimmed = withoutTrailingPunctuation(action.trim());
-        if (trimmed) return `Couldn't ${trimmed}`;
-    }
-    return KIND_TITLES[kind];
+    return action && withoutTrailingPunctuation(action.trim())
+        ? failedActionTitle(action)
+        : KIND_TITLES[kind];
 }
 
 /**
@@ -464,20 +478,20 @@ export function buildSupportMailto(
 ): string {
     const when = context.when ?? new Date();
     const lines: string[] = [
-        "Hi Mike team,",
+        t("Hi Mike team,"),
         "",
-        "I ran into a problem and need help.",
+        t("I ran into a problem and need help."),
         "",
-        `What happened: ${error.title}`,
-        `Message shown: ${error.message}`,
+        t("What happened: {title}", { title: error.title }),
+        t("Message shown: {message}", { message: error.message }),
     ];
-    if (context.note) lines.push(`Details: ${context.note}`);
+    if (context.note) lines.push(t("Details: {note}", { note: context.note }));
     lines.push("");
-    lines.push("--- Details for support (please keep) ---");
+    lines.push(t("--- Details for support (please keep) ---"));
     lines.push(...supportDetailLines(error, { ...context, when }));
-    lines.push("", "Thanks,");
+    lines.push("", t("Thanks,"));
 
-    const subject = `Mike support: ${error.title}`;
+    const subject = t("Mike support: {title}", { title: error.title });
     const params = new URLSearchParams({
         subject,
         body: lines.join("\n"),

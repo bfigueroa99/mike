@@ -474,7 +474,7 @@ describe("direct upload sessions", () => {
         ).toMatchObject([{ errorCode: "direct_upload_failed" }]);
         expect(attempts.get(failedUrl!)).toBe(3);
         expect(failedUploadMessage(outcomes)).toBe(
-            "a.pdf could not be uploaded. Please try again.",
+            "No se pudo subir a.pdf. Inténtalo de nuevo.",
         );
     });
 
@@ -772,7 +772,7 @@ describe("direct upload sessions", () => {
         ]);
         // m14: a shared validation code names the limit, not the filename.
         expect(failedUploadMessage(outcomes)).toBe(
-            "Each uploaded file must be 100 MB or smaller.",
+            "Cada archivo puede pesar hasta 100 MB.",
         );
     });
 
@@ -1024,7 +1024,7 @@ describe("direct upload sessions", () => {
 
         expect(error).toBeInstanceOf(UploadBatchError);
         expect(error).toMatchObject({
-            message: "The file could not be processed.",
+            message: "No se pudo procesar el archivo.",
             outcomes: [
                 {
                     filename: "failed.pdf",
@@ -1324,7 +1324,7 @@ describe("failedUploadMessage for a file the worker refused", () => {
 
     it("names the file and the reason instead of asking for a retry", () => {
         expect(failedUploadMessage([refused("notes.pdf", "invalid_pdf_file")])).toBe(
-            "notes.pdf is not a valid PDF file.",
+            "notes.pdf no es un archivo PDF válido.",
         );
     });
 
@@ -1334,7 +1334,7 @@ describe("failedUploadMessage for a file the worker refused", () => {
                 refused("a.pdf", "invalid_pdf_file"),
                 refused("b.pdf", "invalid_pdf_file"),
             ]),
-        ).toBe("a.pdf, b.pdf are not valid PDF files.");
+        ).toBe("a.pdf, b.pdf no son archivos PDF válidos.");
     });
 
     it("falls back to the generic line when the failures have mixed causes", () => {
@@ -1343,7 +1343,7 @@ describe("failedUploadMessage for a file the worker refused", () => {
                 refused("a.pdf", "invalid_pdf_file"),
                 refused("b.pdf", "processing_failed"),
             ]),
-        ).toBe("a.pdf, b.pdf could not be uploaded. Please try again.");
+        ).toBe("No se pudieron subir a.pdf, b.pdf. Inténtalo de nuevo.");
     });
 });
 

@@ -401,7 +401,7 @@ describe("same-origin API gateway", () => {
             // poll a server that cannot answer until it is restarted.
             expect(response.headers.get("retry-after")).toBeNull();
             await expect(response.json()).resolves.toEqual({
-                detail: "This server isn't set up to reach the Mike API yet. Please contact your administrator.",
+                detail: "Este servidor todavía no está configurado para comunicarse con la API de Mike. Contacta a quien administra Mike.",
                 reporting_owner: "backend",
                 code: "gateway_misconfigured",
                 request_id: response.headers.get("x-request-id"),

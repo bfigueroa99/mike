@@ -151,7 +151,7 @@ describe("AddDocumentsModal upload progress", () => {
             expect(screen.getByTestId("loading-files")).toBeEmptyDOMElement();
             expect(
                 screen.getByText(
-                    "failed.pdf could not be uploaded. Please try again.",
+                    "No se pudo subir failed.pdf. Inténtalo de nuevo.",
                 ),
             ).toBeInTheDocument();
             expect(

@@ -35,11 +35,11 @@ describe("NoModelsWarningPopup", () => {
 
         expect(
             screen.getByText(
-                "Your saved API keys are all turned off. Turn a provider back on in API Keys to select a model.",
+                "Todas tus claves de API guardadas están desactivadas. Activa un proveedor en Claves de API para elegir un modelo.",
             ),
         ).toBeInTheDocument();
         expect(
-            screen.queryByText(/Add an API key/),
+            screen.queryByText(/Agrega una clave/),
         ).not.toBeInTheDocument();
     });
 
@@ -68,15 +68,15 @@ describe("NoModelsWarningPopup", () => {
         it.each([
             [
                 "org-router-models",
-                "Your organization has not added any models for its provider yet. Ask an organization admin to add them in Organization.",
+                "Tu organización aún no agrega modelos de su proveedor. Pide a un administrador que los agregue en Organización.",
             ],
             [
                 "org-providers-disabled",
-                "Your organization has turned its model providers off. Ask an organization admin to turn one back on in Organization.",
+                "Tu organización desactivó sus proveedores de modelos. Pide a un administrador que active uno en Organización.",
             ],
             [
                 "org-api-keys",
-                "Your organization has not set up a model provider yet. Ask an organization admin to add one in Organization.",
+                "Tu organización aún no configura un proveedor de modelos. Pide a un administrador que agregue uno en Organización.",
             ],
         ] as const)(
             "says who can fix %s and takes an admin to the organization's settings",
@@ -120,7 +120,7 @@ describe("NoModelsWarningPopup", () => {
             );
 
             expect(
-                screen.getByText(/Ask an organization admin to add them/),
+                screen.getByText(/Pide a un administrador que los agregue/),
             ).toBeInTheDocument();
             expect(
                 screen.queryByRole("button", {

@@ -1,10 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastViewportUI, clearToasts } from "@mike/ui";
-import {
-    describeError as describeSharedError,
-    reportedUpstreamMessage,
-} from "@mike/client";
+import { SHARED_ES, reportedUpstreamMessage } from "@mike/client";
 import { AuthApiError } from "./authApi";
 import { MikeApiError, SCHEMA_OUT_OF_DATE_MESSAGE } from "./mikeApi";
 
@@ -38,8 +35,10 @@ import {
 } from "./userFacingError";
 
 describe("the fixed sentences of @mike/client", () => {
-    // The kernel is shared with the Word add-in and writes in English. A
-    // sentence it gains without an entry here would reach the screen as is.
+    // The kernel is shared with the Word add-in and translates its own. A
+    // sentence written there without `t` would reach the screen as is.
+    const translated = Object.values(SHARED_ES);
+
     const failures: Record<UserErrorKind, unknown> = {
         offline: new UserVisibleError("x", { kind: "offline" }),
         network: new TypeError("Failed to fetch"),
@@ -77,13 +76,10 @@ describe("the fixed sentences of @mike/client", () => {
     it.each(Object.entries(failures))(
         "says a %s failure in the interface's language",
         (kind, error) => {
-            const shared = describeSharedError(error);
             const described = describeError(error);
             expect(described.kind).toBe(kind);
             expect(described.title).toBe(titles[kind as UserErrorKind]);
-            if (kind !== "offline") {
-                expect(described.message).not.toBe(shared.message);
-            }
+            if (kind !== "offline") expect(translated).toContain(described.message);
         },
     );
 
@@ -114,9 +110,8 @@ describe("the fixed sentences of @mike/client", () => {
         "says %s in the interface's language",
         (code) => {
             const error = { status: 503, code };
-            expect(describeError(error).message).not.toBe(
-                reportedUpstreamMessage(code),
-            );
+            expect(describeError(error).message).toBe(reportedUpstreamMessage(code));
+            expect(translated).toContain(describeError(error).message);
         },
     );
 
@@ -328,7 +323,7 @@ describe("notifyError", () => {
                 expect(href).toContain("Error code: internal_error");
                 expect(href).toContain("HTTP status: 500");
                 expect(href).toContain(`Page: https://app.test${pathname}`);
-                expect(href).toContain("Details: While renaming Contract.docx");
+                expect(href).toContain("Detalles: While renaming Contract.docx");
                 // Support is a link, never an in-app action.
                 expect(
                     screen.queryByRole("button", { name: "Contactar a soporte" }),
@@ -459,7 +454,7 @@ describe("notifyError options", () => {
         const links = screen.getAllByRole("link", { name: "Contactar a soporte" });
         expect(links).toHaveLength(1);
         expect(decodeURIComponent(links[0].getAttribute("href") ?? "")).toContain(
-            "Details: While renaming Contract.docx",
+            "Detalles: While renaming Contract.docx",
         );
     });
 

@@ -540,6 +540,11 @@ export const SERVER_MESSAGES: ReadonlyMap<string, string> = new Map([
     ["Slack MCP requires administrator setup because Slack does not support dynamic client registration.", t("Slack MCP requires administrator setup because Slack does not support dynamic client registration.")],
     ["Google's MCP endpoints are versioned — check the server URL (for example the Drive MCP endpoint is https://drivemcp.googleapis.com/mcp/v1, not /mcp).", t("Google's MCP endpoints are versioned — check the server URL (for example the Drive MCP endpoint is https://drivemcp.googleapis.com/mcp/v1, not /mcp).")],
     ["Slack's hosted MCP endpoint is https://mcp.slack.com/mcp — other slack.com URLs answer with redirects or HTML error pages.", t("Slack's hosted MCP endpoint is https://mcp.slack.com/mcp — other slack.com URLs answer with redirects or HTML error pages.")],
+    // The same words @mike/client uses for these failures.
+    ["The server's database needs an update before this can load. Please contact your administrator.", t("The server's database needs an update before this can load. Please contact your administrator.")],
+    ["The server is temporarily unreachable. Please try again shortly.", t("The server is temporarily unreachable. Please try again shortly.")],
+    ["Your session has expired. Sign in again to continue.", t("Your session has expired. Sign in again to continue.")],
+    ["Some of the information provided isn't valid.", t("Some of the information provided isn't valid.")],
 ]);
 
 /** What fills a gap without being a name. */

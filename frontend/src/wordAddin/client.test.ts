@@ -74,7 +74,7 @@ describe("Word API transport cancellation", () => {
             signal: new AbortController().signal,
         })).rejects.toMatchObject({
             cause: error,
-            message: expect.stringContaining("couldn't reach the server"),
+            message: expect.stringContaining("no pudo conectarse con el servidor"),
             request: { method: "POST", url: "https://api.example.test/word-chat" },
         });
 

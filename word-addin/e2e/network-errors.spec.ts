@@ -22,10 +22,10 @@ test("a failed sign-in request names the request instead of only 'Load failed'",
   const alert = page.getByRole("alert");
   await expect(alert).toBeVisible();
   const text = await alert.innerText();
-  expect(text).toContain("Mike couldn't reach the server at");
+  expect(text).toContain("Mike no pudo conectarse con el servidor en");
   // The origin is named so a self-hoster knows which server is down.
   expect(text).toMatch(/http:\/\/(127\.0\.0\.1|localhost):\d+/);
-  expect(text).toContain("Check your connection and that the server is running, then try again");
+  expect(text).toContain("Revisa tu conexión y que el servidor esté en marcha, e inténtalo de nuevo");
   // The host's opaque wording never reaches the screen.
   expect(text).not.toMatch(/Failed to fetch|Load failed|NetworkError/);
 });
@@ -75,9 +75,9 @@ test("a failed workflow load names the endpoint it could not reach", async ({
 
   // The list says what happened, and the toast adds a Retry.
   await expect(
-    page.getByText(/Mike couldn't reach the server at/).first(),
+    page.getByText(/Mike no pudo conectarse con el servidor en/).first(),
   ).toBeVisible();
   const toast = page.getByTestId("toast");
-  await expect(toast).toContainText("Couldn't load your workflows");
+  await expect(toast).toContainText("No fue posible");
   await expect(toast.getByRole("button", { name: "Reintentar" })).toBeVisible();
 });

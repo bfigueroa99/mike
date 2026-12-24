@@ -3895,47 +3895,9 @@ export const ES: Catalog = {
     "delete those reviews": "eliminar esas revisiones",
     "move this document": "mover este documento",
     "move this folder": "mover esta carpeta",
-    "Couldn't {action}": "No fue posible {action}",
-    "Connection problem": "Problema de conexión",
-    "Request timed out": "La solicitud tardó demasiado",
-    "Sign in required": "Hay que iniciar sesión",
-    "Permission denied": "Sin permiso",
     "Not found": "No se encontró",
-    Conflict: "Hubo otro cambio",
-    "Check your input": "Revisa los datos",
-    "Too large": "Demasiado grande",
-    "Slow down": "Demasiadas solicitudes",
-    "Service unavailable": "Servicio no disponible",
-    "Your device is offline. Check your connection and try again.":
-        "Tu equipo no tiene conexión. Revísala e inténtalo de nuevo.",
-    "Mike couldn't reach the server. Check your connection and try again.":
-        "Mike no pudo comunicarse con el servidor. Revisa tu conexión e inténtalo de nuevo.",
-    "The server took too long to respond. Try again.":
-        "El servidor tardó demasiado en responder. Inténtalo de nuevo.",
-    "The request was cancelled.": "La solicitud se canceló.",
-    "Your session has expired. Sign in again to continue.":
-        "Tu sesión venció. Vuelve a iniciar sesión para continuar.",
-    "You don't have permission to do this.": "No tienes permiso para hacer esto.",
-    "That item no longer exists or was moved.": "Ese elemento ya no existe o cambió de lugar.",
-    "This was changed somewhere else. Refresh and try again.":
-        "Esto se cambió desde otro lugar. Actualiza la página e inténtalo de nuevo.",
-    "That's too large to upload.": "Es demasiado grande para subirlo.",
-    "Too many requests. Wait a moment and try again.":
-        "Hubo demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
-    "Mike is temporarily unavailable. Try again in a moment.":
-        "Mike no está disponible por ahora. Inténtalo de nuevo en un momento.",
-    "Something went wrong on our side. Try again.":
-        "Algo falló de nuestro lado. Inténtalo de nuevo.",
-    "Something went wrong. Try again, and contact support if it keeps happening.":
-        "Algo salió mal. Inténtalo de nuevo y, si sigue pasando, contacta a soporte.",
     "The request could not be completed. Please try again.":
         "No se pudo completar la solicitud. Inténtalo de nuevo.",
-    "The server's database needs an update before this can load. Please contact your administrator.":
-        "La base de datos del servidor necesita una actualización antes de poder cargar esto. Contacta a quien administra Mike.",
-    "The server is temporarily unreachable. Please try again shortly.":
-        "No hay comunicación con el servidor por ahora. Inténtalo de nuevo en un rato.",
-    "This server isn't set up to reach the Mike API yet. Please contact your administrator.":
-        "Este servidor todavía no está configurado para comunicarse con la API de Mike. Contacta a quien administra Mike.",
     "Sign in": "Iniciar sesión",
     "log in": "iniciar sesión",
     "restore your session": "recuperar tu sesión",
@@ -4970,4 +4932,10 @@ export const ES: Catalog = {
     Cc: "Cc",
     Bcc: "Cco",
     "That image could not be prepared.": "No se pudo preparar esa imagen.",
+    "The server's database needs an update before this can load. Please contact your administrator.":
+        "La base de datos del servidor necesita una actualización antes de poder cargar esto. Contacta a quien administra Mike.",
+    "The server is temporarily unreachable. Please try again shortly.":
+        "No hay comunicación con el servidor por ahora. Inténtalo de nuevo en un rato.",
+    "Your session has expired. Sign in again to continue.":
+        "Tu sesión venció. Vuelve a iniciar sesión para continuar.",
 };

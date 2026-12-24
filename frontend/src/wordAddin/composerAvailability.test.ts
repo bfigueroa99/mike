@@ -56,9 +56,9 @@ describe("unavailableModelMessage", () => {
     it("names the PR #608 provider whose key is missing", () => {
         expect(
             unavailableModelMessage("bedrock/us.anthropic.claude-opus-5-5", NO_KEYS),
-        ).toBe("Add an Amazon Bedrock API key before using this model.");
+        ).toBe("Agrega una clave de API (Amazon Bedrock) antes de usar este modelo.");
         expect(unavailableModelMessage("gemini-3.8-flash", NO_KEYS)).toBe(
-            "Add a Google API key before using this model.",
+            "Agrega una clave de API (Google) antes de usar este modelo.",
         );
     });
 
@@ -70,7 +70,7 @@ describe("unavailableModelMessage", () => {
                 enabled: { xai: false },
             }),
         ).toBe(
-            "xAI is turned off. Turn it back on in API Keys before using this model.",
+            "xAI está desactivado. Actívalo de nuevo en Claves de API antes de usar este modelo.",
         );
     });
 });

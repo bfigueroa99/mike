@@ -163,7 +163,7 @@ describe("providerLabel", () => {
         expect(providerLabel("azure-foundry")).toBe("Azure AI Foundry");
         expect(providerLabel("vertex")).toBe("Google Vertex AI");
         expect(providerLabel("xai")).toBe("xAI");
-        expect(providerLabel("custom")).toBe("OpenAI-compatible endpoint");
+        expect(providerLabel("custom")).toBe("Endpoint compatible con OpenAI");
         expect(providerLabel("ollama")).toBe("Local (Ollama)");
         expect(providerLabel("gemini")).toBe("Google (Gemini)");
     });

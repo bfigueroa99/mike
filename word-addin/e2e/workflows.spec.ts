@@ -459,16 +459,16 @@ test("surfaces an error when the workflow list fails to load", async ({
   // listWorkflows() throws a MikeApiError. The toast is the one report: it
   // carries the classified sentence and Retry, never the 500 body ("boom").
   const toast = page.getByTestId("toast");
-  await expect(toast).toContainText("Couldn't load your workflows");
+  await expect(toast).toContainText("No fue posible");
   await expect(toast).toContainText(
-    "Something went wrong on our side. Try again.",
+    "Algo falló de nuestro lado. Inténtalo de nuevo.",
   );
   await expect(toast.getByRole("button", { name: "Reintentar" })).toBeVisible();
   await expect(page.getByText(/boom/)).toHaveCount(0);
   // The failure is reported once, and the list does not claim that there
   // are no workflows.
   await expect(
-    page.getByText("Something went wrong on our side. Try again."),
+    page.getByText("Algo falló de nuestro lado. Inténtalo de nuevo."),
   ).toHaveCount(1);
   await expect(page.getByText("No workflows found.")).toHaveCount(0);
   await expect(
