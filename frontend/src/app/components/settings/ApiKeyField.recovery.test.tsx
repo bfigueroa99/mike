@@ -61,7 +61,11 @@ describe("ApiKeyField", () => {
         await user.type(screen.getByLabelText("Anthropic API key"), "sk-test");
         await user.click(screen.getByRole("button", { name: "Guardar" }));
 
-        expect(await screen.findByRole("alert")).toHaveTextContent(
+        const alert = await screen.findByRole("alert");
+        expect(alert).toHaveTextContent(
+            "No fue posible guardar «Anthropic API key» de la organización",
+        );
+        expect(alert).toHaveTextContent(
             "Mike no pudo guardar «Anthropic API key» de la organización. La clave no cambió.",
         );
     });
@@ -80,7 +84,7 @@ describe("ApiKeyField", () => {
         await user.click(screen.getByRole("button", { name: "Guardar" }));
 
         const toast = await screen.findByRole("alert");
-        expect(toast).toHaveTextContent("Couldn't save your Anthropic API key");
+        expect(toast).toHaveTextContent("No fue posible guardar «Anthropic API key»");
         expect(toast).toHaveTextContent(
             "Mike no pudo guardar tu «Anthropic API key». La clave no cambió.",
         );
@@ -105,7 +109,7 @@ describe("ApiKeyField", () => {
         await user.click(screen.getByRole("button", { name: "Guardar" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Mike couldn't reach the server. Check your connection and try again.",
+            "Mike no pudo comunicarse con el servidor. Revisa tu conexión e inténtalo de nuevo.",
         );
     });
 
@@ -234,7 +238,7 @@ describe("ApiKeyField saved-key mask", () => {
         await user.click(screen.getByRole("button", { name: "Quitar" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Couldn't remove your Anthropic API key",
+            "No fue posible quitar «Anthropic API key»",
         );
     });
 });

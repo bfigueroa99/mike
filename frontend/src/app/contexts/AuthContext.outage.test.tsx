@@ -1,7 +1,7 @@
 // Live recording of PR #793 (2026-11-05): with GoTrue down, a full page
 // reload answered /auth/session with 503 upstream_unavailable, the context
 // left the user null, the app layout sent a working session to /login, and
-// the login page showed "Couldn't check your session" twice (the toast
+// the login page showed "No fue posible comprobar tu sesión" twice (the toast
 // raised before the redirect, and the page's own warning). This drives the
 // real AuthProvider and the real auth client against a mocked fetch.
 import { act, render, screen } from "@testing-library/react";
@@ -101,7 +101,7 @@ describe("AuthProvider during an auth outage", () => {
         // up instead of redirecting to /login.
         expect(sessionCalls()).toBe(1);
         expect(screen.getByTestId("loading")).toHaveTextContent("true");
-        expect(screen.getAllByText(/Couldn't check your session/)).toHaveLength(1);
+        expect(screen.getAllByText(/No fue posible comprobar tu sesión/)).toHaveLength(1);
 
         // First retry after 1 s fails again: still one notice.
         await act(async () => {
@@ -110,7 +110,7 @@ describe("AuthProvider during an auth outage", () => {
         await flush();
         expect(sessionCalls()).toBe(2);
         expect(screen.getByTestId("loading")).toHaveTextContent("true");
-        expect(screen.getAllByText(/Couldn't check your session/)).toHaveLength(1);
+        expect(screen.getAllByText(/No fue posible comprobar tu sesión/)).toHaveLength(1);
 
         // Second retry backs off to 2 s and finds the session.
         await act(async () => {
@@ -124,7 +124,7 @@ describe("AuthProvider during an auth outage", () => {
         expect(sessionCalls()).toBe(3);
         expect(screen.getByTestId("user")).toHaveTextContent(user.email);
         expect(screen.getByTestId("loading")).toHaveTextContent("false");
-        expect(screen.queryAllByText(/Couldn't check your session/)).toHaveLength(0);
+        expect(screen.queryAllByText(/No fue posible comprobar tu sesión/)).toHaveLength(0);
 
         // Recovered: no further retries.
         await act(async () => {
@@ -157,7 +157,7 @@ describe("AuthProvider during an auth outage", () => {
 
         expect(screen.getByTestId("user")).toHaveTextContent("signed-out");
         expect(screen.getByTestId("loading")).toHaveTextContent("false");
-        expect(screen.queryAllByText(/Couldn't check your session/)).toHaveLength(0);
+        expect(screen.queryAllByText(/No fue posible comprobar tu sesión/)).toHaveLength(0);
         await act(async () => {
             await vi.advanceTimersByTimeAsync(60_000);
         });
@@ -198,7 +198,7 @@ describe("AuthProvider during an auth outage", () => {
         expect(sessionCalls()).toBe(1);
         expect(reporting.reportApiFailure).toHaveBeenCalledOnce();
         expect(screen.getByTestId("loading")).toHaveTextContent("false");
-        expect(screen.getAllByText(/Couldn't check your session/)).toHaveLength(1);
+        expect(screen.getAllByText(/No fue posible comprobar tu sesión/)).toHaveLength(1);
     });
 
     it("does not retry a schema_out_of_date 503", async () => {
@@ -245,7 +245,7 @@ describe("AuthProvider during an auth outage", () => {
 
         expect(sessionCalls()).toBe(1);
         expect(screen.getByTestId("loading")).toHaveTextContent("false");
-        expect(screen.getAllByText(/isn't set up to reach the Mike API/)).toHaveLength(1);
+        expect(screen.getAllByText(/todavía no está configurado para comunicarse con la API de Mike/)).toHaveLength(1);
     });
 
     it("reports a proxy outage once per streak, not once per retry", async () => {
@@ -342,12 +342,12 @@ describe("AuthProvider during an auth outage", () => {
             window.dispatchEvent(new Event("focus"));
         });
         await flush();
-        expect(screen.getAllByText(/Couldn't check your session/)).toHaveLength(1);
+        expect(screen.getAllByText(/No fue posible comprobar tu sesión/)).toHaveLength(1);
 
         // The retry finds the same user: the notice goes with the outage.
         await advance(1_000);
         expect(sessionCalls()).toBe(3);
         expect(screen.getByTestId("user")).toHaveTextContent(user.email);
-        expect(screen.queryAllByText(/Couldn't check your session/)).toHaveLength(0);
+        expect(screen.queryAllByText(/No fue posible comprobar tu sesión/)).toHaveLength(0);
     });
 });

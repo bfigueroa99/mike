@@ -111,7 +111,7 @@ export function PlaybookSources({
     } catch (error) {
       setSupplementary([]);
       notifyError(error, {
-        action: "load the reference documents",
+        action: t("load the reference documents"),
         onRetry: load,
         dedupeKey: `playbook-sources:${playbookId}`,
       });
@@ -150,7 +150,7 @@ export function PlaybookSources({
         setSupplementary((current) => [...(current ?? []), added]);
         setSelectedId(added.id);
       } catch (error) {
-        notifyError(error, { action: `add ${name}` });
+        notifyError(error, { action: t("add {name}", { name }) });
       } finally {
         setPending((current) => {
           const next = [...current];
@@ -179,7 +179,7 @@ export function PlaybookSources({
       );
       setRemoving(null);
     } catch (error) {
-      notifyError(error, { action: `remove ${source.filename}` });
+      notifyError(error, { action: t("remove {name}", { name: source.filename }) });
     } finally {
       setRemoveStatus("idle");
     }

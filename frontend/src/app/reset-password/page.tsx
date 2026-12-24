@@ -97,7 +97,7 @@ function ResetPasswordContent() {
                 // not, and telling the user to request a new link then would
                 // send them round a loop that cannot work.
                 const described = describeError(caught, {
-                    action: "check your reset link",
+                    action: t("check your reset link"),
                     fallback: INVALID_RESET_LINK,
                 });
                 setError(
@@ -148,7 +148,7 @@ function ResetPasswordContent() {
                 return;
             }
             const described = describeError(caught, {
-                action: "update your password",
+                action: t("update your password"),
                 codeMessages: RESET_ERROR_MESSAGES,
                 fallback: t("Unable to update your password. Try again."),
             });

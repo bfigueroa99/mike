@@ -149,7 +149,7 @@ describe("useDirectoryData failures", () => {
 
         await waitFor(() =>
             expect(screen.getByRole("alert")).toHaveTextContent(
-                "Couldn't load your files",
+                "No fue posible cargar tus archivos",
             ),
         );
         expect(screen.getByRole("alert")).not.toHaveTextContent("boom");
@@ -178,7 +178,7 @@ describe("useDirectoryData failures", () => {
         });
 
         expect(screen.getByRole("alert")).toHaveTextContent(
-            "Couldn't open the folder",
+            "No fue posible abrir la carpeta",
         );
     });
 
@@ -194,7 +194,7 @@ describe("useDirectoryData failures", () => {
         });
 
         expect(screen.getByRole("alert")).toHaveTextContent(
-            "Couldn't load more projects",
+            "No fue posible cargar más proyectos",
         );
     });
 });

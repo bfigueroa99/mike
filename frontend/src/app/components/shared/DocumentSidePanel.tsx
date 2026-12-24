@@ -315,7 +315,7 @@ export function DocumentSidePanel({
                         : t("File extensions cannot be changed here."),
                     { kind: "validation" },
                 ),
-                { action: "rename this version" },
+                { action: t("rename this version") },
             );
             return;
         }
@@ -333,7 +333,7 @@ export function DocumentSidePanel({
         } catch (err) {
             setNameError(
                 reportFault(err, {
-                    action: "rename this version",
+                    action: t("rename this version"),
                     fallback: t("Could not save the new name. Try again."),
                     operation: "documents.edit",
                 }).message,
@@ -354,7 +354,7 @@ export function DocumentSidePanel({
         } catch (err) {
             setUploadError(
                 reportFault(err, {
-                    action: "upload a new version",
+                    action: t("upload a new version"),
                     fallback:
                         t("The new version could not be uploaded. Try again."),
                     operation: "documents.upload",
@@ -367,7 +367,7 @@ export function DocumentSidePanel({
 
     async function handleDeleteVersion(versionIdToDelete: string) {
         if (!canDelete) {
-            onOwnerOnlyAction?.("delete this document version");
+            onOwnerOnlyAction?.(t("delete this document version"));
             return;
         }
         setDeletingVersionId(versionIdToDelete);
@@ -375,7 +375,7 @@ export function DocumentSidePanel({
             await onDeleteVersion(documentId, versionIdToDelete);
         } catch (err) {
             notifyError(err, {
-                action: "delete this version",
+                action: t("delete this version"),
                 operation: "documents.edit",
                 onRetry: () => void handleDeleteVersion(versionIdToDelete),
                 supportNote: `Document: ${selectedFilename}`,
@@ -420,7 +420,7 @@ export function DocumentSidePanel({
         } catch (err) {
             setUploadError(
                 reportFault(err, {
-                    action: "replace this version",
+                    action: t("replace this version"),
                     fallback: t("This version could not be replaced. Try again."),
                     operation: "documents.upload",
                 }).message,
@@ -445,7 +445,7 @@ export function DocumentSidePanel({
         } catch (err) {
             setDeleteDocumentStatus("idle");
             notifyError(err, {
-                action: "delete this document",
+                action: t("delete this document"),
                 operation: "documents.edit",
                 onRetry: requestDeleteDocument,
                 supportNote: `Document: ${selectedFilename}`,
@@ -457,7 +457,7 @@ export function DocumentSidePanel({
 
     function requestDeleteDocument() {
         if (!canDelete) {
-            onOwnerOnlyAction?.("delete this document");
+            onOwnerOnlyAction?.(t("delete this document"));
             return;
         }
         if (versions.length > 1) {

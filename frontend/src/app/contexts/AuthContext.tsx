@@ -27,6 +27,7 @@ import {
 } from "@/app/lib/userFacingError";
 import { clearToasts, dismissToastsWithKey } from "@mike/ui";
 import { GATEWAY_MISCONFIGURED_CODE, GATEWAY_MISCONFIGURED_MESSAGE } from "@mike/client";
+import { t } from "@/app/lib/i18n";
 
 type User = AuthUser;
 
@@ -166,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // form's next error.
         if (isOnAuthRoute()) return;
         notifyError(error, {
-            action: "check your session",
+            action: t("check your session"),
             dedupeKey: SESSION_TOAST_KEY,
             onRetry: () => void checkSessionRef.current(true),
         });

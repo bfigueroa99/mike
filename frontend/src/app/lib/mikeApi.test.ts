@@ -631,8 +631,8 @@ describe("apiRequest plumbing (via thin wrappers)", () => {
     // with a code and reports it once itself; the browser shows the
     // intentional message and only marks the error.
     it.each([
-        ["schema_out_of_date", SCHEMA_OUT_OF_DATE_MESSAGE, "The server's database needs an update before this can load. Please contact your administrator."],
-        ["upstream_unavailable", UPSTREAM_UNAVAILABLE_MESSAGE, "The server is temporarily unreachable. Please try again shortly."],
+        ["schema_out_of_date", SCHEMA_OUT_OF_DATE_MESSAGE, "La base de datos del servidor necesita una actualización antes de poder cargar esto. Contacta a quien administra Mike."],
+        ["upstream_unavailable", UPSTREAM_UNAVAILABLE_MESSAGE, "No hay comunicación con el servidor por ahora. Inténtalo de nuevo en un rato."],
     ])("shows the %s message and leaves the report to the server side", async (code, message, sentence) => {
         fetchMock.mockResolvedValue(
             jsonResponse(

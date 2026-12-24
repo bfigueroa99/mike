@@ -49,7 +49,7 @@ export default function SsoLoginPage() {
             window.location.assign(url);
         } catch (caught) {
             const described = reportFault(caught, {
-                action: "start single sign-on",
+                action: t("start single sign-on"),
                 codeMessages: SSO_ERROR_MESSAGES,
                 fallback: t("Unable to start single sign-on. Try again."),
                 operation: "auth.signin",

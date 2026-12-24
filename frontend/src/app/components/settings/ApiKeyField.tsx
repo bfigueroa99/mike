@@ -83,6 +83,14 @@ export function ApiKeyField({
   const Input = variant === "modal" ? FormTextInput : SettingsTextInput;
   const Container = variant === "modal" ? "div" : SettingsRow;
   const savedSettingValue = setting?.savedValue ?? "";
+  const saveTask =
+    owner === "your"
+      ? t("save your {field}", { field: label })
+      : t("save the organization's {field}", { field: label });
+  const removeTask =
+    owner === "your"
+      ? t("remove your {field}", { field: label })
+      : t("remove the organization's {field}", { field: label });
   const [value, setValue] = useState("");
   const [settingValue, setSettingValue] = useState(savedSettingValue);
   const [settingError, setSettingError] = useState<string | null>(null);
@@ -191,7 +199,7 @@ export function ApiKeyField({
             { retryable: true },
           ),
           {
-            action: `save ${owner} ${label}`,
+            action: saveTask,
             onRetry: () => retrySave(attempted, attemptedSetting),
           },
         );
@@ -204,7 +212,7 @@ export function ApiKeyField({
         // shown as written, with no Retry (the same value would be refused
         // again); a transient failure offers one.
         notifyError(error, {
-          action: `save ${owner} ${label}`,
+          action: saveTask,
           onRetry: () => retrySave(attempted, attemptedSetting),
         });
       }
@@ -233,7 +241,7 @@ export function ApiKeyField({
             { retryable: true },
           ),
           {
-            action: `remove ${owner} ${label}`,
+            action: removeTask,
             onRetry: () => void handleRemove(),
           },
         );
@@ -243,7 +251,7 @@ export function ApiKeyField({
         setPendingMfaAction("remove");
       } else {
         notifyError(error, {
-          action: `remove ${owner} ${label}`,
+          action: removeTask,
           onRetry: () => void handleRemove(),
         });
       }

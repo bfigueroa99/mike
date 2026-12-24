@@ -114,7 +114,7 @@ describe("ReviewsListTable details gate", () => {
 
         expect(onOpenDetails).not.toHaveBeenCalled();
         expect(onOwnerOnlyAction).toHaveBeenCalledWith(
-            { action: "edit tabular review details", requiredRole: "editor" },
+            { action: "editar los detalles de una revisión tabular", requiredRole: "editor" },
             expect.objectContaining({ id: "r1" }),
         );
     });

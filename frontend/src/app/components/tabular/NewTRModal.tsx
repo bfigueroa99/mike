@@ -211,7 +211,7 @@ function NewTRModalForWorkspace({
                 // An empty list reads as "this firm has no templates", so a
                 // failed load has to say that it failed.
                 notifyError(error, {
-                    action: "load the workflow templates",
+                    action: t("load the workflow templates"),
                     dedupeKey: "new-review-workflows",
                     onRetry: () => setWorkflowReloadKey((key) => key + 1),
                 });
@@ -396,7 +396,7 @@ function NewTRModalForWorkspace({
             // Without this the picker just sat there empty, and the rejection
             // went nowhere because the caller does not await it.
             notifyError(error, {
-                action: "load this project's files",
+                action: t("load this project's files"),
                 dedupeKey: `new-review-project:${projectId}`,
                 onRetry: () => void handleSelectProject(projectId),
             });

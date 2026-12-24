@@ -60,13 +60,13 @@ const ORG_COLUMNS = {
   subagentReasoning: "subagent_reasoning",
 } as const satisfies Record<PreferenceField, keyof OrgPreferences>;
 
-/** Lower case, for "Couldn't change …". */
-const FIELD_LABELS: Record<PreferenceField, string> = {
-  titleModel: "the chat title model",
-  tabularModel: "the tabular review model",
-  memoryCuratorModel: "the memory curation model",
-  subagentModel: "the subagent model",
-  subagentReasoning: "the subagent reasoning",
+/** Imperative, lower case: "Couldn't change the subagent model". */
+const CHANGE_ACTIONS: Record<PreferenceField, string> = {
+  titleModel: t("change the chat title model"),
+  tabularModel: t("change the tabular review model"),
+  memoryCuratorModel: t("change the memory curation model"),
+  subagentModel: t("change the subagent model"),
+  subagentReasoning: t("change the subagent reasoning"),
 };
 
 /**
@@ -126,7 +126,7 @@ function OrganizationModelPreferences({ orgId }: { orgId: string }) {
       return true;
     } catch (error) {
       notifyError(error, {
-        action: `change ${FIELD_LABELS[field]}`,
+        action: CHANGE_ACTIONS[field],
         onRetry: () => void savePreference(field, value),
       });
       return false;

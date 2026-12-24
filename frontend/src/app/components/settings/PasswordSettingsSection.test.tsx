@@ -205,7 +205,7 @@ describe("PasswordSettingsSection", () => {
         await waitFor(() =>
             expect(
                 screen.getByText(
-                    "Mike couldn't reach the server. Check your connection and try again.",
+                    "Mike no pudo comunicarse con el servidor. Revisa tu conexión e inténtalo de nuevo.",
                 ),
             ).toBeVisible(),
         );

@@ -343,7 +343,7 @@ describe("ChatAccessModal", () => {
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent(
-            "Couldn't load who this chat is shared with",
+            "No fue posible cargar con quién se comparte este chat",
         );
         expect(alert).not.toHaveTextContent("API error: 500");
     });
@@ -402,7 +402,7 @@ describe("ChatAccessModal", () => {
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent(
-            "Couldn't refresh who this chat is shared with",
+            "No fue posible actualizar con quién se comparte este chat",
         );
     });
 });

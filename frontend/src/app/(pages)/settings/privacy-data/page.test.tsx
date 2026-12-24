@@ -133,7 +133,7 @@ describe("privacy-data async exports", () => {
         await userEvent.click(exportButtons[0]);
 
         const toast = await screen.findByRole("alert");
-        expect(toast).toHaveTextContent("Couldn't export your chats");
+        expect(toast).toHaveTextContent("No fue posible exportar tus chats");
         expect(toast).toHaveTextContent(
             "Mike no pudo preparar la exportación. Inténtalo de nuevo y, si sigue pasando, contacta a soporte.",
         );

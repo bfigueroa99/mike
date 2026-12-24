@@ -534,7 +534,7 @@ describe("document viewer drops", () => {
                 },
             },
         );
-        await screen.findByText(/upload documents to this project/);
+        await screen.findByText(/subir documentos a este proyecto/);
         expect(state.uploadProjectDocuments).not.toHaveBeenCalled();
     });
 
@@ -1396,7 +1396,7 @@ describe("project explorer root drop", () => {
             null,
         );
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Couldn't move this document",
+            "No fue posible mover este documento",
         );
         expect(explorer).toHaveAttribute("data-folder", "f1");
         clearToasts();

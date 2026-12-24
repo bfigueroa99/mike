@@ -44,7 +44,7 @@ export function GoogleAuthButton({
             // never shown; the caller renders the classified text instead.
             onError(
                 describeError(error, {
-                    action: "continue with Google",
+                    action: t("continue with Google"),
                     codeMessages: GOOGLE_ERROR_MESSAGES,
                     fallback:
                         t("Unable to continue with Google. Try again, or log in with your email and password."),

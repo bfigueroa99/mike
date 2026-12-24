@@ -13,6 +13,7 @@ import { useDocumentWorkspace } from "@/app/contexts/WorkspaceContext";
 import { notifyError } from "@/app/lib/userFacingError";
 import { useAssignLatest } from "@/app/hooks/useLatestRef";
 import type { Document, LibraryFolder, Project } from "./types";
+import { t } from "@/app/lib/i18n";
 
 export type DirectoryTab = "files" | "templates" | "projects";
 
@@ -227,7 +228,9 @@ export function useDirectoryData(
                 // so say so instead of passing an empty shelf off as the
                 // truth.
                 notifyError(error, {
-                    action: `load your ${tab}`,
+                    action: tab === "files"
+                            ? t("load your files")
+                            : t("load your templates"),
                     dedupeKey: `directory:${tab}`,
                     onRetry: () => retryRef.current?.loadTab(tab),
                 });
@@ -290,7 +293,7 @@ export function useDirectoryData(
           // A folder that stays empty after the spinner looks like an empty
           // folder, so the failure has to be said out loud.
           notifyError(error, {
-            action: "open the folder",
+            action: t("open the folder"),
             dedupeKey: `directory-folder:${tab}:${folderId}`,
             onRetry: () =>
               retryRef.current?.loadFolderChildren(tab, folderId),
@@ -356,7 +359,9 @@ export function useDirectoryData(
           }));
         } catch (error) {
           notifyError(error, {
-            action: `load more ${tab}`,
+            action: tab === "files"
+                    ? t("load more files")
+                    : t("load more templates"),
             dedupeKey: `directory-more:${tab}:${levelKey}`,
             onRetry: () =>
               retryRef.current?.loadMoreLibraryDocuments(tab, parentId),
@@ -400,7 +405,7 @@ export function useDirectoryData(
       setProjectsHasMore(rows.length > DIRECTORY_PAGE_SIZE);
     } catch (error) {
       notifyError(error, {
-        action: "load more projects",
+        action: t("load more projects"),
         dedupeKey: "directory-more-projects",
         onRetry: () => retryRef.current?.loadMoreProjects(),
       });
@@ -445,7 +450,7 @@ export function useDirectoryData(
           }));
         } catch (error) {
           notifyError(error, {
-            action: "open the project folder",
+            action: t("open the project folder"),
             dedupeKey: `directory-project-level:${levelKey}`,
             onRetry: () =>
               retryRef.current?.loadProjectLevel(projectId, parentFolderId),
@@ -505,7 +510,7 @@ export function useDirectoryData(
           }));
         } catch (error) {
           notifyError(error, {
-            action: "load more project files",
+            action: t("load more project files"),
             dedupeKey: `directory-project-more:${levelKey}`,
             onRetry: () =>
               retryRef.current?.loadMoreProjectDocuments(

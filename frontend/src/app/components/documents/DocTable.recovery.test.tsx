@@ -150,7 +150,7 @@ describe("DocTable failure reporting", () => {
         await user.click(screen.getByRole("button", { name: "Eliminar" }));
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't delete those documents");
+        expect(alert).toHaveTextContent("No fue posible eliminar esos documentos");
         expect(alert).toHaveTextContent(
             "No se pudieron eliminar 2 documentos: Lease.pdf, NDA.pdf. Siguen en la lista.",
         );
@@ -202,7 +202,7 @@ describe("DocTable failure reporting", () => {
         );
         await user.click(screen.getByRole("menuitem", { name: /^Eliminar/ }));
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Couldn't delete the document",
+            "No fue posible eliminar el documento",
         );
 
         await user.click(screen.getByRole("button", { name: "Retry" }));
@@ -210,7 +210,7 @@ describe("DocTable failure reporting", () => {
         await waitFor(() => expect(deleteDocument).toHaveBeenCalledTimes(2));
         // The retry's own failure is reported, not swallowed.
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Couldn't delete the document",
+            "No fue posible eliminar el documento",
         );
         expect(screen.getByText("Lease.pdf")).toBeInTheDocument();
     });
@@ -241,7 +241,7 @@ describe("DocTable failure reporting", () => {
         await user.click(screen.getByRole("menuitem", { name: "Sacar de la subcarpeta" }));
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't remove the document from its folder");
+        expect(alert).toHaveTextContent("No fue posible sacar el documento de su carpeta");
         expect(moveDocument).toHaveBeenCalledWith("doc-1", null);
     });
 
@@ -352,7 +352,7 @@ describe("DocTable failure reporting", () => {
 
         const alert = await screen.findByRole("alert");
         expect(downloadDocumentsZip).toHaveBeenCalled();
-        expect(alert).toHaveTextContent("Couldn't download the selected files");
+        expect(alert).toHaveTextContent("No fue posible descargar los archivos seleccionados");
         expect(
             screen.getByRole("button", { name: "Retry" }),
         ).toBeInTheDocument();
@@ -400,7 +400,7 @@ describe("DocTable remove-from-folder recovery", () => {
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent(
-            "Couldn't remove the document from its folder",
+            "No fue posible sacar el documento de su carpeta",
         );
         await waitFor(() =>
             expect(operations.refreshCollection).toHaveBeenCalledOnce(),
@@ -441,7 +441,7 @@ describe("DocTable remove-from-folder recovery", () => {
         await user.click(screen.getByRole("menuitem", { name: "Sacar de la subcarpeta" }));
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't move the document");
+        expect(alert).toHaveTextContent("No fue posible sacar el documento de su carpeta");
         // The named failure is the one that stayed behind, not the one that moved.
         expect(alert).toHaveTextContent("Two.pdf");
         await waitFor(() =>

@@ -131,7 +131,7 @@ describe("RowActions delete failures", () => {
         await user.click(screen.getByRole("menuitem", { name: /^Eliminar/ }));
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't delete this item");
+        expect(alert).toHaveTextContent("No fue posible eliminar este elemento");
         expect(alert).not.toHaveTextContent("boom");
     });
 
@@ -176,7 +176,7 @@ describe("RowActions delete failures", () => {
         await user.click(screen.getByRole("menuitem", { name: "Eliminar revisión" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Couldn't delete this item",
+            "No fue posible eliminar este elemento",
         );
     });
 });

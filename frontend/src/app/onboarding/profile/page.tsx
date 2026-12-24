@@ -71,7 +71,7 @@ function ProfileDetailsForm({
         } catch (submitError) {
             setError(
                 describeError(submitError, {
-                    action: "save your details",
+                    action: t("save your details"),
                     fallback: t("Unable to save your details. Try again."),
                 }).message,
             );

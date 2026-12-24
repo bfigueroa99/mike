@@ -144,7 +144,7 @@ function AddDocumentsModalForWorkspace({
                 setProjectDocuments([]);
                 setProjectFolders([]);
                 notifyError(error, {
-                    action: "load this project's files",
+                    action: t("load this project's files"),
                     dedupeKey: `add-documents-directory:${projectId}`,
                     onRetry: () => setDirectoryReloadKey((key) => key + 1),
                 });
@@ -255,8 +255,11 @@ function AddDocumentsModalForWorkspace({
         notifyError(firstError, {
             action:
                 failed.length === 1
-                    ? `add ${names} to this project`
-                    : `add ${failed.length} of ${toAssign.length} files to this project`,
+                    ? t("add {names} to this project", { names })
+                    : t(
+                          "add {failed} of {total} files to this project",
+                          { failed: failed.length, total: toAssign.length },
+                      ),
             fallback: t("{names} could not be added to this project. Try again.", { names }),
             // A second Confirm, or a Retry that fails again, replaces this
             // notice: an older one's Retry would resend its own stale sets.

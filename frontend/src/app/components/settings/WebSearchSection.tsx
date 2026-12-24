@@ -134,10 +134,12 @@ function optionsFor(
 
 function saveAction(field: Field, next: WebSearchSettings[Field]): string {
   if (field === "enabled") {
-    return next ? "turn on web search" : "turn off web search";
+    return next ? t("turn on web search") : t("turn off web search");
   }
   const family = PROVIDER_FAMILIES.find((entry) => entry.family === field);
-  return `change web search for ${family?.label ?? "other models"}`;
+  return family
+    ? t("change web search for {provider}", { provider: family.label })
+    : t("change web search for other models");
 }
 
 /** The caller's own web search settings, for the Personal workspace. */

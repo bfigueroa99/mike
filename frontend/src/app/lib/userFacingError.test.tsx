@@ -1,7 +1,12 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastViewportUI, clearToasts } from "@mike/ui";
-import { MikeApiError, SCHEMA_OUT_OF_DATE_MESSAGE, UPSTREAM_UNAVAILABLE_MESSAGE } from "./mikeApi";
+import {
+    describeError as describeSharedError,
+    reportedUpstreamMessage,
+} from "@mike/client";
+import { AuthApiError } from "./authApi";
+import { MikeApiError, SCHEMA_OUT_OF_DATE_MESSAGE } from "./mikeApi";
 
 // The Sentry SDK is not loaded in tests; what matters is which failures
 // reach `reportError` and which do not.
@@ -18,7 +23,10 @@ vi.mock("@/app/lib/errorReporting", () => ({
     scrubEvent: vi.fn(),
 }));
 import {
+    UserVisibleError,
+    describeError,
     errorCode,
+    failedActionTitle,
     knownErrorCodeMessage,
     notifyError,
     notifyInfo,
@@ -26,7 +34,105 @@ import {
     notifySuccess,
     supportMailtoFor,
     userFacingApiError,
+    type UserErrorKind,
 } from "./userFacingError";
+
+describe("the fixed sentences of @mike/client", () => {
+    // The kernel is shared with the Word add-in and writes in English. A
+    // sentence it gains without an entry here would reach the screen as is.
+    const failures: Record<UserErrorKind, unknown> = {
+        offline: new UserVisibleError("x", { kind: "offline" }),
+        network: new TypeError("Failed to fetch"),
+        timeout: Object.assign(new Error("x"), { name: "TimeoutError" }),
+        aborted: new DOMException("x", "AbortError"),
+        unauthenticated: { status: 401 },
+        forbidden: { status: 403 },
+        not_found: { status: 404 },
+        conflict: { status: 409 },
+        validation: { status: 400 },
+        payload_too_large: { status: 413 },
+        rate_limited: { status: 429 },
+        unavailable: { status: 503 },
+        server: { status: 500 },
+        unknown: new Error("x"),
+    };
+
+    const titles: Record<UserErrorKind, string> = {
+        offline: "No tienes conexión",
+        network: "Problema de conexión",
+        timeout: "La solicitud tardó demasiado",
+        aborted: "Cancelado",
+        unauthenticated: "Hay que iniciar sesión",
+        forbidden: "Sin permiso",
+        not_found: "No se encontró",
+        conflict: "Hubo otro cambio",
+        validation: "Revisa los datos",
+        payload_too_large: "Demasiado grande",
+        rate_limited: "Demasiadas solicitudes",
+        unavailable: "Servicio no disponible",
+        server: "Algo salió mal",
+        unknown: "Algo salió mal",
+    };
+
+    it.each(Object.entries(failures))(
+        "says a %s failure in the interface's language",
+        (kind, error) => {
+            const shared = describeSharedError(error);
+            const described = describeError(error);
+            expect(described.kind).toBe(kind);
+            expect(described.title).toBe(titles[kind as UserErrorKind]);
+            if (kind !== "offline") {
+                expect(described.message).not.toBe(shared.message);
+            }
+        },
+    );
+
+    it("translates a fixed sentence that arrives with a refusal", () => {
+        const refusal = new MikeApiError({
+            message: "The request could not be completed. Please try again.",
+            status: 400,
+        });
+        expect(userFacingApiError(refusal, "x")).toBe(
+            "No se pudo completar la solicitud. Inténtalo de nuevo.",
+        );
+        expect(
+            describeError(
+                new AuthApiError(429, null, "Authentication could not be completed.", null),
+            ).message,
+        ).toBe("No se pudo completar la autenticación.");
+    });
+
+    it("says the device is offline in the interface's language", () => {
+        vi.stubGlobal("navigator", { onLine: false });
+        expect(describeError(new TypeError("Failed to fetch")).message).toBe(
+            "Tu equipo no tiene conexión. Revísala e inténtalo de nuevo.",
+        );
+        vi.unstubAllGlobals();
+    });
+
+    it.each(["upstream_unavailable", "schema_out_of_date", "gateway_misconfigured"])(
+        "says %s in the interface's language",
+        (code) => {
+            const error = { status: 503, code };
+            expect(describeError(error).message).not.toBe(
+                reportedUpstreamMessage(code),
+            );
+        },
+    );
+
+    it("keeps a sentence the server wrote for this failure", () => {
+        expect(
+            describeError({ status: 400, message: "The filename is required." })
+                .message,
+        ).toBe("The filename is required.");
+    });
+
+    it("drops the action's own full stop from the title", () => {
+        expect(failedActionTitle("cargar el chat.")).toBe(
+            "No fue posible cargar el chat",
+        );
+    });
+});
 
 describe("userFacingApiError", () => {
     it("allows intentional client-error details", () => {
@@ -46,13 +152,17 @@ describe("userFacingApiError", () => {
             code: "schema_out_of_date",
             message: SCHEMA_OUT_OF_DATE_MESSAGE,
         });
-        expect(userFacingApiError(error, "Fallback")).toBe(SCHEMA_OUT_OF_DATE_MESSAGE);
+        expect(userFacingApiError(error, "Fallback")).toBe(
+            "La base de datos del servidor necesita una actualización antes de poder cargar esto. Contacta a quien administra Mike.",
+        );
         expect(
             userFacingApiError(
                 new MikeApiError({ status: 503, code: "upstream_unavailable", message: "raw" }),
                 "Fallback",
             ),
-        ).toBe(UPSTREAM_UNAVAILABLE_MESSAGE);
+        ).toBe(
+            "No hay comunicación con el servidor por ahora. Inténtalo de nuevo en un rato.",
+        );
         // Any other 5xx code keeps the generic fallback.
         expect(
             userFacingApiError(
@@ -158,12 +268,12 @@ describe("notifyError", () => {
                     message: "internal",
                     requestId: "req-9",
                 }),
-                { action: "save the document", onRetry },
+                { action: "guardar el documento", onRetry },
             );
         });
         expect(result.described?.kind).toBe("server");
         const alert = screen.getByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't save the document");
+        expect(alert).toHaveTextContent("No fue posible guardar el documento");
         expect(alert).not.toHaveTextContent("internal");
         expect(screen.getByRole("button", { name: "Retry" })).toBeVisible();
         const support = screen.getByRole("link", { name: "Contact support" });
@@ -203,7 +313,7 @@ describe("notifyError", () => {
                             requestId: "req-9",
                         }),
                         {
-                            action: "save the document",
+                            action: "guardar el documento",
                             supportNote: "While renaming Contract.docx",
                         },
                     );
@@ -253,7 +363,7 @@ describe("notifyError", () => {
                 notifyError(new MikeApiError({ status: 401, message: "no" }));
             });
             act(() => {
-                screen.getByRole("button", { name: "Sign in" }).click();
+                screen.getByRole("button", { name: "Iniciar sesión" }).click();
             });
             expect(assign).toHaveBeenCalledWith(
                 "/login?next=%2Fdocuments%2F1%3Ftab%3Dedits",
@@ -399,7 +509,7 @@ describe("notifyError options", () => {
         }
         render(<ToastViewportUI />);
         expect(
-            screen.queryByRole("button", { name: "Sign in" }),
+            screen.queryByRole("button", { name: "Iniciar sesión" }),
         ).not.toBeInTheDocument();
     });
 
@@ -483,10 +593,10 @@ describe("failed toast retries", () => {
         const onRetry = vi.fn().mockRejectedValueOnce(new TypeError("Failed to fetch"))
             .mockResolvedValueOnce(undefined);
         act(() => { notifyError(new TypeError("Failed to fetch"), {
-            action: "load this document", onRetry,
+            action: "cargar este documento", onRetry,
         }); });
         await act(async () => { screen.getByRole("button", { name: "Retry" }).click(); });
-        expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load this document");
+        expect(screen.getByRole("alert")).toHaveTextContent("No fue posible cargar este documento");
         await act(async () => { screen.getByRole("button", { name: "Retry" }).click(); });
         expect(onRetry).toHaveBeenCalledTimes(2);
         expect(screen.queryByRole("alert")).toBeNull();
@@ -511,12 +621,12 @@ describe("notifyPartialFailure", () => {
         act(() => {
             described = notifyPartialFailure(
                 "2 documents could not be moved: a.pdf, b.pdf.",
-                { action: "move those documents", onRetry },
+                { action: "mover esos documentos", onRetry },
             );
         });
 
         const alert = screen.getByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't move those documents");
+        expect(alert).toHaveTextContent("No fue posible mover esos documentos");
         expect(alert).toHaveTextContent("2 documents could not be moved: a.pdf, b.pdf.");
         act(() => {
             screen.getByRole("button", { name: "Retry" }).click();

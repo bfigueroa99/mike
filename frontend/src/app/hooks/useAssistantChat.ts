@@ -51,6 +51,7 @@ import {
   uncertainDeliveryError,
 } from "@/app/lib/chatTurnFailure";
 import type { AssistantEvent, Message } from "@/app/components/shared/types";
+import { t } from "@/app/lib/i18n";
 
 interface UseAssistantChatOptions {
   initialMessages?: Message[];
@@ -403,7 +404,7 @@ export function useAssistantChat({
       return serverChatId;
     } catch (error) {
       notifyError(error, {
-        action: "load this chat",
+        action: t("load this chat"),
         dedupeKey: "assistant-chat",
           support: true,
         onRetry: async () => {
@@ -653,7 +654,7 @@ export function useAssistantChat({
               notifyError(
                 errorFrameFailure(frameMessage, safeToDisplay, { code, requestId, reportingOwner }),
                 {
-                  action: "get a response",
+                  action: t("get a response"),
                   operation: turnOperation,
                   dedupeKey: "assistant-chat",
                   onRetry: async () => {
@@ -707,7 +708,7 @@ export function useAssistantChat({
           ? new UserVisibleError(TURN_FAILED_MESSAGE, { kind: "network", retryable: true, cause: error })
           : error;
         const described = describeError(displayError, {
-          action: "get a response",
+          action: t("get a response"),
           fallback: TURN_FAILED_MESSAGE,
         });
         const owner = error && typeof error === "object" && "reportingOwner" in error ? error.reportingOwner : undefined;
@@ -743,7 +744,7 @@ export function useAssistantChat({
           error: uncertain ? (failure as UserVisibleError).message : described.message,
         }));
         notifyError(failure, {
-          action: "get a response",
+          action: t("get a response"),
           operation: turnOperation,
           fallback: TURN_FAILED_MESSAGE,
           dedupeKey: "assistant-chat",

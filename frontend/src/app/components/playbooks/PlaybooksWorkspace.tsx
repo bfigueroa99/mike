@@ -452,7 +452,7 @@ function PlaybooksWorkspace() {
         if (!current) return;
         setAllRunsError(
           reportFault(err, {
-            action: "load the runs",
+            action: t("load the runs"),
             operation: "playbooks.review",
           }).message,
         );
@@ -518,7 +518,7 @@ function PlaybooksWorkspace() {
       setRunDeleteTargets(null);
     } catch (err) {
       notifyError(err, {
-        action: "delete the run",
+        action: t("delete the run"),
         operation: "playbooks.review",
       });
     } finally {
@@ -559,7 +559,7 @@ function PlaybooksWorkspace() {
     } catch (err) {
       setError(
         reportFault(err, {
-          action: "load playbooks",
+          action: t("load playbooks"),
           operation: "playbooks.save",
         }).message,
       );
@@ -637,7 +637,7 @@ function PlaybooksWorkspace() {
       return true;
     } catch (err) {
       notifyError(err, {
-        action: "create the playbook",
+        action: t("create the playbook"),
         operation: "playbooks.save",
       });
       return false;
@@ -692,7 +692,7 @@ function PlaybooksWorkspace() {
     } catch (err) {
       setImportError(
         reportFault(err, {
-          action: "import the playbook",
+          action: t("import the playbook"),
           operation: "playbooks.import",
         }).message,
       );
@@ -762,7 +762,7 @@ function PlaybooksWorkspace() {
       saved = await getPlaybook(attempt.playbookId);
     } catch (err) {
       notifyError(err, {
-        action: "open the imported playbook",
+        action: t("open the imported playbook"),
         operation: "playbooks.import",
       });
       if (followed) closeImport();
@@ -887,7 +887,7 @@ function PlaybooksWorkspace() {
       setDeleteTargetId(null);
     } catch (err) {
       notifyError(err, {
-        action: "delete the playbook",
+        action: t("delete the playbook"),
         operation: "playbooks.save",
       });
     } finally {
@@ -1002,7 +1002,7 @@ function PlaybooksWorkspace() {
         } catch (err) {
           failed = true;
           const error = reportFault(err, {
-            action: "review the document",
+            action: t("review the document"),
             operation: "playbooks.review",
           }).message;
           setReviewDocuments((items) =>

@@ -175,7 +175,7 @@ export function PlaybookRuns({
         if (!current) return;
         setError(
           reportFault(err, {
-            action: "load the runs",
+            action: t("load the runs"),
             operation: "playbooks.review",
           }).message,
         );

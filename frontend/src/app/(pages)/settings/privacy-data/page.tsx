@@ -146,10 +146,10 @@ function deleteDataCopy(
 
 /** Imperative, lower case: "Couldn't delete your chats". */
 const DELETE_ACTION_LABELS: Record<DeleteDataAction, string> = {
-  chats: "delete your chats",
-  "tabular-reviews": "delete your tabular reviews",
-  projects: "delete your projects",
-  memory: "delete your memory",
+  chats: t("delete your chats"),
+  "tabular-reviews": t("delete your tabular reviews"),
+  projects: t("delete your projects"),
+  memory: t("delete your memory"),
 };
 
 // Exports and deletion work on the active workspace, and in an organization
@@ -286,7 +286,7 @@ function PrivacyData({
         return;
       }
       notifyError(error, {
-        action: "export your account data",
+        action: t("export your account data"),
         onRetry: () => void handleExportAccountData(),
       });
     } finally {
@@ -313,7 +313,7 @@ function PrivacyData({
         return;
       }
       notifyError(error, {
-        action: "export your chats",
+        action: t("export your chats"),
         onRetry: () => void handleExportChatData(),
       });
     } finally {
@@ -343,7 +343,7 @@ function PrivacyData({
         return;
       }
       notifyError(error, {
-        action: "export your tabular reviews",
+        action: t("export your tabular reviews"),
         onRetry: () => void handleExportTabularReviewsData(),
       });
     } finally {
@@ -370,7 +370,7 @@ function PrivacyData({
         return;
       }
       notifyError(error, {
-        action: "export your memory",
+        action: t("export your memory"),
         onRetry: () => void handleExportMemoryData(),
       });
     } finally {

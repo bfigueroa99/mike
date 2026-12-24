@@ -127,7 +127,7 @@ describe("ProjectsOverview failures", () => {
         await user.click(screen.getByRole("menuitem", { name: /^(Delete|Eliminar)/ }));
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent(/Couldn't delete/);
+        expect(alert).toHaveTextContent(/No fue posible eliminar/);
         expect(alert).toHaveTextContent(/Matter A/);
         // Reverted: the row the user saw disappear is back.
         expect(screen.getByText("Matter A")).toBeInTheDocument();
@@ -196,7 +196,7 @@ describe("ProjectsOverview failures", () => {
 
         await waitFor(() =>
             expect(
-                screen.getByText("Couldn't load the project filters"),
+                screen.getByText("No fue posible cargar los filtros de proyectos"),
             ).toBeInTheDocument(),
         );
     });

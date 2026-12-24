@@ -361,7 +361,7 @@ export function TRView({ reviewId, projectId }: Props) {
                     ) {
                         retryRef.current?.resume().catch((err) =>
                             notifyError(err, {
-                                action: "reconnect to the running review",
+                                action: t("reconnect to the running review"),
                                 fallback: t(
                                     "Mike lost contact with the run in progress. Results already saved are still here.",
                                 ),
@@ -379,7 +379,7 @@ export function TRView({ reviewId, projectId }: Props) {
                 .catch((error) => {
                     if (cancelled || request !== detailRequest.current) return;
                     notifyError(error, {
-                        action: "load this review",
+                        action: t("load this review"),
                         dedupeKey: `tr-review:${reviewId}`,
                         onRetry: () => retryRef.current?.reloadReview(),
                     });
@@ -397,7 +397,7 @@ export function TRView({ reviewId, projectId }: Props) {
                         // contacts shown on permission refusals, so silence
                         // here reads as "this review has no project".
                         notifyError(error, {
-                            action: "load this review's project",
+                            action: t("load this review's project"),
                             dedupeKey: `tr-project:${projectId}`,
                         });
                     }),
@@ -431,7 +431,7 @@ export function TRView({ reviewId, projectId }: Props) {
                 // An empty picker is indistinguishable from "you have no
                 // projects", which is the wrong thing to conclude.
                 notifyError(error, {
-                    action: "load your projects",
+                    action: t("load your projects"),
                     dedupeKey: "tr-project-list",
                 });
             });
@@ -472,7 +472,7 @@ export function TRView({ reviewId, projectId }: Props) {
             // An empty grant list looks like "shared with nobody", which
             // would invite re-sharing a review that is already shared.
             notifyError(error, {
-                action: "load who this review is shared with",
+                action: t("load who this review is shared with"),
                 dedupeKey: `tr-access:${reviewId}`,
                 onRetry: () => {
                     void refreshGrants();
@@ -513,7 +513,7 @@ export function TRView({ reviewId, projectId }: Props) {
      * in.
      */
     function openAddColumns() {
-        if (!requireStructure("add columns")) return;
+        if (!requireStructure(t("add columns"))) return;
         setAddColOpen(true);
     }
 
@@ -573,7 +573,7 @@ export function TRView({ reviewId, projectId }: Props) {
     async function handleAddDocuments(newDocs: Document[]) {
         // Changing the review's document set is a structure edit server-side
         // (PATCH document_ids 403s below member) — same gate as columns.
-        if (!requireStructure("edit the document set")) return;
+        if (!requireStructure(t("edit the document set"))) return;
         const toAdd = missingById(documents, newDocs);
         if (!toAdd.length) return;
         const allIds = [
@@ -602,7 +602,7 @@ export function TRView({ reviewId, projectId }: Props) {
         // a viewer's upload succeeds and the attach PATCH 403s, leaving an
         // orphaned document. Mirror the DocTable drop gate, at the tier the
         // attach actually requires.
-        if (!requireStructure("add documents to this review")) return;
+        if (!requireStructure(t("add documents to this review"))) return;
         setUploadingDroppedFilenames(files.map((file) => file.name));
         const uploaded: Document[] = [];
         let failedNames: string[] = [];
@@ -632,7 +632,7 @@ export function TRView({ reviewId, projectId }: Props) {
             if (uploaded.length > 0) await handleAddDocuments(uploaded);
         } catch (err) {
             notifyError(err, {
-                action: "add the uploaded files to this review",
+                action: t("add the uploaded files to this review"),
                 fallback: t(
                     "The files uploaded, but the review could not be refreshed. Reload to see them.",
                 ),
@@ -662,7 +662,10 @@ export function TRView({ reviewId, projectId }: Props) {
                     { kind: "unknown", retryable: true, cause: dropUploadError },
                 ),
                 {
-                    action: `upload ${failedNames.length === 1 ? "that file" : "those files"}`,
+                    action:
+                        failedNames.length === 1
+                            ? t("upload that file")
+                            : t("upload those files"),
                     // Retry only the files that never landed, so the ones
                     // already attached are not uploaded twice.
                     onRetry: () => {
@@ -674,7 +677,7 @@ export function TRView({ reviewId, projectId }: Props) {
     }
 
     async function handleRegenerateCell(rowId: string, colIndex: number) {
-        if (!requireContent("regenerate cells")) return;
+        if (!requireContent(t("regenerate cells"))) return;
         if (cellMutationsBlocked) {
             setGenerationGuard("running");
             return;
@@ -717,7 +720,7 @@ export function TRView({ reviewId, projectId }: Props) {
                 // resumable stream.
                 resumeGenerationStream().catch((err) =>
                     notifyError(err, {
-                        action: "follow this cell's regeneration",
+                        action: t("follow this cell's regeneration"),
                         fallback: t(
                             "The cell is still being generated, but Mike lost contact with the run. Reload to see the result.",
                         ),
@@ -747,7 +750,7 @@ export function TRView({ reviewId, projectId }: Props) {
                 return;
             }
             notifyError(err, {
-                action: "regenerate this cell",
+                action: t("regenerate this cell"),
                 onRetry: () => {
                     void handleRegenerateCell(rowId, colIndex);
                 },
@@ -772,7 +775,7 @@ export function TRView({ reviewId, projectId }: Props) {
             void refreshAfterGeneration().catch(error => {
                 console.error("Failed to reconcile the running review", error);
                 notifyError(error, {
-                    action: "refresh this review",
+                    action: t("refresh this review"),
                     onRetry: () => { void retryRef.current?.reloadReview(); },
                 });
             });
@@ -866,7 +869,7 @@ export function TRView({ reviewId, projectId }: Props) {
                 // One notice per review: a cell update we could not apply
                 // leaves that cell showing stale text while the run goes on.
                 notifyError(err, {
-                    action: "show a generated cell",
+                    action: t("show a generated cell"),
                     fallback: t(
                         "A result arrived that Mike couldn't display. Reload to see it.",
                     ),
@@ -947,7 +950,7 @@ export function TRView({ reviewId, projectId }: Props) {
         // run failed runs a closure created while the run was still in
         // flight, and the captured `true` made that retry a silent no-op.
         if (!review || generatingRef.current) return;
-        if (!requireContent("run generation")) return;
+        if (!requireContent(t("run generation"))) return;
 
         if (review.is_running) {
             setGenerationGuard("running");
@@ -1102,7 +1105,7 @@ export function TRView({ reviewId, projectId }: Props) {
                 // Cells left "generating" used to be the only sign of this,
                 // and they look identical to a run still in progress.
                 notifyError(err, {
-                    action: "run this review",
+                    action: t("run this review"),
                     operation: "tabular.run",
                     dedupeKey: `tr-generate:${reviewId}`,
                     onRetry: () => retryRef.current?.generate(),
@@ -1115,7 +1118,7 @@ export function TRView({ reviewId, projectId }: Props) {
                         await refreshAfterGeneration();
                     } catch (err) {
                         notifyError(err, {
-                            action: "refresh the review",
+                            action: t("refresh the review"),
                             fallback: t(
                                 "The table may be out of date. Reload to see the latest results.",
                             ),
@@ -1142,7 +1145,7 @@ export function TRView({ reviewId, projectId }: Props) {
         // `is_owner === false` check was the file's last leftover of the
         // ownership model: it refused org admins and members a change the
         // server accepts, and mislabelled the refusal admin-tier.
-        if (!requireContent("change the tabular review model")) return;
+        if (!requireContent(t("change the tabular review model"))) return;
         const previousModel = review.model;
         try {
             const updated = await updateTabularReview(reviewId, { model });
@@ -1156,7 +1159,7 @@ export function TRView({ reviewId, projectId }: Props) {
                 current ? { ...current, model: previousModel } : current,
             );
             notifyError(err, {
-                action: "change the model",
+                action: t("change the model"),
                 onRetry: () => {
                     void handleReviewModelChange(model);
                 },
@@ -1191,7 +1194,7 @@ export function TRView({ reviewId, projectId }: Props) {
             // Both callers are "Check again"/"Load latest" buttons in a
             // blocking popup that otherwise just stops responding.
             notifyError(err, {
-                action: "load the latest version of this review",
+                action: t("load the latest version of this review"),
                 dedupeKey: `tr-latest:${reviewId}`,
                 onRetry: () => {
                     void retryRef.current?.reloadReview();
@@ -1244,7 +1247,7 @@ export function TRView({ reviewId, projectId }: Props) {
     }
 
     async function handleAddColumn(newColumns: ColumnConfig[]) {
-        if (!requireStructure("add columns")) return;
+        if (!requireStructure(t("add columns"))) return;
         const startIndex = getNextColumnIndex();
         const normalizedColumns = newColumns.map((column, index) => ({
             ...column,
@@ -1281,7 +1284,7 @@ export function TRView({ reviewId, projectId }: Props) {
             applyColumns((current) => current.filter(removal.keepsColumn));
             setCells((prev) => prev.filter(removal.keepsCell));
             notifyError(err, {
-                action: "add the column",
+                action: t("add the column"),
                 fallback: t("This column could not be saved. Try again."),
             });
         } finally {
@@ -1290,7 +1293,7 @@ export function TRView({ reviewId, projectId }: Props) {
     }
 
     async function handleUpdateColumn(nextColumn: ColumnConfig) {
-        if (!requireStructure("edit columns")) return;
+        if (!requireStructure(t("edit columns"))) return;
         // The server takes the whole config, so this edit is merged onto the
         // config as it is now. Restoring the whole array on failure — or
         // resending the array a frozen Retry captured — would undo every
@@ -1317,7 +1320,7 @@ export function TRView({ reviewId, projectId }: Props) {
                 );
             }
             notifyError(err, {
-                action: "save the column",
+                action: t("save the column"),
                 fallback: t("This column could not be saved. Try again."),
                 onRetry: () => retryRef.current?.updateColumn(nextColumn),
             });
@@ -1325,7 +1328,7 @@ export function TRView({ reviewId, projectId }: Props) {
     }
 
     async function handleDeleteColumn(columnIndex: number) {
-        if (!requireStructure("delete columns")) return;
+        if (!requireStructure(t("delete columns"))) return;
         const removedAt = columnsRef.current.findIndex(
             (column) => column.index === columnIndex,
         );
@@ -1349,7 +1352,7 @@ export function TRView({ reviewId, projectId }: Props) {
                       ],
             );
             notifyError(err, {
-                action: "delete the column",
+                action: t("delete the column"),
                 onRetry: () => retryRef.current?.deleteColumn(columnIndex),
             });
         }
@@ -1380,7 +1383,7 @@ export function TRView({ reviewId, projectId }: Props) {
     async function handleDeleteDocuments(targetIds: string[] = selectedRowIds) {
         // Removing documents deletes their cells — member tier, like every
         // other reshaping of the review.
-        if (!requireStructure("remove documents from this review")) return;
+        if (!requireStructure(t("remove documents from this review"))) return;
         const rowIdsToDelete = [...targetIds];
         if (rowIdsToDelete.length === 0) return;
         const removal = reviewRowRemoval(rowIdsToDelete);
@@ -1437,8 +1440,8 @@ export function TRView({ reviewId, projectId }: Props) {
             notifyError(err, {
                 action:
                     rowIdsToDelete.length === 1
-                        ? "remove the document"
-                        : "remove those documents",
+                        ? t("remove the document")
+                        : t("remove those documents"),
                 fallback: t(
                     "The documents were not removed and are still selected.",
                 ),
@@ -1495,7 +1498,7 @@ export function TRView({ reviewId, projectId }: Props) {
                 ...new Set([...current, ...previousSelectedRowIds]),
             ]);
             notifyError(err, {
-                action: "clear the results",
+                action: t("clear the results"),
                 onRetry: () => {
                     void clearResultsForRows(rowIds);
                 },
@@ -1504,7 +1507,7 @@ export function TRView({ reviewId, projectId }: Props) {
     }
 
     async function handleClearResults(targetIds: string[] = selectedRowIds) {
-        if (!requireStructure("clear results")) return;
+        if (!requireStructure(t("clear results"))) return;
         await clearResultsForRows([...targetIds]);
     }
 
@@ -1520,7 +1523,7 @@ export function TRView({ reviewId, projectId }: Props) {
     }
 
     async function handleClearAllResults() {
-        if (!requireStructure("clear results")) return;
+        if (!requireStructure(t("clear results"))) return;
         await clearResultsForRows(rows.map((row) => row.id));
     }
 
@@ -1557,7 +1560,7 @@ export function TRView({ reviewId, projectId }: Props) {
         if (!canEditDetails) {
             if (roleKnown) {
                 setOwnerOnlyAction({
-                    action: "edit tabular review details",
+                    action: t("edit tabular review details"),
                     requiredRole: "editor",
                 });
             }
@@ -1570,7 +1573,7 @@ export function TRView({ reviewId, projectId }: Props) {
         title: string;
         projectId?: string | null;
     }) {
-        if (!review || !requireStructure("edit tabular review details"))
+        if (!review || !requireStructure(t("edit tabular review details")))
             return;
         // Only send project_id when it actually changes: moving a review
         // between projects is creator-only server-side, and sending an
@@ -1610,7 +1613,7 @@ export function TRView({ reviewId, projectId }: Props) {
 
     function requestReviewDelete() {
         if (!can(reviewRole, "container.delete")) {
-            if (roleKnown) setOwnerOnlyAction("delete this tabular review");
+            if (roleKnown) setOwnerOnlyAction(t("delete this tabular review"));
             return;
         }
         setDeleteReviewStatus("idle");
@@ -1634,13 +1637,13 @@ export function TRView({ reviewId, projectId }: Props) {
             setDeleteReviewStatus("idle");
             // The confirm dialog stays open, so its button is the retry.
             notifyError(err, {
-                action: "delete this review",
+                action: t("delete this review"),
             });
         }
     }
 
     function requestWorkflow() {
-        if (!requireStructure("apply a workflow")) return;
+        if (!requireStructure(t("apply a workflow"))) return;
         setWorkflowModalOpen(true);
     }
 
@@ -1667,7 +1670,7 @@ export function TRView({ reviewId, projectId }: Props) {
                     // The new columns are saved either way; say so rather
                     // than leaving stale answers under new questions.
                     notifyError(err, {
-                        action: "clear the previous results",
+                        action: t("clear the previous results"),
                         fallback: t(
                             "The workflow's columns were applied, but the old results could not be cleared. Clear them from the Actions menu.",
                         ),
@@ -1685,7 +1688,7 @@ export function TRView({ reviewId, projectId }: Props) {
                     setCells(detail.cells);
                 } catch (err) {
                     notifyError(err, {
-                        action: "refresh the applied workflow",
+                        action: t("refresh the applied workflow"),
                         fallback: t(
                             "The workflow was applied, but the latest results could not be loaded.",
                         ),
@@ -1698,7 +1701,7 @@ export function TRView({ reviewId, projectId }: Props) {
             applyColumns(() => previousColumns);
             setCells(previousCells);
             notifyError(err, {
-                action: "apply the workflow",
+                action: t("apply the workflow"),
                 supportNote: `Workflow ${workflow.metadata.title}`,
                 onRetry: () => {
                     void handleApplyWorkflow(workflow);
@@ -1990,7 +1993,7 @@ export function TRView({ reviewId, projectId }: Props) {
                                                 // a doomed submit.
                                                 if (
                                                     !requireStructure(
-                                                        "edit the document set",
+                                                        t("edit the document set"),
                                                     )
                                                 )
                                                     return;
@@ -1999,7 +2002,7 @@ export function TRView({ reviewId, projectId }: Props) {
                                             onUploadFiles={() => {
                                                 if (
                                                     !requireStructure(
-                                                        "edit the document set",
+                                                        t("edit the document set"),
                                                     )
                                                 )
                                                     return;
@@ -2008,7 +2011,7 @@ export function TRView({ reviewId, projectId }: Props) {
                                             onUploadFolder={() => {
                                                 if (
                                                     !requireStructure(
-                                                        "edit the document set",
+                                                        t("edit the document set"),
                                                     )
                                                 )
                                                     return;
@@ -2122,7 +2125,7 @@ export function TRView({ reviewId, projectId }: Props) {
                                     onAddDocuments={() => {
                                         if (
                                             !requireStructure(
-                                                "edit the document set",
+                                                t("edit the document set"),
                                             )
                                         )
                                             return;

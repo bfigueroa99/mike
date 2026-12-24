@@ -168,7 +168,7 @@ describe("SignupPage", () => {
         [
             "a dropped connection",
             new TypeError("Failed to fetch"),
-            "Mike couldn't reach the server. Check your connection and try again.",
+            "Mike no pudo comunicarse con el servidor. Revisa tu conexión e inténtalo de nuevo.",
         ],
         [
             "a password the server calls weak",
@@ -190,7 +190,7 @@ describe("SignupPage", () => {
         await fillAndSubmit("x".repeat(73));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Couldn't create your account",
+            "No fue posible crear tu cuenta",
         );
         await userEvent.click(
             screen.getByRole("button", { name: "Cerrar el aviso" }),

@@ -1,5 +1,6 @@
 import type { Project } from "@/app/components/shared/types";
 import { notifyError } from "@/app/lib/userFacingError";
+import { t } from "@/app/lib/i18n";
 
 export type ProjectTreeItemKind = "doc" | "folder";
 
@@ -100,7 +101,7 @@ export function notifyMoveFailure(
     retry: () => void | Promise<void>,
 ): void {
     notifyError(error, {
-        action: kind === "doc" ? "move this document" : "move this folder",
+        action: kind === "doc" ? t("move this document") : t("move this folder"),
         dedupeKey: `explorer-move-${kind}:${id}`,
         onRetry: retry,
     });

@@ -226,7 +226,7 @@ export function ProjectsOverview() {
                 // set a practice", so the empty dropdown is explained rather
                 // than left to be misread.
                 notifyError(error, {
-                    action: "load the project filters",
+                    action: t("load the project filters"),
                     dedupeKey: "projects-filter-options",
                     onRetry: () =>
                         setFilterOptionsAttempt((attempt) => attempt + 1),
@@ -406,7 +406,7 @@ export function ProjectsOverview() {
         // mistaken for an outsider just because they did not create it.
         if (!can(roleFrom(detailsProject), "access.manage")) {
             setOwnerOnlyAction({
-                action: "edit project details",
+                action: t("edit project details"),
                 contacts: detailsProject.admin_contacts,
             });
             return;
@@ -481,9 +481,10 @@ export function ProjectsOverview() {
                       { failed: failedIds.length, total: ids.length },
                   ),
             {
-                action: `delete ${failedIds.length} project${
-                    failedIds.length === 1 ? "" : "s"
-                }`,
+                action: t.plural(failedIds.length, {
+                    one: "delete {count} project",
+                    other: "delete {count} projects",
+                }),
                 dedupeKey: "projects-bulk-delete",
                 onRetry: () => void deleteProjectRows(failedIds),
             },
@@ -517,7 +518,7 @@ export function ProjectsOverview() {
             // with no explanation. The row is back, so deleting again is
             // exactly the action that just failed.
             notifyError(error, {
-                action: `delete “${project.name}”`,
+                action: t("delete “{name}”", { name: project.name }),
                 dedupeKey: `project-delete:${project.id}`,
                 onRetry: () => void handleDeleteProjectRow(project),
                 supportNote: `Project: ${project.name} (${project.id})`,
@@ -569,7 +570,10 @@ export function ProjectsOverview() {
                     .map((project) => project?.admin_contacts),
             );
             setOwnerOnlyAction({
-                action: `delete ${blocked} of the selected projects — only a project owner can delete a project`,
+                action: t(
+                    "delete {count} of the selected projects — only a project owner can delete a project",
+                    { count: blocked },
+                ),
                 contacts: blockedContacts,
             });
         }

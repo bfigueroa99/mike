@@ -304,7 +304,7 @@ function TabularReviewsWorkspacePage({ workspace }: { workspace?: string }) {
     }) {
         if (!detailsReview) return;
         if (!can(roleFrom(detailsReview), "content.edit")) {
-            refuse(detailsReview.id, "edit tabular review details", "editor");
+            refuse(detailsReview.id, t("edit tabular review details"), "editor");
             return;
         }
         const updated = await updateTabularReview(detailsReview.id, {
@@ -384,7 +384,7 @@ function TabularReviewsWorkspacePage({ workspace }: { workspace?: string }) {
 
     async function handleDeleteReviewRow(review: TabularReview) {
         if (!can(roleFrom(review), "container.delete")) {
-            refuse(review.id, "delete this tabular review");
+            refuse(review.id, t("delete this tabular review"));
             return;
         }
         const snapshot = reviews;

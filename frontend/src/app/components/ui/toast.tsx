@@ -15,8 +15,10 @@ import {
     showToast,
     toastHasActions,
     useToasts,
+    type ToastRecord,
 } from "@mike/ui";
 import { WarningPopup } from "@/app/components/popups/WarningPopup";
+import { t } from "@/app/lib/i18n";
 
 export {
     ToastViewportUI,
@@ -39,9 +41,10 @@ export function useOfflineNotice() {
         const onOffline = () => {
             offlineToastId = showToast({
                 tone: "error",
-                title: "You're offline",
-                message:
+                title: t("You're offline"),
+                message: t(
                     "Changes can't be saved until your connection is back.",
+                ),
                 durationMs: null,
                 dedupeKey: OFFLINE_TOAST_KEY,
             });
@@ -52,7 +55,7 @@ export function useOfflineNotice() {
                 offlineToastId = null;
                 showToast({
                     tone: "success",
-                    title: "You're back online",
+                    title: t("You're back online"),
                     dedupeKey: OFFLINE_TOAST_KEY,
                 });
             }
@@ -66,6 +69,21 @@ export function useOfflineNotice() {
             window.removeEventListener("online", onOnline);
         };
     }, []);
+}
+
+/** The shared notifier names "Retry" and "Contact support" in English. */
+function withInterfaceLabels(toast: ToastRecord): ToastRecord {
+    const supportLabel = toast.supportLabel ?? t("Contact support");
+    if (!toast.actions) return { ...toast, supportLabel };
+    return {
+        ...toast,
+        supportLabel,
+        actions: toast.actions.map((action) =>
+            action.label === "Retry"
+                ? { ...action, label: t("Retry") }
+                : action,
+        ),
+    };
 }
 
 export function AppToasts() {
@@ -84,7 +102,7 @@ export function AppToasts() {
                     onClose={() => dismissToast(toast.id)}
                     actions={
                         toastHasActions(toast) ? (
-                            <ToastActionsUI toast={toast} />
+                            <ToastActionsUI toast={withInterfaceLabels(toast)} />
                         ) : undefined
                     }
                 />

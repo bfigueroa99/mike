@@ -157,7 +157,7 @@ describe("ResetPasswordPage", () => {
 
         expect(
             await screen.findByText(
-                "Mike couldn't reach the server. Check your connection and try again.",
+                "Mike no pudo comunicarse con el servidor. Revisa tu conexión e inténtalo de nuevo.",
             ),
         ).toBeInTheDocument();
     });

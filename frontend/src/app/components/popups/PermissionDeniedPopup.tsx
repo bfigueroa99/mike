@@ -2,10 +2,8 @@
 
 import { Lock } from "lucide-react";
 import { WarningPopup } from "../popups/WarningPopup";
-import {
-    PROJECT_ROLE_LABELS,
-    type ProjectRole,
-} from "@/app/lib/permissions";
+import type { ProjectRole } from "@/app/lib/permissions";
+import { t } from "@/app/lib/i18n";
 
 /** Anyone the user could ask for access, as the API returns them. */
 export interface AccessContact {
@@ -18,7 +16,10 @@ interface Props {
     onClose: () => void;
     /** Short headline above the body. Defaults from `requiredRole`. */
     title?: string;
-    /** Sentence describing what the user tried to do. */
+    /**
+     * What the user tried to do, as a translated imperative ("delete this
+     * chat"); the Spanish sentences take an infinitive.
+     */
     action?: string;
     /**
      * The lowest role that may perform the action. "admin" covers settings,
@@ -35,12 +36,29 @@ interface Props {
     message?: string;
 }
 
-const ROLE_SUBJECT: Record<
+const ROLE_COPY: Record<
     NonNullable<Props["requiredRole"]>,
-    { title: string; subject: string }
+    {
+        title: string;
+        refusal: (action: string) => string;
+        generic: string;
+        ask: (contact: string) => string;
+    }
 > = {
-    owner: { title: "Owner-only action", subject: "an owner" },
-    editor: { title: "Editors only", subject: "an editor" },
+    owner: {
+        title: t("Owner-only action"),
+        refusal: (action) => t("Only an owner can {action}.", { action }),
+        generic: t("Only an owner can perform this action."),
+        ask: (contact) =>
+            t("Ask {contact} if you need owner access.", { contact }),
+    },
+    editor: {
+        title: t("Editors only"),
+        refusal: (action) => t("Only an editor can {action}.", { action }),
+        generic: t("Only an editor can perform this action."),
+        ask: (contact) =>
+            t("Ask {contact} if you need editor access.", { contact }),
+    },
 };
 
 /**
@@ -99,13 +117,9 @@ export function PermissionDeniedPopup({
 }: Props) {
     if (!open) return null;
 
-    const subject = ROLE_SUBJECT[requiredRole];
-    const heading = title ?? subject.title;
-    const body =
-        message ??
-        (action
-            ? `Only ${subject.subject} can ${action}.`
-            : `Only ${subject.subject} can perform this action.`);
+    const copy = ROLE_COPY[requiredRole];
+    const heading = title ?? copy.title;
+    const body = message ?? (action ? copy.refusal(action) : copy.generic);
     const contact = pickContact(contacts);
 
     return (
@@ -118,14 +132,11 @@ export function PermissionDeniedPopup({
         >
             {contact && (
                 <p className="mt-1 text-xs text-gray-600">
-                    Ask{" "}
-                    <span className="text-gray-600">
-                        {contact.name
+                    {copy.ask(
+                        contact.name
                             ? `${contact.name} (${contact.email})`
-                            : contact.email}
-                    </span>{" "}
-                    if you need {PROJECT_ROLE_LABELS[requiredRole].toLowerCase()}{" "}
-                    access.
+                            : contact.email,
+                    )}
                 </p>
             )}
         </WarningPopup>

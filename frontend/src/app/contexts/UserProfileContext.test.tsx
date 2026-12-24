@@ -451,9 +451,9 @@ describe("UserProfileProvider failure reporting", () => {
         fireEvent.click(screen.getByRole("button", { name: "Save name" }));
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't save your name");
+        expect(alert).toHaveTextContent("No fue posible guardar tu nombre");
         expect(alert).toHaveTextContent(
-            "Something went wrong on our side. Try again.",
+            "Algo falló de nuestro lado. Inténtalo de nuevo.",
         );
 
         // Retry re-runs the same mutation with the same argument.
@@ -485,7 +485,7 @@ describe("UserProfileProvider failure reporting", () => {
         );
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't save your model preference");
+        expect(alert).toHaveTextContent("No fue posible guardar tu preferencia de modelo");
 
         updateUserProfile.mockClear();
         fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
@@ -511,7 +511,7 @@ describe("UserProfileProvider failure reporting", () => {
         fireEvent.click(screen.getByRole("button", { name: "Select model" }));
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't save your model selection");
+        expect(alert).toHaveTextContent("No fue posible guardar los modelos que elegiste");
     });
 
     it("says the profile could not be loaded instead of showing the fallback silently", async () => {
@@ -525,7 +525,7 @@ describe("UserProfileProvider failure reporting", () => {
         );
 
         const alert = await screen.findByRole("alert", {}, { timeout: 4000 });
-        expect(alert).toHaveTextContent("Couldn't load your profile");
+        expect(alert).toHaveTextContent("No fue posible cargar tu perfil");
     });
 });
 

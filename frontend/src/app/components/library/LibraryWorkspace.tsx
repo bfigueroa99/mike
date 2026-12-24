@@ -273,7 +273,9 @@ export function LibraryWorkspaceProvider({
                 // is indistinguishable from "you have no files", so the user
                 // has to be told which one it is.
                 notifyError(error, {
-                    action: `load your ${kind}`,
+                    action: kind === "files"
+                            ? t("load your files")
+                            : t("load your templates"),
                     dedupeKey: `library:${kind}`,
                     onRetry: () => retryRef.current?.loadLibrary(kind),
                 });
@@ -349,7 +351,7 @@ export function LibraryWorkspaceProvider({
                     }));
                 } catch (error) {
                     notifyError(error, {
-                        action: "open the folder",
+                        action: t("open the folder"),
                         dedupeKey: `library-folder:${kind}:${folderId}`,
                         onRetry: () =>
                             retryRef.current?.loadFolderChildren(
@@ -434,7 +436,9 @@ export function LibraryWorkspaceProvider({
                     }));
                 } catch (error) {
                     notifyError(error, {
-                        action: `load more ${kind}`,
+                        action: kind === "files"
+                                ? t("load more files")
+                                : t("load more templates"),
                         dedupeKey: `library-more:${kind}:${levelKey}`,
                         onRetry: () =>
                             retryRef.current?.loadMoreDocuments(kind, parentId),
@@ -662,7 +666,7 @@ export function LibraryCollectionPage({
                 // The user asked for a folder and landed at the root
                 // instead; say why, and let Retry navigate back into it.
                 notifyError(error, {
-                    action: "open the folder",
+                    action: t("open the folder"),
                     dedupeKey: `library-route:${kind}:${folderId}`,
                     onRetry: () =>
                         router.push(
@@ -814,7 +818,7 @@ export function LibraryCollectionPage({
         // so the user is told the list is missing rather than wrong.
         setDocumentTypeOptions([]);
         notifyError(error, {
-          action: "load the file type filter",
+          action: t("load the file type filter"),
           dedupeKey: `library-filter-options:${kind}`,
           onRetry: () => setFilterOptionsAttempt((attempt) => attempt + 1),
         });
@@ -865,7 +869,7 @@ export function LibraryCollectionPage({
           setServerQueryHasMore(false);
           // No results and a failed search look identical in the table.
           notifyError(error, {
-            action: "search this library",
+            action: t("search this library"),
             dedupeKey: `library-search:${kind}`,
             onRetry: () =>
               setServerQueryRefreshVersion((version) => version + 1),
@@ -927,7 +931,7 @@ export function LibraryCollectionPage({
     } catch (error) {
       if (requestVersion === serverQueryRequestRef.current) {
         notifyError(error, {
-          action: "load more search results",
+          action: t("load more search results"),
           dedupeKey: `library-search-more:${kind}`,
           onRetry: () => loadMoreServerDocumentsRef.current?.(),
         });

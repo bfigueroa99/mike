@@ -347,7 +347,7 @@ describe("AddDocumentsModal project assignment", () => {
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent(
-            "Couldn't add Brief.docx to this project",
+            "No fue posible agregar Brief.docx a este proyecto",
         );
         expect(alert).not.toHaveTextContent("API error: 500");
         expect(onSelect).not.toHaveBeenCalled();
@@ -455,7 +455,7 @@ describe("AddDocumentsModal project assignment", () => {
         fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent(
-            "Couldn't add Broken.pdf to this project",
+            "No fue posible agregar Broken.pdf a este proyecto",
         );
 
         vi.mocked(addDocumentToProject).mockResolvedValue(
@@ -501,7 +501,7 @@ describe("AddDocumentsModal directory loading", () => {
         );
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't load this project's files");
+        expect(alert).toHaveTextContent("No fue posible cargar los archivos de este proyecto");
 
         vi.mocked(getProject).mockResolvedValue({
             documents: [],

@@ -96,7 +96,7 @@ export function ChatAccessModal({ open, chat, onClose }: Props) {
             } catch (cause) {
                 reportAccessFailure(
                     cause,
-                    "load who this chat is shared with",
+                    t("load who this chat is shared with"),
                     chatId,
                 );
             }
@@ -150,7 +150,7 @@ export function ChatAccessModal({ open, chat, onClose }: Props) {
                     await refreshAccess().catch((error) =>
                         reportAccessFailure(
                             error,
-                            "refresh who this chat is shared with",
+                            t("refresh who this chat is shared with"),
                             chat.id,
                         ),
                     );
@@ -160,7 +160,7 @@ export function ChatAccessModal({ open, chat, onClose }: Props) {
                     await refreshAccess().catch((error) =>
                         reportAccessFailure(
                             error,
-                            "refresh who this chat is shared with",
+                            t("refresh who this chat is shared with"),
                             chat.id,
                         ),
                     );

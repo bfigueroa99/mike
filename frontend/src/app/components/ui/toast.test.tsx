@@ -23,7 +23,7 @@ describe("AppToasts", () => {
             window.dispatchEvent(new Event("offline"));
         });
         expect(screen.getAllByRole("alert")).toHaveLength(1);
-        expect(screen.getByRole("alert")).toHaveTextContent("You're offline");
+        expect(screen.getByRole("alert")).toHaveTextContent("No tienes conexión");
 
         act(() => {
             vi.advanceTimersByTime(60_000);
@@ -35,7 +35,7 @@ describe("AppToasts", () => {
         });
         expect(screen.queryByRole("alert")).toBeNull();
         expect(screen.getByRole("status")).toHaveTextContent(
-            "You're back online",
+            "Volvió la conexión",
         );
     });
 
@@ -48,7 +48,7 @@ describe("AppToasts", () => {
                 showToast({ tone: "success", title: `Saved ${i}` });
             }
         });
-        expect(screen.getByRole("alert")).toHaveTextContent("You're offline");
+        expect(screen.getByRole("alert")).toHaveTextContent("No tienes conexión");
         expect(screen.getAllByRole("status")).toHaveLength(2);
         expect(screen.queryByText("Saved 0")).toBeNull();
 
@@ -56,7 +56,7 @@ describe("AppToasts", () => {
             window.dispatchEvent(new Event("online"));
         });
         expect(screen.queryByRole("alert")).toBeNull();
-        expect(screen.getByText("You're back online")).toBeVisible();
+        expect(screen.getByText("Volvió la conexión")).toBeVisible();
     });
 
     it("draws an error as a WarningPopup in the notification column, with its actions", () => {
@@ -67,7 +67,7 @@ describe("AppToasts", () => {
         act(() => {
             showToast({
                 tone: "error",
-                title: "Couldn't get a response",
+                title: "No fue posible obtener una respuesta",
                 message: "Select another model.",
                 actions: [{ label: "Retry", onClick: onRetry }],
                 supportHref: "mailto:support@example.com",
@@ -81,14 +81,14 @@ describe("AppToasts", () => {
         expect(region).toContainElement(screen.getByRole("status"));
         expect(warning).toHaveTextContent("Select another model.");
         expect(
-            within(warning).getByRole("link", { name: "Contact support" }),
+            within(warning).getByRole("link", { name: "Contactar a soporte" }),
         ).toHaveAttribute("href", "mailto:support@example.com");
         // Retry is the primary action, so Contact support is plain text.
         expect(
-            within(warning).getByRole("link", { name: "Contact support" }),
+            within(warning).getByRole("link", { name: "Contactar a soporte" }),
         ).not.toHaveClass("bg-gray-950/88");
         expect(
-            within(warning).getByRole("button", { name: "Retry" }),
+            within(warning).getByRole("button", { name: "Reintentar" }),
         ).toHaveClass("bg-gray-950/88");
 
         // A warning stays until the user closes it.
@@ -98,7 +98,7 @@ describe("AppToasts", () => {
         expect(screen.getByRole("alert")).toBeVisible();
         expect(screen.queryByRole("status")).toBeNull();
 
-        fireEvent.click(within(warning).getByRole("button", { name: "Retry" }));
+        fireEvent.click(within(warning).getByRole("button", { name: "Reintentar" }));
         expect(onRetry).toHaveBeenCalledOnce();
         expect(screen.queryByRole("alert")).toBeNull();
     });
@@ -117,6 +117,6 @@ describe("AppToasts", () => {
     it("raises the notice immediately when mounted offline", () => {
         vi.stubGlobal("navigator", { ...navigator, onLine: false });
         render(<AppToasts />);
-        expect(screen.getByRole("alert")).toHaveTextContent("You're offline");
+        expect(screen.getByRole("alert")).toHaveTextContent("No tienes conexión");
     });
 });

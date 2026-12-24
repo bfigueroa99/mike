@@ -105,7 +105,7 @@ describe("TRChatPanel terminal error frame", () => {
         expect(await screen.findByText("Clave de API rechazada")).toBeVisible();
         expect(screen.getAllByRole("alert")).toHaveLength(1);
         expect(
-            screen.queryByText("Couldn't get a response"),
+            screen.queryByText("No fue posible obtener una respuesta"),
         ).not.toBeInTheDocument();
     });
 
@@ -136,7 +136,7 @@ describe("TRChatPanel terminal error frame", () => {
         await user.click(await screen.findByRole("button", { name: "Ask" }));
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't get a response");
+        expect(alert).toHaveTextContent("No fue posible obtener una respuesta");
         // The server's own wording is internal: it is never shown.
         expect(alert).not.toHaveTextContent("0xdeadbeef");
         expect(alert).toHaveTextContent(

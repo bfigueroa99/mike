@@ -32,7 +32,7 @@ async function expectReportedWithRetry() {
     await waitFor(() => expect(mocks.notifyError).toHaveBeenCalledTimes(1));
     const [error, options] = mocks.notifyError.mock.calls[0];
     expect(error).toBeInstanceOf(Error);
-    expect(options).toMatchObject({ action: "draft the column prompt" });
+    expect(options).toMatchObject({ action: "redactar las instrucciones de la columna" });
     mocks.generateTabularColumnPrompt.mockResolvedValueOnce({
         prompt: "Drafted",
         source: "llm",

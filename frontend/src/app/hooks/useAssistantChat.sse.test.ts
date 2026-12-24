@@ -611,7 +611,7 @@ describe("useAssistantChat SSE parsing", () => {
         const assistant = result.current.messages.findLast(
             (m) => m.role === "assistant",
         );
-        expect(assistant?.error).toBe("Too many requests. Wait a moment and try again.");
+        expect(assistant?.error).toBe("Hubo demasiadas solicitudes. Espera un momento e inténtalo de nuevo.");
         expect(result.current.isResponseLoading).toBe(false);
     });
 

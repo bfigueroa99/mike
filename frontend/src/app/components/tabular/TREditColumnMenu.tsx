@@ -217,7 +217,7 @@ export function TREditColumnMenu({
             setPrompt(prompt);
         } catch (error) {
             notifyError(error, {
-                action: "draft the column prompt",
+                action: t("draft the column prompt"),
                 onRetry: () => void handleAutoGenerate(),
             });
         } finally {

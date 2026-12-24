@@ -130,7 +130,7 @@ describe("ApiKeyField", () => {
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Couldn't save your Clave de API de Anthropic (Claude)",
+        "No fue posible guardar «Clave de API de Anthropic (Claude)»",
       ),
     ).toBeInTheDocument();
   });
@@ -167,7 +167,7 @@ describe("ApiKeyField", () => {
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Couldn't remove your Clave de API de Anthropic (Claude)",
+        "No fue posible quitar «Clave de API de Anthropic (Claude)»",
       ),
     ).toBeInTheDocument();
   });

@@ -532,7 +532,7 @@ export function DocTable({
         // Same capability the header Add button is gated on — this also
         // covers the empty-state click, which calls openAddDocuments
         // directly.
-        if (!requireCapability("content.edit", "add documents", "editor"))
+        if (!requireCapability("content.edit", t("add documents"), "editor"))
             return;
         if (renderAddDocumentsModalRef.current) {
             setAddDocsOpen(true);
@@ -594,7 +594,7 @@ export function DocTable({
             });
         } catch (e) {
             notifyError(e, {
-                action: "load the version history",
+                action: t("load the version history"),
                 onRetry: () => {
                     void loadDocumentVersions(docId, { force: true });
                 },
@@ -634,7 +634,7 @@ export function DocTable({
             a.click();
         } catch (e) {
             notifyError(e, {
-                action: "download this version",
+                action: t("download this version"),
                 supportNote: `Document ${docId}, version ${versionId}`,
                 onRetry: () => {
                     void downloadDocVersion(docId, versionId, filename);
@@ -719,13 +719,13 @@ export function DocTable({
 
     async function submitNewVersion(doc: Document, file: File, filename: string) {
         // Same tier as the server's POST /versions guard (content.edit).
-        if (!requireCapability("content.edit", "upload a new version", "editor"))
+        if (!requireCapability("content.edit", t("upload a new version"), "editor"))
             return;
         try {
             await uploadDocumentVersion(doc.id, file, filename);
         } catch (e) {
             notifyError(e, {
-                action: "upload the new version",
+                action: t("upload the new version"),
                 supportNote: `Document ${doc.filename}`,
                 onRetry: () => {
                     void submitNewVersion(doc, file, filename);
@@ -747,7 +747,7 @@ export function DocTable({
             await refreshDocumentVersionState(docId);
         } catch (e) {
             notifyError(e, {
-                action: "refresh the version history",
+                action: t("refresh the version history"),
                 dedupeKey: `doc-versions-refresh:${docId}`,
                 onRetry: () => refreshVersionsAfterChange(docId),
             });
@@ -758,7 +758,7 @@ export function DocTable({
         if (
             !requireDocOwnerForVersions(
                 docId,
-                "replace this version's file",
+                t("replace this version's file"),
                 t(
                     "Only the person who uploaded this document can replace this version's file.",
                 ),
@@ -798,7 +798,7 @@ export function DocTable({
      */
     async function handleRenameVersion(docId: string, versionId: string, filename: string | null) {
         // Server PATCH /versions/:id guard is content.edit.
-        if (!requireCapability("content.edit", "rename versions", "editor"))
+        if (!requireCapability("content.edit", t("rename versions"), "editor"))
             return;
         const previousFilename = versionsByDocId
             .get(docId)
@@ -823,7 +823,7 @@ export function DocTable({
             });
         } catch (e) {
             notifyError(e, {
-                action: "rename the version",
+                action: t("rename the version"),
                 onRetry: () => {
                     void handleRenameVersion(docId, versionId, filename);
                 },
@@ -835,7 +835,7 @@ export function DocTable({
         if (
             !requireDocOwnerForVersions(
                 docId,
-                "delete document versions",
+                t("delete document versions"),
                 t(
                     "Only the person who uploaded this document can delete document versions.",
                 ),
@@ -860,7 +860,7 @@ export function DocTable({
             );
         } catch (e) {
             notifyError(e, {
-                action: "delete this version",
+                action: t("delete this version"),
                 onRetry: () => {
                     void handleDeleteVersion(docId, versionId);
                 },
@@ -1099,7 +1099,7 @@ export function DocTable({
             await onExpandFolder(folderId);
         } catch (e) {
             notifyError(e, {
-                action: "open this folder",
+                action: t("open this folder"),
                 onRetry: () => {
                     void expandFolderChildren(folderId);
                 },
@@ -1138,7 +1138,7 @@ export function DocTable({
             setCreatingFolderIn(undefined);
             return;
         }
-        if (!requireCapability("docs.organize", "create folders", "editor")) {
+        if (!requireCapability("docs.organize", t("create folders"), "editor")) {
             setCreatingFolderIn(undefined);
             return;
         }
@@ -1179,7 +1179,7 @@ export function DocTable({
         if (!name) return;
         // Folder operations are member-level: organizing the shelf is part
         // of collaborating on what sits on it, not an administrative act.
-        if (!requireCapability("docs.organize", "rename folders", "editor"))
+        if (!requireCapability("docs.organize", t("rename folders"), "editor"))
             return;
         const updatedAt = new Date().toISOString();
         setFolders((prev) =>
@@ -1224,7 +1224,7 @@ export function DocTable({
         if (
             !requireCapability(
                 "docs.organize",
-                "delete folders and their documents",
+                t("delete folders and their documents"),
                 "editor",
             )
         )
@@ -1310,7 +1310,7 @@ export function DocTable({
             // The confirm dialog stays open on failure, so the button itself
             // is the retry; a Retry action here would race it.
             notifyError(err, {
-                action: "delete the folder",
+                action: t("delete the folder"),
                 fallback: t("This folder could not be deleted. Please try again."),
                 supportNote: `Folder ${pending.folder.name}`,
             });
@@ -1402,7 +1402,7 @@ export function DocTable({
 
     async function handleRemoveDocFromFolder(docId: string) {
         if (
-            !requireCapability("docs.organize", "move documents", "editor")
+            !requireCapability("docs.organize", t("move documents"), "editor")
         )
             return;
         setDocuments((prev) =>
@@ -1427,7 +1427,7 @@ export function DocTable({
             // so the tree matches the server, then say what happened.
             await operations.refreshCollection().catch(() => undefined);
             notifyError(error, {
-                action: "remove the document from its folder",
+                action: t("remove the document from its folder"),
                 onRetry: () => void handleRemoveDocFromFolder(docId),
             });
         }
@@ -1445,7 +1445,7 @@ export function DocTable({
             return;
         }
         if (
-            !requireCapability("docs.organize", "rename documents", "editor")
+            !requireCapability("docs.organize", t("rename documents"), "editor")
         ) {
             setRenamingDocumentId(null);
             return;
@@ -1489,7 +1489,7 @@ export function DocTable({
                 // rename input is closed, so re-running this would resubmit a
                 // value the user can no longer see.
                 {
-                    action: "rename the document",
+                    action: t("rename the document"),
                     fallback:
                         t("This document could not be renamed. Please try again."),
                 },
@@ -1529,7 +1529,7 @@ export function DocTable({
 
     function requestRemoveDoc(doc: Document) {
         if (doc && user?.id && doc.user_id && doc.user_id !== user.id) {
-            setOwnerOnlyAction("delete this document");
+            setOwnerOnlyAction(t("delete this document"));
             return;
         }
         const versionCount = versionsByDocId.get(doc.id)?.versions.length ?? currentVersionNumber(doc) ?? 1;
@@ -1539,7 +1539,7 @@ export function DocTable({
             // the row reappear with no explanation.
             void handleRemoveDoc(doc.id).catch((error) => {
                 notifyError(error, {
-                    action: "delete the document",
+                    action: t("delete the document"),
                     fallback:
                         t("This file could not be deleted. Please try again."),
                     supportNote: `Document ${doc.filename}`,
@@ -1570,7 +1570,7 @@ export function DocTable({
             setPendingDeleteStatus("idle");
             // The confirm dialog stays open, so its own button is the retry.
             notifyError(err, {
-                action: "delete the document",
+                action: t("delete the document"),
                 fallback: t("This file could not be deleted. Please try again."),
                 supportNote: `Document ${pending.filename}`,
             });
@@ -1678,7 +1678,7 @@ export function DocTable({
         // (capability-gated) Add button, so they need the same
         // content.edit check: viewers get the role popup instead of a
         // doomed upload that the backend would 403 anyway.
-        if (!requireCapability("content.edit", "add documents", "editor"))
+        if (!requireCapability("content.edit", t("add documents"), "editor"))
             return;
         const { supported, unsupported } = partitionSupportedDocumentFiles(
             entries.map((entry) => entry.file),
@@ -1700,7 +1700,7 @@ export function DocTable({
                     ),
                     { kind: "validation" },
                 ),
-                { action: "upload these files" },
+                { action: t("upload these files") },
             );
             return;
         }
@@ -1925,7 +1925,7 @@ export function DocTable({
                 notifyPartialFailure(
                     failedUploadMessage(outcomes),
                     {
-                        action: "upload every file",
+                        action: t("upload every file"),
                         // Storage failures were reported per part by the API
                         // client; a file the server never finished is what is
                         // left to report under the upload flow.
@@ -1963,7 +1963,7 @@ export function DocTable({
                       })
                     : err,
                 {
-                    action: "upload these files",
+                    action: t("upload these files"),
                     fallback:
                         t("This folder could not be uploaded. Please try again."),
                     onRetry:
@@ -2012,7 +2012,7 @@ export function DocTable({
                     ),
                     { kind: "unknown", cause: error },
                 ),
-                { action: "read the dropped folder" },
+                { action: t("read the dropped folder") },
             );
         }
     }
@@ -2072,7 +2072,7 @@ export function DocTable({
         if (files.length === 0) return;
         // Same tier as the server's POST /versions guard (content.edit) —
         // without it an org viewer's drop fails into console.error only.
-        if (!requireCapability("content.edit", "upload a new version", "editor"))
+        if (!requireCapability("content.edit", t("upload a new version"), "editor"))
             return;
         const { supported, unsupported } = partitionSupportedDocumentFiles(files);
         setDocumentUploadWarning(formatUnsupportedDocumentWarning(unsupported));
@@ -2092,7 +2092,7 @@ export function DocTable({
             } catch (err) {
                 const remaining = supported.slice(landed);
                 notifyError(err, {
-                    action: "upload the new version",
+                    action: t("upload the new version"),
                     fallback: t("This version could not be uploaded. Try again."),
                     supportNote: `Document ${doc.filename}`,
                     onRetry: () => {
@@ -2132,7 +2132,7 @@ export function DocTable({
             } catch (err) {
                 restoreDocumentToLocalState(sourceDoc, sourceSnapshot);
                 notifyError(err, {
-                    action: "save this document as a new version",
+                    action: t("save this document as a new version"),
                     fallback:
                         t("This document could not be saved as a new version."),
                     supportNote: `${sourceDoc.filename} onto ${targetDoc.filename}`,
@@ -2216,13 +2216,13 @@ export function DocTable({
             });
             if (movingIds.length === 0) return;
             if (
-                !requireCapability("docs.organize", "move documents", "editor")
+                !requireCapability("docs.organize", t("move documents"), "editor")
             )
                 return;
             await moveDocsToFolder(movingIds, targetFolderId);
         } else if (subFolderId && subFolderId !== targetFolderId) {
             if (
-                !requireCapability("docs.organize", "move folders", "editor")
+                !requireCapability("docs.organize", t("move folders"), "editor")
             )
                 return;
             if (targetFolderId !== null && wouldCreateCycle(subFolderId, targetFolderId)) return;
@@ -3382,7 +3382,7 @@ export function DocTable({
             URL.revokeObjectURL(a.href);
         } catch (error) {
             notifyError(error, {
-                action: "download the selected files",
+                action: t("download the selected files"),
                 fallback:
                     t("The selected files and folders could not be downloaded."),
                 onRetry: () => {
@@ -3459,10 +3459,6 @@ export function DocTable({
             .filter((doc) => failedIdSet.has(doc.id))
             .map((doc) => doc.filename);
         const one = failedIds.length === 1;
-        const where =
-            targetFolderId === null
-                ? ` out of ${one ? "its folder" : "their folders"}`
-                : "";
         const names = nameList(failedNames);
         notifyPartialFailure(
             targetFolderId === null
@@ -3483,7 +3479,14 @@ export function DocTable({
                       { names },
                   ),
             {
-                action: `move ${one ? "the document" : "those documents"}${where}`,
+                action:
+                    targetFolderId === null
+                        ? one
+                            ? t("move the document out of its folder")
+                            : t("move those documents out of their folders")
+                        : one
+                          ? t("move the document")
+                          : t("move those documents"),
                 onRetry: () => {
                     setSelectedDocIds(failedIds);
                     void moveDocsToFolder(failedIds, targetFolderId);
@@ -3502,7 +3505,7 @@ export function DocTable({
     );
 
     const handleRemoveSelectedFromFolder = useCallback(async () => {
-        if (!requireCapability("docs.organize", "move documents", "editor"))
+        if (!requireCapability("docs.organize", t("move documents"), "editor"))
             return;
         await removeDocsFromFolder(
             selectedStandaloneDocIds.filter(
@@ -3584,7 +3587,10 @@ export function DocTable({
                     { names: nameList(failedNames) },
                 ),
                 {
-                    action: `delete ${failedCount === 1 ? "the document" : "those documents"}`,
+                    action:
+                        failedCount === 1
+                            ? t("delete the document")
+                            : t("delete those documents"),
                     // Only the rows that survived, so a retry cannot delete
                     // anything twice.
                     dedupeKey: "bulk-delete-documents",
@@ -3596,7 +3602,10 @@ export function DocTable({
         }
         if (blocked > 0) {
             setOwnerOnlyAction(
-                `delete ${blocked} of the selected documents — only the document creator can delete a document`,
+                t(
+                    "delete {count} of the selected documents — only the document creator can delete a document",
+                    { count: blocked },
+                ),
             );
         }
         if (deletedIds.length > 0 && operations.bulkDeleteDocuments) {
@@ -3684,7 +3693,10 @@ export function DocTable({
                     { names: nameList(failedFolderNames) },
                 ),
                 {
-                    action: `delete ${failedFolderRootIds.length === 1 ? "the folder" : "those folders"}`,
+                    action:
+                        failedFolderRootIds.length === 1
+                            ? t("delete the folder")
+                            : t("delete those folders"),
                     dedupeKey: "bulk-delete-folders",
                     // Retrying is the Delete button on the still-selected rows;
                     // re-running this handler here would also re-delete the
@@ -4115,7 +4127,7 @@ export function DocTable({
             setSelectionCameFromSelectAll(true);
         } catch (error) {
             notifyError(error, {
-                action: "select every matching file",
+                action: t("select every matching file"),
                 fallback:
                     t("All matching files could not be selected. Please try again."),
                 // Through the ref: the search, filter and sort this reads
@@ -4260,7 +4272,7 @@ export function DocTable({
                 newSubfolderDisabled={!allowed("docs.organize")}
                 onNewSubfolder={() => {
                     // Gate the prompt as well as submission in handleCreateFolder.
-                    if (!requireCapability("docs.organize", "create folders", "editor")) return;
+                    if (!requireCapability("docs.organize", t("create folders"), "editor")) return;
                     setCreatingFolderIn(folderId ?? null);
                     setNewFolderName("");
                     if (folderId) {

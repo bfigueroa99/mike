@@ -539,7 +539,7 @@ export function ProjectChatPanel({
 
     function handleNewChat() {
         if (!canEditContent) {
-            if (project) onEditorGate("create a chat");
+            if (project) onEditorGate(t("create a chat"));
             return;
         }
         resetChat();
@@ -553,7 +553,7 @@ export function ProjectChatPanel({
             // Only accuse somebody of lacking a role once we know they do:
             // `projectRole` is null for the whole load window, and a refusal
             // popup raised then is a guess.
-            if (projectRole) onOwnerGate("delete this chat");
+            if (projectRole) onOwnerGate(t("delete this chat"));
             return;
         }
         setDeletingChat(true);
@@ -588,7 +588,7 @@ export function ProjectChatPanel({
     async function handleRenameChat(nextTitle?: string) {
         if (!activeChatId) return;
         if (!canRenameChat) {
-            if (projectRole) onOwnerGate("rename this chat");
+            if (projectRole) onOwnerGate(t("rename this chat"));
             return;
         }
         if (nextTitle === undefined) {

@@ -142,7 +142,7 @@ export function ReviewsListTable({
 
     function requestReviewDetails(review: TabularReview) {
         if (!can(roleFrom(review), "content.edit")) {
-            onOwnerOnlyAction({ action: "edit tabular review details", requiredRole: "editor" }, review);
+            onOwnerOnlyAction({ action: t("edit tabular review details"), requiredRole: "editor" }, review);
             return;
         }
         onOpenDetails(review);

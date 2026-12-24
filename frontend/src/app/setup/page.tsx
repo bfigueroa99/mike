@@ -43,13 +43,13 @@ const SETUP_ERROR_MESSAGES = authMessages({
 
 function localSetupError(message: string): UserFacingError {
     return describeError(new UserVisibleError(message, { kind: "validation" }), {
-        action: "create the first account",
+        action: t("create the first account"),
     });
 }
 
 function describeSetupError(error: unknown): UserFacingError {
     const described = reportFault(error, {
-        action: "create the first account",
+        action: t("create the first account"),
         codeMessages: SETUP_ERROR_MESSAGES,
         fallback: t("Unable to create the account right now. Try again."),
         operation: "auth.setup",

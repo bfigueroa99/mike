@@ -30,7 +30,7 @@ import {
 function localSignupError(message: string): UserFacingError {
     return describeError(
         new UserVisibleError(message, { kind: "validation" }),
-        { action: "create your account" },
+        { action: t("create your account") },
     );
 }
 
@@ -60,7 +60,7 @@ const SIGNUP_ERROR_MESSAGES = authMessages({
 /** Classify a signup failure into text a person can act on. */
 function describeSignupError(error: unknown): UserFacingError {
     const described = reportFault(error, {
-        action: "create your account",
+        action: t("create your account"),
         codeMessages: SIGNUP_ERROR_MESSAGES,
         fallback: t("Unable to create your account right now. Try again."),
         operation: "auth.signup",

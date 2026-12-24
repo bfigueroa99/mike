@@ -65,7 +65,7 @@ describe("useMemoryFileController status polling", () => {
             expect(vi.mocked(notifyError)).toHaveBeenCalledWith(
                 expect.any(TypeError),
                 expect.objectContaining({
-                    action: "check for memory updates",
+                    action: "comprobar si la memoria cambió",
                     dedupeKey: "memory-file-poll",
                 }),
             ),

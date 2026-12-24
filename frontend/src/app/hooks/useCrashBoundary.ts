@@ -5,6 +5,7 @@ import {
     supportMailtoFor,
     type Operation,
 } from "@/app/lib/userFacingError";
+import { t } from "@/app/lib/i18n";
 
 type CrashError = Error & { digest?: string };
 
@@ -41,7 +42,7 @@ export function useCrashBoundary(
     }, [component, error, level, operation]);
 
     return supportMailtoFor(
-        describeError(error, { action: "load this page" }),
+        describeError(error, { action: t("load this page") }),
         `Error reference: ${error.digest ?? "unavailable"}`,
     );
 }
