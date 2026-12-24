@@ -232,7 +232,7 @@ export function DocReadBlock({
 }) {
     return (
         <DocReadBlockUI
-            filename={filename}
+            filename={nameForDisplay(filename)}
             fileIcon={
                 showFileIcon ? (
                     <FileTypeIcon fileType={filename} className="h-3.5 w-3.5" />
@@ -266,7 +266,7 @@ export function DocFindBlock({
 }) {
     return (
         <DocFindBlockUI
-            filename={filename}
+            filename={nameForDisplay(filename)}
             query={query}
             totalMatches={totalMatches}
             isStreaming={isStreaming}
@@ -407,11 +407,11 @@ export function DocReplicatedBlock({
                                     onClick={() => onOpenCopy(copy)}
                                     className="min-w-0 cursor-pointer truncate text-left transition-colors hover:text-gray-700"
                                 >
-                                    {copy.new_filename}
+                                    {nameForDisplay(copy.new_filename)}
                                 </button>
                             ) : (
                                 <span className="truncate">
-                                    {copy.new_filename}
+                                    {nameForDisplay(copy.new_filename)}
                                 </span>
                             )}
                         </span>
@@ -453,7 +453,9 @@ export function DocDownloadBlock({
     // Strip any legacy "[Edited V3]" suffix that may still be baked into
     // older saved download filenames — the version is surfaced as a
     // separate tag now.
-    const basename = rawBasename.replace(/\s*\[Edited V\d+\]\s*$/, "").trim();
+    const basename = nameForDisplay(
+        rawBasename.replace(/\s*\[Edited V\d+\]\s*$/, "").trim(),
+    );
     // Only backend-relative URLs are accepted. Downloads stay on the
     // same-origin gateway so HttpOnly auth cookies are never sent elsewhere.
     const isSafeHref = download_url.startsWith("/");
@@ -936,7 +938,7 @@ export function DocEditBlock({
     return (
         <DocEditBlockUI
             label={label}
-            filename={filename}
+            filename={nameForDisplay(filename)}
             fileIcon={
                 <FileTypeIcon fileType={filename} className="h-3.5 w-3.5" />
             }

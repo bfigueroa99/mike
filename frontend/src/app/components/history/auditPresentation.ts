@@ -1,5 +1,7 @@
 import type { AuditEvent, OrgPrivateContentKind } from "@/app/lib/mikeApi";
 import { PERSONAL_WORKSPACE_LABEL } from "@/app/contexts/WorkspaceContext";
+import { nameForDisplay } from "@/app/lib/storedNames";
+import { chatTitleForDisplay } from "@/app/lib/untitledChat";
 import { t } from "@/app/lib/i18n";
 
 /**
@@ -244,7 +246,7 @@ export function auditSubject(event: AuditEvent) {
     title && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(title);
   const recordedName =
     title && !isId
-      ? title
+      ? nameForDisplay(chatTitleForDisplay(title))
       : (detailText(event, "target_email") ??
         (type === "Provider" ? detailText(event, "provider") : null));
   const name = ["Member", "Recipient"].includes(type)

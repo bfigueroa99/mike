@@ -882,6 +882,19 @@ describe("playbooks page", () => {
     );
   });
 
+  it("finds a nameless playbook by the name it shows", async () => {
+    vi.mocked(listPlaybooks).mockResolvedValue([
+      playbook("pb-a", "Untitled playbook"),
+      playbook("pb-b", "Playbook B"),
+    ]);
+    render(<PlaybooksPage />);
+    await screen.findByRole("link", { name: "Manual sin título" });
+    await userEvent.click(screen.getByRole("button", { name: /^Buscar/ }));
+    await userEvent.type(screen.getByPlaceholderText(/^Buscar/), "sin título");
+    expect(screen.getByRole("link", { name: "Manual sin título" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Playbook B" })).not.toBeInTheDocument();
+  });
+
   it("runs the playbook named by the row menu", async () => {
     render(<PlaybooksPage />);
     await userEvent.click(

@@ -54,6 +54,12 @@ describe("audit event presentation", () => {
     expect(auditSubject(document).name).toBe("NDA.docx");
     expect(auditSubjectEmail(document)).toBeNull();
   });
+  it.each([
+    ["Untitled document", "Documento sin título"],
+    ["New Chat", "Chat nuevo"],
+  ])("shows the stored default %s in Spanish", (title, shown) => {
+    expect(auditSubject({ ...event, action: "document.edited", title }).name).toBe(shown);
+  });
   it("distinguishes the actor, affected member, and recorded role change", () => {
     expect(auditActor(event)).toBe("Alex Chen");
     expect(auditSubject(event)).toEqual({

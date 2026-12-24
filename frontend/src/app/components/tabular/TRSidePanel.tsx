@@ -602,9 +602,9 @@ export function TRSidePanel({
                                                                     LIQUID_GLASS_HOVER_CLASS,
                                                                     LIQUID_GLASS_PRESSED_CLASS,
                                                                 )}
-                                                                title={
-                                                                    sourceDocument.filename
-                                                                }
+                                                                title={nameForDisplay(
+                                                                    sourceDocument.filename,
+                                                                )}
                                                             >
                                                                 <FileTypeIcon
                                                                     fileType={
@@ -614,9 +614,9 @@ export function TRSidePanel({
                                                                     className="h-3 w-3 shrink-0"
                                                                 />
                                                                 <span className="min-w-0 flex-1 truncate">
-                                                                    {
-                                                                        sourceDocument.filename
-                                                                    }
+                                                                    {nameForDisplay(
+                                                                        sourceDocument.filename,
+                                                                    )}
                                                                 </span>
                                                             </button>
                                                         ),
@@ -720,7 +720,7 @@ export function TRSidePanel({
                             <CellNavigatorButton
                                 className="col-start-2 row-start-1"
                                 label={t("Previous row")}
-                                title={previousRow?.label}
+                                title={previousRow ? nameForDisplay(previousRow.label) : undefined}
                                 disabled={!previousRow}
                                 onClick={() =>
                                     previousRow &&
@@ -757,7 +757,7 @@ export function TRSidePanel({
                             <CellNavigatorButton
                                 className="col-start-2 row-start-3"
                                 label={t("Next row")}
-                                title={nextRow?.label}
+                                title={nextRow ? nameForDisplay(nextRow.label) : undefined}
                                 disabled={!nextRow}
                                 onClick={() =>
                                     nextRow &&

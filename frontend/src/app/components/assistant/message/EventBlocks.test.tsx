@@ -13,6 +13,18 @@ import {
     ReasoningBlock,
 } from "./EventBlocks";
 
+describe("a document without a name", () => {
+    it.each([
+        ["read", <DocReadBlock key="r" filename="Untitled document.docx" />],
+        ["searched", <DocFindBlock key="f" filename="Untitled document.docx" query="x" totalMatches={1} />],
+        ["edited", <DocEditBlock key="e" filename="Untitled document.docx" />],
+    ])("reads in Spanish when it is %s", (_, block) => {
+        const { container } = render(block);
+        expect(container).toHaveTextContent("Documento sin título.docx");
+        expect(container).not.toHaveTextContent("Untitled");
+    });
+});
+
 describe("reasoning scroll fade", () => {
     let frames: Map<number, FrameRequestCallback>;
     let nextFrame: number;

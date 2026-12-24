@@ -1,5 +1,6 @@
 "use client";
 
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { useEffect, useState } from "react";
 import { Download, ExternalLink, SquarePen } from "lucide-react";
 import { downloadDocumentFile } from "@/app/lib/downloadDocument";
@@ -76,9 +77,9 @@ export function DocumentTitleRow({
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                         <h2
                             className="min-w-0 break-words text-xs font-normal text-foreground"
-                            title={document.title}
+                            title={nameForDisplay(document.title)}
                         >
-                            {document.title}
+                            {nameForDisplay(document.title)}
                         </h2>
                         {isFile && onVersionChange ? (
                             <DocumentVersionPicker

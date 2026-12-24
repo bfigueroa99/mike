@@ -1,5 +1,6 @@
 "use client";
 
+import { nameForDisplay } from "@/app/lib/storedNames";
 import { useDocumentViewers } from "@/app/hooks/useDocumentViewers";
 import { useDocumentPermissions } from "@/app/hooks/useDocumentPermissions";
 
@@ -1710,7 +1711,7 @@ export default function ProjectAssistantChatPage({ params }: Props) {
                     deleteTarget?.filename
                         ? t(
                               "Delete “{name}” and its versions, including any unsaved edits? This cannot be undone.",
-                              { name: deleteTarget.filename },
+                              { name: nameForDisplay(deleteTarget.filename) },
                           )
                         : t(
                               "Delete this file and its versions, including any unsaved edits? This cannot be undone.",

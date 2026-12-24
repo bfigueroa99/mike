@@ -1,5 +1,6 @@
 "use client";
 
+import { nameForDisplay } from "@/app/lib/storedNames";
 import ExcelJS from "exceljs";
 import type {
     ColumnConfig,
@@ -65,7 +66,7 @@ export async function exportTabularReviewToExcel(params: {
     };
 
     for (const reviewRow of rows) {
-        const row: string[] = [reviewRow.label];
+        const row: string[] = [nameForDisplay(reviewRow.label)];
         for (const col of sortedCols) {
             row.push(
                 formatCellForExport(

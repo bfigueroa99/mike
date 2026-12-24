@@ -127,6 +127,23 @@ describe("DocumentSidePanel failures", () => {
         );
     });
 
+    it("shows a nameless document in Spanish and never saves that name for it", async () => {
+        const user = userEvent.setup();
+        const onRenameVersion = vi.fn();
+        renderPanel({
+            onRenameVersion,
+            doc: { ...doc(), filename: "Untitled document" },
+            versions: [{ ...version(), filename: "Untitled document" }],
+        });
+        expect(screen.queryByText("Untitled document")).not.toBeInTheDocument();
+
+        await user.click(screen.getByTitle("Editar el nombre"));
+        expect(screen.getByDisplayValue("Documento sin título")).toBeVisible();
+        await user.click(screen.getByTitle("Guardar el nombre"));
+        expect(screen.queryByTitle("Guardar el nombre")).not.toBeInTheDocument();
+        expect(onRenameVersion).not.toHaveBeenCalled();
+    });
+
     it("explains a refused rename without leaking the raw failure", async () => {
         const user = userEvent.setup();
         const onRenameVersion = vi.fn().mockRejectedValue(

@@ -65,10 +65,15 @@ import { notifySuccess, userFacingApiError } from "@/app/lib/userFacingError";
 import { cn } from "@/app/lib/utils";
 import { DropdownItem } from "@mike/ui";
 import { useIdSet } from "@/app/hooks/useIdSet";
+import { chatTitleForDisplay } from "@/app/lib/untitledChat";
 import { nameForDisplay } from "@/app/lib/storedNames";
 import { t } from "@/app/lib/i18n";
 
 type Kind = OrgDepartureItem["kind"];
+
+/** An archived item without a name keeps the default it was stored with. */
+const archivedTitle = (item: OrgDepartureItem) =>
+  nameForDisplay(chatTitleForDisplay(item.title));
 
 /** The types of work, in the order a departure lists them. */
 const KIND_GROUPS: {
@@ -341,7 +346,7 @@ export function OrganizationDepartedMembers({
         `${departure.member?.display_name ?? ""} ${departure.member?.email ?? ""}`.toLowerCase();
       if (who.includes(query)) return [departure];
       const items = departure.items.filter((item) =>
-        nameForDisplay(item.title).toLowerCase().includes(query),
+        archivedTitle(item).toLowerCase().includes(query),
       );
       return items.length ? [{ ...departure, items }] : [];
     });
@@ -807,7 +812,7 @@ export function OrganizationDepartedMembers({
                           ? items.map((item) => {
                               const itemTarget: Target = {
                                 ids: [item.id],
-                                label: nameForDisplay(item.title),
+                                label: archivedTitle(item),
                               };
                               const itemSelected = selectedSet.has(item.id);
                               return (
@@ -837,13 +842,13 @@ export function OrganizationDepartedMembers({
                                           filename={item.title}
                                         />
                                         <span className="truncate">
-                                          {nameForDisplay(item.title)}
+                                          {archivedTitle(item)}
                                         </span>
                                       </span>
                                     }
                                     selected={itemSelected}
                                     onSelectionChange={() => toggle([item.id])}
-                                    checkboxTitle={t("Select {name}", { name: nameForDisplay(item.title) })}
+                                    checkboxTitle={t("Select {name}", { name: archivedTitle(item) })}
                                   />
                                   <TableCell className="ml-auto w-64" />
                                   <TableCell className="w-56">
@@ -854,7 +859,7 @@ export function OrganizationDepartedMembers({
                                   <TableCell className="flex w-10 justify-end overflow-visible">
                                     {rowMenu(
                                       itemTarget,
-                                      t("Actions for {name}", { name: nameForDisplay(item.title) }),
+                                      t("Actions for {name}", { name: archivedTitle(item) }),
                                     )}
                                   </TableCell>
                                 </TableRow>

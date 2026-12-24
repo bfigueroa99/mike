@@ -61,7 +61,9 @@ function Harness({
     initialDocuments,
     tableOperations,
     folderViewId = "folder-1",
+    search = "",
 }: {
+    search?: string;
     initialDocuments: Document[];
     tableOperations: DocTableOperations;
     folderViewId?: string | null;
@@ -97,7 +99,7 @@ function Harness({
                 folders={folders}
                 setFolders={setFolders}
                 loading={false}
-                search=""
+                search={search}
                 operations={tableOperations}
                 emptyStateTitle="Documents"
                 canDo={allowAll}
@@ -165,6 +167,18 @@ describe("DocTable remove-from-folder failures", () => {
         const input = screen.getByDisplayValue("One.pdf");
         await waitFor(() => expect(input).toHaveFocus());
         expect(tableOperations.renameDocument).not.toHaveBeenCalled();
+    });
+
+    it("finds a nameless document by the name it shows", () => {
+        render(
+            <Harness
+                search="sin título"
+                initialDocuments={[document("doc-1", "Untitled document"), document("doc-2", "Lease.docx")]}
+                tableOperations={operations(vi.fn())}
+            />,
+        );
+        expect(screen.getByText("Documento sin título")).toBeVisible();
+        expect(screen.queryByText("Lease.docx")).not.toBeInTheDocument();
     });
 
     it("shows a nameless document in Spanish and never saves that name for it", async () => {

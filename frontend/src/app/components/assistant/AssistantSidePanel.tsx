@@ -1,5 +1,6 @@
 "use client";
 
+import { nameForDisplay } from "@/app/lib/storedNames";
 import {
     useCallback,
     useEffect,
@@ -375,7 +376,7 @@ export function AssistantSidePanel({
                         : documentActions?.(tab.document);
                     return {
                         id: tab.id,
-                        title: tab.document.title,
+                        title: nameForDisplay(tab.document.title),
                         versionNumber: tab.document.version_number,
                         icon: legalIcon ? <LegalSourceIcon kind={legalIcon} /> : undefined,
                         actions: {

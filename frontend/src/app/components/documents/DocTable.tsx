@@ -2736,7 +2736,7 @@ export function DocTable({
             [
                 ...childDocs.map((document) => ({
                     key: `document:${document.id}`,
-                    name: document.filename,
+                    name: nameForDisplay(document.filename),
                     createdAt: document.created_at,
                     updatedAt: document.updated_at ?? document.created_at,
                     fallbackGroup: 0,
@@ -3458,7 +3458,7 @@ export function DocTable({
         await operations.refreshCollection().catch(() => undefined);
         const failedNames = snapshot
             .filter((doc) => failedIdSet.has(doc.id))
-            .map((doc) => doc.filename);
+            .map((doc) => nameForDisplay(doc.filename));
         const one = failedIds.length === 1;
         const names = nameList(failedNames);
         notifyPartialFailure(
@@ -3577,7 +3577,7 @@ export function DocTable({
             const failedIdSet = new Set(failedIds);
             const failedNames = snapshot
                 .filter((doc) => failedIdSet.has(doc.id))
-                .map((doc) => doc.filename);
+                .map((doc) => nameForDisplay(doc.filename));
             notifyPartialFailure(
                 t.plural(
                     failedCount,

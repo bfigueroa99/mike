@@ -657,7 +657,7 @@ function RunResults({
         <p className="text-xs text-gray-500">
           {t(
             "This review used extracted text from “{name}”. For a formatting-preserving Word redline, provide the original DOCX in Assistant; if it is unavailable, Mike can create a text-reconstructed DOCX and will warn that formatting may differ.",
-            { name: run.documentName },
+            { name: nameForDisplay(run.documentName) },
           )}
         </p>
       )}
