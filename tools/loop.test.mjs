@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   ALARMA_TOPE_H, aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, frenadasSinAviso, fuentesRotas,
-  lineaCanario, cruzarCanario, MUTADOS, mutadosDesfasados, tocaMutacion, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, comprobacionesNegativas, leerCatalogo, negativasCiegas, parseBacklog, parseBitacora, plantilla, primeraOrden,
+  lineaCanario, cruzarCanario, MUTADOS, mutadosDesfasados, tocaMutacion, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, comprobacionesNegativas, e2eEnIngles, localizadores, leerCatalogo, negativasCiegas, parseBacklog, parseBitacora, plantilla, primeraOrden,
   promptDeRutina, revisarPrompt, revisarTextos, sesion, sondeo, sondeoSinNovedad, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
 } from './loop.mjs';
 
@@ -526,7 +526,7 @@ describe('piezas sueltas', () => {
   test('los pasos tempranos van primero y no son las suites', () => {
     const tempranos = PASOS.filter((p) => p.temprano).map((p) => p.id);
     assert.deepEqual(PASOS.slice(0, tempranos.length).map((p) => p.id), tempranos);
-    for (const id of ['frontera', 'diff-check', 'negativas']) assert.ok(tempranos.includes(id), id);
+    for (const id of ['frontera', 'diff-check', 'negativas', 'e2e-ingles']) assert.ok(tempranos.includes(id), id);
     assert.ok(PASOS.every((p) => !p.temprano || (!p.dir && !p.cuenta && !p.deps && !p.interno)));
   });
 
@@ -1165,6 +1165,100 @@ export const Boton = () => <button aria-label={t("Delete project")}>{t.plural(n,
     assert.equal(r.codigo, SALIDA.OK, r.salida);
     const paso = PASOS.find((p) => p.id === 'negativas');
     assert.deepEqual(paso.cmd, ['node', 'tools/loop.mjs', 'negativas']);
+    assert.deepEqual(paso.entorno, [2], 'sin catálogo queda sin evaluar, no roja');
+  });
+});
+
+describe('e2e-ingles', () => {
+  const CATALOGO = `export const es = {
+    Save: "Guardar",
+    Close: "Cerrar",
+    Chat: "Chat",
+    Final: "Definitivo",
+    "Completed in {steps}": "Terminado en {steps}",
+    "{title} actions": "Acciones: {title}",
+    "Search files": "Buscar archivos",
+    "It ends here": "Final del texto",
+};
+`;
+  const RUTA = 'e2e/a.spec.ts';
+  const inglesas = (spec) => e2eEnIngles({ catalogo: CATALOGO, leer: (r) => (r === RUTA ? spec : null), pruebas: [RUTA] }).map((h) => `${h.linea} ${h.texto}`);
+
+  test('halla el texto en inglés en cada forma de buscarlo', () => {
+    for (const busca of [
+      'page.getByText("Save")', 'page.getByLabel("Save", { exact: true })', 'page.getByPlaceholder("Search files")', 'page.getByTitle("Close")',
+      'page.getByAltText("Close")', 'page.getByRole("button", { name: "Save", exact: true })', 'page.getByRole("button", {\n  exact: true,\n  name: "Save" })',
+      'page.locator("li").filter({ hasText: "Close" })', 'expect(x).toHaveText("Save")', 'expect(x).not.toContainText("Save")', 'expect(x).toHaveAccessibleName("Close")',
+      'page.getByText(/^save$/i)', 'page.getByText("search")', 'page.getByRole("button", { name: "Completed in 1 step", exact: true })',
+    ]) assert.equal(inglesas(`await ${busca};`).length, 1, busca);
+    assert.deepEqual(inglesas('a();\n\nawait page.getByText("Close").click();'), ['3 "Close"']);
+  });
+
+  test('calla con el español, con lo que no es del catálogo y ante la duda', () => {
+    for (const spec of [
+      'page.getByText("Guardar")', 'page.getByText("Chat")', 'page.getByText("Save as a copy")', 'page.getByText("save", { exact: true })',
+      // El español de otro texto dice lo mismo.
+      'page.getByText("Final")',
+      // Lo escrito de «{title} actions» no alcanza a la mitad de lo que se busca.
+      'page.getByText("Recent Google actions")',
+      // La prueba crea algo con ese nombre.
+      'await crear({ title: "Close" });\nawait page.getByText("Close").click();',
+      // La respuesta simulada lo trae dentro de otra frase.
+      'route.fulfill({ json: { detail: `${name} said Search files.` } });\nexpect(x).toContainText("Search files");',
+      '// page.getByText("Save")\n/* page.getByText("Close") */',
+      'page.getByRole("dialog")', 'page.getByText(titulo)', 'page.getByRole("button", { name: titulo }).or(page.getByText("Guardar"))',
+    ]) assert.deepEqual(inglesas(spec), [], spec);
+  });
+
+  test('calla si el texto sigue en inglés en otra pantalla o en un botón compartido', () => {
+    const archivos = {
+      [RUTA]: 'page.getByRole("button", { name: "Close", exact: true }); page.getByText("Completed in 1 step"); page.getByText("Save");',
+      'packages/ui/src/CloseButton.tsx': 'import { X } from "lucide-react";\nexport function CloseButton({\n    label = "Close",\n}) {}\nexport const paso = (n) => `Completed in ${n}`;',
+    };
+    const con = (codigo) => e2eEnIngles({ catalogo: CATALOGO, leer: (r) => archivos[r] ?? null, pruebas: [RUTA], codigo }).map((h) => h.texto);
+    assert.deepEqual(con(['packages/ui/src/CloseButton.tsx']), ['"Save"']);
+    assert.equal(con([]).length, 3);
+  });
+
+  test('no calla por un identificador, un registro, otra palabra o el título de la prueba', () => {
+    const suelto = 'const a = "save-modal-form"; log("[mfa] save email failed"); const b = "All changes saved"; const c = "/save/";';
+    const archivos = { [RUTA]: 'test("save the project", async () => { await page.getByRole("button", { name: "Save" }).click(); });', 'a.ts': suelto, 'b.ts': 'const x = "Save changes";' };
+    const con = (codigo) => e2eEnIngles({ catalogo: CATALOGO, leer: (r) => archivos[r] ?? null, pruebas: [RUTA], codigo }).length;
+    assert.equal(con(['a.ts']), 1);
+    assert.equal(con(['a.ts', 'b.ts']), 0);
+  });
+
+  test('toHaveText pide el texto entero; toContainText, una parte', () => {
+    assert.deepEqual(inglesas('expect(x).toHaveText("files")'), []);
+    assert.equal(inglesas('expect(x).toContainText("files")').length, 1);
+  });
+
+  test('un // dentro de una cadena no esconde lo que sigue', () => {
+    assert.equal(inglesas('await page.goto("http://localhost:3000"); await page.getByText("Save").click();').length, 1);
+    assert.equal(localizadores('page.getByText("a) b", { exact: true })')[0].exacto, true);
+  });
+
+  test('la orden sale 1 con el archivo y la línea, 0 sin ninguno y 2 sin catálogo; es un paso temprano de la puerta', () => {
+    const { a } = repo();
+    assert.equal(loop(a, ['e2e-ingles']).codigo, SALIDA.ENTORNO);
+    mkdirSync(join(a, 'frontend/src/app/lib/i18n'), { recursive: true });
+    mkdirSync(join(a, 'e2e'), { recursive: true });
+    writeFileSync(join(a, 'frontend/src/app/lib/i18n/es.ts'), CATALOGO);
+    writeFileSync(join(a, 'e2e/helpers.ts'), '\nawait page.getByText("Save").click();\n');
+    let r = loop(a, ['e2e-ingles']);
+    assert.equal(r.codigo, SALIDA.ROJO);
+    assert.match(r.salida, /e2e\/helpers\.ts:2 busca "Save"/);
+    // Lo que sigue en inglés en un control compartido no es un aviso.
+    mkdirSync(join(a, 'packages/ui/src'), { recursive: true });
+    writeFileSync(join(a, 'packages/ui/src/Boton.tsx'), 'export const Boton = () => <button>Save</button>;\n');
+    r = loop(a, ['e2e-ingles']);
+    assert.equal(r.codigo, SALIDA.OK, r.salida);
+    rmSync(join(a, 'packages'), { recursive: true });
+    writeFileSync(join(a, 'e2e/helpers.ts'), 'await page.getByText("Guardar").click();\n');
+    r = loop(a, ['e2e-ingles']);
+    assert.equal(r.codigo, SALIDA.OK, r.salida);
+    const paso = PASOS.find((p) => p.id === 'e2e-ingles');
+    assert.deepEqual(paso.cmd, ['node', 'tools/loop.mjs', 'e2e-ingles']);
     assert.deepEqual(paso.entorno, [2], 'sin catálogo queda sin evaluar, no roja');
   });
 });

@@ -30,7 +30,7 @@ test("chat lifecycle: answer survives reload, rename and delete persist", async 
     const renamed = page.waitForResponse(r =>
         new URL(r.url()).pathname === `/api/chat/${chatId}` && r.request().method() === "PATCH",
     );
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     expect((await renamed).ok()).toBe(true);
     await page.reload();
     const titleButton = page.getByRole("button", { name: title, exact: true });

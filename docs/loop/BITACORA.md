@@ -740,3 +740,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #58
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-J2 (exportaciones en español).
+
+## Loop 48 · META · 2026-12-24 · fusionado (#59)
+- Qué: la puerta tiene un paso nuevo, `e2e-ingles`, que avisa si una prueba de navegador busca en inglés un texto que la web ya muestra en español; se corrige la que estaba así (`chat-management`).
+- Por qué: la puerta no corre las e2e, y en tres loops la revisión halló, leyendo, algunas rotas por la traducción.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 6148eb59b9) (594 s); el conteo, backend 7095 → 7095 y frontend 5435 → 5435. La línea base salió VERDE (775 s).
+  - Con las e2e de `dev` el paso sale rojo en `chat-management.spec.ts:33`; con las de esta rama, sin avisos. 13 de 13 pruebas del paso y de `negativas`.
+  - Se corrieron de verdad `google-layout`, `connector-read-only` y un caso de `assistant-streaming`: mostraron que cinco avisos de la primera versión eran falsos, y esas e2e quedaron como estaban. `chat-management` se salta aquí sin una clave de modelo.
+- Rinde: loop — una e2e que la traducción rompe se ve en un segundo, sin levantar el stack.
+- Revisión: subagente (opus), 7 mutaciones y 4 sobrevivían. Nada bloqueaba; se corrigió que un identificador o un registro callara el aviso, se probó el cruce con `packages/ui` y se anotó lo que el paso no ve.
+- Skills: revision-adversaria (subagente revisor); de turno, eval-harness: medir el paso sobre los commits donde la revisión halló la falla mostró cuánto ve y cuánto no; saltada auth-and-authorization (no toca permisos)
+- PR: #59
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-J2 (exportaciones en español). En UI-ES-K1, que traduce `packages/ui`, el paso debe leer también el catálogo compartido.
