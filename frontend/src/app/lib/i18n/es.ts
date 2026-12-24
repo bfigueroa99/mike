@@ -4243,4 +4243,97 @@ export const ES: Catalog = {
         "Los propietarios de la organización siempre son propietarios de lo que es público",
     "The creator is always an owner": "Quien lo creó siempre es propietario",
     "Parent project not found": "No se encontró el proyecto al que pertenece",
+
+    // Server sentences: models, memory, usage and the request limits (serverMessages.ts)
+    "Invalid organization.": "La organización no es válida.",
+    "Choose a range of at most {days} days, with its start before its end.":
+        "Elige un período de {days} días como máximo, con el inicio antes del término.",
+    "Save a personal key before changing this provider's status.":
+        "Guarda una clave propia antes de cambiar el estado de este proveedor.",
+    "Model {model} is not in your organization's saved {provider} models — an organization admin can add it in Organization Settings.":
+        "El modelo {model} no está entre los que tu organización guardó de {provider}. Un administrador puede agregarlo en Ajustes de la organización.",
+    "Model {model} is not in your saved {provider} models — open {provider2} in Settings → API Keys and add it under Model Selections.":
+        "El modelo {model} no está entre los que guardaste de {provider}. Abre {provider2} en Ajustes → Claves de API y agrégalo en Modelos elegidos.",
+    "Paste the full contents of a Google Cloud service-account key file (JSON with type \"service_account\", project_id, client_email and private_key).":
+        "Pega el contenido completo del archivo de clave de una cuenta de servicio de Google Cloud (JSON con type \"service_account\", project_id, client_email y private_key).",
+    "Re-enter the API key to change this provider's endpoint.":
+        "Escribe de nuevo la clave de API para cambiar la dirección de este proveedor.",
+    "Save an API key before changing its settings.":
+        "Guarda una clave de API antes de cambiar sus ajustes.",
+    "Select a model before sending a message.": "Elige un modelo antes de enviar un mensaje.",
+    "This model provider is turned off. Turn it on in Settings → API Keys or select another model.":
+        "Este proveedor de modelos está desactivado. Actívalo en Ajustes → Claves de API o elige otro modelo.",
+    "An API key is required to use {model}. Add the key or select another model.":
+        "Para usar {model} hace falta una clave de API. Agrégala o elige otro modelo.",
+    "Model \"{model}\" is not available. Select another model.":
+        "El modelo «{model}» no está disponible. Elige otro.",
+    "The {provider} API key is not configured. Add your own key in Settings → API Keys or contact your administrator.":
+        "Falta la clave de API de {provider}. Agrega la tuya en Ajustes → Claves de API o contacta a tu administrador.",
+    "The {provider} API key was rejected. If you added your own key, check it in Settings → API Keys; otherwise contact your administrator.":
+        "{provider} rechazó la clave de API. Si agregaste la tuya, revísala en Ajustes → Claves de API; si no, contacta a tu administrador.",
+    "OpenAI-compatible endpoint is not configured. Add an API key and base URL in Settings → API Keys.":
+        "Falta configurar el endpoint compatible con OpenAI. Agrega una clave de API y una URL base en Ajustes → Claves de API.",
+    "Your OpenAI-compatible endpoint's base URL does not resolve to a public address. Update it in Model Providers or select another model.":
+        "La URL base de tu endpoint compatible con OpenAI no lleva a una dirección pública. Cámbiala en Proveedores de modelos o elige otro modelo.",
+    "This is not a valid {provider} model id. Choose a model saved in Model Providers.":
+        "Ese no es un modelo válido de {provider}. Elige uno guardado en Proveedores de modelos.",
+    "Amazon Bedrock models are not available in the desktop app while its environment sets {variables}. Select another model.":
+        "Los modelos de Amazon Bedrock no están disponibles en la app de escritorio mientras su entorno defina {variables}. Elige otro modelo.",
+    "An API key and base URL are required to list models.":
+        "Para ver los modelos hacen falta una clave de API y una URL base.",
+    "An Amazon Bedrock API key and AWS region are required to list models.":
+        "Para ver los modelos hacen falta una clave de API de Amazon Bedrock y una región de AWS.",
+    "An xAI API key is required to list models.":
+        "Para ver los modelos hace falta una clave de API de xAI.",
+    "A Vercel AI Gateway API key is required to list models.":
+        "Para ver los modelos hace falta una clave de API de Vercel AI Gateway.",
+    "An OpenCode Go API key is required to list models.":
+        "Para ver los modelos hace falta una clave de API de OpenCode Go.",
+    "An OpenRouter API key is required to list models.":
+        "Para ver los modelos hace falta una clave de API de OpenRouter.",
+    "Enable memory before editing it.": "Activa la memoria antes de editarla.",
+    "Memory changed since it was loaded. Review what is saved now and try again.":
+        "La memoria cambió desde que la abriste. Revisa lo que está guardado ahora e inténtalo de nuevo.",
+    "You do not have permission to manage this memory.":
+        "No tienes permiso para administrar esta memoria.",
+    "Too many requests. Please try again later.":
+        "Demasiadas solicitudes. Inténtalo de nuevo más tarde.",
+    "Too many uploads. Please try again later.":
+        "Demasiadas subidas de archivos. Inténtalo de nuevo más tarde.",
+    "Too many tool results. Please try again later.":
+        "Demasiadas respuestas de herramientas. Inténtalo de nuevo más tarde.",
+    "Too many chat requests. Please try again later.":
+        "Demasiadas solicitudes al asistente. Inténtalo de nuevo más tarde.",
+    "Too many export requests. Please try again later.":
+        "Demasiadas exportaciones. Inténtalo de nuevo más tarde.",
+    "Too many workflow imports. Please try again later.":
+        "Demasiadas importaciones de flujos de trabajo. Inténtalo de nuevo más tarde.",
+    "Too many playbook imports. Please try again later.":
+        "Demasiadas importaciones de manuales. Inténtalo de nuevo más tarde.",
+    "Too many data deletion requests. Please try again later.":
+        "Demasiadas solicitudes para eliminar datos. Inténtalo de nuevo más tarde.",
+    "Too many login attempts. Please try again later.":
+        "Demasiados intentos de inicio de sesión. Inténtalo de nuevo más tarde.",
+    "Too many authentication requests. Please try again later.":
+        "Demasiadas solicitudes de autenticación. Inténtalo de nuevo más tarde.",
+    "Too many verification attempts. Please try again later.":
+        "Demasiados intentos de verificación. Inténtalo de nuevo más tarde.",
+    "A valid AWS region (for example us-east-1) is required with an Amazon Bedrock key.":
+        "Una clave de Amazon Bedrock necesita una región de AWS válida, por ejemplo us-east-1.",
+    "A valid Azure OpenAI endpoint is required with an Azure OpenAI key: a resource name, or an https URL on openai.azure.com, cognitiveservices.azure.com or services.ai.azure.com.":
+        "Una clave de Azure OpenAI necesita un endpoint de Azure OpenAI válido: el nombre de un recurso o una URL https en openai.azure.com, cognitiveservices.azure.com o services.ai.azure.com.",
+    "A valid Azure AI Foundry endpoint is required with an Azure AI Foundry key: a resource name, or an https URL on services.ai.azure.com, cognitiveservices.azure.com or openai.azure.com.":
+        "Una clave de Azure AI Foundry necesita un endpoint de Azure AI Foundry válido: el nombre de un recurso o una URL https en services.ai.azure.com, cognitiveservices.azure.com u openai.azure.com.",
+    "A valid Vertex AI location (for example us-central1 or global) is required with a service-account key.":
+        "Una clave de cuenta de servicio necesita una ubicación de Vertex AI válida, por ejemplo us-central1 o global.",
+    "A public https base URL (for example https://llm.example.com/v1) is required with an OpenAI-compatible endpoint key.":
+        "La clave de un endpoint compatible con OpenAI necesita una URL base https pública, por ejemplo https://llm.example.com/v1.",
+    "{label} models are not available in the desktop app. Select another model.":
+        "Los modelos de {label} no están disponibles en la app de escritorio. Elige otro.",
+    "This upload endpoint has been replaced by /upload-sessions.":
+        "Esta forma de subir archivos se reemplazó por /upload-sessions.",
+    "A ZIP download can include at most {documents} documents.":
+        "Una descarga ZIP puede incluir {documents} documentos como máximo.",
+    "A ZIP download can include at most 2 GB of source files.":
+        "Una descarga ZIP puede incluir 2 GB de archivos como máximo.",
 };

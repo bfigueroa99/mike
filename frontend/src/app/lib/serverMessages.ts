@@ -34,6 +34,20 @@ export const SERVER_MESSAGE_SOURCES: readonly string[] = [
     "lib/orgs.ts",
     "lib/resourcePeople.ts",
     "lib/workspace.ts",
+    // Models, memory, usage and the request limits.
+    "app.ts",
+    "modules/memory/",
+    "modules/models/",
+    "modules/usage/",
+    "lib/desktop.ts",
+    "lib/httpError.ts",
+    "lib/llm/apiKeyErrors.ts",
+    "lib/llm/pi/",
+    "lib/llm/providerConfig.ts",
+    "lib/modelSelection.ts",
+    "lib/providerCredentials/",
+    "lib/routerModels.ts",
+    "lib/zipExport.ts",
 ];
 
 export const SERVER_MESSAGES: ReadonlyMap<string, string> = new Map([
@@ -182,9 +196,59 @@ export const SERVER_MESSAGES: ReadonlyMap<string, string> = new Map([
     ["Organization owners always own a public item", t("Organization owners always own a public item")],
     ["The creator is always an owner", t("The creator is always an owner")],
     ["Parent project not found", t("Parent project not found")],
+    // Models, memory, usage and the request limits.
+    ["Invalid organization.", t("Invalid organization.")],
+    ["Choose a range of at most {days} days, with its start before its end.", t("Choose a range of at most {days} days, with its start before its end.")],
+    ["Save a personal key before changing this provider's status.", t("Save a personal key before changing this provider's status.")],
+    ["Model {model} is not in your organization's saved {provider} models — an organization admin can add it in Organization Settings.", t("Model {model} is not in your organization's saved {provider} models — an organization admin can add it in Organization Settings.")],
+    ["Model {model} is not in your saved {provider} models — open {provider2} in Settings → API Keys and add it under Model Selections.", t("Model {model} is not in your saved {provider} models — open {provider2} in Settings → API Keys and add it under Model Selections.")],
+    ["Project not found", t("Project not found")],
+    ["Paste the full contents of a Google Cloud service-account key file (JSON with type \"service_account\", project_id, client_email and private_key).", t("Paste the full contents of a Google Cloud service-account key file (JSON with type \"service_account\", project_id, client_email and private_key).")],
+    ["Re-enter the API key to change this provider's endpoint.", t("Re-enter the API key to change this provider's endpoint.")],
+    ["Save an API key before changing its settings.", t("Save an API key before changing its settings.")],
+    ["Select a model before sending a message.", t("Select a model before sending a message.")],
+    ["This model provider is turned off. Turn it on in Settings → API Keys or select another model.", t("This model provider is turned off. Turn it on in Settings → API Keys or select another model.")],
+    ["An API key is required to use {model}. Add the key or select another model.", t("An API key is required to use {model}. Add the key or select another model.")],
+    ["Model \"{model}\" is not available. Select another model.", t("Model \"{model}\" is not available. Select another model.")],
+    ["The {provider} API key is not configured. Add your own key in Settings → API Keys or contact your administrator.", t("The {provider} API key is not configured. Add your own key in Settings → API Keys or contact your administrator.")],
+    ["The {provider} API key was rejected. If you added your own key, check it in Settings → API Keys; otherwise contact your administrator.", t("The {provider} API key was rejected. If you added your own key, check it in Settings → API Keys; otherwise contact your administrator.")],
+    ["OpenAI-compatible endpoint is not configured. Add an API key and base URL in Settings → API Keys.", t("OpenAI-compatible endpoint is not configured. Add an API key and base URL in Settings → API Keys.")],
+    ["Your OpenAI-compatible endpoint's base URL does not resolve to a public address. Update it in Model Providers or select another model.", t("Your OpenAI-compatible endpoint's base URL does not resolve to a public address. Update it in Model Providers or select another model.")],
+    ["This is not a valid {provider} model id. Choose a model saved in Model Providers.", t("This is not a valid {provider} model id. Choose a model saved in Model Providers.")],
+    ["Amazon Bedrock models are not available in the desktop app while {variables} {verb} set in its environment. Select another model.", t("Amazon Bedrock models are not available in the desktop app while its environment sets {variables}. Select another model.")],
+    ["An API key and base URL are required to list models.", t("An API key and base URL are required to list models.")],
+    ["An Amazon Bedrock API key and AWS region are required to list models.", t("An Amazon Bedrock API key and AWS region are required to list models.")],
+    ["An xAI API key is required to list models.", t("An xAI API key is required to list models.")],
+    ["A Vercel AI Gateway API key is required to list models.", t("A Vercel AI Gateway API key is required to list models.")],
+    ["An OpenCode Go API key is required to list models.", t("An OpenCode Go API key is required to list models.")],
+    ["An OpenRouter API key is required to list models.", t("An OpenRouter API key is required to list models.")],
+    ["Enable memory before editing it.", t("Enable memory before editing it.")],
+    ["Memory changed since it was loaded. Review what is saved now and try again.", t("Memory changed since it was loaded. Review what is saved now and try again.")],
+    ["You do not have permission to manage this memory.", t("You do not have permission to manage this memory.")],
+    ["Too many requests. Please try again later.", t("Too many requests. Please try again later.")],
+    ["Too many uploads. Please try again later.", t("Too many uploads. Please try again later.")],
+    ["Too many tool results. Please try again later.", t("Too many tool results. Please try again later.")],
+    ["Too many chat requests. Please try again later.", t("Too many chat requests. Please try again later.")],
+    ["Too many export requests. Please try again later.", t("Too many export requests. Please try again later.")],
+    ["Too many workflow imports. Please try again later.", t("Too many workflow imports. Please try again later.")],
+    ["Too many playbook imports. Please try again later.", t("Too many playbook imports. Please try again later.")],
+    ["Too many data deletion requests. Please try again later.", t("Too many data deletion requests. Please try again later.")],
+    ["Too many login attempts. Please try again later.", t("Too many login attempts. Please try again later.")],
+    ["Too many authentication requests. Please try again later.", t("Too many authentication requests. Please try again later.")],
+    ["Too many verification attempts. Please try again later.", t("Too many verification attempts. Please try again later.")],
+    ["A valid AWS region (for example us-east-1) is required with an Amazon Bedrock key.", t("A valid AWS region (for example us-east-1) is required with an Amazon Bedrock key.")],
+    ["A valid Azure OpenAI endpoint is required with an Azure OpenAI key: a resource name, or an https URL on openai.azure.com, cognitiveservices.azure.com or services.ai.azure.com.", t("A valid Azure OpenAI endpoint is required with an Azure OpenAI key: a resource name, or an https URL on openai.azure.com, cognitiveservices.azure.com or services.ai.azure.com.")],
+    ["A valid Azure AI Foundry endpoint is required with an Azure AI Foundry key: a resource name, or an https URL on services.ai.azure.com, cognitiveservices.azure.com or openai.azure.com.", t("A valid Azure AI Foundry endpoint is required with an Azure AI Foundry key: a resource name, or an https URL on services.ai.azure.com, cognitiveservices.azure.com or openai.azure.com.")],
+    ["A valid Vertex AI location (for example us-central1 or global) is required with a service-account key.", t("A valid Vertex AI location (for example us-central1 or global) is required with a service-account key.")],
+    ["A public https base URL (for example https://llm.example.com/v1) is required with an OpenAI-compatible endpoint key.", t("A public https base URL (for example https://llm.example.com/v1) is required with an OpenAI-compatible endpoint key.")],
+    ["{label} models are not available in the desktop app. Select another model.", t("{label} models are not available in the desktop app. Select another model.")],
+    ["This upload endpoint has been replaced by /upload-sessions.", t("This upload endpoint has been replaced by /upload-sessions.")],
+    ["A ZIP download can include at most {documents} documents.", t("A ZIP download can include at most {documents} documents.")],
+    ["A ZIP download can include at most 2 GB of source files.", t("A ZIP download can include at most 2 GB of source files.")],
+    ["Select a model for this tabular review before running it.", t("Select a model for this tabular review before running it.")],
 ]);
 
-type Template = { pattern: RegExp; names: string[]; text: string };
+type Template = { parts: string[]; names: string[]; text: string };
 
 const PLACEHOLDER = /\{(\w+)\}/g;
 
@@ -193,19 +257,7 @@ const TEMPLATES: readonly Template[] = [...SERVER_MESSAGES]
     // The more fixed text a sentence has, the surer the match.
     .sort(([a], [b]) => fixedLength(b) - fixedLength(a))
     .map(([sentence, text]) => ({
-        pattern: new RegExp(
-            `^${sentence
-                .split(PLACEHOLDER)
-                .map((part, index) =>
-                    index % 2
-                        ? // A reason the server quotes may hold quotation marks.
-                          part === "reason" ? "(.*)" : "(.*?)"
-                        : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-                )
-                .join("")}$`,
-            // A name the person wrote may hold a line break.
-            "s",
-        ),
+        parts: sentence.split(/\{\w+\}/),
         names: [...sentence.matchAll(PLACEHOLDER)].map((match) => match[1]!),
         text,
     }));
@@ -214,18 +266,51 @@ function fixedLength(sentence: string): number {
     return sentence.replace(PLACEHOLDER, "").length;
 }
 
+/**
+ * What fills the gaps between `parts` in the message, or null when it is
+ * another sentence. Each part is taken where it first appears and the last one
+ * at the end, so the time grows with the message's length and no more: a
+ * message can quote a name of any length, and a regular expression with three
+ * gaps took more than two minutes on one of 240 KB.
+ */
+function fillings(message: string, { parts, names }: Template): string[] | null {
+    const first = parts[0]!;
+    const last = parts[parts.length - 1]!;
+    const end = message.length - last.length;
+    if (!message.startsWith(first) || !message.endsWith(last)) return null;
+    const found: string[] = [];
+    let from = first.length;
+    for (const [index, part] of parts.slice(1, -1).entries()) {
+        // A reason the server quotes may hold quotation marks, and a list
+        // before "is" or "are" holds spaces.
+        const at =
+            names[index] === "reason" || names[index + 1] === "verb"
+                ? message.lastIndexOf(part, end - part.length)
+                : message.indexOf(part, from);
+        if (at < from) return null;
+        found.push(message.slice(from, at));
+        from = at + part.length;
+    }
+    if (from > end) return null;
+    return [...found, message.slice(from, end)];
+}
+
 /** A sentence the server wrote, as the person reads it; null if unknown. */
 export function serverMessage(message: string): string | null {
     if (t.language === "en") return null;
     const fixed = SERVER_MESSAGES.get(message);
     if (fixed !== undefined) return fixed;
-    for (const { pattern, names, text } of TEMPLATES) {
-        const match = pattern.exec(message);
-        if (!match) continue;
-        return text.replace(PLACEHOLDER, (_, name: string) => {
-            const filled = match[names.indexOf(name) + 1]!;
-            // The remedy is a sentence of the server's too; the rest is data.
-            return name === "remedy" ? (serverMessage(filled) ?? filled) : filled;
+    for (const template of TEMPLATES) {
+        const filled = fillings(message, template);
+        if (!filled) continue;
+        return template.text.replace(PLACEHOLDER, (_, name: string) => {
+            const value = filled[template.names.indexOf(name)]!;
+            // The remedy is a sentence of the server's too, and one provider
+            // is a description and not a name; the rest is data.
+            if (name.startsWith("provider") && value === "OpenAI-compatible endpoint") {
+                return t("OpenAI-compatible endpoint");
+            }
+            return name === "remedy" ? (serverMessage(value) ?? value) : value;
         });
     }
     return null;

@@ -151,7 +151,11 @@ describe("ApiKeyField", () => {
     );
     await user.click(screen.getByRole("button", { name: "Guardar" }));
 
-    expect(await screen.findByText(reason)).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        "La clave de un endpoint compatible con OpenAI necesita una URL base https pública, por ejemplo https://llm.example.com/v1.",
+      ),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/Please try again/)).toBeNull();
   });
 

@@ -94,7 +94,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: las frases de `modules/user` se leen en español en la web por la tabla de UI-ES-I4A, con sus archivos sumados a `SERVER_MESSAGE_SOURCES`; el servidor sigue respondiendo lo mismo. Sale de partir UI-ES-I4 (loop 39).
 - [x] **UI-ES-I4C** Las frases del servidor: las organizaciones — #53
   - Terminada cuando: las frases de `modules/orgs` se leen en español en la web por la tabla de UI-ES-I4A, con sus archivos sumados a `SERVER_MESSAGE_SOURCES`; el servidor sigue respondiendo lo mismo. Sale de partir UI-ES-I4 (loop 39).
-- [ ] **UI-ES-I4D** Las frases del servidor: modelos, memoria y límites
+- [x] **UI-ES-I4D** Las frases del servidor: modelos, memoria y límites — #54
   - Terminada cuando: las frases de `modules/models`, `modules/memory`, `modules/usage` y los límites de `lib` que responden a la persona se leen en español en la web por la tabla de UI-ES-I4A, con sus archivos sumados a `SERVER_MESSAGE_SOURCES`; el servidor sigue respondiendo lo mismo. Sale de partir UI-ES-I4 (loop 39).
 - [ ] **UI-ES-I5** Las frases del servidor: proyectos, documentos, flujos de trabajo y manuales
   - Terminada cuando: las frases que el servidor responde sobre proyectos, documentos, cargas, flujos de trabajo y manuales se leen en español en la web con la regla común de `docs/interface-language.md` («The rule every step meets»); el servidor sigue respondiendo lo mismo. Sale de partir UI-ES-I (loop 35).
