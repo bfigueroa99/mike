@@ -172,7 +172,7 @@ describe("ModelPreferencesPage in an organization's workspace", () => {
 
         expect(
             screen.getByText(
-                "Model preferences in Acme LLP are set by its owners and admins for everyone working there.",
+                "Los propietarios y administradores de Acme LLP configuran la sección «Model preferences» para todas las personas que trabajan ahí.",
             ),
         ).toBeInTheDocument();
         expect(screen.queryByRole("button")).toBeNull();

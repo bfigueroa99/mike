@@ -61,7 +61,7 @@ describe("Settings > API Keys", () => {
         render(<ByokPage />);
         expect(
             screen.getByText(
-                "Model provider keys in Acme LLP are set by its owners and admins for everyone working there.",
+                "Los propietarios y administradores de Acme LLP configuran la sección «Model provider keys» para todas las personas que trabajan ahí.",
             ),
         ).toBeInTheDocument();
         expect(screen.queryByText("Your keys")).toBeNull();
@@ -78,9 +78,9 @@ describe("Settings > API Keys", () => {
         state.scope = { kind: "unavailable" };
         render(<ByokPage />);
         expect(screen.getByRole("alert")).toHaveTextContent(
-            "Could not load this workspace's settings.",
+            "No se pudieron cargar los ajustes de este espacio de trabajo.",
         );
-        fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+        fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
         expect(refreshOrganizations).toHaveBeenCalledOnce();
         expect(screen.queryByText("Your keys")).toBeNull();
     });
