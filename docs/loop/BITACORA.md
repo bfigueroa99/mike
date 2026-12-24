@@ -792,3 +792,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #62
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-L1 (la prueba que impide el inglés). La migración va antes que el servidor nuevo al desplegar. Propuesta: que la puerta corra las suites `*.supabase.test.ts` cuando haya una base local.
+
+## Loop 52 · UI-ES-L1 · 2026-12-24 · fusionado (#63)
+- Qué: una prueba (`untranslated.test.ts`) lee el código de la web y falla, con el archivo y el texto, si algo visible queda en inglés fuera de `t()`. Encontró ocho textos que faltaban y ya están en español.
+- Por qué: sin ella, un texto nuevo en inglés solo se nota cuando alguien lo ve en pantalla.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 4365e4e3a0) (790 s); el conteo, backend 7115 → 7115 y frontend 5465 → 5501. La línea base salió VERDE (612 s).
+  - 36 pruebas del detector y 88 con las del catálogo y la ventana de flujo nuevo. Con «Jurisdiction» sin envolver en dos pantallas, falla y las nombra.
+  - El criterio pasó una parte a la tarea siguiente: `packages/ui/src` entra con UI-ES-K1, que es la que lo traduce; antes la prueba fallaría por textos que esta tarea no toca.
+- Rinde: producto — ocho textos más en español y un aviso cuando entre otro en inglés.
+- Revisión: subagente (opus), 9 inyecciones: 6 pasaban sin verse. Tres huecos se cerraron (pantallas enteras exentas, filtros de CSS y MIME sobre texto visible, un falso positivo de Tailwind). No ve el mensaje de un `new Error` y una palabra suelta en minúscula fuera de un lugar visible.
+- Skills: revision-adversaria (subagente revisor); de turno, error-handling: nada que cambiar, los dos mensajes de falla encontrados son el texto que lee la persona
+- PR: #63
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-K1 (el traductor y los controles compartidos).
