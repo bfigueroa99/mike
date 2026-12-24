@@ -753,3 +753,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #59
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-J2 (exportaciones en español). En UI-ES-K1, que traduce `packages/ui`, el paso debe leer también el catálogo compartido.
+
+## Loop 49 · UI-ES-J2 · 2026-12-24 · fusionado (#60)
+- Qué: los archivos que el servidor escribe para una persona salen en español: el CSV de actividad (encabezados, estado, función y espacio de trabajo), el ZIP de documentos, el de la memoria (carpetas y archivos) y los nombres de los JSON; un documento sin nombre se baja como «Documento sin título».
+- Por qué: la web está en español, pero el archivo de actividad llegaba como `my-activity.csv` con encabezados en inglés.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 310d8e0377) (1717 s); el conteo, backend 7095 → 7109 y frontend 5435 → 5435. La línea base salió VERDE (621 s).
+  - 285 pruebas de exportaciones, actividad, memoria y trabajos en segundo plano, más las 100 de la web que tocan esos nombres.
+  - Las claves de los JSON y el identificador de la acción del CSV quedan en inglés: los leen programas y los filtros. El CSV parte con la marca UTF-8 para que Excel lea los acentos, también en un despliegue en inglés.
+- Rinde: producto — quien exporta su actividad o su memoria abre archivos en español.
+- Revisión: subagente (opus), 7 mutaciones y 6 sobrevivían, todas huecos de pruebas; se cubrieron cinco (estados, funciones, carpetas y nombre del ZIP en inglés). Queda sin prueba el nombre de la descarga directa de varios documentos.
+- Skills: revision-adversaria (subagente revisor); de turno, postgres-patterns: nada que cambiar, la consulta de la exportación ya desempata por id; saltada prompt-caching-strategy (las exportaciones no mandan nada a un modelo)
+- PR: #60
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-J3 (nombres por omisión). Propuesta: el CSV separa con comas y Excel configurado para Chile suele esperar punto y coma; el manifiesto firmado de un proyecto conserva su nombre en inglés y la web no lo usa.
