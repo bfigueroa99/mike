@@ -180,7 +180,7 @@ describe("WorkflowDetailPage failures", () => {
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent("Couldn't save your changes");
-        expect(await screen.findByText("Couldn't save")).toBeVisible();
+        expect(await screen.findByText("No se pudo guardar")).toBeVisible();
 
         // The user keeps typing; Retry must save what is in the editor now.
         vi.mocked(updateWorkflow).mockResolvedValue(assistantWorkflow());
@@ -221,7 +221,7 @@ describe("WorkflowDetailPage failures", () => {
         // Select every column, then delete the selection.
         await user.click(screen.getAllByRole("checkbox")[0]);
         await user.click(screen.getByRole("button", { name: "Acciones" }));
-        await user.click(screen.getByRole("menuitem", { name: /^Delete/ }));
+        await user.click(screen.getByRole("menuitem", { name: /^Eliminar/ }));
 
         // Under load the prompt autosave debounce can fire during this test
         // and raise its own toast for the same rejected mock, so pick the
@@ -254,13 +254,13 @@ describe("WorkflowDetailPage failures", () => {
 
         await screen.findByLabelText("Workflow prompt");
         await user.click(
-            screen.getByRole("button", { name: "Workflow actions" }),
+            screen.getByRole("button", { name: "Acciones del flujo de trabajo" }),
         );
         await user.click(
-            await screen.findByRole("menuitem", { name: "Delete" }),
+            await screen.findByRole("menuitem", { name: "Eliminar" }),
         );
         await user.click(
-            await screen.findByRole("button", { name: "Delete" }),
+            await screen.findByRole("button", { name: "Eliminar" }),
         );
 
         const alert = await screen.findByRole("alert", {}, { timeout: 3000 });
@@ -271,7 +271,7 @@ describe("WorkflowDetailPage failures", () => {
         await user.click(within(alert).getByRole("button", { name: "Retry" }));
         expect(deleteWorkflow).not.toHaveBeenCalled();
         expect(
-            await screen.findByRole("button", { name: "Delete" }),
+            await screen.findByRole("button", { name: "Eliminar" }),
         ).toBeVisible();
     });
 
@@ -286,19 +286,19 @@ describe("WorkflowDetailPage failures", () => {
             </>,
         );
 
-        // The screen says so with its own "Try again": a transport failure
-        // must not be reported as "Workflow not found.", and a notice with a
+        // The screen says so with its own "Intentar de nuevo": a transport failure
+        // must not be reported as "No se encontró el flujo de trabajo.", and a notice with a
         // second Retry would repeat the same failure.
         expect(
-            await screen.findByRole("button", { name: "Try again" }),
+            await screen.findByRole("button", { name: "Intentar de nuevo" }),
         ).toBeVisible();
-        expect(screen.getByText("Couldn't load this workflow")).toBeVisible();
-        expect(screen.queryByText("Workflow not found.")).toBeNull();
+        expect(screen.getByText("No se pudo cargar este flujo de trabajo")).toBeVisible();
+        expect(screen.queryByText("No se encontró el flujo de trabajo.")).toBeNull();
         expect(screen.queryByRole("alert")).toBeNull();
 
         vi.mocked(getWorkflow).mockClear();
         await userEvent.setup().click(
-            screen.getByRole("button", { name: "Try again" }),
+            screen.getByRole("button", { name: "Intentar de nuevo" }),
         );
         await waitFor(() => expect(getWorkflow).toHaveBeenCalledTimes(1));
     });
@@ -313,7 +313,7 @@ describe("WorkflowDetailPage failures", () => {
             </>,
         );
 
-        expect(await screen.findByText("Workflow not found.")).toBeVisible();
+        expect(await screen.findByText("No se encontró el flujo de trabajo.")).toBeVisible();
         expect(screen.queryByRole("alert")).toBeNull();
     });
 
@@ -322,13 +322,13 @@ describe("WorkflowDetailPage failures", () => {
             Object.assign(new Error("Internal error"), { status: 500 }),
         );
         render(<WorkflowDetailPage id="wf-1" workflowType="assistant" />);
-        const tryAgain = await screen.findByRole("button", { name: "Try again" });
+        const tryAgain = await screen.findByRole("button", { name: "Intentar de nuevo" });
 
         vi.mocked(getWorkflow).mockReturnValue(new Promise(() => {}));
         await userEvent.setup().click(tryAgain);
 
         await waitFor(() => expect(getWorkflow).toHaveBeenCalledTimes(2));
-        expect(screen.queryByText("Workflow not found.")).toBeNull();
+        expect(screen.queryByText("No se encontró el flujo de trabajo.")).toBeNull();
     });
 
     it("keeps \"Couldn't save\" up after an earlier save's \"Saved\" would have faded", async () => {
@@ -344,16 +344,16 @@ describe("WorkflowDetailPage failures", () => {
 
         await deleteColumn(user, "Party");
         expect(
-            await screen.findByText("Saved", {}, { timeout: 1500 }),
+            await screen.findByText("Guardado", {}, { timeout: 1500 }),
         ).toBeVisible();
         await deleteColumn(user, "Date");
-        expect(await screen.findByText("Couldn't save")).toBeVisible();
+        expect(await screen.findByText("No se pudo guardar")).toBeVisible();
 
         // Past the first save's 2s fade.
         await act(async () => {
             await new Promise((resolve) => setTimeout(resolve, 2200));
         });
-        expect(screen.getByText("Couldn't save")).toBeVisible();
+        expect(screen.getByText("No se pudo guardar")).toBeVisible();
     });
 
     it("does not let an older failed column save undo a newer one that succeeded", async () => {
@@ -378,7 +378,7 @@ describe("WorkflowDetailPage failures", () => {
         await deleteColumn(user, "Party");
         await deleteColumn(user, "Date");
         await waitFor(() => expect(updateWorkflow).toHaveBeenCalledTimes(2));
-        expect(await screen.findByText("Saved")).toBeVisible();
+        expect(await screen.findByText("Guardado")).toBeVisible();
 
         await act(async () => {
             failFirst(new Error("boom"));

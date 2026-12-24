@@ -128,12 +128,12 @@ describe("WorkflowDetailPage access mutations", () => {
         if (count === 2) await user.click(screen.getByRole("checkbox", { name: "Select Column 2" }));
         await user.click(screen.getByRole("button", { name: "Acciones" }));
         const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-        expect(items).toEqual(count === 1 ? ["Ver", "Eliminar"] : ["Delete 2 columns"]);
+        expect(items).toEqual(count === 1 ? ["Ver", "Eliminar"] : ["Eliminar 2 columnas"]);
         await user.keyboard("{Escape}");
         fireEvent.contextMenu(screen.getByText("Column 1"), { clientX: 40, clientY: 40 });
         expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(items);
         if (count === 2) {
-            await user.click(screen.getByRole("menuitem", { name: "Delete 2 columns" }));
+            await user.click(screen.getByRole("menuitem", { name: "Eliminar 2 columnas" }));
             expect(updateWorkflow).toHaveBeenCalledWith("workflow-1", { columns_config: [] });
         }
     });
@@ -149,12 +149,12 @@ describe("WorkflowDetailPage access mutations", () => {
         });
         render(<WorkflowDetailPage id={workflow.id} workflowType="tabular" />);
         if (action === "add") {
-            await user.click(await screen.findByRole("button", { name: "Add Column" }));
+            await user.click(await screen.findByRole("button", { name: "Agregar columna" }));
             await user.type(screen.getByPlaceholderText("Nombre de la columna"), "Term");
         } else {
             await user.click(await screen.findByText("Term"));
         }
-        await user.click(screen.getByText(action === "add" ? "Generar instrucción" : "Auto-Generate Prompt"));
+        await user.click(screen.getByText("Generar instrucción"));
         expect(generateTabularColumnPrompt).toHaveBeenCalledWith(
             "Term", expect.objectContaining({ workspace: orgId }),
         );
@@ -164,21 +164,21 @@ describe("WorkflowDetailPage access mutations", () => {
         const user = userEvent.setup();
         render(<WorkflowDetailPage id="workflow-1" workflowType="assistant" />);
         // The loading skeleton draws tabs of its own; wait for the page's.
-        await screen.findByRole("button", { name: "Open workflow access" });
-        const assets = screen.getByRole("button", { name: "Assets" });
+        await screen.findByRole("button", { name: "Abrir el acceso al flujo de trabajo" });
+        const assets = screen.getByRole("button", { name: "Archivos" });
         await user.click(assets);
         // One toolbar serves both tabs, so the button is not replaced.
         expect(assets).toBeInTheDocument();
         expect(assets).toHaveFocus();
-        await user.click(screen.getByRole("button", { name: "Prompt" }));
-        expect(screen.getByRole("button", { name: "Prompt" })).toHaveFocus();
+        await user.click(screen.getByRole("button", { name: "Instrucción" }));
+        expect(screen.getByRole("button", { name: "Instrucción" })).toHaveFocus();
     });
 
     async function openAccess(user: ReturnType<typeof userEvent.setup>) {
         render(<WorkflowDetailPage id="workflow-1" workflowType="assistant" />);
         await user.click(
             await screen.findByRole("button", {
-                name: "Open workflow access",
+                name: "Abrir el acceso al flujo de trabajo",
             }),
         );
         return screen.findByRole("button", {
@@ -222,7 +222,7 @@ describe("WorkflowDetailPage access mutations", () => {
 
         expect(
             await screen.findByText(
-                "The change was saved, but this list could not be reloaded. Reopen Access to see the current one.",
+                "El cambio se guardó, pero no se pudo recargar esta lista. Vuelve a abrir Acceso para ver la actual.",
             ),
         ).toBeVisible();
         // Still not reported as a failed change.

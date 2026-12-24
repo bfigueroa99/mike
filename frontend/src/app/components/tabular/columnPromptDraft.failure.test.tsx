@@ -80,7 +80,7 @@ describe("a failed column prompt draft", () => {
                 onDelete={() => {}}
             />,
         );
-        fireEvent.click(screen.getByText("Auto-Generate Prompt"));
+        fireEvent.click(screen.getByText("Generar instrucción"));
         await expectReportedWithRetry();
     });
 });

@@ -40,7 +40,7 @@ describe("WorkflowPickerContent row labels", () => {
             document.querySelector('[data-slot="workflow-picker-list"]'),
         ).toHaveClass("overflow-x-hidden");
         expect(screen.getByText("Commercial")).toBeInTheDocument();
-        expect(screen.queryByText("System")).not.toBeInTheDocument();
+        expect(screen.queryByText("Sistema")).not.toBeInTheDocument();
         expect(screen.queryByText("Custom")).not.toBeInTheDocument();
     });
 
@@ -62,8 +62,8 @@ describe("WorkflowPickerContent row labels", () => {
         );
 
         expect(
-            screen.getByRole("status", { name: "Loading workflow prompt" }),
+            screen.getByRole("status", { name: "Cargando la instrucción del flujo de trabajo" }),
         ).toBeInTheDocument();
-        expect(screen.queryByText("No prompt defined.")).not.toBeInTheDocument();
+        expect(screen.queryByText("Sin instrucción.")).not.toBeInTheDocument();
     });
 });

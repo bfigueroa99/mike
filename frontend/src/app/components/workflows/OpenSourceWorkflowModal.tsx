@@ -12,6 +12,7 @@ import {
 } from "@/app/components/ui/form-field";
 import { userFacingApiError } from "@/app/lib/userFacingError";
 import { LIQUID_GLASS_FLAT_CLASS, NoticeCardUI } from "@mike/ui";
+import { t } from "@/app/lib/i18n";
 
 type OpenSourceContributorMode = "named" | "anonymous";
 type OpenSourceStatus = "idle" | "loading" | "complete";
@@ -118,7 +119,7 @@ export function OpenSourceWorkflowModal({
             setError(
                 userFacingApiError(
                     err,
-                    "Failed to submit workflow for review.",
+                    t("Failed to submit workflow for review."),
                 ),
             );
         }
@@ -133,12 +134,12 @@ export function OpenSourceWorkflowModal({
                 resetModalState();
             }}
             breadcrumbs={[
-                "Workflows",
+                t("Workflows"),
                 submitted
-                    ? "Submitted"
+                    ? t("Submitted")
                     : pending
-                      ? "Update open-source submission"
-                      : "Open source",
+                      ? t("Update open-source submission")
+                      : t("Open source"),
             ]}
             primaryAction={
                 submitted
@@ -146,11 +147,11 @@ export function OpenSourceWorkflowModal({
                     : {
                           label: loading
                               ? pending
-                                  ? "Updating..."
-                                  : "Submitting..."
+                                  ? t("Updating...")
+                                  : t("Submitting...")
                               : pending
-                                ? "Update submission"
-                                : "Submit for review",
+                                ? t("Update submission")
+                                : t("Submit for review"),
                           onClick: () => void handleSubmit(),
                           disabled: loading || needsConsent,
                       }
@@ -162,25 +163,28 @@ export function OpenSourceWorkflowModal({
                         <Check className="h-6 w-6" />
                     </div>
                     <h3 className="text-2xl font-serif text-gray-950">
-                        Workflow submitted
+                        {t("Workflow submitted")}
                     </h3>
                     <p className="mt-3 max-w-sm text-xs leading-6 text-gray-600">
-                        Your workflow snapshot has been submitted for review.
-                        You&apos;ll be notified by email if it is accepted.
+                        {t(
+                            "Your workflow snapshot has been submitted for review. You'll be notified by email if it is accepted.",
+                        )}
                     </p>
                     <p className="mt-6 text-xs font-medium text-gray-500">
-                        Closing in {closeCountdown}
+                        {t("Closing in {seconds}", {
+                            seconds: closeCountdown,
+                        })}
                     </p>
                 </div>
             ) : (
                 <div className="space-y-4 pb-2 text-sm text-gray-700">
                     <h3 className="text-2xl font-serif text-gray-950">
-                        Contribute to open source legal
+                        {t("Contribute to open source legal")}
                     </h3>
                     <p className="leading-6 text-xs text-gray-600">
-                        Submit a snapshot of this workflow for review. If
-                        accepted, it will be shared under the Apache License 2.0
-                        in the{" "}
+                        {t(
+                            "Submit a snapshot of this workflow for review. If accepted, it will be shared under the Apache License 2.0 in this public repository:",
+                        )}{" "}
                         <a
                             href={WORKFLOWS_REPO_URL}
                             target="_blank"
@@ -189,19 +193,21 @@ export function OpenSourceWorkflowModal({
                         >
                             Open-Legal-Products/mike-workflows
                         </a>{" "}
-                        repo. You&apos;ll be notified by email if your workflow
-                        is accepted.
+                        {t(
+                            "(you'll be notified by email if your workflow is accepted).",
+                        )}
                     </p>
                     {pending && (
                         <p className={`rounded-xl px-3 py-2 text-xs leading-5 text-gray-600 ${LIQUID_GLASS_FLAT_CLASS}`}>
-                            You already have a pending submission. This will
-                            replace that pending snapshot.
+                            {t(
+                                "You already have a pending submission. This will replace that pending snapshot.",
+                            )}
                         </p>
                     )}
 
                     <div className="space-y-2 pt-2">
                         <FieldLabel as="p">
-                            Contributor attribution
+                            {t("Contributor attribution")}
                         </FieldLabel>
                         <ModalSegmentedToggle
                             value={contributorMode}
@@ -210,12 +216,12 @@ export function OpenSourceWorkflowModal({
                             options={[
                                 {
                                     value: "anonymous",
-                                    label: "Anonymous",
+                                    label: t("Anonymous"),
                                     icon: EyeOff,
                                 },
                                 {
                                     value: "named",
-                                    label: "Disclose details",
+                                    label: t("Disclose details"),
                                     icon: User,
                                 },
                             ]}
@@ -224,7 +230,7 @@ export function OpenSourceWorkflowModal({
                             <div className="grid gap-x-4 gap-y-5 pt-4 sm:grid-cols-2">
                                 <div>
                                     <FieldLabel htmlFor="open-source-contributor-name">
-                                        Full Name
+                                        {t("Full Name")}
                                     </FieldLabel>
                                     <FormTextInput
                                         id="open-source-contributor-name"
@@ -234,13 +240,13 @@ export function OpenSourceWorkflowModal({
                                                 event.target.value,
                                             )
                                         }
-                                        placeholder="Jane Doe"
+                                        placeholder={t("Jane Doe")}
                                         disabled={loading}
                                     />
                                 </div>
                                 <div>
                                     <FieldLabel htmlFor="open-source-contributor-organisation">
-                                        Organisation
+                                        {t("Organisation")}
                                     </FieldLabel>
                                     <FormTextInput
                                         id="open-source-contributor-organisation"
@@ -250,13 +256,13 @@ export function OpenSourceWorkflowModal({
                                                 event.target.value,
                                             )
                                         }
-                                        placeholder="Acme LLP"
+                                        placeholder={t("Acme LLP")}
                                         disabled={loading}
                                     />
                                 </div>
                                 <div>
                                     <FieldLabel htmlFor="open-source-contributor-role">
-                                        Role
+                                        {t("Role")}
                                     </FieldLabel>
                                     <FormTextInput
                                         id="open-source-contributor-role"
@@ -266,7 +272,7 @@ export function OpenSourceWorkflowModal({
                                                 event.target.value,
                                             )
                                         }
-                                        placeholder="Senior Associate"
+                                        placeholder={t("Senior Associate")}
                                         disabled={loading}
                                     />
                                 </div>
@@ -305,8 +311,9 @@ export function OpenSourceWorkflowModal({
                                             htmlFor="open-source-disclosure-consent"
                                             className="cursor-pointer"
                                         >
-                                            I consent to disclosing the personal
-                                            information above in the public
+                                            {t(
+                                                "I consent to disclosing the personal information above in the public",
+                                            )}
                                         </label>{" "}
                                         <a
                                             href={WORKFLOWS_REPO_URL}
@@ -320,8 +327,9 @@ export function OpenSourceWorkflowModal({
                                             htmlFor="open-source-disclosure-consent"
                                             className="cursor-pointer"
                                         >
-                                            GitHub repository and on the
-                                            mikeoss.com website.
+                                            {t(
+                                                "GitHub repository and on the mikeoss.com website.",
+                                            )}
                                         </label>
                                     </p>
                                 </div>
@@ -332,10 +340,10 @@ export function OpenSourceWorkflowModal({
                     {error && (
                         <NoticeCardUI
                             role="alert"
-                            title="Workflow not submitted"
+                            title={t("Workflow not submitted")}
                             message={error}
                             onDismiss={() => setError(null)}
-                            dismissLabel="Dismiss warning"
+                            dismissLabel={t("Dismiss warning")}
                         />
                     )}
                 </div>

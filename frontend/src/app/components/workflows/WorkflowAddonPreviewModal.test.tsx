@@ -94,7 +94,7 @@ describe("WorkflowAddonPreviewModal", () => {
       />,
     );
 
-    const assetsTab = screen.getByRole("button", { name: "Assets" });
+    const assetsTab = screen.getByRole("button", { name: "Archivos" });
     await user.click(assetsTab);
 
     expect(assetsTab).toHaveAttribute("aria-pressed", "true");
@@ -118,7 +118,7 @@ describe("WorkflowAddonPreviewModal", () => {
       />,
     );
 
-    const toggle = screen.getByRole("button", { name: "Show more" });
+    const toggle = screen.getByRole("button", { name: "Mostrar más" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle.parentElement?.tagName).toBe("P");
     expect(screen.queryByText(longDescription)).not.toBeInTheDocument();
@@ -126,7 +126,7 @@ describe("WorkflowAddonPreviewModal", () => {
     await user.click(toggle);
 
     expect(screen.getByText(longDescription)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Show less" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Mostrar menos" })).toHaveAttribute(
       "aria-expanded",
       "true",
     );
@@ -158,7 +158,7 @@ describe("WorkflowAddonPreviewModal", () => {
         />,
       );
 
-      await user.click(screen.getByRole("button", { name: "Assets" }));
+      await user.click(screen.getByRole("button", { name: "Archivos" }));
       await user.click(
         screen.getByRole("button", {
           name: new RegExp(filename.replace(".", "\\.")),
@@ -168,9 +168,9 @@ describe("WorkflowAddonPreviewModal", () => {
       expect(screen.getByTestId(testId)).toHaveTextContent(
         "/workflow-addons/addon-1/assets/reference-1/display",
       );
-      expect(screen.getByRole("button", { name: "Back" })).toBeVisible();
+      expect(screen.getByRole("button", { name: "Atrás" })).toBeVisible();
 
-      await user.click(screen.getByRole("button", { name: "Back" }));
+      await user.click(screen.getByRole("button", { name: "Atrás" }));
 
       expect(screen.queryByTestId(testId)).not.toBeInTheDocument();
       expect(screen.getByText(filename)).toBeVisible();
@@ -196,7 +196,7 @@ describe("WorkflowAddonPreviewModal", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Assets" }));
+    await user.click(screen.getByRole("button", { name: "Archivos" }));
     await user.click(screen.getByRole("button", { name: /Model\.xlsx/ }));
 
     expect(screen.getByTestId("spreadsheet-view")).toHaveAttribute(
@@ -216,7 +216,7 @@ describe("WorkflowAddonPreviewModal", () => {
     );
 
     expect(
-      screen.queryByRole("button", { name: "Assets" }),
+      screen.queryByRole("button", { name: "Archivos" }),
     ).not.toBeInTheDocument();
     expect(screen.getByText("SKILL.md")).toBeVisible();
   });

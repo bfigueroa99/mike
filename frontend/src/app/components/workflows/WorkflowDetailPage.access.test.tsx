@@ -113,7 +113,7 @@ describe("WorkflowDetailPage access mutations", () => {
         render(<WorkflowDetailPage id="workflow-1" workflowType="assistant" />);
         await user.click(
             await screen.findByRole("button", {
-                name: "Open workflow access",
+                name: "Abrir el acceso al flujo de trabajo",
             }),
         );
         return screen.findByRole("button", {
@@ -157,7 +157,7 @@ describe("WorkflowDetailPage access mutations", () => {
 
         expect(
             await screen.findByText(
-                "The change was saved, but this list could not be reloaded. Reopen Access to see the current one.",
+                "El cambio se guardó, pero no se pudo recargar esta lista. Vuelve a abrir Acceso para ver la actual.",
             ),
         ).toBeVisible();
         // Still not reported as a failed change.

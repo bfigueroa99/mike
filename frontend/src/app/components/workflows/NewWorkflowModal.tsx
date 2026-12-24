@@ -15,7 +15,7 @@ import type {
     Workflow,
 } from "../shared/types";
 import { FileDirectory } from "../shared/FileDirectory";
-import { PRACTICE_OPTIONS } from "./practices";
+import { PRACTICE_OPTIONS, practiceLabel } from "./practices";
 import { Modal } from "../modals/Modal";
 import { ModalSegmentedToggle } from "../modals/ModalSegmentedToggle";
 import { ModalSelect } from "../modals/ModalSelect";
@@ -43,6 +43,8 @@ import {
     type PendingDirectGrant,
     type PendingOrgOverride,
 } from "../modals/CreateAccessStep";
+import { t } from "@/app/lib/i18n";
+import { countryLabel, languageLabel, sortByLabel } from "@/app/lib/i18n/names";
 
 const DEFAULT_LANGUAGE = "English";
 const DEFAULT_PRACTICE = "";
@@ -94,6 +96,22 @@ const JURISDICTION_OPTIONS = [
     ...COUNTRY_OPTIONS,
     OTHER_JURISDICTION_OPTION,
 ] as const;
+
+/** Options in the order they read on screen, with "Other" at the end. */
+function otherLast(
+    values: readonly string[],
+    labelOf: (value: string) => string,
+    otherLabel: string,
+): { value: string; label: string }[] {
+    return [
+        ...sortByLabel(
+            values
+                .filter((value) => value !== "Other")
+                .map((value) => ({ value, label: labelOf(value) })),
+        ),
+        { value: "Other", label: otherLabel },
+    ];
+}
 
 interface Props {
     open: boolean;
@@ -193,17 +211,25 @@ export function NewWorkflowModal({
     const effectiveJurisdiction = isOtherJurisdiction
         ? customJurisdiction.trim()
         : jurisdictionRegion.trim() || jurisdiction;
-    const languageOptions = (
-        (LANGUAGE_OPTIONS as readonly string[]).includes(language)
-            ? LANGUAGE_OPTIONS
-            : [language, ...LANGUAGE_OPTIONS]
-    ).filter(Boolean);
+    const languageOptions = otherLast(
+        (
+            (LANGUAGE_OPTIONS as readonly string[]).includes(language)
+                ? LANGUAGE_OPTIONS
+                : [language, ...LANGUAGE_OPTIONS]
+        ).filter(Boolean),
+        languageLabel,
+        t("Other language"),
+    );
     const baseJurisdictionOptions = (
         JURISDICTION_OPTIONS as readonly string[]
     ).includes(jurisdiction)
         ? JURISDICTION_OPTIONS
         : [jurisdiction, ...JURISDICTION_OPTIONS];
-    const jurisdictionOptions = baseJurisdictionOptions.filter(Boolean);
+    const jurisdictionOptions = otherLast(
+        baseJurisdictionOptions.filter(Boolean),
+        countryLabel,
+        t("Other jurisdiction"),
+    );
     const jurisdictionRegionOptions =
         jurisdiction === "United States"
             ? US_STATE_OPTIONS
@@ -451,7 +477,7 @@ export function NewWorkflowModal({
                             email: assignment.email,
                             detail: userFacingApiError(
                                 err,
-                                "the request failed",
+                                t("the request failed"),
                             ),
                         });
                     }
@@ -463,18 +489,26 @@ export function NewWorkflowModal({
                     // Stay open on THIS dialog: createdWorkflowRef holds the
                     // workflow, so pressing Create again retries only the
                     // grants against the same workflow.
+                    const refused = t(
+                        "Workflow created, but access was not granted to {people}: {detail}",
+                        {
+                            people: grantFailures
+                                .map((failure) => failure.email)
+                                .join(", "),
+                            detail: grantFailures[0]!.detail,
+                        },
+                    );
                     setError(
-                        `Workflow created, but access was not granted to ${grantFailures
-                            .map((failure) => failure.email)
-                            .join(", ")}: ${grantFailures[0]!.detail}${
-                            pendingAssetIds.length > 0
-                                ? ` The ${pendingAssetIds.length} selected ${
-                                      pendingAssetIds.length === 1
-                                          ? "file is"
-                                          : "files are"
-                                  } still pending and will be copied when you try again.`
-                                : ""
-                        }`,
+                        pendingAssetIds.length > 0
+                            ? `${refused} ${t.plural(
+                                  pendingAssetIds.length,
+                                  {
+                                      one: "The {count} selected file is still pending and will be copied when you try again.",
+                                      other: "The {count} selected files are still pending and will be copied when you try again.",
+                                  },
+                                  { count: pendingAssetIds.length },
+                              )}`
+                            : refused,
                     );
                     return;
                 }
@@ -501,11 +535,14 @@ export function NewWorkflowModal({
                     }
                     if (copyFailures > 0) {
                         setError(
-                            `Workflow created, but ${copyFailures} ${
-                                copyFailures === 1 ? "asset" : "assets"
-                            } could not be copied. Press Create again to retry the ${
-                                copyFailures === 1 ? "copy" : "copies"
-                            }.`,
+                            t.plural(
+                                copyFailures,
+                                {
+                                    one: "Workflow created, but {count} asset could not be copied. Press Create again to retry the copy.",
+                                    other: "Workflow created, but {count} assets could not be copied. Press Create again to retry the copies.",
+                                },
+                                { count: copyFailures },
+                            ),
                         );
                         return;
                     }
@@ -535,7 +572,9 @@ export function NewWorkflowModal({
             setError(
                 userFacingApiError(
                     err,
-                    `Failed to ${isEditing ? "update" : "create"} workflow`,
+                    isEditing
+                        ? t("Failed to update workflow")
+                        : t("Failed to create workflow"),
                 ),
             );
         } finally {
@@ -585,7 +624,7 @@ export function NewWorkflowModal({
         ) {
             setImportedSkillMd("");
             setImportedSkillName(null);
-            setMarkdownImportError("Choose a .md or .markdown file.");
+            setMarkdownImportError(t("Choose a .md or .markdown file."));
             e.target.value = "";
             return;
         }
@@ -597,7 +636,7 @@ export function NewWorkflowModal({
         } catch {
             setImportedSkillMd("");
             setImportedSkillName(null);
-            setMarkdownImportError("Could not read that markdown file.");
+            setMarkdownImportError(t("Could not read that markdown file."));
             e.target.value = "";
         }
     }
@@ -605,13 +644,13 @@ export function NewWorkflowModal({
     const jurisdictionField = (
         <div>
             <FieldLabel htmlFor="workflow-jurisdiction">
-                Jurisdiction
+                {t("Jurisdiction")}
             </FieldLabel>
             <ModalSelect
                 id="workflow-jurisdiction"
                 value={jurisdiction}
                 options={jurisdictionOptions}
-                placeholder="Select jurisdiction"
+                placeholder={t("Select jurisdiction")}
                 disabled={viewOnly}
                 open={openDropdown === "jurisdiction"}
                 onOpenChange={(nextOpen) =>
@@ -641,8 +680,8 @@ export function NewWorkflowModal({
                     disabled={viewOnly}
                     placeholder={
                         jurisdiction === "United States"
-                            ? "Select state..."
-                            : "Select province..."
+                            ? t("Select state...")
+                            : t("Select province...")
                     }
                     open={openDropdown === "jurisdictionRegion"}
                     onOpenChange={(nextOpen) =>
@@ -667,7 +706,7 @@ export function NewWorkflowModal({
                     value={customJurisdiction}
                     disabled={viewOnly}
                     onChange={(e) => setCustomJurisdiction(e.target.value)}
-                    placeholder="Enter jurisdiction…"
+                    placeholder={t("Enter jurisdiction…")}
                     className="mt-2"
                 />
             )}
@@ -679,17 +718,17 @@ export function NewWorkflowModal({
             open={open}
             onClose={handleClose}
             breadcrumbs={[
-                "Workflows",
-                isEditing ? "View and Edit details" : "New workflow",
+                t("Workflows"),
+                isEditing ? t("View and Edit details") : t("New workflow"),
                 ...(!isEditing
                     ? [
                           step === "details"
-                              ? "Details"
+                              ? t("Details")
                               : step === "assets"
-                                ? "Add Assets"
+                                ? t("Add Assets")
                                 : orgId === PERSONAL_WORKSPACE
-                                  ? "Access"
-                                  : "People",
+                                  ? t("Access")
+                                  : t("People"),
                       ]
                     : []),
             ]}
@@ -698,14 +737,14 @@ export function NewWorkflowModal({
                     ? undefined
                     : !isEditing && step === "details"
                       ? {
-                            label: "Next",
+                            label: t("Next"),
                             type: "button",
                             onClick: () => setStep("access"),
                             disabled: !title.trim() || loading,
                         }
                       : !isEditing && step === "access" && type === "assistant"
                         ? {
-                              label: "Next",
+                              label: t("Next"),
                               type: "button",
                               onClick: () => setStep("assets"),
                               disabled: loading,
@@ -713,11 +752,11 @@ export function NewWorkflowModal({
                         : {
                               label: loading
                                   ? isEditing
-                                      ? "Saving…"
-                                      : "Creating…"
+                                      ? t("Saving…")
+                                      : t("Creating…")
                                   : isEditing
-                                    ? "Save"
-                                    : "Create workflow",
+                                    ? t("Save")
+                                    : t("Create workflow"),
                               type: isEditing ? "submit" : "button",
                               form: isEditing ? formId : undefined,
                               onClick: isEditing
@@ -732,21 +771,21 @@ export function NewWorkflowModal({
             secondaryAction={
                 !isEditing && step === "assets"
                     ? {
-                          label: "Back",
+                          label: t("Back"),
                           type: "button",
                           onClick: () => setStep("access"),
                           disabled: loading,
                       }
                     : !isEditing && step === "access"
                       ? {
-                            label: "Back",
+                            label: t("Back"),
                             type: "button",
                             onClick: () => setStep("details"),
                             disabled: loading,
                         }
                       : !isEditing && step === "details" && type === "assistant"
                         ? {
-                              label: importedSkillName ?? "Upload markdown",
+                              label: importedSkillName ?? t("Upload markdown"),
                               icon: <Upload className="h-3.5 w-3.5" />,
                               onClick: () => markdownInputRef.current?.click(),
                               disabled: loading,
@@ -756,7 +795,7 @@ export function NewWorkflowModal({
             cancelAction={
                 !isEditing && step === "access"
                     ? {
-                          label: "Skip",
+                          label: t("Skip"),
                           type: "button",
                           onClick: () => {
                               setDirectGrants([]);
@@ -789,7 +828,8 @@ export function NewWorkflowModal({
                         onDirectGrantsChange={setDirectGrants}
                         orgOverrides={orgOverrides}
                         onOrgOverridesChange={setOrgOverrides}
-                        ownerLabel="Workflow owners"
+                        ownerLabel={t("Workflow owners")}
+                        resourceNoun="workflow"
                         visibility={visibility}
                     />
                 ) : !isEditing && step === "assets" ? (
@@ -805,14 +845,14 @@ export function NewWorkflowModal({
                         <div className="space-y-4">
                             <div>
                                 <FieldLabel htmlFor="workflow-title">
-                                    Title
+                                    {t("Title")}
                                 </FieldLabel>
                                 <FormTextInput
                                     id="workflow-title"
                                     type="text"
                                     value={title}
                                     onChange={(e) => setTitle(e.target.value)}
-                                    placeholder="Add workflow name"
+                                    placeholder={t("Add workflow name")}
                                     variant="minimal"
                                     disabled={viewOnly}
                                     autoFocus={!viewOnly}
@@ -823,19 +863,19 @@ export function NewWorkflowModal({
                             {!isEditing && (
                                 <div className="grid gap-5 md:grid-cols-2">
                                     <div>
-                                        <FieldLabel as="p">Type</FieldLabel>
+                                        <FieldLabel as="p">{t("Type")}</FieldLabel>
                                         <ModalSegmentedToggle
                                             value={type}
                                             onChange={setType}
                                             options={[
                                                 {
                                                     value: "assistant",
-                                                    label: "Assistant",
+                                                    label: t("Assistant"),
                                                     icon: ChatSkeuoIcon,
                                                 },
                                                 {
                                                     value: "tabular",
-                                                    label: "Tabular",
+                                                    label: t("Tabular"),
                                                     icon: TabularReviewSkeuoIcon,
                                                 },
                                             ]}
@@ -849,7 +889,7 @@ export function NewWorkflowModal({
                         <div className="grid gap-5 md:grid-cols-2">
                             <div>
                                 <FieldLabel htmlFor="workflow-language">
-                                    Language
+                                    {t("Language")}
                                 </FieldLabel>
                                 <ModalSelect
                                     id="workflow-language"
@@ -883,7 +923,7 @@ export function NewWorkflowModal({
                                         onChange={(e) =>
                                             setCustomLanguage(e.target.value)
                                         }
-                                        placeholder="Enter language…"
+                                        placeholder={t("Enter language…")}
                                         className="mt-2"
                                     />
                                 )}
@@ -891,13 +931,16 @@ export function NewWorkflowModal({
 
                             <div>
                                 <FieldLabel htmlFor="workflow-practice">
-                                    Practice area
+                                    {t("Practice area")}
                                 </FieldLabel>
                                 <ModalSelect
                                     id="workflow-practice"
                                     value={practice}
-                                    options={PRACTICE_OPTIONS}
-                                    placeholder="Select practice area"
+                                    options={PRACTICE_OPTIONS.map((option) => ({
+                                        value: option,
+                                        label: practiceLabel(option),
+                                    }))}
+                                    placeholder={t("Select practice area")}
                                     disabled={viewOnly}
                                     open={openDropdown === "practice"}
                                     onOpenChange={(nextOpen) =>
@@ -928,7 +971,7 @@ export function NewWorkflowModal({
                                             practiceEditedRef.current = true;
                                             setCustomPractice(e.target.value);
                                         }}
-                                        placeholder="Enter practice area…"
+                                        placeholder={t("Enter practice area…")}
                                         className="mt-2"
                                     />
                                 )}
@@ -939,12 +982,12 @@ export function NewWorkflowModal({
 
                         {orgId !== PERSONAL_WORKSPACE && isEditing ? (
                             <div>
-                                <FieldLabel as="p">Organisation</FieldLabel>
+                                <FieldLabel as="p">{t("Organisation")}</FieldLabel>
                                 <p
                                     data-slot="workflow-workspace"
                                     className="break-words text-sm text-gray-700"
                                 >
-                                    {organizationName ?? "Organisation"}
+                                    {organizationName ?? t("Organisation")}
                                 </p>
                             </div>
                         ) : null}

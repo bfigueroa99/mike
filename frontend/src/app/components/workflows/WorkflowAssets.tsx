@@ -59,6 +59,7 @@ import {
   selectedIdsAfterRangeClick,
   selectedIdsAfterShiftClick,
 } from "../shared/TablePrimitive";
+import { t } from "@/app/lib/i18n";
 
 /** Every failure on this screen belongs to the workflow it serves. */
 const ASSET_FLOW = { operation: "workflows.run" } as const;
@@ -159,7 +160,7 @@ export const WorkflowAssets = forwardRef<
       setError("");
     } catch (caught) {
       reportFault(caught, ASSET_FLOW);
-      setError(userFacingApiError(caught, "Unable to load assets."));
+      setError(userFacingApiError(caught, t("Unable to load assets.")));
     } finally {
       setLoading(false);
     }
@@ -191,7 +192,7 @@ export const WorkflowAssets = forwardRef<
   async function upload(filesToUpload: File[]) {
     if (uploadInFlightRef.current) {
       appendWarning(
-        "An upload is already in progress. Wait for it to finish, then add the files again.",
+        t("An upload is already in progress. Wait for it to finish, then add the files again."),
       );
       return;
     }
@@ -248,8 +249,10 @@ export const WorkflowAssets = forwardRef<
         ...ASSET_FLOW,
         fallback:
           supported.length === 1
-            ? `${supported[0]?.name ?? "That file"} could not be uploaded. Try again.`
-            : "Those files could not be uploaded. Try again.",
+            ? t("“{name}” could not be uploaded. Try again.", {
+                name: supported[0]!.name,
+              })
+            : t("Those files could not be uploaded. Try again."),
         onRetry: () => void upload(supported),
       });
     } finally {
@@ -262,7 +265,7 @@ export const WorkflowAssets = forwardRef<
     if (documents.length === 0) return;
     if (uploadInFlightRef.current) {
       appendWarning(
-        "Files are already being added. Wait for them to finish, then add the saved files again.",
+        t("Files are already being added. Wait for them to finish, then add the saved files again."),
       );
       return;
     }
@@ -277,7 +280,7 @@ export const WorkflowAssets = forwardRef<
       setFiles((current) => [...current, ...created]);
     } catch (caught) {
       reportFault(caught, ASSET_FLOW);
-      setError(userFacingApiError(caught, "Unable to add saved files."));
+      setError(userFacingApiError(caught, t("Unable to add saved files.")));
     } finally {
       uploadInFlightRef.current = false;
       setBusyId(null);
@@ -299,7 +302,7 @@ export const WorkflowAssets = forwardRef<
       });
     } catch (caught) {
       reportFault(caught, ASSET_FLOW);
-      setError(userFacingApiError(caught, "Unable to load asset versions."));
+      setError(userFacingApiError(caught, t("Unable to load asset versions.")));
     } finally {
       setLoadingVersionAssetIds((current) => {
         const next = new Set(current);
@@ -325,7 +328,7 @@ export const WorkflowAssets = forwardRef<
       await refreshVersionState(target.id);
     } catch (caught) {
       reportFault(caught, ASSET_FLOW);
-      setError(userFacingApiError(caught, "Version upload failed."));
+      setError(userFacingApiError(caught, t("Version upload failed.")));
     } finally {
       setBusyId(null);
     }
@@ -341,7 +344,7 @@ export const WorkflowAssets = forwardRef<
       anchor.click();
     } catch (caught) {
       reportFault(caught, ASSET_FLOW);
-      setError(userFacingApiError(caught, "Download failed."));
+      setError(userFacingApiError(caught, t("Download failed.")));
     } finally {
       setBusyId(null);
     }
@@ -375,8 +378,11 @@ export const WorkflowAssets = forwardRef<
         reportFault(outcome.firstError, ASSET_FLOW);
         setError(
           targets.length === 1
-            ? userFacingApiError(outcome.firstError, "Delete failed.")
-            : `${outcome.failed.length} of ${targets.length} assets could not be deleted.`,
+            ? userFacingApiError(outcome.firstError, t("Delete failed."))
+            : t("{failed} of {total} assets could not be deleted.", {
+                failed: outcome.failed.length,
+                total: targets.length,
+              }),
         );
       }
     } finally {
@@ -426,14 +432,16 @@ export const WorkflowAssets = forwardRef<
               }
             : undefined
         }
-        uploadNewVersionLabel="Upload new version"
+        uploadNewVersionLabel={t("Upload new version")}
         onDelete={
           !readOnly && targets.length > 0
             ? () => setPendingDeleteFiles(targets)
             : undefined
         }
         deleteLabel={
-          targets.length > 1 ? `Delete ${targets.length} assets` : undefined
+          targets.length > 1
+            ? t("Delete {count} assets", { count: targets.length })
+            : undefined
         }
         deleteDisabled={
           busyId === "delete" || targets.some((item) => item.id === busyId)
@@ -494,7 +502,7 @@ export const WorkflowAssets = forwardRef<
             <TableStickyCell header widthClassName={ASSET_NAME_COL_W}>
               <input
                 type="checkbox"
-                aria-label="Select all assets"
+                aria-label={t("Select all assets")}
                 className={TABLE_CHECKBOX_CLASS}
                 disabled={loading || files.length === 0}
                 checked={allSelected}
@@ -508,11 +516,11 @@ export const WorkflowAssets = forwardRef<
                   );
                 }}
               />
-              Name
+              {t("Name")}
             </TableStickyCell>
-            <TableHeaderCell className="ml-auto w-20">Type</TableHeaderCell>
-            <TableHeaderCell className="w-24">Size</TableHeaderCell>
-            <TableHeaderCell className="w-32">Updated</TableHeaderCell>
+            <TableHeaderCell className="ml-auto w-20">{t("Type")}</TableHeaderCell>
+            <TableHeaderCell className="w-24">{t("Size")}</TableHeaderCell>
+            <TableHeaderCell className="w-32">{t("Updated")}</TableHeaderCell>
             <TableHeaderCell className="w-8" />
           </TableHeaderRow>
         }
@@ -545,8 +553,8 @@ export const WorkflowAssets = forwardRef<
         ) : files.length === 0 ? (
           <TableEmptyState>
             <EmptyState
-              title="Assets"
-              description="Upload assets that this workflow can use when it runs."
+              title={t("Assets")}
+              description={t("Upload assets that this workflow can use when it runs.")}
             />
           </TableEmptyState>
         ) : (
@@ -596,7 +604,7 @@ export const WorkflowAssets = forwardRef<
                 <TablePrimaryCell
                   widthClassName={ASSET_NAME_COL_W}
                   selected={selectedIdSet.has(file.id)}
-                  checkboxTitle={`Select ${file.filename}`}
+                  checkboxTitle={t("Select {name}", { name: file.filename })}
                   onSelectionChange={() => {
                     selectionAnchorIdRef.current = file.id;
                     setSelectedIds((current) =>
@@ -680,8 +688,10 @@ export const WorkflowAssets = forwardRef<
         open={pendingDeleteFiles.length > 0}
         title={
           pendingDeleteFiles.length > 1
-            ? `Delete ${pendingDeleteFiles.length} assets?`
-            : "Delete asset?"
+            ? t("Delete {count} assets?", {
+                count: pendingDeleteFiles.length,
+              })
+            : t("Delete asset?")
         }
         message={
           pendingDeleteFiles.length === 1 ? (
@@ -689,16 +699,17 @@ export const WorkflowAssets = forwardRef<
               <span className="font-medium text-gray-950">
                 {pendingDeleteFiles[0].filename}
               </span>{" "}
-              will be permanently deleted.
+              {t("will be permanently deleted.")}
             </p>
           ) : pendingDeleteFiles.length > 1 ? (
             <p>
-              These {pendingDeleteFiles.length} assets will be permanently
-              deleted.
+              {t("These {count} assets will be permanently deleted.", {
+                count: pendingDeleteFiles.length,
+              })}
             </p>
           ) : undefined
         }
-        confirmLabel="Delete"
+        confirmLabel={t("Delete")}
         confirmVariant="danger"
         confirmStatus={deleteStatus}
         onConfirm={() => void confirmRemove()}

@@ -16,6 +16,9 @@ import { PdfView } from "../shared/views/PdfView";
 import { SpreadsheetView } from "../shared/views/SpreadsheetView";
 import { workflowAddonAssetDisplayUrl } from "@/app/lib/mikeApi";
 import { resolveDocumentViewType } from "@/app/lib/documentViewType";
+import { t } from "@/app/lib/i18n";
+import { countryLabel, languageLabel } from "@/app/lib/i18n/names";
+import { practiceLabel } from "./practices";
 
 type DetailView = "columns" | "skill" | "assets";
 type AddonAsset = NonNullable<WorkflowAddon["assets"]>[number];
@@ -119,12 +122,12 @@ function SkillViewer({ skill }: { skill: string }) {
             onClick={() => void copy()}
             className="flex items-center gap-1 text-xs text-gray-400 transition-colors hover:text-gray-700"
           >
-            {copied ? <Check className="h-3 w-3" /> : "Copy"}
+            {copied ? <Check className="h-3 w-3" /> : t("Copy")}
           </button>
           <button
             type="button"
             aria-label={
-              showRaw ? "Show rendered SKILL.md" : "Show raw SKILL.md"
+              showRaw ? t("Show rendered SKILL.md") : t("Show raw SKILL.md")
             }
             aria-pressed={showRaw}
             onClick={() => setShowRaw((current) => !current)}
@@ -150,7 +153,7 @@ function SkillViewer({ skill }: { skill: string }) {
               remarkPlugins={[remarkGfm]}
               components={markdownComponents}
             >
-              {markdown || "_No instructions provided._"}
+              {markdown || `_${t("No instructions provided.")}_`}
             </ReactMarkdown>
           </div>
         )}
@@ -289,11 +292,11 @@ function WorkflowAddonPreviewDialog({
   const assets = addon.assets ?? [];
   const tabs: { id: DetailView; label: string }[] =
     addon.type === "tabular"
-      ? [{ id: "columns", label: "Columns" }]
+      ? [{ id: "columns", label: t("Columns") }]
       : [
           { id: "skill", label: "SKILL.md" },
           ...(assets.length > 0
-            ? [{ id: "assets" as const, label: "Assets" }]
+            ? [{ id: "assets" as const, label: t("Assets") }]
             : []),
         ];
 
@@ -302,14 +305,14 @@ function WorkflowAddonPreviewDialog({
       open
       onClose={onClose}
       breadcrumbs={[
-        "Workflows",
-        "Add-ons",
+        t("Workflows"),
+        t("Add-ons"),
         addon.title,
         ...(selectedAsset ? [selectedAsset.filename] : []),
       ]}
       size={selectedAsset ? "xl" : "lg"}
       primaryAction={{
-        label: importing ? "Importing…" : "Import",
+        label: importing ? t("Importing…") : t("Import"),
         icon: <Plus className="h-4 w-4" />,
         disabled: importing,
         onClick: () => void onImport(addon),
@@ -317,7 +320,7 @@ function WorkflowAddonPreviewDialog({
       secondaryAction={
         selectedAsset
           ? {
-              label: "Back",
+              label: t("Back"),
               icon: <ChevronLeft className="h-4 w-4" />,
               onClick: () => setSelectedAsset(null),
             }
@@ -356,20 +359,20 @@ function WorkflowAddonPreviewDialog({
           <section className="shrink-0">
             <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
               <MetadataItem
-                label="Contributor"
+                label={t("Contributor")}
                 value={addon.contributors
                   .map((contributor) => contributor.name)
                   .join(", ")}
               />
-              <MetadataItem label="Language" value={addon.language || "—"} />
-              <MetadataItem label="Version" value={addon.version || "—"} />
+              <MetadataItem label={t("Language")} value={languageLabel(addon.language ?? "") || "—"} />
+              <MetadataItem label={t("Version")} value={addon.version || "—"} />
               <MetadataItem
-                label="Practice"
-                value={addon.practice || "General"}
+                label={t("Practice")}
+                value={practiceLabel(addon.practice) || t("General")}
               />
               <MetadataItem
-                label="Jurisdiction"
-                value={addon.jurisdictions?.join(", ") || "—"}
+                label={t("Jurisdiction")}
+                value={addon.jurisdictions?.map(countryLabel).join(", ") || "—"}
               />
             </div>
             {addon.description && (
@@ -388,7 +391,7 @@ function WorkflowAddonPreviewDialog({
                       }
                       className="ml-1 inline font-medium text-blue-600 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
                     >
-                      {descriptionExpanded ? "Show less" : "Show more"}
+                      {descriptionExpanded ? t("Show less") : t("Show more")}
                     </button>
                   )}
                 </p>
@@ -410,10 +413,10 @@ function WorkflowAddonPreviewDialog({
                   <div className="grid min-h-10 shrink-0 grid-cols-[52px_0.8fr_1.8fr] items-center border-b border-white/60 text-xs font-medium text-gray-500">
                     <div className="px-3 py-1.5">#</div>
                     <div className="border-l border-white/60 px-3 py-1.5">
-                      Column
+                      {t("Column")}
                     </div>
                     <div className="border-l border-white/60 px-3 py-1.5">
-                      Prompt
+                      {t("Prompt")}
                     </div>
                   </div>
                   <div className="min-h-0 flex-1 overflow-y-auto">
@@ -438,12 +441,12 @@ function WorkflowAddonPreviewDialog({
               ) : view === "assets" ? (
                 <div className="flex h-full min-h-0 flex-col">
                   <div className="flex min-h-10 shrink-0 items-center border-b border-white/60 px-3 py-1.5 text-xs font-medium text-gray-500">
-                    Assets
+                    {t("Assets")}
                   </div>
                   <div className="min-h-0 flex-1 overflow-y-auto">
                     {assets.length === 0 ? (
                       <div className="flex h-full min-h-24 items-center justify-center px-4 text-xs text-gray-400">
-                        No assets included.
+                        {t("No assets included.")}
                       </div>
                     ) : (
                       assets.map((file) => (
