@@ -130,7 +130,7 @@ test.describe("Settings search", () => {
         // for the heading and then scrolls to it and focuses it.
         // REGRESSION: fails if a section id is renamed without the index, or
         // if the deferred scroll-and-focus stops working.
-        const heading = page.getByRole("heading", { name: /^(Contraseña|Password)$/ });
+        const heading = page.getByRole("heading", { name: "Contraseña" });
         await expect(heading).toBeFocused({ timeout: 10_000 });
         await expect(heading).toBeInViewport();
     });
@@ -203,7 +203,7 @@ test.describe("Settings search on a phone", () => {
             { timeout: 10_000 },
         );
         await expect(
-            page.getByRole("heading", { name: /^(Autenticación multifactor|Multi-Factor Authentication)$/ }),
+            page.getByRole("heading", { name: "Autenticación multifactor" }),
         ).toBeFocused({ timeout: 10_000 });
     });
 });

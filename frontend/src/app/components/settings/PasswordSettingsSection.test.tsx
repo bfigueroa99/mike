@@ -73,31 +73,31 @@ describe("PasswordSettingsSection", () => {
         const user = userEvent.setup();
         render(<PasswordSettingsSection />);
 
-        expect(screen.getByText("Set password", { selector: "p" })).toBeVisible();
+        expect(screen.getByText("Crear contraseña", { selector: "p" })).toBeVisible();
         await user.click(
-            screen.getByRole("button", { name: "Set password" }),
+            screen.getByRole("button", { name: "Crear contraseña" }),
         );
 
-        const dialog = screen.getByRole("dialog", { name: "Set password" });
+        const dialog = screen.getByRole("dialog", { name: "Crear contraseña" });
         await waitFor(() =>
             expect(within(dialog).getByRole("button", { name: "Close" })).toHaveFocus(),
         );
         await user.type(
-            within(dialog).getByLabelText("Password"),
+            within(dialog).getByLabelText("Contraseña"),
             "securepass1",
         );
         await user.type(
-            within(dialog).getByLabelText("Confirm password"),
+            within(dialog).getByLabelText("Confirmar contraseña"),
             "securepass1",
         );
         await user.click(
-            within(dialog).getByRole("button", { name: "Set password" }),
+            within(dialog).getByRole("button", { name: "Crear contraseña" }),
         );
 
         await waitFor(() =>
             expect(state.setPassword).toHaveBeenCalledWith("securepass1"),
         );
-        expect(screen.getByText("Password added to your account.")).toBeVisible();
+        expect(screen.getByText("Contraseña agregada a tu cuenta.")).toBeVisible();
     });
 
     it("keeps the reset-email flow for accounts that already have a password", async () => {
@@ -105,9 +105,9 @@ describe("PasswordSettingsSection", () => {
         const user = userEvent.setup();
         render(<PasswordSettingsSection />);
 
-        expect(screen.getByText("Reset password")).toBeVisible();
+        expect(screen.getByText("Restablecer contraseña")).toBeVisible();
         await user.click(
-            screen.getByRole("button", { name: "Send reset email" }),
+            screen.getByRole("button", { name: "Enviar correo" }),
         );
 
         await waitFor(() =>
@@ -120,18 +120,18 @@ describe("PasswordSettingsSection", () => {
     async function openAndSubmit(password: string) {
         const user = userEvent.setup();
         render(<PasswordSettingsSection />);
-        await user.click(screen.getByRole("button", { name: "Set password" }));
-        const dialog = screen.getByRole("dialog", { name: "Set password" });
+        await user.click(screen.getByRole("button", { name: "Crear contraseña" }));
+        const dialog = screen.getByRole("dialog", { name: "Crear contraseña" });
         // Set the value in one event: typing character by character into a
         // controlled field inside the modal's focus trap is needlessly slow.
-        fireEvent.change(within(dialog).getByLabelText("Password"), {
+        fireEvent.change(within(dialog).getByLabelText("Contraseña"), {
             target: { value: password },
         });
-        fireEvent.change(within(dialog).getByLabelText("Confirm password"), {
+        fireEvent.change(within(dialog).getByLabelText("Confirmar contraseña"), {
             target: { value: password },
         });
         await user.click(
-            within(dialog).getByRole("button", { name: "Set password" }),
+            within(dialog).getByRole("button", { name: "Crear contraseña" }),
         );
         return dialog;
     }
@@ -175,7 +175,7 @@ describe("PasswordSettingsSection", () => {
             fireEvent.click(await screen.findByRole("button", { name: "Verify code" }));
 
             expect(
-                await screen.findByText("Password added to your account."),
+                await screen.findByText("Contraseña agregada a tu cuenta."),
             ).toBeInTheDocument();
             expect(state.setPassword).toHaveBeenCalledTimes(2);
         },
@@ -199,7 +199,7 @@ describe("PasswordSettingsSection", () => {
         render(<PasswordSettingsSection />);
 
         await user.click(
-            screen.getByRole("button", { name: "Send reset email" }),
+            screen.getByRole("button", { name: "Enviar correo" }),
         );
 
         await waitFor(() =>

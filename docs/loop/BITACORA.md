@@ -487,3 +487,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #39
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-F2 (personalización, contraseña y seguridad). La e2e de la app de escritorio busca textos en inglés: va en UI-ES-K. «Búsqueda web» no sale en el buscador de los ajustes, tampoco antes. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 29 · UI-ES-F2 · 2026-12-24 · fusionado (#40)
+- Qué: Personalización y Seguridad quedan en español: el cargo, el ámbito, el país y las áreas de práctica, el estilo de respuesta, las instrucciones, la contraseña y la verificación multifactor. Los países y los idiomas se ordenan por su nombre en español y se guardan igual que antes. El ingreso de una cuenta nueva comparte esas opciones y también las muestra en español.
+- Por qué: UI-ES-F2, la primera tarea abierta: la interfaz en español que pidió el dueño.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 7526c64415) (545 s); el conteo, backend 7088 → 7088 y frontend 5335 → 5339. La línea base salió VERDE (593 s).
+  - Mutación dirigida: el revisor aplicó 10 y sobrevivieron 4, todas de los países. Con las pruebas nuevas, dejar los países sin ordenar cae. Guardar el país traducido sigue pasando porque el formulario lo vuelve a su nombre en inglés antes de guardarlo, y eso ya lo cubre una prueba.
+  - Capturas a 1280 y 390 de las dos páginas: nada se corta. No corrí una e2e: ninguna cambia estas opciones.
+- Rinde: producto — la persona arma su perfil y protege su cuenta en español.
+- Revisión: subagente (opus). Arreglado: un error sin clasificar en Seguridad salía en inglés, y un área «Other» o un país «Turkey» ya guardados se leían en inglés dentro del menú.
+- Skills: revision-adversaria (subagente revisor); de turno, performance-and-scaling: medí lo que agrega nombrar y ordenar 25 idiomas y los países, 0,6 ms, y no hubo nada que cambiar.
+- PR: #40
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-F3 (conectores, modelos y uso). Un área escrita a mano como «Tributario» ahora se guarda como `Tax`, la de la lista. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.

@@ -66,38 +66,38 @@ describe("OnboardingPracticePage", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Jurisdiction of practice",
+        name: "Jurisdicción en la que ejerces",
       }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Other" }));
+    await user.click(screen.getByRole("menuitem", { name: "Otro" }));
     await user.type(
-      screen.getByRole("textbox", { name: "Other jurisdiction" }),
+      screen.getByRole("textbox", { name: "Otra jurisdicción" }),
       "England and Wales{Enter}",
     );
     // The typed jurisdiction is chosen, and the menu closes.
     expect(
-      screen.getByRole("button", { name: "Jurisdiction of practice" }),
+      screen.getByRole("button", { name: "Jurisdicción en la que ejerces" }),
     ).toHaveTextContent("England and Wales");
-    expect(screen.queryByRole("textbox", { name: "Other jurisdiction" })).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Title" }));
+    expect(screen.queryByRole("textbox", { name: "Otra jurisdicción" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Cargo" }));
     await user.click(
-      screen.getByRole("menuitemradio", { name: "Senior Associate" }),
+      screen.getByRole("menuitemradio", { name: "Asociado sénior" }),
     );
     await user.click(
-      screen.getByRole("button", { name: "Professional setting" }),
+      screen.getByRole("button", { name: "Ámbito profesional" }),
     );
     await user.click(
-      screen.getByRole("menuitemradio", { name: "Private practice" }),
+      screen.getByRole("menuitemradio", { name: "Ejercicio privado" }),
     );
     await user.click(
-      screen.getByRole("button", { name: "Select practice areas" }),
+      screen.getByRole("button", { name: "Elige áreas de práctica" }),
     );
     await user.click(
-      screen.getByRole("menuitemcheckbox", { name: "Litigation" }),
+      screen.getByRole("menuitemcheckbox", { name: "Litigios" }),
     );
     await user.click(
       screen.getByRole("menuitemcheckbox", {
-        name: "Data Protection and Privacy",
+        name: "Protección de datos y privacidad",
       }),
     );
     await user.keyboard("{Escape}");
@@ -121,28 +121,28 @@ describe("OnboardingPracticePage", () => {
     render(<OnboardingPracticePage />);
 
     await user.click(
-      screen.getByRole("button", { name: "Select practice areas" }),
+      screen.getByRole("button", { name: "Elige áreas de práctica" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Other" }));
+    await user.click(screen.getByRole("menuitem", { name: "Otra" }));
     // Other is a screen of its own: the list makes way for the box.
     expect(
-      screen.queryByRole("menuitemcheckbox", { name: "Litigation" }),
+      screen.queryByRole("menuitemcheckbox", { name: "Litigios" }),
     ).toBeNull();
     expect(
-      screen.getByRole("button", { name: "Add practice area" }),
+      screen.getByRole("button", { name: "Agregar área de práctica" }),
     ).toBeDisabled();
     await user.type(
-      screen.getByRole("textbox", { name: "Other practice area" }),
+      screen.getByRole("textbox", { name: "Otra área de práctica" }),
       "Maritime",
     );
-    await user.click(screen.getByRole("button", { name: "Add practice area" }));
+    await user.click(screen.getByRole("button", { name: "Agregar área de práctica" }));
     expect(
       screen.getByRole("menuitemcheckbox", { name: "Maritime" }),
     ).toHaveAttribute("aria-checked", "true");
     await user.keyboard("{Escape}");
 
     expect(
-      screen.getByRole("button", { name: "1 practice area" }),
+      screen.getByRole("button", { name: "1 área de práctica" }),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() =>
@@ -157,31 +157,31 @@ describe("OnboardingPracticePage", () => {
     render(<OnboardingPracticePage />);
 
     await user.click(
-      screen.getByRole("button", { name: "Select practice areas" }),
+      screen.getByRole("button", { name: "Elige áreas de práctica" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Other" }));
+    await user.click(screen.getByRole("menuitem", { name: "Otra" }));
     await user.type(
-      screen.getByRole("textbox", { name: "Other practice area" }),
+      screen.getByRole("textbox", { name: "Otra área de práctica" }),
       "Maritime{Enter}",
     );
-    await user.click(screen.getByRole("menuitem", { name: "Other" }));
+    await user.click(screen.getByRole("menuitem", { name: "Otra" }));
     await user.type(
-      screen.getByRole("textbox", { name: "Other practice area" }),
+      screen.getByRole("textbox", { name: "Otra área de práctica" }),
       "Sports law{Enter}",
     );
     // A name already in the list ticks that area rather than adding it again.
-    await user.click(screen.getByRole("menuitem", { name: "Other" }));
+    await user.click(screen.getByRole("menuitem", { name: "Otra" }));
     await user.type(
-      screen.getByRole("textbox", { name: "Other practice area" }),
+      screen.getByRole("textbox", { name: "Otra área de práctica" }),
       "litigation{Enter}",
     );
     expect(
-      screen.getByRole("menuitemcheckbox", { name: "Litigation" }),
+      screen.getByRole("menuitemcheckbox", { name: "Litigios" }),
     ).toHaveAttribute("aria-checked", "true");
     expect(
       screen.getByRole("menuitemcheckbox", { name: "Sports law" }),
     ).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByRole("menuitem", { name: "Other" })).toBeVisible();
+    expect(screen.getByRole("menuitem", { name: "Otra" })).toBeVisible();
 
     await user.click(
       screen.getByRole("menuitemcheckbox", { name: "Maritime" }),
@@ -192,7 +192,7 @@ describe("OnboardingPracticePage", () => {
     await user.keyboard("{Escape}");
 
     expect(
-      screen.getByRole("button", { name: "2 practice areas" }),
+      screen.getByRole("button", { name: "2 áreas de práctica" }),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() =>
@@ -321,25 +321,25 @@ describe("OnboardingPracticePage", () => {
     render(<OnboardingPracticePage />);
 
     await user.click(
-      screen.getByRole("button", { name: "Select practice areas" }),
+      screen.getByRole("button", { name: "Elige áreas de práctica" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Other" }));
+    await user.click(screen.getByRole("menuitem", { name: "Otra" }));
     await user.type(
-      screen.getByRole("textbox", { name: "Other practice area" }),
+      screen.getByRole("textbox", { name: "Otra área de práctica" }),
       "Maritime",
     );
     expect(
-      screen.getByRole("textbox", { name: "Other practice area" }),
-    ).toHaveAttribute("placeholder", "Other practice area");
-    await user.click(screen.getByRole("button", { name: "Back" }));
+      screen.getByRole("textbox", { name: "Otra área de práctica" }),
+    ).toHaveAttribute("placeholder", "Otra área de práctica");
+    await user.click(screen.getByRole("button", { name: "Atrás" }));
 
     expect(
-      screen.getByRole("menuitemcheckbox", { name: "Litigation" }),
+      screen.getByRole("menuitemcheckbox", { name: "Litigios" }),
     ).toBeVisible();
     expect(
       screen.queryByRole("menuitemcheckbox", { name: "Maritime" }),
     ).toBeNull();
-    expect(screen.queryByRole("textbox", { name: "Other practice area" })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Otra área de práctica" })).toBeNull();
   });
 
   it("lists a typed jurisdiction ticked above Other, and matches a listed country", async () => {
@@ -347,30 +347,30 @@ describe("OnboardingPracticePage", () => {
     render(<OnboardingPracticePage />);
 
     const field = screen.getByRole("button", {
-      name: "Jurisdiction of practice",
+      name: "Jurisdicción en la que ejerces",
     });
     await user.click(field);
-    await user.click(screen.getByRole("menuitem", { name: "Other" }));
+    await user.click(screen.getByRole("menuitem", { name: "Otro" }));
     await user.click(
-      screen.getByRole("button", { name: "Use this jurisdiction" }),
+      screen.getByRole("button", { name: "Usar esta jurisdicción" }),
     );
     // Nothing typed: nothing chosen, and the screen stays.
     expect(
-      screen.getByRole("textbox", { name: "Other jurisdiction" }),
-    ).toHaveAttribute("placeholder", "Other jurisdiction");
+      screen.getByRole("textbox", { name: "Otra jurisdicción" }),
+    ).toHaveAttribute("placeholder", "Otra jurisdicción");
     await user.type(
-      screen.getByRole("textbox", { name: "Other jurisdiction" }),
+      screen.getByRole("textbox", { name: "Otra jurisdicción" }),
       "Scotland{Enter}",
     );
     await user.click(field);
     expect(
       screen.getByRole("menuitemradio", { name: "Scotland" }),
     ).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByRole("menuitem", { name: "Other" })).toBeVisible();
+    expect(screen.getByRole("menuitem", { name: "Otro" })).toBeVisible();
 
-    await user.click(screen.getByRole("menuitem", { name: "Other" }));
+    await user.click(screen.getByRole("menuitem", { name: "Otro" }));
     await user.type(
-      screen.getByRole("textbox", { name: "Other jurisdiction" }),
+      screen.getByRole("textbox", { name: "Otra jurisdicción" }),
       "australia{Enter}",
     );
     expect(field).toHaveTextContent("Australia");

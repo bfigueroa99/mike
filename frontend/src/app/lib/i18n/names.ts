@@ -80,6 +80,15 @@ export function languageLabel(language: string): string {
     return languages.get(language) ?? language;
 }
 
+/**
+ * What a language tag reads as in the interface language, lower case as it is
+ * inside a sentence: "zh-Hans" is "chino simplificado". In English it is the
+ * browser's name for the tag, "American English" for "en-US".
+ */
+export function languageTagLabel(tag: string): string {
+    return new Intl.DisplayNames(t.locale, { type: "language" }).of(tag) ?? tag;
+}
+
 /** Options in the order they read in the interface language. */
 export function sortByLabel<T extends { label: string }>(
     options: readonly T[],

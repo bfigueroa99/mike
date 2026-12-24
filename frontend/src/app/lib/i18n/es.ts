@@ -2485,4 +2485,154 @@ export const ES: Catalog = {
         "Permite que Mike busque en la web y lea páginas cuando una respuesta necesita información actual o pública.",
     "Choose a PNG, JPEG or WebP image.": "Elige una imagen PNG, JPEG o WebP.",
     "Choose an image under 10 MB.": "Elige una imagen de menos de 10 MB.",
+    // Settings: background, response style and security
+    "Tell Mike about your role and practice so responses can be tailored to your professional context.":
+        "Cuéntale a Mike sobre tu cargo y tu práctica para que sus respuestas se ajusten a tu contexto profesional.",
+    "Practice areas": "Áreas de práctica",
+    "Professional title": "Cargo",
+    "Select a title": "Elige un cargo",
+    "Professional setting": "Ámbito profesional",
+    "Select a professional setting": "Elige un ámbito profesional",
+    "Not set": "Sin definir",
+    "Select practice areas": "Elige áreas de práctica",
+    "Other practice area": "Otra área de práctica",
+    "Add practice area": "Agregar área de práctica",
+    "{count} practice areas is the most. Untick one to choose another.":
+        "El máximo es {count} áreas de práctica. Desmarca una para elegir otra.",
+    "{count} practice areas": {
+        one: "{count} área de práctica",
+        other: "{count} áreas de práctica",
+    },
+    "Jurisdiction of practice": "Jurisdicción en la que ejerces",
+    "Select a country": "Elige un país",
+    "Another jurisdiction": "Otra jurisdicción",
+    "Use this jurisdiction": "Usar esta jurisdicción",
+    "Other country": "Otro",
+    "Private practice": "Ejercicio privado",
+    "In-house": "En una empresa u organización",
+    "Not a practising attorney": "No ejerzo la abogacía",
+    Partner: "Socio",
+    "Senior associate": "Asociado sénior",
+    Associate: "Asociado",
+    "Law Clerk": "Procurador",
+    Counsel: "Consejero",
+    "General Counsel": "Gerente legal",
+    "Legal Counsel": "Abogado interno",
+    "Choose how Mike shapes its answers in chats.":
+        "Elige cómo da forma Mike a sus respuestas en los chats.",
+    "Could not load your response style.": "No se pudo cargar tu estilo de respuesta.",
+    "This setting could not be saved. Please try again.":
+        "No se pudo guardar este ajuste. Inténtalo de nuevo.",
+    Automatic: "Automático",
+    "Mike replies in the language you write in.": "Mike responde en el idioma en que escribes.",
+    "Mike replies in {language}.": "Mike responde en {language}.",
+    Verbosity: "Extensión",
+    Concise: "Conciso",
+    "Short, direct answers that lead with the conclusion.":
+        "Respuestas cortas y directas que parten por la conclusión.",
+    Balanced: "Equilibrado",
+    "Enough explanation to follow the reasoning.":
+        "La explicación necesaria para seguir el razonamiento.",
+    Detailed: "Detallado",
+    "Fuller reasoning, exceptions, and practical next steps.":
+        "Razonamiento más completo, excepciones y próximos pasos prácticos.",
+    "Headers and Lists": "Títulos y listas",
+    "Mike picks the layout that suits each answer.":
+        "Mike elige el formato que le viene a cada respuesta.",
+    Less: "Menos",
+    "Mostly prose, with headings and lists only when needed.":
+        "Casi todo en prosa, con títulos y listas solo cuando hacen falta.",
+    "Headings, bullet points, and tables for easy scanning.":
+        "Títulos, viñetas y tablas para leer de un vistazo.",
+    Tone: "Tono",
+    "Formal and Legal": "Formal y jurídico",
+    "A precise, client-ready legal register.":
+        "Un registro jurídico preciso, listo para enviar a un cliente.",
+    "Mike's usual professional tone.": "El tono profesional habitual de Mike.",
+    "Plain and Simple": "Claro y sencillo",
+    "Short sentences and everyday words, with legal terms explained.":
+        "Frases cortas y palabras cotidianas, con los términos jurídicos explicados.",
+    "Custom instructions": "Instrucciones personalizadas",
+    "Tell Mike how you would like it to respond in chats.":
+        "Dile a Mike cómo quieres que responda en los chats.",
+    "Loading custom instructions": "Cargando las instrucciones personalizadas",
+    "Could not load your custom instructions. Please try again.":
+        "No se pudieron cargar tus instrucciones personalizadas. Inténtalo de nuevo.",
+    "Custom instructions could not be saved. Your draft has been kept.":
+        "No se pudieron guardar las instrucciones personalizadas. Tu borrador se conservó.",
+    "Custom instructions must be {limit} characters or fewer. Shorten them to save your changes.":
+        "Las instrucciones personalizadas pueden tener hasta {limit} caracteres. Acórtalas para guardar tus cambios.",
+    "Log in again before setting a password.":
+        "Vuelve a iniciar sesión antes de crear una contraseña.",
+    "The two passwords don't match.": "Las dos contraseñas no coinciden.",
+    "Your password was set, but its account status could not be refreshed. Reload the page and try again.":
+        "Tu contraseña se creó, pero no se pudo actualizar el estado de tu cuenta. Recarga la página e inténtalo de nuevo.",
+    "Password added to your account.": "Contraseña agregada a tu cuenta.",
+    "Unable to set your password. Try again.":
+        "No se pudo crear tu contraseña. Inténtalo de nuevo.",
+    "Password-reset instructions sent to {email}.":
+        "Enviamos a {email} las instrucciones para restablecer la contraseña.",
+    "Unable to send a password-reset email right now. Try again.":
+        "No se pudo enviar el correo para restablecer la contraseña. Inténtalo de nuevo.",
+    "Set password": "Crear contraseña",
+    "Reset password": "Restablecer contraseña",
+    "Add a password to sign in with your email and change your account email.":
+        "Agrega una contraseña para iniciar sesión con tu correo y poder cambiarlo.",
+    "Send a secure password-reset link to {email}.":
+        "Envía a {email} un enlace seguro para restablecer la contraseña.",
+    "Sending...": "Enviando...",
+    "Send reset email": "Enviar correo",
+    "Setting...": "Creando...",
+    "Use at least {count} characters.": "Usa al menos {count} caracteres.",
+    "Confirm password": "Confirmar contraseña",
+    "That code expired. Enter the current six-digit code from your authenticator app.":
+        "Ese código venció. Escribe el código de seis dígitos que muestra ahora tu app de autenticación.",
+    "Verify your identity again before changing this setting.":
+        "Verifica tu identidad de nuevo antes de cambiar este ajuste.",
+    "Six digit verification code": "Código de verificación de seis dígitos",
+    "Verification code digit {number}": "Dígito {number} del código de verificación",
+    "MFA enabled.": "Autenticación multifactor activada.",
+    "MFA disabled.": "Autenticación multifactor desactivada.",
+    "Not saved.": "No se guardó.",
+    "Verification method": "Método de verificación",
+    "Authenticator app is saved on your account. Sensitive actions are unlocked for this session.":
+        "Tu cuenta tiene una app de autenticación. Las acciones delicadas están desbloqueadas en esta sesión.",
+    "Authenticator app is saved on your account. Sensitive actions require a verification code.":
+        "Tu cuenta tiene una app de autenticación. Las acciones delicadas piden un código de verificación.",
+    "Add an authenticator app to protect sensitive actions such as exporting data, deleting data, deleting your account, and changing API keys.":
+        "Agrega una app de autenticación para proteger acciones delicadas como exportar o eliminar datos, eliminar tu cuenta y cambiar claves de API.",
+    "Starting...": "Iniciando...",
+    "Set up": "Configurar",
+    "Login verification": "Verificación al iniciar sesión",
+    "Ask for an authenticator code after each new login, instead of only before sensitive actions.":
+        "Pide un código de la app en cada inicio de sesión, y no solo antes de las acciones delicadas.",
+    "Remove authenticator app": "Quitar la app de autenticación",
+    "Set up authenticator app": "Configurar la app de autenticación",
+    "Verifying...": "Verificando...",
+    Verify: "Verificar",
+    "Step 1": "Paso 1",
+    "Before you start": "Antes de empezar",
+    "Download an authenticator app such as Google Authenticator, Microsoft Authenticator, Authy, 1Password, or iCloud Passwords.":
+        "Descarga una app de autenticación, como Google Authenticator, Microsoft Authenticator, Authy, 1Password o Contraseñas de iCloud.",
+    "Download and open your authenticator app.": "Descarga y abre tu app de autenticación.",
+    "Choose the option to add a new account.": "Elige la opción de agregar una cuenta nueva.",
+    "Step 2": "Paso 2",
+    "Scan this code": "Escanea este código",
+    "In your authenticator app, add a new account and scan the QR code. If you cannot scan it, enter the setup key below manually.":
+        "En tu app de autenticación, agrega una cuenta nueva y escanea el código QR. Si no puedes escanearlo, escribe a mano la clave de configuración de abajo.",
+    "Setup key": "Clave de configuración",
+    Copied: "Copiado",
+    "MFA QR code": "Código QR de la autenticación multifactor",
+    "Authenticator required": "Se requiere la app de autenticación",
+    "Enter a code from your authenticator app to change login verification.":
+        "Escribe un código de tu app de autenticación para cambiar la verificación al iniciar sesión.",
+
+    // Security settings: what failed
+    "Mike couldn't {action}. Try again.": "Mike no pudo {action}. Inténtalo de nuevo.",
+    "load your security settings": "cargar tus ajustes de seguridad",
+    "start authenticator setup": "empezar a configurar la app de autenticación",
+    "verify that code": "verificar ese código",
+    "check your security settings": "comprobar tus ajustes de seguridad",
+    "turn off two-factor authentication": "desactivar la autenticación multifactor",
+    "update your login verification setting": "cambiar el ajuste de verificación al iniciar sesión",
 };

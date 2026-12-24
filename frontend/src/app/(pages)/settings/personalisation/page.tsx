@@ -13,14 +13,15 @@ import {
 } from "@/app/components/settings/PersonalisationFields";
 import { SettingsPersonalisationFields } from "@/app/components/settings/SettingsPersonalisationFields";
 import { useUserProfile } from "@/app/contexts/UserProfileContext";
+import { t } from "@/app/lib/i18n";
 
 function fieldStatus(
   field: PersonalisationField,
   savingField: PersonalisationField | null,
   savedField: PersonalisationField | null,
 ) {
-  if (savingField === field) return "Saving...";
-  if (savedField === field) return "Saved";
+  if (savingField === field) return t("Saving...");
+  if (savedField === field) return t("Saved");
   return null;
 }
 
@@ -114,15 +115,14 @@ function PersonalisationForm({
   return (
     <div className="space-y-8">
       <section className="space-y-3">
-        <SettingsHeading id="your-background">Your background</SettingsHeading>
+        <SettingsHeading id="your-background">{t("Your background")}</SettingsHeading>
         <SettingsDescription>
-          Tell Mike about your role and practice so responses can be tailored to
-          your professional context.
+          {t("Tell Mike about your role and practice so responses can be tailored to your professional context.")}
         </SettingsDescription>
         <GlassCardUI>
           <SettingsPersonalisationFields
             form={form}
-            practiceAreasAriaLabel="Practice areas"
+            practiceAreasAriaLabel={t("Practice areas")}
             statusFor={(field) => fieldStatus(field, savingField, savedField)}
           />
 

@@ -76,6 +76,18 @@ describe("SecurityPage", () => {
         ).toBeInTheDocument();
     });
 
+    it("says in Spanish what failed when nothing classifies the error", async () => {
+        listMfaFactors.mockRejectedValue(new Error("boom"));
+
+        render(<SecurityPage />);
+
+        expect(
+            await screen.findByText(
+                "Mike no pudo cargar tus ajustes de seguridad. Inténtalo de nuevo.",
+            ),
+        ).toBeInTheDocument();
+    });
+
     it("offers support when the server fails to load the settings", async () => {
         listMfaFactors.mockRejectedValue(
             new AuthApiError(500, null, "Authentication could not be completed."),
@@ -87,7 +99,7 @@ describe("SecurityPage", () => {
             await screen.findByText("Something went wrong on our side. Try again."),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole("link", { name: "Contact support" }),
+            screen.getByRole("link", { name: "Contactar a soporte" }),
         ).toHaveAttribute("href", expect.stringContaining("support@mikeoss.com"));
     });
 
@@ -109,9 +121,9 @@ describe("SecurityPage", () => {
         challengeMfa.mockResolvedValue({ id: "challenge-1" });
 
         render(<SecurityPage />);
-        await user.click(await screen.findByRole("button", { name: "Set up" }));
+        await user.click(await screen.findByRole("button", { name: "Configurar" }));
         await user.click(
-            await screen.findByRole("button", { name: "Continue" }),
+            await screen.findByRole("button", { name: "Continuar" }),
         );
 
         await waitFor(() => expect(enrollMfa).toHaveBeenCalledTimes(2));

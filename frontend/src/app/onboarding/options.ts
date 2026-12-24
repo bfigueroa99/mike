@@ -2,6 +2,7 @@ import type {
     PracticeSetting,
     ProfessionalTitle,
 } from "@/app/lib/mikeApi";
+import { t } from "@/app/lib/i18n";
 
 export const COUNTRY_OPTIONS = [
     "Afghanistan",
@@ -311,9 +312,9 @@ export const PRACTICE_AREA_OPTIONS = [
 ] as const;
 
 export const PRACTICE_SETTING_OPTIONS = [
-    { value: "private_practice", label: "Private practice" },
-    { value: "in_house", label: "In-house" },
-    { value: "not_practising", label: "Not a practising attorney" },
+    { value: "private_practice", label: t("Private practice") },
+    { value: "in_house", label: t("In-house") },
+    { value: "not_practising", label: t("Not a practising attorney") },
 ] as const satisfies readonly { value: PracticeSetting; label: string }[];
 
 export type { PracticeSetting } from "@/app/lib/mikeApi";
@@ -328,5 +329,17 @@ export const PROFESSIONAL_TITLE_OPTIONS = [
     "Legal Counsel",
     "Other",
 ] as const satisfies readonly ProfessionalTitle[];
+
+/** How each title reads on screen. The stored value stays in English. */
+export const PROFESSIONAL_TITLE_LABELS: Record<ProfessionalTitle, string> = {
+    Partner: t("Partner"),
+    "Senior Associate": t("Senior associate"),
+    Associate: t("Associate"),
+    "Law Clerk": t("Law Clerk"),
+    Counsel: t("Counsel"),
+    "General Counsel": t("General Counsel"),
+    "Legal Counsel": t("Legal Counsel"),
+    Other: t("Other"),
+};
 
 export type { ProfessionalTitle } from "@/app/lib/mikeApi";

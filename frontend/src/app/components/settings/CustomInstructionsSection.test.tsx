@@ -17,7 +17,7 @@ vi.mock("@/app/lib/mikeApi", async (importOriginal) => ({
 }));
 
 function editor() {
-  return screen.findByRole("textbox", { name: "Custom instructions" });
+  return screen.findByRole("textbox", { name: "Instrucciones personalizadas" });
 }
 
 describe("CustomInstructionsSection", () => {
@@ -46,7 +46,7 @@ describe("CustomInstructionsSection", () => {
     render(<CustomInstructionsSection />);
 
     expect(
-      screen.getByLabelText("Loading custom instructions"),
+      screen.getByLabelText("Cargando las instrucciones personalizadas"),
     ).toBeInTheDocument();
     expect(await editor()).toHaveValue("Use British spelling.");
     expect(updateCustomInstructions).not.toHaveBeenCalled();
@@ -115,7 +115,7 @@ describe("CustomInstructionsSection", () => {
 
     expect(updateCustomInstructions).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toHaveTextContent(
-      /8,000 characters or fewer/,
+      /hasta 8\.000 caracteres/,
     );
   });
 
@@ -129,7 +129,7 @@ describe("CustomInstructionsSection", () => {
     fireEvent.change(textbox, { target: { value: "Be concise." } });
     expect(
       await screen.findByText(
-        "Custom instructions could not be saved. Your draft has been kept.",
+        "No se pudieron guardar las instrucciones personalizadas. Tu borrador se conservó.",
         undefined,
         { timeout: 3000 },
       ),
@@ -150,10 +150,10 @@ describe("CustomInstructionsSection", () => {
 
     expect(
       await screen.findByText(
-        "Could not load your custom instructions. Please try again.",
+        "No se pudieron cargar tus instrucciones personalizadas. Inténtalo de nuevo.",
       ),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(await editor()).toHaveValue("Use British spelling.");
   });
 });
