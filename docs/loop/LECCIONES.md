@@ -56,6 +56,6 @@ Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace M
   la revisión).
 - 2026-12-24 · META (iteración 26): **el paso `negativas`** (`negativasCiegas`, `node tools/loop.mjs negativas`).
   Falla: traducir la interfaz deja pruebas del tipo «no está "Delete project"» que ya no pueden fallar, porque ese
-  texto solo existe en español. La revisión halló siete en el loop 23 y seis en el 24, leyendo; quedaban cinco en `dev`
-  tras diez iteraciones de traducción (se corrigen aquí) y el primer commit de cada una traía entre cinco y once. El
-  paso cruza las comprobaciones con el catálogo y calla ante la duda: no ve un texto armado en una variable.
+  texto solo existe en español. La revisión halló siete en el loop 23 y seis en el 24, leyendo, y en `dev` quedaban 22
+  más en `frontend/src` (se corrigen aquí). El paso cruza cada comprobación con el catálogo y con lo que la prueba
+  importa. La primera versión miraba toda la web a la vez y hallaba cinco: la revisión mostró las que callaba.

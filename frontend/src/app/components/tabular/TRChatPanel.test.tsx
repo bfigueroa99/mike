@@ -290,7 +290,7 @@ describe("TRChatPanel header", () => {
         const user = userEvent.setup();
         render(<TRChatPanel reviewId="review-1" onCitationClick={vi.fn()} />);
         expect(screen.queryByRole("button", { name: "Acciones" })).toBeNull();
-        expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+        expect(screen.queryByRole("button", { name: /^(Close|Cerrar)$/ })).toBeNull();
         expect(screen.queryByRole("button", { name: "Nuevo chat" })).toBeNull();
         await waitFor(() => expect(getTabularChats).toHaveBeenCalled());
         await user.click(screen.getByRole("button", { name: "Chat nuevo" }));
@@ -452,7 +452,7 @@ describe("TRChatPanel header", () => {
             screen.getByRole("button", { name: "Acciones" }).parentElement,
         ).toBe(screen.getByRole("button", { name: "Nuevo chat" }).parentElement);
         await user.click(screen.getByRole("button", { name: "Acciones" }));
-        expect(screen.queryByRole("menuitem", { name: "Memory" })).toBeNull();
+        expect(screen.queryByRole("menuitem", { name: /^(Memory|Memoria)$/ })).toBeNull();
         await user.click(screen.getByRole("menuitem", { name: "Cambiar nombre" }));
         const input = screen.getByRole("textbox", { name: "Título del chat" });
         await waitFor(() => expect(input).toHaveFocus());

@@ -46,7 +46,7 @@ describe("EditCardsSection", () => {
         ).toHaveLength(2);
         expect(screen.getByRole("button", { name: "Aceptar todo" })).toBeVisible();
         expect(screen.getByRole("button", { name: "Rechazar todo" })).toBeVisible();
-        expect(screen.queryByRole("button", { name: "View" })).toBeNull();
+        expect(screen.queryByRole("button", { name: /^(View|Ver)$/ })).toBeNull();
     });
 
     it.each([

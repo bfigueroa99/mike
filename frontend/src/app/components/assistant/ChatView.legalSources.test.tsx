@@ -127,7 +127,7 @@ describe("Legal Data Hunter citation to document panel", () => {
 
         // The pill clears the highlight without losing source text, then
         // restores it. The panel shows no card for the citation.
-        expect(within(panel).queryByRole("button", { name: "Close" })).toBeNull();
+        expect(within(panel).queryByRole("button", { name: /^(Close|Cerrar)$/ })).toBeNull();
         clickInlineCitation();
         await waitFor(() => expect(article.querySelector(".case-quote-highlight")).toBeNull());
         expect(within(panel).getByRole("article").textContent).toBe(`Fair hearing${body}`);

@@ -165,7 +165,7 @@ describe("who sees what", () => {
       screen.queryByRole("button", { name: "Delete" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("region", { name: "Delete Organization" }),
+      screen.queryByRole("region", { name: /Delete Organization|Eliminar (la )?organización/i }),
     ).not.toBeInTheDocument();
   });
 

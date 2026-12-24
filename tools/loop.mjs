@@ -1514,9 +1514,9 @@ function informar(problemas, noEvaluados) {
 /** La web muestra el español del catálogo; las pruebas la leen como la persona. Una comprobación negativa que quedó
     con el texto en inglés («no está "Delete project"») pasa siempre: ese texto ya no lo dibuja nadie. */
 export const CATALOGO = 'frontend/src/app/lib/i18n/es.ts';
-const FUENTES_WEB = ['frontend/src', 'packages'];
+const PRUEBAS_WEB = 'frontend/src';
 const CADENA = '"(?:[^"\\\\\\n]|\\\\.)*"';
-const LITERAL = new RegExp(`(${CADENA})|/((?:[^/\\\\\\n]|\\\\.)+)/([a-z]*)`);
+const LITERAL = new RegExp(`(${CADENA})|/((?:[^/\\\\\\n[]|\\\\.|\\[(?:[^\\]\\\\\\n]|\\\\.)*\\])+)/([a-z]*)`);
 const HUECO = '\u0000';
 
 const descifrar = (cadena) => {
@@ -1575,7 +1575,7 @@ export function comprobacionesNegativas(texto) {
       hasta = cerrar(texto, fin + contenido[0].length - 1);
       busca = LITERAL.exec(texto.slice(fin + contenido[0].length, hasta).trimStart());
       parte = true;
-    } else if (/^\s*\.(?:toBeNull\(|toHaveLength\(0\)|toBe\(null\)|toEqual\(\[\]\)|not\s*\.toBe(?:InTheDocument|Truthy|Visible)\()/.test(resto)) {
+    } else if (/^\s*\.(?:toBeNull\(|toBeFalsy\(|toHaveLength\(0\)|toBe\(null\)|toEqual\(\[\]\)|not\s*\.toBe(?:InTheDocument|Truthy|Visible)\()/.test(resto)) {
       const consulta = [...sujeto.matchAll(/\bquery(?:All)?By(\w+)\(/g)].pop();
       if (consulta) {
         const abre = consulta.index + consulta[0].length - 1;
@@ -1598,15 +1598,37 @@ export function comprobacionesNegativas(texto) {
   return halladas;
 }
 
-/** Los textos que un archivo podría dibujar tal cual: sus cadenas, sus plantillas y el texto suelto de JSX, sin lo
-    que pasa por t(). Un hueco (`{name}`, `${name}`) vale por cualquier texto. */
+const ENTIDADES = { apos: "'", rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', quot: '"', amp: '&', nbsp: ' ', hellip: '…', mdash: '—', ndash: '–' };
+
+/** Los textos que un código podría dibujar tal cual, sin lo que pasa por t(): sus cadenas, sus plantillas y el
+    texto de JSX. Un hueco (`{name}`, `${name}`) vale por cualquier texto. */
 function textosSueltos(codigo) {
-  const sinT = codigo.replace(new RegExp(`\\bt\\(\\s*${CADENA}`, 'g'), 't(')
+  const sinT = codigo
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|\s)\/\/[^\n]*/g, '$1')
+    .replace(/^\s*(?:import|export)\b[^;"']*["'][^"']*["'];?/gm, '')
+    .replace(new RegExp(`\\bt\\(\\s*${CADENA}`, 'g'), 't(')
     .replace(new RegExp(`\\bone:\\s*${CADENA},\\s*other:\\s*${CADENA}`, 'g'), '');
   const cadenas = [...sinT.matchAll(new RegExp(CADENA, 'g'))].map((m) => descifrar(m[0]));
-  const plantillas = [...sinT.matchAll(/`((?:[^`\\]|\\.)*)`/g)].map((m) => m[1].replace(/\$\{[^}]*\}/g, HUECO));
-  const jsx = [...sinT.matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)</g)].map((m) => m[1].replace(/\s+/g, ' ').trim());
-  return [...cadenas, ...plantillas, ...jsx];
+  const simples = [...sinT.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1'));
+  const plantillas = [...sinT.matchAll(/`((?:[^`\\]|\\.)*)`/g)].map((m) => m[1].replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, HUECO));
+  const jsx = [...sinT.replace(/\{"([^"{}]*)"\}/g, '$1').replace(/\{(?:[^{}]|\{[^{}]*\})*\}/g, HUECO).matchAll(/>([^<>{}]*\p{L}[^<>{}]*)</gu)]
+    .map((m) => m[1].replace(/&(\w+);/g, (todo, n) => ENTIDADES[n] || todo).replace(/\s+/g, ' ').trim());
+  return [...cadenas, ...simples, ...plantillas, ...jsx];
+}
+
+/** Los textos que un código dibuja traducidos: cada clave que pasa por t() o t.plural(), con sus valores. */
+function textosTraducidos(codigo, valores) {
+  const usados = [];
+  for (const m of codigo.matchAll(new RegExp(`\\bt\\(\\s*(${CADENA})`, 'g'))) {
+    const clave = descifrar(m[1]);
+    if (valores.has(clave)) usados.push({ clave, valores: valores.get(clave) });
+  }
+  for (const m of codigo.matchAll(new RegExp(`\\bone:\\s*(${CADENA}),\\s*other:\\s*(${CADENA})`, 'g'))) {
+    const v = valores.get(descifrar(m[2]));
+    if (v) for (const clave of [descifrar(m[1]), descifrar(m[2])]) usados.push({ clave, valores: v });
+  }
+  return usados;
 }
 
 const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -1616,30 +1638,79 @@ const letras = (s) => (s.match(/\p{L}/gu) || []).length;
 function encuentra(c, texto) {
   const conHuecos = texto.replace(/\{\w+\}/g, HUECO);
   if (c.rx) return c.rx.test(conHuecos);
-  if (c.parte) return conHuecos.includes(c.valor);
+  if (c.parte && conHuecos.includes(c.valor)) return true;
   if (conHuecos === c.valor) return true;
-  if (!conHuecos.includes(HUECO) || letras(conHuecos) < 3) return false;
+  if (!conHuecos.includes(HUECO) || letras(conHuecos) < 4) return false;
   return new RegExp(`^${conHuecos.split(HUECO).map(escapar).join('.+')}$`, 's').test(c.valor);
 }
 
-/** Las comprobaciones negativas que ya no pueden fallar: buscan un texto que la web solo dibuja traducido. No juzga
-    lo dudoso: calla si el texto sigue suelto en el código, si la misma prueba lo usa en otra parte (un componente
-    simulado, un dato, una comprobación positiva) o si también calza con el español. */
-export function negativasCiegas({ catalogo, fuentes, pruebas }) {
-  const pares = leerCatalogo(catalogo).filter((p) => !p.valores.includes(p.clave));
-  const sueltos = [...new Set(fuentes.flatMap(textosSueltos))];
+/** El archivo al que lleva un import desde `ruta`, o null si es de un paquete de afuera. */
+function resolverImport(ruta, destino, existe) {
+  let base = null;
+  if (destino.startsWith('.')) base = posix.join(posix.dirname(ruta), destino);
+  else if (destino.startsWith('@/')) base = `frontend/src/${destino.slice(2)}`;
+  else if (destino.startsWith('@mike/')) base = destino.replace(/^@mike\/([\w-]+)(.*)$/, 'packages/$1/src$2');
+  if (!base) return null;
+  return ['', '.ts', '.tsx', '/index.ts', '/index.tsx'].map((e) => base + e).find((r) => /\.tsx?$/.test(r) && existe(r)) || null;
+}
+
+/** Los archivos que importa un código, sin los de solo tipos. */
+function importados(codigo) {
+  const de = /^\s*(?:import|export)\s+(?!type\b)(?:[^;"']*?\sfrom\s+)?["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']/gm;
+  return [...codigo.matchAll(de)].map((m) => m[1] || m[2]);
+}
+
+/** Las comprobaciones negativas que ya no pueden fallar: buscan el inglés de un texto del catálogo que las
+    pantallas de esa prueba (lo que importa, de punta a cabo, sin lo que simula entero) no dibujan en ninguna parte. Calla ante la duda: si el texto sigue
+    suelto en ese código, si la misma prueba lo usa en otra parte o si también calza con el español.
+    `leer(ruta)` da el contenido de un archivo del repo, o null. */
+export function negativasCiegas({ catalogo, leer, pruebas }) {
+  const valores = new Map(leerCatalogo(catalogo).filter((p) => !p.valores.includes(p.clave)).map((p) => [p.clave, p.valores]));
+  const todos = [...valores].map(([clave, v]) => ({ clave, valores: v }));
+  const vistos = new Map();
+  const mirar = (ruta) => {
+    if (!vistos.has(ruta)) {
+      const codigo = leer(ruta) || '';
+      vistos.set(ruta, {
+        importa: importados(codigo).map((d) => resolverImport(ruta, d, (r) => leer(r) !== null)).filter(Boolean),
+        sueltos: textosSueltos(codigo),
+        traducidos: textosTraducidos(codigo, valores),
+      });
+    }
+    return vistos.get(ruta);
+  };
   const ciegas = [];
-  for (const [ruta, texto] of Object.entries(pruebas)) {
+  for (const ruta of pruebas) {
+    const texto = leer(ruta) || '';
     const negativas = comprobacionesNegativas(texto);
     if (!negativas.length) continue;
+    const alcance = new Set([ruta, CATALOGO]);
+    for (const m of texto.matchAll(/\bvi\.mock\(\s*["']([^"']+)["']/g)) {
+      const simulado = resolverImport(ruta, m[1], (r) => leer(r) !== null);
+      const fin = cerrar(texto, m.index + 'vi.mock'.length);
+      // Uno que parte del original (importOriginal) todavía dibuja lo suyo.
+      if (simulado && !/original|importActual/i.test(texto.slice(m.index, fin))) alcance.add(simulado);
+    }
+    const pantallas = [];
+    const cola = importados(texto).map((d) => resolverImport(ruta, d, (r) => leer(r) !== null)).filter(Boolean);
+    while (cola.length) {
+      const r = cola.pop();
+      if (alcance.has(r)) continue;
+      alcance.add(r);
+      pantallas.push(mirar(r));
+      cola.push(...mirar(r).importa);
+    }
     let resto = texto;
     for (const n of [...negativas].reverse()) resto = resto.slice(0, n.desde) + resto.slice(n.hasta);
     const propios = textosSueltos(resto);
+    const patrones = [...resto.matchAll(/[(:]\s*\/((?:[^/\\\n]|\\.)+)\/([a-z]*)/g)].map((m) => m[1]);
     for (const n of negativas) {
       if (n.valor !== null && letras(n.valor) < 3) continue;
-      if (!pares.some((p) => encuentra(n, p.clave))) continue;
-      if (pares.some((p) => p.valores.some((v) => encuentra(n, v)))) continue;
-      if (sueltos.some((s) => encuentra(n, s)) || propios.some((s) => encuentra(n, s))) continue;
+      const pares = [...pantallas.flatMap((p) => p.traducidos), ...todos].filter((p) => encuentra(n, p.clave));
+      if (!pares.length || pares.some((p) => p.valores.some((v) => encuentra(n, v)))) continue;
+      if (pantallas.some((p) => p.sueltos.some((s) => encuentra(n, s))) || propios.some((s) => encuentra(n, s))) continue;
+      const mismo = n.valor === null ? n.rx.source : n.valor;
+      if (patrones.some((p) => p.replace(/^\^|\$$/g, '') === mismo.replace(/^\^|\$$/g, ''))) continue;
       ciegas.push({ ruta, linea: n.linea, texto: n.texto });
     }
   }
@@ -1647,18 +1718,20 @@ export function negativasCiegas({ catalogo, fuentes, pruebas }) {
 }
 
 function cmdNegativas() {
-  const archivos = git(['ls-files', '--cached', '--others', '--exclude-standard', '--', ...FUENTES_WEB]).split('\n')
-    .filter((r) => /\.tsx?$/.test(r) && r !== CATALOGO && existsSync(join(RAIZ, r)));
-  const esPrueba = (r) => /\.test\.tsx?$|\/__tests__\/|\/test\//.test(r);
-  const catalogo = leerLocal(CATALOGO);
+  const memoria = new Map();
+  const leer = (ruta) => {
+    if (!memoria.has(ruta)) memoria.set(ruta, existsSync(join(RAIZ, ruta)) ? leerLocal(ruta) : null);
+    return memoria.get(ruta);
+  };
+  const catalogo = leer(CATALOGO);
   if (!catalogo || !leerCatalogo(catalogo).length) {
     console.log(`negativas: no pude leer el catálogo (${CATALOGO})`);
     return SALIDA.ENTORNO;
   }
-  const pruebas = Object.fromEntries(archivos.filter((r) => /\.test\.tsx?$/.test(r)).map((r) => [r, leerLocal(r)]));
-  const ciegas = negativasCiegas({ catalogo, fuentes: archivos.filter((r) => !esPrueba(r)).map(leerLocal), pruebas });
-  for (const c of ciegas) console.log(`negativas: ${c.ruta}:${c.linea} busca ${c.texto}, que la web solo muestra en español: no puede fallar`);
-  console.log(`negativas: ${ciegas.length ? `${ciegas.length} ciega(s); escribe el texto del catálogo` : `ninguna ciega en ${Object.keys(pruebas).length} archivos de prueba`}`);
+  const pruebas = git(['ls-files', '--cached', '--others', '--exclude-standard', '--', PRUEBAS_WEB]).split('\n').filter((r) => /\.test\.tsx?$/.test(r) && leer(r) !== null);
+  const ciegas = negativasCiegas({ catalogo, leer, pruebas });
+  for (const c of ciegas) console.log(`negativas: ${c.ruta}:${c.linea} busca ${c.texto}, un texto ya traducido que esa pantalla no muestra: no puede fallar`);
+  console.log(`negativas: ${ciegas.length ? `${ciegas.length} ciega(s); busca lo que la pantalla sí puede mostrar: el texto del catálogo o, si parte sigue en inglés, los dos (/Delete|Eliminar/)` : `ninguna vista en ${pruebas.length} archivos de prueba`}`);
   return ciegas.length ? SALIDA.ROJO : SALIDA.OK;
 }
 

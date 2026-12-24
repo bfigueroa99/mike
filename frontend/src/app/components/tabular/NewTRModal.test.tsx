@@ -182,7 +182,7 @@ describe("NewTRModal", () => {
         render(<NewTRModal open onClose={vi.fn()} onAdd={onAdd} />);
 
         expect(screen.getByText("Agrupación de documentos")).toBeInTheDocument();
-        expect(screen.queryByLabelText("Organization")).not.toBeInTheDocument();
+        expect(screen.queryByLabelText(/^(Organization|Organización)$/)).not.toBeInTheDocument();
         expect(
             screen.getByText(
                 "Tratar los documentos de una misma carpeta como una sola fila",
