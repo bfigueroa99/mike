@@ -1816,6 +1816,16 @@ function localiza(l, texto) {
   return new RegExp(`^${a.split(HUECO).map(escapar).join('.+')}$`, 's').test(b);
 }
 
+/** ¿Un texto suelto en el código podría ser lo que busca `l`? Menos los identificadores, las rutas y los registros
+    («rename-modal-form», «/projects/», «[mfa] save failed»), y con la palabra entera: «saved» no explica «Save». */
+function localizaSuelto(l, texto) {
+  const visible = texto.replaceAll(HUECO, '').trim();
+  if (/^\[/.test(visible) || (!/\s/.test(visible) && /[-_/.:=[\]]|^[a-z]/.test(visible) && visible !== l.valor)) return false;
+  if (!localiza(l, texto)) return false;
+  if (l.rx || l.exacto || !texto.toLowerCase().includes(l.valor.toLowerCase())) return true;
+  return new RegExp(`(?<!\\p{L})${escapar(l.valor)}(?!\\p{L})`, 'iu').test(texto);
+}
+
 /** Los localizadores de las e2e que buscan el inglés de un texto que la web ya muestra en español. Calla ante la
     duda: si también calza con algún texto en español, si la misma prueba escribe ese texto como dato o si sigue suelto
     en `codigo` (la web y `packages/ui`: «Close» puede estar traducido en una pantalla y no en el botón compartido).
@@ -1832,12 +1842,14 @@ export function e2eEnIngles({ catalogo, leer, pruebas, codigo = [] }) {
     const busca = localizadores(texto);
     let resto = texto;
     for (const l of [...busca].sort((a, b) => b.desde - a.desde)) resto = resto.slice(0, l.desde) + resto.slice(l.hasta);
+    // El título de una prueba no es un dato que ella escriba en pantalla.
+    resto = resto.replace(new RegExp(`\\b(?:test|it|describe)(?:\\.\\w+)*\\(\\s*${CADENA}`, 'g'), 'test(');
     const datos = textosSueltos(resto).filter((v) => letras(v) > 2);
     for (const l of busca) {
       if (l.valor !== null && letras(l.valor) < 3) continue;
       const clave = claves.find((c) => localiza(l, c));
       if (clave === undefined || espanol.some((v) => localiza(l, v))) continue;
-      if (datos.some((v) => localiza(l, v)) || sueltos().some((v) => localiza(l, v))) continue;
+      if (datos.some((v) => localizaSuelto(l, v)) || sueltos().some((v) => localizaSuelto(l, v))) continue;
       halladas.push({ ruta, linea: l.linea, texto: l.texto, clave });
     }
   }

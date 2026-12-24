@@ -1220,6 +1220,19 @@ describe('e2e-ingles', () => {
     assert.equal(con([]).length, 3);
   });
 
+  test('no calla por un identificador, un registro, otra palabra o el título de la prueba', () => {
+    const suelto = 'const a = "save-modal-form"; log("[mfa] save email failed"); const b = "All changes saved"; const c = "/save/";';
+    const archivos = { [RUTA]: 'test("save the project", async () => { await page.getByRole("button", { name: "Save" }).click(); });', 'a.ts': suelto, 'b.ts': 'const x = "Save changes";' };
+    const con = (codigo) => e2eEnIngles({ catalogo: CATALOGO, leer: (r) => archivos[r] ?? null, pruebas: [RUTA], codigo }).length;
+    assert.equal(con(['a.ts']), 1);
+    assert.equal(con(['a.ts', 'b.ts']), 0);
+  });
+
+  test('toHaveText pide el texto entero; toContainText, una parte', () => {
+    assert.deepEqual(inglesas('expect(x).toHaveText("files")'), []);
+    assert.equal(inglesas('expect(x).toContainText("files")').length, 1);
+  });
+
   test('un // dentro de una cadena no esconde lo que sigue', () => {
     assert.equal(inglesas('await page.goto("http://localhost:3000"); await page.getByText("Save").click();').length, 1);
     assert.equal(localizadores('page.getByText("a) b", { exact: true })')[0].exacto, true);
@@ -1235,6 +1248,12 @@ describe('e2e-ingles', () => {
     let r = loop(a, ['e2e-ingles']);
     assert.equal(r.codigo, SALIDA.ROJO);
     assert.match(r.salida, /e2e\/helpers\.ts:2 busca "Save"/);
+    // Lo que sigue en inglés en un control compartido no es un aviso.
+    mkdirSync(join(a, 'packages/ui/src'), { recursive: true });
+    writeFileSync(join(a, 'packages/ui/src/Boton.tsx'), 'export const Boton = () => <button>Save</button>;\n');
+    r = loop(a, ['e2e-ingles']);
+    assert.equal(r.codigo, SALIDA.OK, r.salida);
+    rmSync(join(a, 'packages'), { recursive: true });
     writeFileSync(join(a, 'e2e/helpers.ts'), 'await page.getByText("Guardar").click();\n');
     r = loop(a, ['e2e-ingles']);
     assert.equal(r.codigo, SALIDA.OK, r.salida);

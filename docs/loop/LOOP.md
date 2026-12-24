@@ -124,7 +124,8 @@ que `AGENTS.md` pide. **GitHub Actions no corre en este fork**: no hay «CI verd
   «Guardar» se rompe sin que nadie lo vea. El paso cruza cada texto que las e2e de `e2e/` buscan en pantalla con el
   catálogo y sale rojo con el archivo y la línea; calla si también calza con un texto en español, si la misma
   prueba lo escribe como dato o si sigue suelto en `frontend/src` o `packages/ui/src`. No ve un texto armado en una
-  variable ni las e2e de `word-addin/`.
+  variable o entre comillas simples, `:has-text()`, `toHaveAttribute` ni las e2e de `word-addin/`, y un texto
+  corto sin `exact: true` («Save») casi siempre calla, porque alguna frase suelta lo contiene.
 - **Los pasos que tardan segundos van primero** (`temprano` en `PASOS`: el validador, la frontera, `diff-check`,
   `negativas`, `e2e-ingles`) y corren todos; si alguno sale rojo, la puerta del cambio termina ahí, ROJA, sin las suites. La línea
   base sigue hasta el final: con `dev` roto se quiere saber todo lo que está roto.
