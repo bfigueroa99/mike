@@ -5,7 +5,7 @@
  *
  * Key source facts used by these selectors:
  *  - WorkflowList.tsx: h1 "Workflows"; Plus icon button (no aria-label) opens NewWorkflowModal
- *  - NewWorkflowModal.tsx: placeholder "Workflow name"; submit button text "Create workflow"
+ *  - NewWorkflowModal.tsx: placeholder "Nombre del flujo de trabajo"; submit button text "Create workflow"
  *  - New accounts receive editable default workflows, including "Proofread"
  *  - markdown-editor.tsx: editorProps class = "markdown-editor-content" on the ProseMirror div
  *  - WorkflowDetailPage save status: text "Saving…" → "Saved" rendered in a plain <span>
@@ -20,23 +20,23 @@ import { test, expect, type Page } from "./fixtures";
  * for the post-create navigation to /workflows/<id>.
  */
 async function createWorkflowAndOpenDetail(page: Page, title: string) {
-    const nameInput = page.getByPlaceholder("Workflow name");
+    const nameInput = page.getByPlaceholder("Nombre del flujo de trabajo");
     await expect(nameInput).toBeVisible({ timeout: 5_000 });
     await nameInput.fill(title);
 
     // New assistant workflows are created only after the three-step wizard:
     // Details -> Access -> Add Assets.
-    await page.getByRole("button", { name: "Next", exact: true }).click();
-    await expect(page.getByRole("dialog", { name: "Access" })).toBeVisible();
-    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await page.getByRole("button", { name: "Siguiente", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Acceso" })).toBeVisible();
+    await page.getByRole("button", { name: "Siguiente", exact: true }).click();
     await expect(
-        page.getByRole("dialog", { name: "Add Assets" }),
+        page.getByRole("dialog", { name: "Agregar archivos" }),
     ).toBeVisible();
 
     // Match the submit button in BOTH states: its label is "Create workflow" when
     // idle and "Creating…" while the request is in flight.
     const createBtn = page.getByRole("button", {
-        name: /create workflow|creating/i,
+        name: /crear flujo de trabajo|creando/i,
     });
     await expect(createBtn).toBeEnabled({ timeout: 10_000 });
     await createBtn.click();
@@ -60,7 +60,7 @@ test.describe("Workflows", () => {
 
         // The WorkflowList renders an h1 heading
         await expect(
-            page.getByRole("heading", { name: "Workflows" }),
+            page.getByRole("heading", { name: "Flujos de trabajo" }),
         ).toBeVisible({ timeout: 10_000 });
 
         // Default workflows are installed as user-owned rows on first use.
@@ -77,21 +77,21 @@ test.describe("Workflows", () => {
     }) => {
         await page.goto("/workflows");
         await expect(
-            page.getByRole("heading", { name: "Workflows" }),
+            page.getByRole("heading", { name: "Flujos de trabajo" }),
         ).toBeVisible({ timeout: 10_000 });
 
         // The Plus icon button (no aria-label) is the last button inside the div
-        // that directly contains the h1 "Workflows" heading.  The only other button
+        // that directly contains the h1 heading.  The only other button
         // in that container is the HeaderSearchBtn search toggle, which comes first.
         // TODO: verify selector if the page header layout changes
         const newWorkflowBtn = page
-            .locator("div:has(> h1:has-text('Workflows')) button")
+            .locator("div:has(> h1:has-text('Flujos de trabajo')) button")
             .last();
         await expect(newWorkflowBtn).toBeVisible({ timeout: 5_000 });
         await newWorkflowBtn.click();
 
-        // The NewWorkflowModal opens — its breadcrumb reads "New workflow"
-        await expect(page.getByText("New workflow")).toBeVisible({
+        // The NewWorkflowModal opens — its breadcrumb names the new workflow
+        await expect(page.getByText("Nuevo flujo de trabajo")).toBeVisible({
             timeout: 5_000,
         });
 
@@ -120,7 +120,7 @@ test.describe("Workflows", () => {
         const defaultWorkflow = page.getByText("Proofread", { exact: true });
         await expect(defaultWorkflow).toBeVisible({ timeout: 10_000 });
         await defaultWorkflow.click();
-        await page.getByRole("button", { name: "Edit", exact: true }).click();
+        await page.getByRole("button", { name: "Editar", exact: true }).click();
 
         await expect(page).toHaveURL(/\/workflows\/assistant\/.+/, {
             timeout: 10_000,
@@ -145,12 +145,12 @@ test.describe("Workflows", () => {
         /* Step 1: create a fresh custom workflow to edit */
         await page.goto("/workflows");
         await expect(
-            page.getByRole("heading", { name: "Workflows" }),
+            page.getByRole("heading", { name: "Flujos de trabajo" }),
         ).toBeVisible({ timeout: 10_000 });
 
         // TODO: verify selector if the page header layout changes
         const newWorkflowBtn = page
-            .locator("div:has(> h1:has-text('Workflows')) button")
+            .locator("div:has(> h1:has-text('Flujos de trabajo')) button")
             .last();
         await newWorkflowBtn.click();
 
@@ -188,13 +188,13 @@ test.describe("Workflows", () => {
         // two nodes and trips strict mode. Filter to the visible instance.
         await expect(
             page
-                .getByText(/^(Saving…|Saved)$/)
+                .getByText(/^(Guardando…|Guardado)$/)
                 .filter({ visible: true })
                 .first(),
         ).toBeVisible({ timeout: 10_000 });
         // Guard #2: the PATCH must resolve to "Saved".
         await expect(
-            page.getByText("Saved").filter({ visible: true }).first(),
+            page.getByText("Guardado").filter({ visible: true }).first(),
         ).toBeVisible({ timeout: 10_000 });
     });
 });

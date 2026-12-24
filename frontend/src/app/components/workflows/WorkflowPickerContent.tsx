@@ -22,6 +22,8 @@ import {
     LIQUID_GLASS_MODAL_ROW_SELECTED_CLASS,
 } from "@/app/components/ui/liquid-surface";
 import { LIQUID_GLASS_SUBTLE_CLASS } from "@mike/ui";
+import { t } from "@/app/lib/i18n";
+import { practiceLabel } from "./practices";
 
 type WorkflowPreviewMode = "auto" | "prompt" | "columns";
 type MobilePickerPane = "list" | "details";
@@ -87,7 +89,7 @@ export function WorkflowPickerContent({
         ? workflows.filter((workflow) =>
               [
                   workflow.metadata.title,
-                  workflow.metadata.practice ?? "",
+                  practiceLabel(workflow.metadata.practice) ?? "",
               ]
                   .join(" ")
                   .toLowerCase()
@@ -97,10 +99,12 @@ export function WorkflowPickerContent({
     const resolvedEmptyMessage =
         emptyMessage ??
         (search
-            ? "No matches found"
+            ? t("No matches found")
             : workflowType === "all"
-              ? "No workflows found"
-              : `No ${workflowType} workflows found`);
+              ? t("No workflows found")
+              : workflowType === "tabular"
+                ? t("No tabular workflows found")
+                : t("No assistant workflows found"));
     const handleSelectWorkflow = (workflow: Workflow | null) => {
         onSelect(workflow);
         setMobilePane(workflow ? "details" : "list");
@@ -120,7 +124,7 @@ export function WorkflowPickerContent({
                 <SearchBar
                     value={search}
                     onValueChange={onSearchChange}
-                    placeholder="Search workflows..."
+                    placeholder={t("Search workflows...")}
                 />
 
                 <div
@@ -269,7 +273,7 @@ function WorkflowPreview({
                     ) : (
                         <WorkflowPromptPreview
                             content={
-                                workflow.skill_md ?? "_No prompt defined._"
+                                workflow.skill_md ?? `_${t("No prompt defined.")}_`
                             }
                         />
                     )}
@@ -283,7 +287,11 @@ function WorkflowPreviewSkeleton({ mode }: { mode: "prompt" | "columns" }) {
     return (
         <div
             role="status"
-            aria-label={`Loading workflow ${mode}`}
+            aria-label={
+                mode === "columns"
+                    ? t("Loading workflow columns")
+                    : t("Loading workflow prompt")
+            }
             className="min-w-0 flex-1 space-y-3 px-3 py-3"
         >
             {(mode === "columns"
@@ -396,7 +404,7 @@ function WorkflowColumnPreview({ columns }: { columns: ColumnConfig[] }) {
         <div className="min-w-0 flex-1 space-y-px rounded-sm">
             {sortedColumns.length === 0 ? (
                 <p className="px-4 py-6 text-center text-xs text-gray-400">
-                    No columns defined
+                    {t("No columns defined")}
                 </p>
             ) : (
                 sortedColumns.map((column) => {
@@ -435,7 +443,7 @@ function WorkflowColumnPreview({ columns }: { columns: ColumnConfig[] }) {
                                     {column.tags && column.tags.length > 0 ? (
                                         <div>
                                             <p className="mb-1.5 text-[11px] font-medium text-gray-600">
-                                                Tags
+                                                {t("Tags")}
                                             </p>
                                             <div className="flex flex-wrap gap-1.5">
                                                 {column.tags.map(
@@ -453,12 +461,12 @@ function WorkflowColumnPreview({ columns }: { columns: ColumnConfig[] }) {
                                     ) : null}
                                     <div>
                                         <p className="mb-1 text-[11px] font-medium text-gray-600">
-                                            Prompt
+                                            {t("Prompt")}
                                         </p>
                                         <WorkflowPromptMarkdown
                                             content={
                                                 column.prompt ||
-                                                "_No prompt defined._"
+                                                `_${t("No prompt defined.")}_`
                                             }
                                         />
                                     </div>

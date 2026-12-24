@@ -40,8 +40,37 @@ describe("WorkflowPickerContent row labels", () => {
             document.querySelector('[data-slot="workflow-picker-list"]'),
         ).toHaveClass("overflow-x-hidden");
         expect(screen.getByText("Commercial")).toBeInTheDocument();
-        expect(screen.queryByText("System")).not.toBeInTheDocument();
+        expect(screen.queryByText("Sistema")).not.toBeInTheDocument();
         expect(screen.queryByText("Custom")).not.toBeInTheDocument();
+    });
+
+    it("finds a workflow by its practice as it reads on screen", () => {
+        const tax = {
+            ...workflow,
+            metadata: { ...workflow.metadata, practice: "Tax" },
+        };
+        const { rerender } = render(
+            <WorkflowPickerContent
+                {...commonProps}
+                workflows={[tax]}
+                search="tributario"
+                selected={null}
+            />,
+        );
+        expect(
+            screen.getByRole("button", { name: /Review agreement/ }),
+        ).toBeInTheDocument();
+        rerender(
+            <WorkflowPickerContent
+                {...commonProps}
+                workflows={[tax]}
+                search="laboral"
+                selected={null}
+            />,
+        );
+        expect(
+            screen.queryByRole("button", { name: /Review agreement/ }),
+        ).not.toBeInTheDocument();
     });
 
     it("hides practice while the workflow details panel is shown", () => {
@@ -62,8 +91,8 @@ describe("WorkflowPickerContent row labels", () => {
         );
 
         expect(
-            screen.getByRole("status", { name: "Loading workflow prompt" }),
+            screen.getByRole("status", { name: "Cargando la instrucción del flujo de trabajo" }),
         ).toBeInTheDocument();
-        expect(screen.queryByText("No prompt defined.")).not.toBeInTheDocument();
+        expect(screen.queryByText("Sin instrucción.")).not.toBeInTheDocument();
     });
 });

@@ -143,7 +143,7 @@ describe("WorkflowList pack toolbar", () => {
     if (count === 2) await user.click(screen.getByRole("checkbox", { name: "Select Workflow 2" }));
     await user.click(screen.getByRole("button", { name: "Acciones" }));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-    expect(items).toEqual(count === 1 ? ["Ver", "Edit", "Eliminar"] : ["Delete 2 workflows"]);
+    expect(items).toEqual(count === 1 ? ["Ver", "Editar", "Eliminar"] : ["Eliminar 2 flujos de trabajo"]);
     await user.keyboard("{Escape}");
     fireEvent.contextMenu(screen.getByText("Workflow 1"), { clientX: 40, clientY: 40 });
     expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(items);
@@ -153,7 +153,7 @@ describe("WorkflowList pack toolbar", () => {
     const user = userEvent.setup();
     render(<WorkflowList initialTab="addons" packKey="legal-starter" />);
 
-    const back = screen.getByText("Back").closest("button");
+    const back = screen.getByText("Atrás").closest("button");
     expect(back).not.toBeNull();
     if (!back) throw new Error("Pack toolbar Back button was not rendered");
     const toolbar = back.closest(".h-10");
@@ -162,16 +162,16 @@ describe("WorkflowList pack toolbar", () => {
     expect(back.parentElement).toHaveClass("flex-1");
     expect(back.parentElement).not.toHaveClass("ml-auto");
     expect(
-      within(toolbar as HTMLElement).queryByText("All"),
+      within(toolbar as HTMLElement).queryByText("Todos"),
     ).not.toBeInTheDocument();
     expect(
-      within(toolbar as HTMLElement).queryByText("Assistant"),
+      within(toolbar as HTMLElement).queryByText("Asistente"),
     ).not.toBeInTheDocument();
     expect(
       within(toolbar as HTMLElement).queryByText("Tabular"),
     ).not.toBeInTheDocument();
     expect(
-      within(toolbar as HTMLElement).queryByText("Add-ons"),
+      within(toolbar as HTMLElement).queryByText("Complementos"),
     ).not.toBeInTheDocument();
 
     await user.click(back);
@@ -205,7 +205,7 @@ describe("WorkflowList pack toolbar", () => {
 
     render(<WorkflowList initialTab="addons" />);
 
-    const rowImport = await screen.findByRole("button", { name: "Import" });
+    const rowImport = await screen.findByRole("button", { name: "Importar" });
     expect(rowImport).not.toHaveClass("bg-gray-950/88");
     expect(rowImport).toHaveTextContent("");
     expect(rowImport.querySelector("svg")).not.toBeNull();
@@ -213,7 +213,7 @@ describe("WorkflowList pack toolbar", () => {
     const checkboxes = screen.getAllByRole("checkbox");
     await user.click(checkboxes.at(-1)!);
 
-    const importButtons = screen.getAllByRole("button", { name: "Import" });
+    const importButtons = screen.getAllByRole("button", { name: "Importar" });
     expect(importButtons).toHaveLength(2);
     // The bulk action is the toolbar's standard pill, not a black one.
     expect(
@@ -271,13 +271,13 @@ describe("WorkflowList pack toolbar", () => {
     });
 
     expect(
-      await screen.findByRole("menuitem", { name: "View" }),
+      await screen.findByRole("menuitem", { name: "Ver" }),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole("menuitem", { name: "Import" }));
+    await user.click(screen.getByRole("menuitem", { name: "Importar" }));
 
     expect(importWorkflowAddon).toHaveBeenCalledWith("addon-1");
     expect(
-      await screen.findByRole("button", { name: "Imported" }),
+      await screen.findByRole("button", { name: "Complemento importado" }),
     ).toBeInTheDocument();
   });
 
@@ -318,9 +318,9 @@ describe("WorkflowList pack toolbar", () => {
     });
 
     render(<WorkflowList initialTab="addons" />);
-    await user.click(await screen.findByRole("button", { name: "Import" }));
+    await user.click(await screen.findByRole("button", { name: "Importar" }));
 
-    const imported = await screen.findByRole("button", { name: "Imported" });
+    const imported = await screen.findByRole("button", { name: "Complemento importado" });
     expect(imported).toHaveClass("text-green-600");
     expect(imported.querySelector("svg")).not.toBeNull();
     expect(imported).toBeDisabled();
@@ -337,26 +337,26 @@ describe("WorkflowList pack toolbar", () => {
     render(<WorkflowList initialTab="addons" />);
     const folder = (await screen.findByText("Starter pack")).closest(".group") as HTMLElement;
     const otherFolder = screen.getByText("Other pack").closest(".group") as HTMLElement;
-    const button = within(folder).getByRole("button", { name: "Import" });
+    const button = within(folder).getByRole("button", { name: "Importar" });
     expect(button).toHaveClass("h-6", "w-6");
     expect(button.querySelector("svg")).toHaveClass("lucide-plus");
     await user.click(button);
 
-    const pending = within(folder).getByRole("button", { name: "Importing…" });
+    const pending = within(folder).getByRole("button", { name: "Importando…" });
     expect(pending).toBeDisabled();
     expect(pending).toHaveAttribute("aria-busy", "true");
     expect(pending.querySelector("svg")).toHaveClass("animate-spin");
-    expect(within(otherFolder).getByRole("button", { name: "Import" })).toBeDisabled();
+    expect(within(otherFolder).getByRole("button", { name: "Importar" })).toBeDisabled();
     expect(importWorkflowAddon.mock.calls.map(([id]) => id)).toEqual(["pack-addon-1", "pack-addon-2"]);
     expect(setActiveTab).not.toHaveBeenCalled();
     expect(routerPush).not.toHaveBeenCalled();
     expect(screen.queryByText("Pack workflow 1")).not.toBeInTheDocument();
 
     await act(async () => finish({ id: "copy-2" }));
-    const imported = within(folder).getByRole("button", { name: "Imported" });
+    const imported = within(folder).getByRole("button", { name: "Paquete importado" });
     expect(imported).toHaveClass("text-green-600");
     expect(imported).toBeDisabled();
-    expect(within(otherFolder).getByRole("button", { name: "Import" })).toBeEnabled();
+    expect(within(otherFolder).getByRole("button", { name: "Importar" })).toBeEnabled();
   });
 
   it("retries a partially imported folder without copying successful workflows again", async () => {
@@ -367,13 +367,13 @@ describe("WorkflowList pack toolbar", () => {
       .mockRejectedValueOnce(new Error("Import failed"));
     render(<WorkflowList initialTab="addons" />);
     const folder = (await screen.findByText("Starter pack")).closest(".group") as HTMLElement;
-    await user.click(within(folder).getByRole("button", { name: "Import" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Some selected add-ons could not be imported.");
-    expect(within(folder).queryByRole("button", { name: "Imported" })).not.toBeInTheDocument();
+    await user.click(within(folder).getByRole("button", { name: "Importar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se pudieron importar algunos de los complementos seleccionados.");
+    expect(within(folder).queryByRole("button", { name: "Paquete importado" })).not.toBeInTheDocument();
 
     importWorkflowAddon.mockResolvedValueOnce({ id: "copy-2" });
-    await user.click(within(folder).getByRole("button", { name: "Import" }));
-    expect(await within(folder).findByRole("button", { name: "Imported" })).toBeDisabled();
+    await user.click(within(folder).getByRole("button", { name: "Importar" }));
+    expect(await within(folder).findByRole("button", { name: "Paquete importado" })).toBeDisabled();
     expect(importWorkflowAddon.mock.calls.map(([id]) => id)).toEqual(["pack-addon-1", "pack-addon-2", "pack-addon-2"]);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
@@ -429,7 +429,7 @@ describe("WorkflowList pack toolbar", () => {
 
     render(<WorkflowList />);
 
-    expect(screen.getByText("Access")).toBeInTheDocument();
+    expect(screen.getByText("Acceso")).toBeInTheDocument();
     // One of three: Public, Private, or Private (Shared).
     expect(screen.getByText("Privado")).toBeInTheDocument();
     expect(screen.getByText("Privado (compartido)")).toBeInTheDocument();
@@ -447,9 +447,9 @@ describe("WorkflowList pack toolbar", () => {
     render(<WorkflowList />);
 
     await user.click(
-      screen.getByRole("button", { name: "Filter by access" }),
+      screen.getByRole("button", { name: "Filtrar por acceso" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Public" }));
+    await user.click(screen.getByRole("menuitem", { name: "Público" }));
 
     const calls = usePaginatedWorkflowsSpy.mock.calls;
     expect(calls.at(-1)?.[0]).toEqual(
@@ -457,13 +457,100 @@ describe("WorkflowList pack toolbar", () => {
     );
 
     await user.click(
-      screen.getByRole("button", { name: "Filter by access" }),
+      screen.getByRole("button", { name: "Filtrar por acceso" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Private" }));
+    await user.click(screen.getByRole("menuitem", { name: "Privado" }));
     expect(usePaginatedWorkflowsSpy.mock.calls.at(-1)?.[0]).toEqual(
       // Private is everything that is not public, shared or not.
       expect.objectContaining({ scope: "nonpublic" }),
     );
+  });
+
+  it("names stored values in Spanish and still filters by the stored one", async () => {
+    const user = userEvent.setup();
+    activeTab.current = "all";
+    getWorkflowFilterOptions.mockResolvedValue({
+      practices: ["Litigation"],
+      jurisdictions: ["United States"],
+      languages: ["French"],
+    });
+    workflowRows.current = [
+      {
+        id: "workflow-1",
+        user_id: "user-1",
+        access_scope: "private",
+        metadata: {
+          title: "Office leases",
+          type: "assistant",
+          contributors: [],
+          language: "English",
+          practice: "Tax",
+          jurisdictions: ["Germany"],
+        },
+        is_system: false,
+      },
+    ];
+    render(<WorkflowList />);
+
+    expect(screen.getByText("Inglés")).toBeInTheDocument();
+    expect(screen.getByText("Tributario")).toBeInTheDocument();
+    expect(screen.getByText("Alemania")).toBeInTheDocument();
+
+    for (const [filter, option, sent] of [
+      ["Filtrar por área de práctica", "Litigios", { practiceFilter: "Litigation" }],
+      ["Filtrar por jurisdicción", "Estados Unidos", { jurisdictionFilter: "United States" }],
+      ["Filtrar por idioma", "Francés", { languageFilter: "French" }],
+    ] as const) {
+      await user.click(screen.getByRole("button", { name: filter }));
+      await user.click(await screen.findByRole("menuitem", { name: option }));
+      expect(usePaginatedWorkflowsSpy.mock.calls.at(-1)?.[0]).toEqual(
+        expect.objectContaining(sent),
+      );
+    }
+  });
+
+  it("counts the default workflows among the ones about to be deleted", async () => {
+    const user = userEvent.setup();
+    activeTab.current = "all";
+    workflowRows.current = [1, 2, 3].map((index) => ({
+      id: `workflow-${index}`,
+      user_id: "user-1",
+      is_owner: true,
+      is_default: index === 1,
+      metadata: { title: `Workflow ${index}`, type: "assistant" },
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-01T00:00:00Z",
+    }));
+    render(<WorkflowList />);
+
+    for (const index of [1, 2, 3])
+      await user.click(
+        screen.getByRole("checkbox", { name: new RegExp(`Workflow ${index}`) }),
+      );
+    await user.click(screen.getByRole("button", { name: "Acciones" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Eliminar 3 flujos de trabajo" }));
+    expect(
+      screen.getByText(/^Los flujos de trabajo seleccionados se eliminarán para siempre\. 1 es predeterminado/),
+    ).toBeInTheDocument();
+  });
+
+  it("finds an add-on by its practice as it reads on screen", async () => {
+    const user = userEvent.setup();
+    listWorkflowAddons.mockResolvedValue([
+      { ...packAddons[0], pack_key: null, pack_title: null, title: "Hearing plan", practice: "Litigation" },
+      { ...packAddons[1], pack_key: null, pack_title: null, title: "VAT check", practice: "Tax" },
+    ]);
+    render(<WorkflowList initialTab="addons" />);
+    await screen.findByText("Hearing plan");
+
+    await user.click(screen.getByRole("button", { name: /Buscar/ }));
+    await user.type(
+      await screen.findByPlaceholderText("Buscar complementos…"),
+      "litigios",
+    );
+
+    expect(screen.getByText("Hearing plan")).toBeInTheDocument();
+    expect(screen.queryByText("VAT check")).not.toBeInTheDocument();
   });
 
   it("refetches when the new-workflow modal is dismissed after a partial create", async () => {
@@ -492,7 +579,7 @@ describe("WorkflowList pack toolbar", () => {
     render(<WorkflowList />);
 
     expect(screen.queryByText("Created workflow")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "New workflow" }));
+    await user.click(screen.getByRole("button", { name: "Nuevo flujo de trabajo" }));
     await user.click(
       screen.getByRole("button", { name: "Dismiss after partial create" }),
     );
@@ -506,7 +593,7 @@ describe("WorkflowList pack toolbar", () => {
     activeTab.current = "all";
     render(<WorkflowList />);
 
-    await user.click(screen.getByRole("button", { name: "New workflow" }));
+    await user.click(screen.getByRole("button", { name: "Nuevo flujo de trabajo" }));
     await user.click(
       screen.getByRole("button", { name: "Dismiss without creating" }),
     );

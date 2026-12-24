@@ -125,7 +125,7 @@ describe("WorkflowAssets", () => {
             screen.queryByRole("button", { name: /Acciones/ }),
         ).not.toBeInTheDocument();
         await user.click(
-            screen.getByRole("checkbox", { name: "Select Alpha.docx" }),
+            screen.getByRole("checkbox", { name: "Seleccionar Alpha.docx" }),
         );
         // Ticking a row selects it without opening it.
         expect(screen.queryByTestId("document-side-panel")).toBeNull();
@@ -134,22 +134,22 @@ describe("WorkflowAssets", () => {
             screen.getByRole("button", { name: /Acciones/ }),
         );
         expect(
-            screen.getByRole("checkbox", { name: "Select all assets" }),
+            screen.getByRole("checkbox", { name: "Seleccionar todos los archivos" }),
         ).toBePartiallyChecked();
 
         await user.click(
-            screen.getByRole("checkbox", { name: "Select all assets" }),
+            screen.getByRole("checkbox", { name: "Seleccionar todos los archivos" }),
         );
         expect(
-            screen.getByRole("checkbox", { name: "Select Beta.pdf" }),
+            screen.getByRole("checkbox", { name: "Seleccionar Beta.pdf" }),
         ).toBeChecked();
 
         await user.click(screen.getByRole("button", { name: /Acciones/ }));
         await user.click(
-            await screen.findByRole("menuitem", { name: /Delete 2 assets/ }),
+            await screen.findByRole("menuitem", { name: "Eliminar 2 archivos" }),
         );
-        expect(await screen.findByText("Delete 2 assets?")).toBeVisible();
-        await user.click(screen.getByRole("button", { name: "Delete" }));
+        expect(await screen.findByText("¿Eliminar 2 archivos?")).toBeVisible();
+        await user.click(screen.getByRole("button", { name: "Eliminar" }));
 
         await waitFor(() =>
             expect(screen.queryByText("Alpha.docx")).not.toBeInTheDocument(),
@@ -170,7 +170,7 @@ describe("WorkflowAssets", () => {
         await screen.findByText("Precedent.docx");
 
         const checkbox = screen.getByRole("checkbox", {
-            name: "Select Precedent.docx",
+            name: "Seleccionar Precedent.docx",
         });
         checkbox.focus();
         await user.keyboard(" ");

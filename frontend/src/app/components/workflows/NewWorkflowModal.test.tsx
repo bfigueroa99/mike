@@ -116,13 +116,77 @@ describe("NewWorkflowModal editing", () => {
         });
         render(<NewWorkflowModal open onClose={vi.fn()} onCreated={vi.fn()} />);
 
-        const typeField = screen.getByText("Type").parentElement;
+        const typeField = screen.getByText("Tipo").parentElement;
         const jurisdictionField =
-            screen.getByText("Jurisdiction").parentElement;
+            screen.getByText("Jurisdicción").parentElement;
         expect(typeField?.parentElement).toBe(jurisdictionField?.parentElement);
         expect(typeField?.parentElement).toHaveClass("grid", "md:grid-cols-2");
-        expect(await screen.findByLabelText("Practice area")).toHaveTextContent(
-            "Litigation",
+        expect(await screen.findByLabelText("Área de práctica")).toHaveTextContent(
+            "Litigios",
+        );
+    });
+
+    it("stores the English name of the country and language chosen in Spanish", async () => {
+        const user = userEvent.setup({ delay: null });
+        render(
+            <NewWorkflowModal
+                open
+                editWorkflow={workflow}
+                onClose={vi.fn()}
+                onCreated={vi.fn()}
+                onUpdated={vi.fn()}
+            />,
+        );
+        const choose = async (field: string, option: string) => {
+            await user.click(screen.getByLabelText(field));
+            await user.click(
+                await screen.findByRole("menuitem", { name: option }),
+            );
+        };
+
+        await choose("Jurisdicción", "Alemania");
+        await choose("Idioma", "Francés");
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+        await waitFor(() =>
+            expect(updateWorkflow).toHaveBeenCalledWith(
+                "workflow-1",
+                expect.objectContaining({
+                    metadata: expect.objectContaining({
+                        language: "French",
+                        jurisdictions: ["Germany"],
+                    }),
+                }),
+            ),
+        );
+    });
+
+    it("stores what was typed under Other, not the option's name", async () => {
+        const user = userEvent.setup({ delay: null });
+        render(
+            <NewWorkflowModal
+                open
+                editWorkflow={workflow}
+                onClose={vi.fn()}
+                onCreated={vi.fn()}
+                onUpdated={vi.fn()}
+            />,
+        );
+        await user.click(screen.getByLabelText("Idioma"));
+        await user.click(await screen.findByRole("menuitem", { name: "Otro" }));
+        await user.type(
+            screen.getByPlaceholderText("Escribe el idioma…"),
+            "Mapudungun",
+        );
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+        await waitFor(() =>
+            expect(updateWorkflow).toHaveBeenCalledWith(
+                "workflow-1",
+                expect.objectContaining({
+                    metadata: expect.objectContaining({ language: "Mapudungun" }),
+                }),
+            ),
         );
     });
 
@@ -137,10 +201,10 @@ describe("NewWorkflowModal editing", () => {
             />,
         );
 
-        const save = screen.getByRole("button", { name: "Save" });
+        const save = screen.getByRole("button", { name: "Guardar" });
         expect(save).toBeDisabled();
 
-        const title = screen.getByLabelText("Title");
+        const title = screen.getByLabelText("Título");
         fireEvent.change(title, { target: { value: "Contract Review" } });
         expect(save).toBeEnabled();
 
@@ -179,7 +243,7 @@ describe("NewWorkflowModal editing", () => {
                 "Everyone in Elite Law LLP can open and edit this workflow.",
             ),
         ).toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
 
         await waitFor(() =>
             expect(updateWorkflow).toHaveBeenCalledWith(
@@ -210,10 +274,10 @@ describe("NewWorkflowModal editing", () => {
         );
 
         expect(screen.getByRole("button", { name: "Public" })).toBeDisabled();
-        const title = screen.getByLabelText("Title");
+        const title = screen.getByLabelText("Título");
         await user.clear(title);
         await user.type(title, "Renamed");
-        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
 
         await waitFor(() => expect(updateWorkflow).toHaveBeenCalled());
         expect(
@@ -235,31 +299,31 @@ describe("NewWorkflowModal editing", () => {
             <NewWorkflowModal open onClose={vi.fn()} onCreated={onCreated} />,
         );
 
-        await user.type(screen.getByLabelText("Title"), "New workflow");
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.type(screen.getByLabelText("Título"), "New workflow");
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
 
-        expect(screen.getByRole("dialog", { name: "Access" })).toBeVisible();
+        expect(screen.getByRole("dialog", { name: "Acceso" })).toBeVisible();
         expect(screen.getByText("Share Access")).toBeInTheDocument();
         expect(createWorkflow).not.toHaveBeenCalled();
         expect(onCreated).not.toHaveBeenCalled();
 
-        const skip = screen.getByRole("button", { name: "Skip" });
-        const next = screen.getByRole("button", { name: "Next" });
+        const skip = screen.getByRole("button", { name: "Omitir" });
+        const next = screen.getByRole("button", { name: "Siguiente" });
         expect(skip.parentElement).toBe(next.parentElement);
         expect(skip).toHaveClass("text-gray-500");
-        expect(screen.getByRole("button", { name: "Back" })).toHaveClass(
+        expect(screen.getByRole("button", { name: "Atrás" })).toHaveClass(
             "bg-blue-600/90",
         );
 
         await user.click(next);
         expect(
-            screen.getByRole("dialog", { name: "Add Assets" }),
+            screen.getByRole("dialog", { name: "Agregar archivos" }),
         ).toBeVisible();
         expect(createWorkflow).not.toHaveBeenCalled();
         expect(onCreated).not.toHaveBeenCalled();
 
         await user.click(
-            screen.getByRole("button", { name: "Create workflow" }),
+            screen.getByRole("button", { name: "Crear flujo de trabajo" }),
         );
         await waitFor(() => expect(createWorkflow).toHaveBeenCalledTimes(1));
         expect(onCreated).toHaveBeenCalledWith({
@@ -276,18 +340,18 @@ describe("NewWorkflowModal editing", () => {
             <NewWorkflowModal open onClose={vi.fn()} onCreated={onCreated} />,
         );
 
-        await user.type(screen.getByLabelText("Title"), "New workflow");
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.type(screen.getByLabelText("Título"), "New workflow");
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         expect(createWorkflow).not.toHaveBeenCalled();
 
-        await user.click(screen.getByRole("button", { name: "Skip" }));
+        await user.click(screen.getByRole("button", { name: "Omitir" }));
         expect(
-            screen.getByRole("dialog", { name: "Add Assets" }),
+            screen.getByRole("dialog", { name: "Agregar archivos" }),
         ).toBeVisible();
         expect(createWorkflow).not.toHaveBeenCalled();
 
         await user.click(
-            screen.getByRole("button", { name: "Create workflow" }),
+            screen.getByRole("button", { name: "Crear flujo de trabajo" }),
         );
         await waitFor(() => expect(createWorkflow).toHaveBeenCalledTimes(1));
         expect(shareWorkflow).not.toHaveBeenCalled();
@@ -305,14 +369,14 @@ describe("NewWorkflowModal editing", () => {
             <NewWorkflowModal open onClose={vi.fn()} onCreated={onCreated} />,
         );
 
-        await user.type(screen.getByLabelText("Title"), "New workflow");
-        await user.click(screen.getByRole("button", { name: "Next" }));
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.type(screen.getByLabelText("Título"), "New workflow");
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         await user.click(screen.getByRole("button", { name: "Select asset" }));
         expect(createWorkflow).not.toHaveBeenCalled();
 
         await user.click(
-            screen.getByRole("button", { name: "Create workflow" }),
+            screen.getByRole("button", { name: "Crear flujo de trabajo" }),
         );
 
         await waitFor(() =>
@@ -342,21 +406,21 @@ describe("NewWorkflowModal editing", () => {
             <NewWorkflowModal open onClose={vi.fn()} onCreated={onCreated} />,
         );
 
-        await user.type(screen.getByLabelText("Title"), "New workflow");
-        await user.click(screen.getByRole("button", { name: "Next" }));
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.type(screen.getByLabelText("Título"), "New workflow");
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         await user.click(screen.getByRole("button", { name: "Select asset" }));
         await user.click(
-            screen.getByRole("button", { name: "Create workflow" }),
+            screen.getByRole("button", { name: "Crear flujo de trabajo" }),
         );
 
         expect(
             await screen.findByText(
-                "Workflow created, but 1 asset could not be copied. Press Create again to retry the copy.",
+                "El flujo de trabajo se creó, pero no se pudo copiar 1 archivo. Presiona Crear flujo de trabajo de nuevo para reintentarlo.",
             ),
         ).toBeInTheDocument();
         expect(
-            screen.queryByText("Failed to create workflow"),
+            screen.queryByText("No se pudo crear el flujo de trabajo"),
         ).not.toBeInTheDocument();
         // Held open on the only screen that knows: the row never reached the
         // caller's list.
@@ -364,7 +428,7 @@ describe("NewWorkflowModal editing", () => {
 
         // The retry reuses the workflow and re-sends only the missing asset.
         await user.click(
-            screen.getByRole("button", { name: "Create workflow" }),
+            screen.getByRole("button", { name: "Crear flujo de trabajo" }),
         );
         await waitFor(() => expect(onCreated).toHaveBeenCalled());
         expect(createWorkflow).toHaveBeenCalledTimes(1);
@@ -378,28 +442,28 @@ describe("NewWorkflowModal editing", () => {
         vi.mocked(shareWorkflow).mockRejectedValue(new Error("nope"));
         render(<NewWorkflowModal open onClose={vi.fn()} onCreated={vi.fn()} />);
 
-        await user.type(screen.getByLabelText("Title"), "New workflow");
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.type(screen.getByLabelText("Título"), "New workflow");
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         await user.click(screen.getByPlaceholderText("Add by email..."));
         // paste, not per-key typing: one input event cannot be cut off
         // mid-word by a slow re-render on a loaded machine.
         await user.paste("counsel@firm.test");
         await user.click(screen.getByRole("button", { name: "Agregar" }));
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         await user.click(screen.getByRole("button", { name: "Select asset" }));
         await user.click(
-            screen.getByRole("button", { name: "Create workflow" }),
+            screen.getByRole("button", { name: "Crear flujo de trabajo" }),
         );
 
         expect(
             await screen.findByText(
-                /Workflow created, but access was not granted to counsel@firm\.test/,
+                /El flujo de trabajo se creó, pero no se dio acceso a counsel@firm\.test/,
             ),
         ).toBeInTheDocument();
         expect(copyDocumentsToWorkflowAssets).not.toHaveBeenCalled();
         expect(
             screen.getByText(
-                /The 1 selected file is still pending and will be copied when you try again\./,
+                /El archivo seleccionado sigue pendiente y se copiará cuando lo intentes de nuevo\./,
             ),
         ).toBeInTheDocument();
     });
@@ -412,18 +476,18 @@ describe("NewWorkflowModal editing", () => {
         );
 
         await user.click(screen.getByRole("button", { name: "Tabular" }));
-        await user.type(screen.getByLabelText("Title"), "Tabular workflow");
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.type(screen.getByLabelText("Título"), "Tabular workflow");
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
 
-        expect(screen.getByRole("dialog", { name: "Access" })).toBeVisible();
+        expect(screen.getByRole("dialog", { name: "Acceso" })).toBeVisible();
         expect(
-            screen.getByRole("button", { name: "Create workflow" }),
+            screen.getByRole("button", { name: "Crear flujo de trabajo" }),
         ).toBeVisible();
         expect(screen.queryByText("Select asset")).not.toBeInTheDocument();
         expect(createWorkflow).not.toHaveBeenCalled();
 
         await user.click(
-            screen.getByRole("button", { name: "Create workflow" }),
+            screen.getByRole("button", { name: "Crear flujo de trabajo" }),
         );
         await waitFor(() => expect(createWorkflow).toHaveBeenCalledTimes(1));
         expect(copyDocumentsToWorkflowAssets).not.toHaveBeenCalled();
@@ -436,14 +500,14 @@ describe("NewWorkflowModal editing", () => {
             <NewWorkflowModal open onClose={vi.fn()} onCreated={onCreated} />,
         );
 
-        fireEvent.change(screen.getByLabelText("Title"), {
+        fireEvent.change(screen.getByLabelText("Título"), {
             target: { value: "New workflow" },
         });
         const form = document.getElementById("workflow-modal-form");
         expect(form).not.toBeNull();
 
         fireEvent.submit(form!);
-        expect(screen.getByRole("dialog", { name: "Access" })).toBeVisible();
+        expect(screen.getByRole("dialog", { name: "Acceso" })).toBeVisible();
         fireEvent.submit(form!);
 
         expect(createWorkflow).not.toHaveBeenCalled();
@@ -459,7 +523,7 @@ describe("NewWorkflowModal editing", () => {
         expect(
             screen.queryByLabelText("Share across Organisation"),
         ).not.toBeInTheDocument();
-        const jurisdiction = screen.getByLabelText("Jurisdiction");
+        const jurisdiction = screen.getByLabelText("Jurisdicción");
         const publicToggle = screen.getByRole("button", { name: "Public" });
         expect(publicToggle).toHaveAttribute("aria-pressed", "false");
         expect(
@@ -468,10 +532,10 @@ describe("NewWorkflowModal editing", () => {
         ).toBeTruthy();
 
         // Private: the access screen is for naming individuals.
-        await user.type(screen.getByLabelText("Title"), "Firm workflow");
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.type(screen.getByLabelText("Título"), "Firm workflow");
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         expect(
-            screen.getByRole("dialog", { name: "People" }),
+            screen.getByRole("dialog", { name: "Personas" }),
         ).toBeVisible();
         expect(
             await screen.findByRole("searchbox", { name: "People" }),
@@ -482,14 +546,14 @@ describe("NewWorkflowModal editing", () => {
 
         // Public: everybody is in; what is left is more owners and the
         // deny list.
-        await user.click(screen.getByRole("button", { name: "Back" }));
+        await user.click(screen.getByRole("button", { name: "Atrás" }));
         await user.click(screen.getByRole("button", { name: "Public" }));
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
         expect(
             screen.queryByRole("searchbox", { name: "People" }),
         ).not.toBeInTheDocument();
         expect(
-            await screen.findByRole("searchbox", { name: "Workflow owners" }),
+            await screen.findByRole("searchbox", { name: "Propietarios del flujo de trabajo" }),
         ).toBeInTheDocument();
         const denyToggle = await screen.findByRole("button", {
             name: "Deny list",
@@ -509,12 +573,12 @@ describe("NewWorkflowModal editing", () => {
         render(<NewWorkflowModal open onClose={vi.fn()} onCreated={vi.fn()} />);
 
         await user.click(screen.getByRole("button", { name: "Tabular" }));
-        await user.type(screen.getByLabelText("Title"), "Firm workflow");
+        await user.type(screen.getByLabelText("Título"), "Firm workflow");
         await user.click(screen.getByRole("button", { name: "Public" }));
-        while (!screen.queryByRole("button", { name: /^Create/ })) {
-            await user.click(screen.getByRole("button", { name: "Next" }));
+        while (!screen.queryByRole("button", { name: /^Crear/ })) {
+            await user.click(screen.getByRole("button", { name: "Siguiente" }));
         }
-        await user.click(screen.getByRole("button", { name: /^Create/ }));
+        await user.click(screen.getByRole("button", { name: /^Crear/ }));
 
         await waitFor(() =>
             expect(createWorkflow).toHaveBeenCalledWith(
@@ -530,8 +594,8 @@ describe("NewWorkflowModal editing", () => {
         user: ReturnType<typeof userEvent.setup>,
     ) {
         await user.click(screen.getByRole("button", { name: "Tabular" }));
-        await user.type(screen.getByLabelText("Title"), "Tabular workflow");
-        await user.click(screen.getByRole("button", { name: "Next" }));
+        await user.type(screen.getByLabelText("Título"), "Tabular workflow");
+        await user.click(screen.getByRole("button", { name: "Siguiente" }));
 
         await user.click(screen.getByPlaceholderText("Add by email..."));
         // paste, not per-key typing: one input event cannot be cut off
@@ -560,12 +624,12 @@ describe("NewWorkflowModal editing", () => {
 
         await reachCreateWithOneRecipient(user);
         await user.click(
-            screen.getByRole("button", { name: "Create workflow" }),
+            screen.getByRole("button", { name: "Crear flujo de trabajo" }),
         );
 
         expect(
             await screen.findByText(
-                "Workflow created, but access was not granted to counsel@firm.test: Only owners can share this workflow.",
+                "El flujo de trabajo se creó, pero no se dio acceso a counsel@firm.test: Only owners can share this workflow.",
             ),
         ).toBeVisible();
         expect(createWorkflow).toHaveBeenCalledTimes(1);
@@ -575,7 +639,7 @@ describe("NewWorkflowModal editing", () => {
         // Pressing Create again must retry only the grant, against the
         // workflow that already exists.
         await user.click(
-            screen.getByRole("button", { name: "Create workflow" }),
+            screen.getByRole("button", { name: "Crear flujo de trabajo" }),
         );
         await waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
         expect(createWorkflow).toHaveBeenCalledTimes(1);
@@ -597,9 +661,9 @@ describe("NewWorkflowModal editing", () => {
 
         await reachCreateWithOneRecipient(user);
         await user.click(
-            screen.getByRole("button", { name: "Create workflow" }),
+            screen.getByRole("button", { name: "Crear flujo de trabajo" }),
         );
-        await screen.findByText(/Workflow created, but access was not granted/);
+        await screen.findByText(/El flujo de trabajo se creó, pero no se dio acceso/);
 
         await user.click(screen.getByRole("button", { name: "Close" }));
         expect(onClose).toHaveBeenCalledWith(true);
@@ -626,9 +690,9 @@ describe("NewWorkflowModal editing", () => {
 
         await reachCreateWithOneRecipient(user);
         await user.click(
-            screen.getByRole("button", { name: "Create workflow" }),
+            screen.getByRole("button", { name: "Crear flujo de trabajo" }),
         );
-        await screen.findByRole("button", { name: "Creating…" });
+        await screen.findByRole("button", { name: "Creando…" });
 
         await user.keyboard("{Escape}");
         await user.click(screen.getByRole("button", { name: "Close" }));

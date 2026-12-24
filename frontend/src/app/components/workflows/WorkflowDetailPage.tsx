@@ -100,6 +100,7 @@ import {
 } from "@/app/lib/userFacingError";
 import { downloadWorkflowZip } from "./workflowZipExport";
 import { WorkflowAssets, type WorkflowAssetsHandle } from "./WorkflowAssets";
+import { t } from "@/app/lib/i18n";
 // dynamic import keeps Tiptap (browser-only) out of the SSR bundle
 const MarkdownEditor = dynamic(
   () =>
@@ -349,7 +350,7 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
     } catch (error) {
       reportFault(error, { operation: workflowOperation });
       setShareRefreshError(
-        userFacingApiError(error, "The change was saved, but this list could not be reloaded. Reopen Access to see the current one."),
+        userFacingApiError(error, t("The change was saved, but this list could not be reloaded. Reopen Access to see the current one.")),
       );
     }
   }, [fetchWorkflowShares]);
@@ -516,7 +517,9 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
           : undefined,
       onDelete: readOnly ? undefined : () => deleteColumns(indices),
       deleteLabel:
-        indices.length > 1 ? `Delete ${indices.length} columns` : undefined,
+        indices.length > 1
+          ? t("Delete {count} columns", { count: indices.length })
+          : undefined,
     };
   }
 
@@ -537,9 +540,9 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
           shrink
           breadcrumbs={[
             {
-              label: "Workflows",
+              label: t("Workflows"),
               onClick: () => router.push("/workflows"),
-              title: "Back to Workflows",
+              title: t("Back to Workflows"),
             },
             { loading: true, skeletonClassName: "w-40" },
           ]}
@@ -560,8 +563,8 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
       <div className="flex-1 flex items-center justify-center">
         <EmptyState
           tone="error"
-          title="Couldn't load this workflow"
-          description="The workflow could not be loaded. It has not been changed."
+          title={t("Couldn't load this workflow")}
+          description={t("The workflow could not be loaded. It has not been changed.")}
           action={
             <PillButtonUI
               type="button"
@@ -569,7 +572,7 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
               size="sm"
               onClick={retryLoad}
             >
-              Try again
+              {t("Try again")}
             </PillButtonUI>
           }
         />
@@ -580,23 +583,23 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
   if (notFound || !workflow) {
     return (
       <div className="flex-1 flex items-center justify-center">
-        <p className="text-gray-400 font-serif">Workflow not found.</p>
+        <p className="text-gray-400 font-serif">{t("Workflow not found.")}</p>
       </div>
     );
   }
 
   const defaultContributorName =
-    profile?.displayName?.trim() || user?.email || "your account name";
+    profile?.displayName?.trim() || user?.email || t("your account name");
   const openSourcePending =
     workflow.open_source_submission?.status === "pending";
   const workflowActionItems: HeaderActionsMenuItem[] = [
     {
-      label: "Download workflow",
+      label: t("Download workflow"),
       icon: Download,
       onSelect: () => downloadWorkflowZip(workflow, promptMd, columns),
     },
     {
-      label: "View and Edit details",
+      label: t("View and Edit details"),
       icon: Pencil,
       onSelect: () => setDetailsOpen(true),
     },
@@ -605,14 +608,14 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
   if (!readOnly) {
     if (canOpenSource) {
       workflowActionItems.push({
-        label: "Open source this",
+        label: t("Open source this"),
         icon: Globe,
         onSelect: () => setOpenSourceOpen(true),
       });
     }
 
     workflowActionItems.push({
-      label: "Delete",
+      label: t("Delete"),
       icon: Trash2,
       variant: "danger",
       disabled: workflow.is_owner === false,
@@ -631,16 +634,16 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
     >
       <UploadOverlay
         open={draggingAssets}
-        label="Drop files here to add as workflow assets"
+        label={t("Drop files here to add as workflow assets")}
       />
       {/* Page header */}
       <PageHeader
         shrink
         breadcrumbs={[
           {
-            label: "Workflows",
+            label: t("Workflows"),
             onClick: () => router.push("/workflows"),
-            title: "Back to Workflows",
+            title: t("Back to Workflows"),
           },
           {
             label: (
@@ -668,10 +671,10 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
                         <Check className="h-3.5 w-3.5 text-green-600" />
                       ) : null}
                       {saveStatus === "saving"
-                        ? "Saving…"
+                        ? t("Saving…")
                         : saveStatus === "error"
-                          ? "Couldn't save"
-                          : "Saved"}
+                          ? t("Couldn't save")
+                          : t("Saved")}
                     </span>
                   ),
                 },
@@ -702,7 +705,7 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
                     setShareRefreshError(null);
                     setShareOpen(true);
                   },
-                  title: "Open workflow access",
+                  title: t("Open workflow access"),
                   iconOnly: true,
                   icon: <Users className="h-4 w-4" />,
                 }
@@ -711,7 +714,7 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
               type: "custom",
               render: (
                 <HeaderActionsMenu
-                  title="Workflow actions"
+                  title={t("Workflow actions")}
                   items={workflowActionItems}
                 />
               ),
@@ -719,7 +722,7 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
           ],
           [
             {
-              label: "Use",
+              label: t("Use"),
               icon: <Play className="h-3.5 w-3.5" />,
               onClick: () => setUseOpen(true),
             },
@@ -740,10 +743,10 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
             setAddSavedAssetsOpen(false);
           }}
           breadcrumb={[
-            "Workflows",
+            t("Workflows"),
             workflow.metadata.title,
-            "Assets",
-            "Add Assets",
+            t("Assets"),
+            t("Add Assets"),
           ]}
           keepMounted
         />
@@ -782,14 +785,15 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
           // Both identifiers, so a roster row without an email still cannot
           // offer the caller a Remove that locks them out of their own row.
           currentUserId={user?.id ?? null}
-          breadcrumb={["Workflows", workflow.metadata.title, "Access"]}
+          breadcrumb={[t("Workflows"), workflow.metadata.title, t("Access")]}
           access={{
             grants: workflowShares.map((share) => ({
               email: share.shared_with_email,
               role: share.role,
             })),
             orgId: workflow.org_id ?? null,
-            ownerLabel: "Workflow owners",
+            ownerLabel: t("Workflow owners"),
+            resourceNoun: "workflow",
             canManage: canShare,
             visibility: workflow.visibility ?? "private",
             error: shareRefreshError,
@@ -822,13 +826,13 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
       )}
       <ConfirmPopup
         open={deleteOpen}
-        title="Delete workflow?"
+        title={t("Delete workflow?")}
         message={
           workflow.is_default
-            ? "Deleting this default workflow also permanently deletes its corresponding Quick Action. The default workflow will not be created again automatically."
-            : "This workflow will be permanently deleted."
+            ? t("Deleting this default workflow also permanently deletes its corresponding Quick Action. The default workflow will not be created again automatically.")
+            : t("This workflow will be permanently deleted.")
         }
-        confirmLabel="Delete"
+        confirmLabel={t("Delete")}
         confirmVariant="danger"
         confirmStatus={deleteStatus}
         onConfirm={() => void handleDeleteWorkflow()}
@@ -866,8 +870,8 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
                 "Actions" menu for its selected rows into the slot. */}
             <TableToolbar<AssistantTab>
               items={[
-                { id: "prompt", label: "Prompt" },
-                { id: "assets", label: "Assets" },
+                { id: "prompt", label: t("Prompt") },
+                { id: "assets", label: t("Assets") },
               ]}
               active={assistantTab}
               onChange={setAssistantTab}
@@ -880,7 +884,7 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
             {assistantTab === "prompt" ? (
               <div className={PROMPT_EDITOR_WRAPPER_CLASS}>
                 <MarkdownEditor
-                  ariaLabel="Workflow prompt"
+                  ariaLabel={t("Workflow prompt")}
                   value={promptMd}
                   onChange={readOnly ? undefined : handlePromptChange}
                   readOnly={readOnly}
@@ -914,7 +918,7 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
                       )}
                     <TabPillButtonUI onClick={() => setAddColumnOpen(true)}>
                       <Plus className="h-3.5 w-3.5" />
-                      Add Column
+                      {t("Add Column")}
                     </TabPillButtonUI>
                   </div>
                 }
@@ -923,7 +927,7 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
             {readOnly && (
               <div className="mx-3 mb-1 flex h-10 shrink-0 items-center">
                 <span className="text-xs font-medium text-gray-500">
-                  Read-only
+                  {t("Read-only")}
                 </span>
               </div>
             )}
@@ -960,17 +964,17 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
                         aria-hidden="true"
                       />
                     )}
-                    <span>Column Title</span>
+                    <span>{t("Column Title")}</span>
                   </TableStickyCell>
                   <TableHeaderCell className="ml-auto w-36">
-                    Format
+                    {t("Format")}
                   </TableHeaderCell>
                   <TableHeaderCell
                     className={
                       readOnly ? PROMPT_COL_W : PROMPT_HEADER_WITH_ACTIONS_W
                     }
                   >
-                    Prompt
+                    {t("Prompt")}
                   </TableHeaderCell>
                 </TableHeaderRow>
               }
@@ -979,8 +983,8 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
                 <TableEmptyState>
                   <EmptyState
                     icon={<TabularReviewSkeuoIcon />}
-                    title="Columns"
-                    description="Add columns to define what this tabular review workflow extracts from each document."
+                    title={t("Columns")}
+                    description={t("Add columns to define what this tabular review workflow extracts from each document.")}
                     action={
                       !readOnly && (
                         <PillButtonUI
@@ -989,7 +993,7 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
                           onClick={() => setAddColumnOpen(true)}
                         >
                           <Plus className="h-3.5 w-3.5" />
-                          Add Column
+                          {t("Add Column")}
                         </PillButtonUI>
                       )
                     }
@@ -1066,8 +1070,8 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
                             aria-expanded={expandedPromptIndex === col.index}
                             title={
                               expandedPromptIndex === col.index
-                                ? "Collapse prompt"
-                                : "Expand prompt"
+                                ? t("Collapse prompt")
+                                : t("Expand prompt")
                             }
                             onClick={(event) => {
                               event.stopPropagation();
@@ -1083,7 +1087,7 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
                             <TRExpandedCellSurface>
                               <button
                                 type="button"
-                                aria-label="Collapse prompt"
+                                aria-label={t("Collapse prompt")}
                                 onClick={(event) => {
                                   event.stopPropagation();
                                   setExpandedPromptIndex(null);
@@ -1152,8 +1156,8 @@ function AssistantWorkflowEditorSkeleton() {
     <>
       <TableToolbar<AssistantTab>
         items={[
-          { id: "prompt", label: "Prompt" },
-          { id: "assets", label: "Assets" },
+          { id: "prompt", label: t("Prompt") },
+          { id: "assets", label: t("Assets") },
         ]}
         active="prompt"
       />

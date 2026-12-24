@@ -72,14 +72,17 @@ import {
 import { AccessScopeLabel } from "../shared/AccessScopeLabel";
 import { settleBulkRequests } from "@/app/lib/bulkRequests";
 import { useIdSet } from "@/app/hooks/useIdSet";
+import { t } from "@/app/lib/i18n";
+import { countryLabel, languageLabel, sortByLabel } from "@/app/lib/i18n/names";
+import { practiceLabel } from "./practices";
 
 type WorkflowListTab = "all" | "assistant" | "tabular" | "addons";
 
 const WORKFLOW_TABS: { id: WorkflowListTab; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "assistant", label: "Assistant" },
-  { id: "tabular", label: "Tabular" },
-  { id: "addons", label: "Add-ons" },
+  { id: "all", label: t("All") },
+  { id: "assistant", label: t("Assistant") },
+  { id: "tabular", label: t("Tabular") },
+  { id: "addons", label: t("Add-ons") },
 ];
 const WORKFLOW_TAB_IDS = WORKFLOW_TABS.map((tab) => tab.id);
 
@@ -87,23 +90,23 @@ const WORKFLOW_TAB_IDS = WORKFLOW_TABS.map((tab) => tab.id);
 // it is its creator's alone or shared with individuals.
 type AccessFilter = "public" | "private";
 const ACCESS_FILTER_OPTIONS: TableFilterOption<AccessFilter>[] = [
-  { value: "public", label: "Public" },
-  { value: "private", label: "Private" },
+  { value: "public", label: t("Public") },
+  { value: "private", label: t("Private") },
 ];
 
 function workflowFilterOptions(
   values: (string | null | undefined)[],
   labelForValue: (value: string) => string = (value) => value,
 ): TableFilterOption<string>[] {
-  return Array.from(
-    new Set(
-      values
-        .map((value) => value?.trim())
-        .filter((value): value is string => !!value),
-    ),
-  )
-    .sort((a, b) => a.localeCompare(b))
-    .map((value) => ({ value, label: labelForValue(value) }));
+  return sortByLabel(
+    Array.from(
+      new Set(
+        values
+          .map((value) => value?.trim())
+          .filter((value): value is string => !!value),
+      ),
+    ).map((value) => ({ value, label: labelForValue(value) })),
+  );
 }
 
 export function WorkflowList({
@@ -212,7 +215,7 @@ export function WorkflowList({
     listWorkflowAddons()
       .then(setAddons)
       .catch((error) => {
-        setAddonsError(userFacingApiError(error, "Unable to load add-ons."));
+        setAddonsError(userFacingApiError(error, t("Unable to load add-ons.")));
       })
       .finally(() => setAddonsLoading(false));
   }, []);
@@ -257,7 +260,7 @@ export function WorkflowList({
         addon.title.toLowerCase().includes(query) ||
         addon.description?.toLowerCase().includes(query) ||
         addon.pack_title?.toLowerCase().includes(query) ||
-        addon.practice?.toLowerCase().includes(query),
+        practiceLabel(addon.practice)?.toLowerCase().includes(query),
     );
   }, [addons, previewEmptyStates, query]);
   const activePack = useMemo(() => {
@@ -336,8 +339,8 @@ export function WorkflowList({
       closeAddon();
     } catch (error) {
       setActionError({
-        title: "Add-on not imported",
-        message: userFacingApiError(error, `Could not import "${addon.title}".`),
+        title: t("Add-on not imported"),
+        message: userFacingApiError(error, t("Could not import “{name}”.", { name: addon.title })),
       });
     } finally {
       setImportingAddonId(null);
@@ -370,8 +373,8 @@ export function WorkflowList({
       setSelectedAddonIds([]);
       if (imported.length !== targets.length) {
         setActionError({
-          title: "Some add-ons not imported",
-          message: "Some selected add-ons could not be imported.",
+          title: t("Some add-ons not imported"),
+          message: t("Some selected add-ons could not be imported."),
         });
       }
     } finally {
@@ -411,8 +414,8 @@ export function WorkflowList({
         restoreOptimisticallyDeletedRows(current, snapshot, failedIds),
       );
       setActionError({
-        title: "Some workflows not deleted",
-        message: "Some selected workflows could not be deleted.",
+        title: t("Some workflows not deleted"),
+        message: t("Some selected workflows could not be deleted."),
       });
     }
     setDeleteStatus("complete");
@@ -445,7 +448,7 @@ export function WorkflowList({
             ? () => router.push(workflowDetailPath(workflow))
             : undefined
         }
-        editDetailsLabel="Edit"
+        editDetailsLabel={t("Edit")}
         onDelete={
           appliesToSelection || !workflow
             ? () => {
@@ -460,7 +463,11 @@ export function WorkflowList({
               : undefined
         }
         deleteLabel={
-          appliesToSelection ? `Delete ${actionIds.length} workflows` : undefined
+          appliesToSelection ? t.plural(
+                actionIds.length,
+                { one: "Delete {count} workflow", other: "Delete {count} workflows" },
+                { count: actionIds.length },
+              ) : undefined
         }
       />
     );
@@ -482,8 +489,10 @@ export function WorkflowList({
       >
         <Plus className="h-3.5 w-3.5" />
         {bulkImportingAddons
-          ? "Importing…"
-          : `Import${selectedAddonIds.length > 1 ? ` (${selectedAddonIds.length})` : ""}`}
+          ? t("Importing…")
+          : selectedAddonIds.length > 1
+            ? t("Import ({count})", { count: selectedAddonIds.length })
+            : t("Import")}
       </TabPillButtonUI>
     ) : undefined;
   const pendingDefaultDeleteCount = pendingDeleteWorkflows.filter(
@@ -492,14 +501,21 @@ export function WorkflowList({
   const includesUnloadedWorkflows =
     pendingDeleteIds.length > pendingDeleteWorkflows.length;
   const deleteWarningMessage = includesUnloadedWorkflows
-    ? "This will permanently delete every selected workflow, including matching workflows that are not currently shown. If any are default workflows, their corresponding Quick Actions will also be deleted and will not be recreated automatically."
+    ? t("This will permanently delete every selected workflow, including matching workflows that are not currently shown. If any are default workflows, their corresponding Quick Actions will also be deleted and will not be recreated automatically.")
     : pendingDefaultDeleteCount > 0
       ? pendingDeleteWorkflows.length === 1
-        ? "Deleting this default workflow also permanently deletes its corresponding Quick Action. The default workflow will not be created again automatically."
-        : `The selected workflows will be permanently deleted. ${pendingDefaultDeleteCount} ${pendingDefaultDeleteCount === 1 ? "is a default workflow, so its corresponding Quick Action will" : "are default workflows, so their corresponding Quick Actions will"} also be deleted. Deleted defaults will not be created again automatically.`
+        ? t("Deleting this default workflow also permanently deletes its corresponding Quick Action. The default workflow will not be created again automatically.")
+        : t.plural(
+            pendingDefaultDeleteCount,
+            {
+              one: "The selected workflows will be permanently deleted. {count} is a default workflow, so its corresponding Quick Action will also be deleted. Deleted defaults will not be created again automatically.",
+              other: "The selected workflows will be permanently deleted. {count} are default workflows, so their corresponding Quick Actions will also be deleted. Deleted defaults will not be created again automatically.",
+            },
+            { count: pendingDefaultDeleteCount },
+          )
       : pendingDeleteWorkflows.length === 1
-        ? "This workflow will be permanently deleted."
-        : "The selected workflows will be permanently deleted.";
+        ? t("This workflow will be permanently deleted.")
+        : t("The selected workflows will be permanently deleted.");
 
   return (
     <OpenPage>
@@ -510,10 +526,10 @@ export function WorkflowList({
           packKey
             ? [
                 {
-                  label: "Workflows",
+                  label: t("Workflows"),
                   onClick: () => router.push("/workflows"),
                 },
-                { label: "Add-ons", onClick: closeAddonPack },
+                { label: t("Add-ons"), onClick: closeAddonPack },
                 {
                   label: activePack?.title || packKey,
                   loading: addonsLoading && !activePack,
@@ -527,17 +543,17 @@ export function WorkflowList({
             value: search,
             onChange: setSearch,
             placeholder:
-              activeTab === "addons" ? "Search add-ons…" : "Search workflows…",
+              activeTab === "addons" ? t("Search add-ons…") : t("Search workflows…"),
           },
           {
             type: "new",
             onClick: () => setNewModalOpen(true),
-            title: "New workflow",
+            title: t("New workflow"),
           },
         ]}
       >
         <h1 className={`${PAGE_HEADER_TITLE_CLASS} text-gray-900`}>
-          Workflows
+          {t("Workflows")}
         </h1>
       </PageHeader>
 
@@ -549,7 +565,7 @@ export function WorkflowList({
           packKey ? (
             <TabPillButtonUI onClick={closeAddonPack}>
               <ChevronLeft className="h-3.5 w-3.5" />
-              Back
+              {t("Back")}
             </TabPillButtonUI>
           ) : undefined
         }
@@ -565,7 +581,7 @@ export function WorkflowList({
           title={actionError.title}
           message={actionError.message}
           onDismiss={() => setActionError(null)}
-          dismissLabel="Dismiss warning"
+          dismissLabel={t("Dismiss warning")}
         />
       )}
 
@@ -590,7 +606,7 @@ export function WorkflowList({
           key={activeTab}
           workflows={visibleWorkflows}
           loading={loading}
-          error={workflowsError ? "Unable to load workflows." : ""}
+          error={workflowsError ? t("Unable to load workflows.") : ""}
           onOpen={setSelected}
           onEdit={(workflow) => router.push(workflowDetailPath(workflow))}
           onDelete={(workflow) => requestWorkflowDeletion([workflow])}
@@ -659,11 +675,11 @@ export function WorkflowList({
         open={pendingDeleteIds.length > 0}
         title={
           pendingDeleteIds.length === 1
-            ? "Delete workflow?"
-            : "Delete workflows?"
+            ? t("Delete workflow?")
+            : t("Delete workflows?")
         }
         message={deleteWarningMessage}
-        confirmLabel="Delete"
+        confirmLabel={t("Delete")}
         confirmVariant="danger"
         confirmStatus={deleteStatus}
         onConfirm={() => void confirmWorkflowDeletion()}
@@ -743,21 +759,21 @@ function WorkflowTable({
   const selectedIdSet = useIdSet(selectedIds);
   const typeOptions = useMemo<TableFilterOption<string>[]>(
     () => [
-      { value: "assistant", label: "Assistant" },
-      { value: "tabular", label: "Tabular" },
+      { value: "assistant", label: t("Assistant") },
+      { value: "tabular", label: t("Tabular") },
     ],
     [],
   );
   const practiceOptions = useMemo(
-    () => workflowFilterOptions(filterOptions.practices),
+    () => workflowFilterOptions(filterOptions.practices, practiceLabel),
     [filterOptions.practices],
   );
   const jurisdictionOptions = useMemo(
-    () => workflowFilterOptions(filterOptions.jurisdictions),
+    () => workflowFilterOptions(filterOptions.jurisdictions, countryLabel),
     [filterOptions.jurisdictions],
   );
   const languageOptions = useMemo(
-    () => workflowFilterOptions(filterOptions.languages),
+    () => workflowFilterOptions(filterOptions.languages, languageLabel),
     [filterOptions.languages],
   );
   const displayedWorkflows = workflows;
@@ -827,13 +843,13 @@ function WorkflowTable({
                 disabled={selectableIds.length === 0 || selectingAll}
                 onChange={toggleAll}
                 className={TABLE_CHECKBOX_CLASS}
-                title="Select all deletable workflows"
+                title={t("Select all deletable workflows")}
               />
             )}
-            <span className="mr-1">Name</span>
+            <span className="mr-1">{t("Name")}</span>
             {!loading && (
               <TableSortFilter
-                label="Sort by workflow name"
+                label={t("Sort by workflow name")}
                 value={nameSortDirection}
                 align="right"
                 onChange={handleNameSortChange}
@@ -841,12 +857,12 @@ function WorkflowTable({
             )}
           </TableStickyCell>
           <TableHeaderCell className="ml-auto w-32">
-            <span className="mr-1">Access</span>
+            <span className="mr-1">{t("Access")}</span>
             {!loading && (
               <TableFilters
-                label="Filter by access"
+                label={t("Filter by access")}
                 value={accessFilter}
-                allLabel="All Access"
+                allLabel={t("All Access")}
                 widthClassName="w-40"
                 options={ACCESS_FILTER_OPTIONS}
                 onChange={(value) =>
@@ -856,12 +872,12 @@ function WorkflowTable({
             )}
           </TableHeaderCell>
           <TableHeaderCell className="flex w-28 items-center gap-1">
-            <span>Type</span>
+            <span>{t("Type")}</span>
             {!loading && (
               <TableFilters
-                label="Filter by workflow type"
+                label={t("Filter by workflow type")}
                 value={typeFilter}
-                allLabel="All Types"
+                allLabel={t("All Types")}
                 widthClassName="w-40"
                 options={typeOptions}
                 onChange={(value) =>
@@ -871,12 +887,12 @@ function WorkflowTable({
             )}
           </TableHeaderCell>
           <TableHeaderCell className="flex w-52 items-center gap-1">
-            <span>Practice</span>
+            <span>{t("Practice")}</span>
             {!loading && (
               <TableFilters
-                label="Filter by practice"
+                label={t("Filter by practice")}
                 value={practiceFilter}
-                allLabel="All Practices"
+                allLabel={t("All Practices")}
                 widthClassName="w-52"
                 options={practiceOptions}
                 onChange={(value) =>
@@ -886,12 +902,12 @@ function WorkflowTable({
             )}
           </TableHeaderCell>
           <TableHeaderCell className="flex w-40 items-center gap-1">
-            <span>Jurisdiction</span>
+            <span>{t("Jurisdiction")}</span>
             {!loading && (
               <TableFilters
-                label="Filter by jurisdiction"
+                label={t("Filter by jurisdiction")}
                 value={jurisdictionFilter}
-                allLabel="All Jurisdictions"
+                allLabel={t("All Jurisdictions")}
                 widthClassName="w-48"
                 options={jurisdictionOptions}
                 onChange={(value) =>
@@ -901,12 +917,12 @@ function WorkflowTable({
             )}
           </TableHeaderCell>
           <TableHeaderCell className="flex w-28 items-center gap-1">
-            <span>Language</span>
+            <span>{t("Language")}</span>
             {!loading && (
               <TableFilters
-                label="Filter by language"
+                label={t("Filter by language")}
                 value={languageFilter}
-                allLabel="All Languages"
+                allLabel={t("All Languages")}
                 widthClassName="w-44"
                 options={languageOptions}
                 onChange={(value) =>
@@ -952,13 +968,13 @@ function WorkflowTable({
         <TableEmptyState>
           <EmptyState
             icon={<WorkflowSkeuoIcon />}
-            title="Workflows"
+            title={t("Workflows")}
             description={
-              error || "Create a reusable workflow or import one from Add-ons."
+              error || t("Create a reusable workflow or import one from Add-ons.")
             }
             action={
               <PillButtonUI tone="black" size="sm" onClick={onCreate}>
-                Create
+                {t("Create")}
               </PillButtonUI>
             }
           />
@@ -967,8 +983,8 @@ function WorkflowTable({
         <TableEmptyState>
           <EmptyState
             icon={<WorkflowSkeuoIcon />}
-            title="No matching workflows"
-            description="Adjust the table filters to see more workflows."
+            title={t("No matching workflows")}
+            description={t("Adjust the table filters to see more workflows.")}
           />
         </TableEmptyState>
       ) : (
@@ -1027,8 +1043,10 @@ function WorkflowTable({
                           type="checkbox"
                           disabled
                           className={TABLE_CHECKBOX_CLASS}
-                          title="Shared workflows cannot be deleted"
-                          aria-label={`Select ${workflow.metadata.title}`}
+                          title={t("Shared workflows cannot be deleted")}
+                          aria-label={t("Select {name}", {
+                            name: workflow.metadata.title,
+                          })}
                         />
                       )
                     }
@@ -1051,18 +1069,19 @@ function WorkflowTable({
                     <span className="inline-flex items-center gap-1.5 text-xs text-gray-600">
                       <Icon className="h-3 w-3 shrink-0" />
                       {workflow.metadata.type === "tabular"
-                        ? "Tabular"
-                        : "Assistant"}
+                        ? t("Tabular")
+                        : t("Assistant")}
                     </span>
                   </TableCell>
                   <TableCell className="w-52 text-xs text-gray-600">
-                    {workflow.metadata.practice || "—"}
+                    {practiceLabel(workflow.metadata.practice) || "—"}
                   </TableCell>
                   <TableCell className="w-40 truncate text-xs text-gray-600">
-                    {workflow.metadata.jurisdictions?.join(", ") || "—"}
+                    {workflow.metadata.jurisdictions?.map(countryLabel).join(", ") ||
+                      "—"}
                   </TableCell>
                   <TableCell className="w-28 text-xs text-gray-600">
-                    {workflow.metadata.language || "—"}
+                    {languageLabel(workflow.metadata.language ?? "") || "—"}
                   </TableCell>
                   <div
                     className="flex w-8 shrink-0 justify-end"
@@ -1073,7 +1092,7 @@ function WorkflowTable({
                       onEditDetails={
                         canManage ? () => onEdit(workflow) : undefined
                       }
-                      editDetailsLabel="Edit"
+                      editDetailsLabel={t("Edit")}
                       onDelete={
                         canManage ? () => onDelete(workflow) : undefined
                       }
@@ -1237,7 +1256,7 @@ function AddonTable({
               ? () => void onImport(targets[0])
               : () => onImportMany(targets)
         }
-        addLabel={targets.length > 1 ? `Import ${targets.length}` : "Import"}
+        addLabel={targets.length > 1 ? t("Import {count}", { count: targets.length }) : t("Import")}
       />
     );
   }
@@ -1248,7 +1267,13 @@ function AddonTable({
     const importing = rowAddons.some((addon) =>
       importingAddonId === addon.id || bulkImportingIds.includes(addon.id),
     );
-    const label = imported ? "Imported" : importing ? "Importing…" : "Import";
+    const label = imported
+      ? rowAddons.length > 1
+        ? t("Pack imported")
+        : t("Add-on imported")
+      : importing
+        ? t("Importing…")
+        : t("Import");
     return (
       <button
         type="button"
@@ -1311,7 +1336,7 @@ function AddonTable({
           onOpen(addon);
         }}
         rightClickDropdown={(close) =>
-          renderRowMenu([addon], () => onOpen(addon), "View", close)
+          renderRowMenu([addon], () => onOpen(addon), t("View"), close)
         }
       >
         <TablePrimaryCell
@@ -1323,17 +1348,17 @@ function AddonTable({
         <TableCell className="ml-auto w-28">
           <span className="inline-flex items-center gap-1.5 text-xs text-gray-600">
             <Icon className="h-3 w-3 shrink-0" />
-            {addon.type === "tabular" ? "Tabular" : "Assistant"}
+            {addon.type === "tabular" ? t("Tabular") : t("Assistant")}
           </span>
         </TableCell>
         <TableCell className="w-52 text-xs text-gray-600">
-          {addon.practice || "—"}
+          {practiceLabel(addon.practice) || "—"}
         </TableCell>
         <TableCell className="w-40 truncate text-xs text-gray-600">
-          {addon.jurisdictions?.join(", ") || "—"}
+          {addon.jurisdictions?.map(countryLabel).join(", ") || "—"}
         </TableCell>
         <TableCell className="w-28 text-xs text-gray-600">
-          {addon.language || "—"}
+          {languageLabel(addon.language ?? "") || "—"}
         </TableCell>
         <TableCell className="flex w-8 justify-end">
           {renderImportButton([addon])}
@@ -1359,15 +1384,15 @@ function AddonTable({
                 disabled={addonIds.length === 0 || bulkImporting}
                 onChange={toggleAll}
                 className={TABLE_CHECKBOX_CLASS}
-                title="Select all add-ons"
+                title={t("Select all add-ons")}
               />
             )}
-            Name
+            {t("Name")}
           </TableStickyCell>
-          <TableHeaderCell className="ml-auto w-28">Type</TableHeaderCell>
-          <TableHeaderCell className="w-52">Practice</TableHeaderCell>
-          <TableHeaderCell className="w-40">Jurisdiction</TableHeaderCell>
-          <TableHeaderCell className="w-28">Language</TableHeaderCell>
+          <TableHeaderCell className="ml-auto w-28">{t("Type")}</TableHeaderCell>
+          <TableHeaderCell className="w-52">{t("Practice")}</TableHeaderCell>
+          <TableHeaderCell className="w-40">{t("Jurisdiction")}</TableHeaderCell>
+          <TableHeaderCell className="w-28">{t("Language")}</TableHeaderCell>
           <TableHeaderCell className="w-8" />
         </TableHeaderRow>
       }
@@ -1403,10 +1428,10 @@ function AddonTable({
         <TableEmptyState>
           <EmptyState
             icon={<WorkflowSkeuoIcon />}
-            title="Add-ons"
+            title={t("Add-ons")}
             description={
               error ||
-              (activePackKey ? "This pack is empty." : "No add-ons found.")
+              (activePackKey ? t("This pack is empty.") : t("No add-ons found."))
             }
           />
         </TableEmptyState>
@@ -1465,7 +1490,7 @@ function AddonTable({
                       renderRowMenu(
                         pack.addons,
                         () => onOpenPack(pack.key),
-                        "Open",
+                        t("Open"),
                         close,
                       )
                     }
@@ -1486,8 +1511,8 @@ function AddonTable({
                           onChange={() => togglePackSelection(pack.addons)}
                           onClick={(event) => event.stopPropagation()}
                           className={TABLE_CHECKBOX_CLASS}
-                          title={`Select ${pack.title}`}
-                          aria-label={`Select ${pack.title}`}
+                          title={t("Select {name}", { name: pack.title })}
+                          aria-label={t("Select {name}", { name: pack.title })}
                         />
                       }
                       label={
@@ -1496,8 +1521,8 @@ function AddonTable({
                             type="button"
                             aria-label={
                               expanded
-                                ? `Collapse ${pack.title}`
-                                : `Expand ${pack.title}`
+                                ? t("Collapse {name}", { name: pack.title })
+                                : t("Expand {name}", { name: pack.title })
                             }
                             onClick={(event) => {
                               event.stopPropagation();
@@ -1522,11 +1547,14 @@ function AddonTable({
                       }
                     />
                     <TableCell className="ml-auto w-28 text-xs text-gray-600">
-                      Pack
+                      {t("Pack")}
                     </TableCell>
                     <TableCell className="w-52 text-xs text-gray-600">
-                      {pack.addons.length} workflow
-                      {pack.addons.length === 1 ? "" : "s"}
+                      {t.plural(
+                        pack.addons.length,
+                        { one: "{count} workflow", other: "{count} workflows" },
+                        { count: pack.addons.length },
+                      )}
                     </TableCell>
                     <TableCell className="w-40 text-xs text-gray-600">
                       —
