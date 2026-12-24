@@ -687,3 +687,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #54
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-I5 (documentos, proyectos, manuales y flujos de trabajo).
+
+## Loop 44 · UI-ES-I5 · 2026-12-24 · fusionado (#55)
+- Qué: lo que responde el servidor sobre proyectos, documentos, cargas, flujos de trabajo y manuales se lee en español, también lo que queda guardado en una revisión o una importación que falló.
+- Por qué: la persona leía en inglés por qué no podía compartir un proyecto, subir un archivo o ejecutar un manual.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 64f9d7d698) (873 s); el conteo, backend 7088 → 7088 y frontend 5400 → 5402. La línea base salió VERDE (615 s). Antes hubo una puerta roja a los 38 s por un espacio al final de una línea, ya quitado.
+  - La prueba que lee el backend sigue ahora los errores del modelo en los manuales y el motivo por el que uno no se puede ejecutar.
+  - Quitar una entrada, una fuente o el paso por la tabla en una pantalla hace caer su prueba.
+  - Pruebas de los archivos tocados y del catálogo, `tsc` y ESLint limpios. El servidor no cambia. Sin capturas ni e2e: solo cambian las palabras de avisos que ya había.
+- Rinde: producto — las negativas de documentos, proyectos y manuales se leen en español.
+- Revisión: subagente (opus), 7 mutaciones y 2 sobrevivían (cambian el sentido de una traducción, que ninguna prueba compara). Halló cinco frases que seguían en inglés (un manual sin clave de API, dos fallas del formato del modelo, la regla sin resultado y la fuente sin conexión) y una traducción que decía algo falso; arregladas, y la prueba ya las ve.
+- Skills: revision-adversaria (subagente revisor); de turno, click-path-audit: se siguieron las negativas de compartir y de revisar un documento, del botón al aviso; no halló nada, y la revisión sí encontró una pantalla que se saltaba la tabla
+- PR: #55
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-I6 (chat, revisiones tabulares y conectores).
