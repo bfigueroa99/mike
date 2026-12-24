@@ -6,6 +6,7 @@ import { FieldLabel, FormTextInput } from "@/app/components/ui/form-field";
 import type { PlaybookContent } from "@/app/lib/mikeApi";
 import { PlaybookListField } from "./PlaybookListField";
 import { PLAYBOOK_JURISDICTION_OPTIONS } from "./playbookJurisdictions";
+import { t } from "@/app/lib/i18n";
 
 /** What the new-playbook and details modals edit. */
 export type PlaybookDetails = Pick<
@@ -67,12 +68,12 @@ export function PlaybookDetailsFields({
   return (
     <>
       <div>
-        <FieldLabel htmlFor={nameId}>Playbook name</FieldLabel>
+        <FieldLabel htmlFor={nameId}>{t("Playbook name")}</FieldLabel>
         <FormTextInput
           id={nameId}
           value={value.name}
           onChange={(event) => onChange({ ...value, name: event.target.value })}
-          placeholder="Add playbook name"
+          placeholder={t("Add playbook name")}
           variant="minimal"
           maxLength={200}
           disabled={disabled}
@@ -80,41 +81,42 @@ export function PlaybookDetailsFields({
         />
       </div>
       <div>
-        <FieldLabel htmlFor={partyId}>Represented party</FieldLabel>
+        <FieldLabel htmlFor={partyId}>{t("Represented party")}</FieldLabel>
         <FormTextInput
           id={partyId}
           value={value.representedParty}
           onChange={(event) =>
             onChange({ ...value, representedParty: event.target.value })
           }
-          placeholder="Buyer, Licensee"
+          placeholder={t("Buyer, Licensee")}
           disabled={disabled}
         />
       </div>
       <PlaybookListField
-        label="Document types"
+        label={t("Document types")}
         value={value.documentTypes}
-        placeholder="NDA, MSA"
+        placeholder={t("NDA, MSA")}
         onChange={(documentTypes) => onChange({ ...value, documentTypes })}
         disabled={disabled}
       />
       <PlaybookListField
-        label="Jurisdictions"
+        label={t("Jurisdictions")}
+        menuLabel={t("Choose jurisdictions")}
         value={value.jurisdictions}
-        placeholder="England and Wales, New York"
+        placeholder={t("England and Wales, New York")}
         options={PLAYBOOK_JURISDICTION_OPTIONS}
         onChange={(jurisdictions) => onChange({ ...value, jurisdictions })}
         disabled={disabled}
       />
       <div>
-        <FieldLabel htmlFor={descriptionId}>Description</FieldLabel>
+        <FieldLabel htmlFor={descriptionId}>{t("Description")}</FieldLabel>
         <ModalTextarea
           id={descriptionId}
           value={value.description}
           onChange={(event) =>
             onChange({ ...value, description: event.target.value })
           }
-          placeholder="What this playbook is for"
+          placeholder={t("What this playbook is for")}
           disabled={disabled}
         />
       </div>

@@ -14,7 +14,7 @@ describe("NewPlaybookModal", () => {
         onCreate={onCreate}
       />,
     );
-    const dialog = screen.getByRole("dialog", { name: "New playbook" });
+    const dialog = screen.getByRole("dialog", { name: "Nuevo manual" });
     const access = within(dialog).getByRole("group", {
       name: "Organisational Access",
     });
@@ -28,11 +28,11 @@ describe("NewPlaybookModal", () => {
       "Everyone in Acme can view and run this playbook.",
     );
     await userEvent.type(
-      within(dialog).getByLabelText("Playbook name"),
+      within(dialog).getByLabelText("Nombre del manual"),
       "Supply terms",
     );
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Create" }),
+      within(dialog).getByRole("button", { name: "Crear" }),
     );
 
     await waitFor(() =>

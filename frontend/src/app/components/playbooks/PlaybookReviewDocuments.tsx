@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { AlertCircle, Check, Loader2 } from "lucide-react";
 import { DocumentPill } from "@/app/components/shared/DocumentPill";
 import type { Document } from "@/app/components/shared/types";
+import { t } from "@/app/lib/i18n";
 
 export type ReviewDocument = {
   id: string;
@@ -19,8 +20,10 @@ export function PlaybookReviewDocuments({
   onAddDocuments,
   onRemove,
   labelledBy,
-  emptyPrompt = "Drag and drop PDF, DOCX, or TXT files here, or click to choose saved files or upload more.",
-  addMorePrompt = "Drop more documents here, or click to add more.",
+  emptyPrompt = t(
+    "Drag and drop PDF, DOCX, or TXT files here, or click to choose saved files or upload more.",
+  ),
+  addMorePrompt = t("Drop more documents here, or click to add more."),
 }: {
   documents: ReviewDocument[];
   disabled: boolean;
@@ -71,7 +74,18 @@ export function PlaybookReviewDocuments({
         <>
           {disabled ? (
             <p className="mb-3 text-xs text-gray-500" aria-live="polite">
-              {`${documents.filter((document) => document.status === "completed").length} of ${documents.length} started`}
+              {t.plural(
+                documents.length,
+                {
+                  one: "{started} of {count} started",
+                  other: "{started} of {count} started",
+                },
+                {
+                  started: documents.filter(
+                    (document) => document.status === "completed",
+                  ).length,
+                },
+              )}
             </p>
           ) : (
             <button
@@ -80,7 +94,7 @@ export function PlaybookReviewDocuments({
               className="mb-3 block rounded-md text-left text-xs text-gray-500 transition-colors hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
             >
               {dragging
-                ? "Drop documents to add them"
+                ? t("Drop documents to add them")
                 : addMorePrompt}
             </button>
           )}
@@ -112,11 +126,11 @@ export function PlaybookReviewDocuments({
                   }
                   status={
                     document.status === "reviewing"
-                      ? "Starting…"
+                      ? t("Starting…")
                       : document.status === "completed"
-                        ? "Started"
+                        ? t("Review started")
                         : document.status === "failed"
-                          ? "Couldn’t start"
+                          ? t("Couldn’t start")
                           : undefined
                   }
                   tone={document.status === "failed" ? "error" : "default"}
@@ -149,7 +163,7 @@ export function PlaybookReviewDocuments({
           {/* The field's label sits above the area, as for other fields. */}
           <span className="block text-sm text-gray-700">
             {dragging
-              ? "Drop documents to add them"
+              ? t("Drop documents to add them")
               : emptyPrompt}
           </span>
         </button>

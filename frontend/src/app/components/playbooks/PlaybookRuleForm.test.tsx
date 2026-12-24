@@ -63,9 +63,9 @@ function lastRule(changed: ReturnType<typeof vi.fn>, id = "Alpha") {
 
 afterEach(() => clearToasts());
 
-const openTab = (name: "Overview" | "Positions" | "Escalation") =>
+const openTab = (name: "Resumen" | "Posiciones" | "Escalamiento") =>
   userEvent.click(
-    within(screen.getByRole("group", { name: "Rule sections" })).getByRole(
+    within(screen.getByRole("group", { name: "Secciones de la regla" })).getByRole(
       "button",
       { name },
     ),
@@ -75,37 +75,37 @@ describe("playbook rule form", () => {
   it("chooses whether the rule is required from a dropdown", async () => {
     const changed = vi.fn();
     render(<Harness rule={baseRule("Alpha")} changed={changed} />);
-    const select = screen.getByLabelText("Requirement");
-    expect(select).toHaveTextContent("Optional");
+    const select = screen.getByLabelText("Exigencia");
+    expect(select).toHaveTextContent("Opcional");
     expect(
-      screen.getByText(/doesn’t flag the contract when this term is absent/),
+      screen.getByText(/no marca el contrato cuando este término no está/),
     ).toBeVisible();
     await userEvent.click(select);
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Required" }),
+      await screen.findByRole("menuitem", { name: "Obligatorio" }),
     );
     expect(lastRule(changed).required).toBe(true);
-    expect(select).toHaveTextContent("Required");
-    expect(screen.getByText(/flags it as missing/)).toBeVisible();
+    expect(select).toHaveTextContent("Obligatorio");
+    expect(screen.getByText(/lo marca como faltante/)).toBeVisible();
     expect(screen.queryByRole("switch")).toBeNull();
   });
 
   it("explains fields below them instead of with example text", () => {
     render(<Harness rule={baseRule("Alpha")} />);
     expect(
-      screen.getByLabelText("Concept to detect"),
+      screen.getByLabelText("Concepto que se busca"),
     ).toHaveAccessibleDescription(
-      "Describe the term so the review can find it in any contract.",
+      "Describe el término para que la revisión lo encuentre en cualquier contrato.",
     );
     expect(
-      screen.getByLabelText("Applies only when"),
+      screen.getByLabelText("Se aplica solo cuando"),
     ).toHaveAccessibleDescription(
-      "One condition per line. Leave empty if the rule always applies.",
+      "Una condición por línea. Déjalo vacío si la regla se aplica siempre.",
     );
     for (const label of [
-      "Concept to detect",
-      "Applies only when",
-      "Additional guidance",
+      "Concepto que se busca",
+      "Se aplica solo cuando",
+      "Orientación adicional",
     ])
       expect(screen.getByLabelText(label)).not.toHaveAttribute("placeholder");
   });
@@ -118,7 +118,7 @@ describe("playbook rule form", () => {
         changed={changed}
       />,
     );
-    const field = screen.getByLabelText("Applies only when");
+    const field = screen.getByLabelText("Se aplica solo cuando");
     expect(field).toHaveValue("Fees exceed $100k");
     await userEvent.type(field, "{Enter}");
     expect(field).toHaveValue("Fees exceed $100k\n");
@@ -141,16 +141,16 @@ describe("playbook rule form", () => {
         changed={changed}
       />,
     );
-    await openTab("Escalation");
-    expect(screen.getByLabelText("Then")).toHaveValue("Ask the GC");
+    await openTab("Escalamiento");
+    expect(screen.getByLabelText("Hacer esto")).toHaveValue("Ask the GC");
     await userEvent.click(
-      screen.getByRole("button", { name: "Add escalation" }),
+      screen.getByRole("button", { name: "Agregar escalamiento" }),
     );
-    const second = screen.getByRole("group", { name: "Escalation 2" });
-    await userEvent.type(within(second).getByLabelText("When"), "Uncapped");
+    const second = screen.getByRole("group", { name: "Escalamiento 2" });
+    await userEvent.type(within(second).getByLabelText("Cuando ocurra esto"), "Uncapped");
     expect(changed).not.toHaveBeenCalled();
-    expect(second).not.toHaveTextContent("Saved once “Then” is filled in.");
-    await userEvent.type(within(second).getByLabelText("Then"), "Refuse");
+    expect(second).not.toHaveTextContent("Un escalamiento se guarda");
+    await userEvent.type(within(second).getByLabelText("Hacer esto"), "Refuse");
     expect(lastRule(changed).actions).toEqual([
       { scenario: "No cap", instruction: "Ask the GC" },
       { scenario: "Uncapped", instruction: "Refuse" },
@@ -171,27 +171,27 @@ describe("playbook rule form", () => {
         changed={changed}
       />,
     );
-    await openTab("Escalation");
-    expect(screen.queryByLabelText("Topic")).toBeNull();
+    await openTab("Escalamiento");
+    expect(screen.queryByLabelText("Tema")).toBeNull();
     await userEvent.click(
-      screen.getByRole("button", { name: "Actions for escalation 1" }),
+      screen.getByRole("button", { name: "Acciones del escalamiento 1" }),
     );
-    await userEvent.click(screen.getByRole("menuitem", { name: "Duplicate" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Duplicar" }));
     expect(lastRule(changed).actions).toEqual([
       { scenario: "No cap", instruction: "Ask the GC" },
       { scenario: "No cap", instruction: "Ask the GC" },
       { scenario: "Uncapped indemnity", instruction: "Refuse" },
     ]);
     await userEvent.click(
-      screen.getByRole("button", { name: "Actions for escalation 3" }),
+      screen.getByRole("button", { name: "Acciones del escalamiento 3" }),
     );
-    await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Eliminar" }));
     expect(lastRule(changed).actions).toEqual([
       { scenario: "No cap", instruction: "Ask the GC" },
       { scenario: "No cap", instruction: "Ask the GC" },
     ]);
     expect(
-      screen.queryByRole("button", { name: /Remove escalation/ }),
+      screen.queryByRole("button", { name: "Acciones del escalamiento 3" }),
     ).toBeNull();
   });
 
@@ -209,27 +209,27 @@ describe("playbook rule form", () => {
         changed={changed}
       />,
     );
-    await openTab("Positions");
+    await openTab("Posiciones");
     await userEvent.click(
-      screen.getByRole("button", { name: "Actions for Fallback 1" }),
+      screen.getByRole("button", { name: "Acciones de «Alternativa 1»" }),
     );
     await userEvent.click(
-      screen.getByRole("menuitem", { name: "Remove position" }),
+      screen.getByRole("menuitem", { name: "Quitar posición" }),
     );
     expect(lastRule(changed).fallbacks.map((p) => p.name)).toEqual([
       "Mutual cap",
     ]);
-    expect(screen.getByText("Fallback 1 removed")).toBeVisible();
+    expect(screen.getByText("Posición quitada: Alternativa 1")).toBeVisible();
     // A notice with an action always has a message under its title.
     expect(
-      screen.getByText("Its criteria went with it. Undo to put it back."),
+      screen.getByText("También se quitaron sus criterios. Deshaz para recuperarla."),
     ).toBeVisible();
 
-    await openTab("Overview");
-    await userEvent.type(screen.getByLabelText("Additional guidance"), "Later");
+    await openTab("Resumen");
+    await userEvent.type(screen.getByLabelText("Orientación adicional"), "Later");
     await userEvent.click(screen.getByRole("button", { name: "Other" }));
-    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
-    expect(screen.getByRole("button", { name: "Positions" })).toHaveAttribute(
+    await userEvent.click(screen.getByRole("button", { name: "Deshacer" }));
+    expect(screen.getByRole("button", { name: "Posiciones" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -240,29 +240,57 @@ describe("playbook rule form", () => {
       "Mutual cap",
     ]);
     expect(restored.guidance).toBe("Later");
-    expect(screen.getByLabelText("Rule")).toHaveValue("Alpha");
+    expect(screen.getByLabelText("Regla")).toHaveValue("Alpha");
+  });
+
+  it.each([
+    ["2x fees", "También se quitaron sus criterios y sus cláusulas de ejemplo. Deshaz para recuperarla."],
+    ["", "También se quitaron sus cláusulas de ejemplo. Deshaz para recuperarla."],
+  ])("says what went with a position whose criteria were %j", async (criteria, message) => {
+    render(
+      <Harness
+        rule={{
+          ...baseRule("Alpha"),
+          fallbacks: [
+            {
+              name: "Higher cap",
+              criteria,
+              sampleClauses: [{ text: "Cap", usage: "preferred", sourceRefs: [] }],
+            },
+          ],
+        }}
+      />,
+    );
+    await openTab("Posiciones");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Acciones de «Alternativa 1»" }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Quitar posición" }),
+    );
+    expect(screen.getByText(message)).toBeVisible();
   });
 
   it("removes an empty position without offering undo", async () => {
     render(<Harness rule={baseRule("Alpha")} />);
-    await openTab("Positions");
+    await openTab("Posiciones");
     const standardGroup = screen.getByRole("region", {
-      name: "Standard position",
+      name: "Posición estándar",
     });
     await userEvent.click(
-      within(standardGroup).getByRole("button", { name: "Add" }),
+      within(standardGroup).getByRole("button", { name: "Agregar" }),
     );
     expect(
-      within(standardGroup).queryByRole("button", { name: "Add" }),
+      within(standardGroup).queryByRole("button", { name: "Agregar" }),
     ).toBeNull();
     await userEvent.click(
-      screen.getByRole("button", { name: "Actions for Standard" }),
+      screen.getByRole("button", { name: "Acciones de «Estándar»" }),
     );
     await userEvent.click(
-      screen.getByRole("menuitem", { name: "Remove position" }),
+      screen.getByRole("menuitem", { name: "Quitar posición" }),
     );
-    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
-    expect(within(standardGroup).getByText("None yet.")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Deshacer" })).toBeNull();
+    expect(within(standardGroup).getByText("Todavía no hay nada.")).toBeVisible();
   });
 
   it("reorders fallbacks from the position menu", async () => {
@@ -279,15 +307,15 @@ describe("playbook rule form", () => {
         changed={changed}
       />,
     );
-    await openTab("Positions");
+    await openTab("Posiciones");
     await userEvent.click(
-      screen.getByRole("button", { name: "Actions for Fallback 1" }),
+      screen.getByRole("button", { name: "Acciones de «Alternativa 1»" }),
     );
-    expect(screen.getByRole("menuitem", { name: "Move up" })).toHaveAttribute(
+    expect(screen.getByRole("menuitem", { name: "Subir un lugar" })).toHaveAttribute(
       "aria-disabled",
       "true",
     );
-    await userEvent.click(screen.getByRole("menuitem", { name: "Move down" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Bajar un lugar" }));
     expect(lastRule(changed).fallbacks.map((p) => p.name)).toEqual([
       "Second",
       "First",
@@ -301,7 +329,7 @@ describe("playbook rule form", () => {
         rule={{
           ...baseRule("Alpha"),
           standard: {
-            name: "Standard",
+            name: "Estándar",
             criteria: "Cap",
             sampleClauses: [
               { text: "Uncapped", usage: "unacceptable", sourceRefs: [] },
@@ -312,14 +340,14 @@ describe("playbook rule form", () => {
         changed={changed}
       />,
     );
-    await openTab("Positions");
-    const standard = screen.getByRole("group", { name: "Standard" });
+    await openTab("Posiciones");
+    const standard = screen.getByRole("group", { name: "Estándar" });
     expect(
-      within(standard).getByLabelText("Clause 1"),
-    ).toHaveAccessibleDescription("Conflicts with this acceptable position.");
-    const unacceptable = screen.getByRole("group", { name: "Unacceptable 1" });
+      within(standard).getByLabelText("Cláusula 1"),
+    ).toHaveAccessibleDescription("Contradice esta posición aceptable.");
+    const unacceptable = screen.getByRole("group", { name: "Inaceptable 1" });
     await userEvent.click(
-      within(unacceptable).getByRole("button", { name: "Add clause" }),
+      within(unacceptable).getByRole("button", { name: "Agregar cláusula" }),
     );
     expect(lastRule(changed).unacceptable[0].sampleClauses).toEqual([
       { text: "", usage: "unacceptable", sourceRefs: [] },
@@ -331,28 +359,28 @@ describe("playbook rule form", () => {
       <Harness
         rule={{
           ...baseRule("Alpha"),
-          standard: { name: "Standard", criteria: "Cap", sampleClauses: [] },
+          standard: { name: "Estándar", criteria: "Cap", sampleClauses: [] },
         }}
       />,
     );
-    await openTab("Positions");
+    await openTab("Posiciones");
     await userEvent.click(
-      screen.getByRole("button", { name: "Actions for Standard" }),
+      screen.getByRole("button", { name: "Acciones de «Estándar»" }),
     );
     await userEvent.click(
-      screen.getByRole("menuitem", { name: "Remove position" }),
+      screen.getByRole("menuitem", { name: "Quitar posición" }),
     );
-    expect(screen.getByRole("button", { name: "Undo" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Deshacer" })).toBeVisible();
     unmount();
     render(<ToastViewportUI />);
-    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Deshacer" })).toBeNull();
   });
 });
 
 describe("rule form helpers", () => {
   it("writes source markers out for people", () => {
     expect(describeSourceRefs(["P4", "T2R3C1", "custom"])).toBe(
-      "paragraph 4; table 2, row 3, cell 1; custom",
+      "párrafo 4; tabla 2, fila 3, celda 1; custom",
     );
   });
 

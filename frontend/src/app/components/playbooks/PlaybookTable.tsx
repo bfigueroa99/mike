@@ -35,6 +35,8 @@ import {
 import { EmptyState } from "@/app/components/ui/empty-state";
 import type { ResourceAccessScope } from "@/app/components/shared/types";
 import type { Playbook, PlaybookImport } from "@/app/lib/mikeApi";
+import { t } from "@/app/lib/i18n";
+import { jurisdictionLabel } from "./playbookJurisdictions";
 
 const NAME_COLUMN = "flex min-w-64 flex-1 items-center pl-3 pr-4";
 const CREATOR_COLUMN = "w-36 shrink-0 pr-4";
@@ -67,8 +69,8 @@ export function accessScope(playbook: Playbook): ResourceAccessScope {
 // it is its creator's alone or shared with individuals.
 type AccessFilter = "public" | "private";
 const ACCESS_FILTER_OPTIONS: TableFilterOption<AccessFilter>[] = [
-  { value: "public", label: "Public" },
-  { value: "private", label: "Private" },
+  { value: "public", label: t("Public") },
+  { value: "private", label: t("Private") },
 ];
 
 type Filters = {
@@ -87,7 +89,16 @@ const NO_FILTERS: Filters = {
 };
 
 function creatorLabel(playbook: Playbook) {
-  return playbook.isCreator ? "Me" : playbook.creatorName?.trim() || "Unknown";
+  return playbook.isCreator
+    ? t("Me")
+    : playbook.creatorName?.trim() || t("Unknown creator");
+}
+
+/** As they read on screen, so one country is one filter however it was saved. */
+function jurisdictionLabels(playbook: Playbook) {
+  return playbook.content.jurisdictions.map((value) =>
+    jurisdictionLabel(value.trim()),
+  );
 }
 
 function listText(values: string[]) {
@@ -96,7 +107,7 @@ function listText(values: string[]) {
 
 function filterOptions(values: string[]): TableFilterOption<string>[] {
   return [...new Set(values.map((value) => value.trim()).filter(Boolean))]
-    .sort((a, b) => a.localeCompare(b))
+    .sort((a, b) => a.localeCompare(b, t.locale))
     .map((value) => ({ value, label: value }));
 }
 
@@ -151,12 +162,15 @@ export function PlaybookActionItems({
   const [playbook] = playbooks;
   const actions: MenuAction[] = [
     ...(onDeselect
-      ? [{ label: "Deselect rows", icon: X, run: onDeselect }]
+      ? [{ label: t("Deselect rows"), icon: X, run: onDeselect }]
       : []),
     ...(playbooks.length > 1
       ? [
           {
-            label: `Delete ${playbooks.length} playbooks`,
+            label: t.plural(playbooks.length, {
+              one: "Delete {count} playbook",
+              other: "Delete {count} playbooks",
+            }),
             icon: Trash2,
             run: onDeleteSelected,
             destructive: true,
@@ -165,16 +179,16 @@ export function PlaybookActionItems({
         ]
       : playbook
         ? [
-            { label: "Open", icon: Eye, run: () => onOpen(playbook.id) },
+            { label: t("Open"), icon: Eye, run: () => onOpen(playbook.id) },
             {
-              label: "Details",
+              label: t("Details"),
               icon: Info,
               run: () => onDetails(playbook.id),
             },
-            { label: "Run", icon: Play, run: () => onRun(playbook.id) },
-            { label: "People", icon: Users, run: () => onPeople(playbook) },
+            { label: t("Run"), icon: Play, run: () => onRun(playbook.id) },
+            { label: t("People"), icon: Users, run: () => onPeople(playbook) },
             {
-              label: "Delete",
+              label: t("Delete"),
               icon: Trash2,
               run: () => onDelete(playbook.id),
               destructive: true,
@@ -244,19 +258,20 @@ export function PlaybookTable({
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
 
   const options = useMemo(() => {
-    const creators = new Map<string, string>();
+    const creators = new Map<string, { label: string; me: boolean }>();
     for (const playbook of playbooks)
-      creators.set(playbook.userId, creatorLabel(playbook));
+      creators.set(playbook.userId, {
+        label: creatorLabel(playbook),
+        me: playbook.isCreator,
+      });
     return {
       creator: [...creators]
-        .map(([value, label]) => ({ value, label }))
-        .sort((a, b) =>
-          a.label === "Me"
-            ? -1
-            : b.label === "Me"
-              ? 1
-              : a.label.localeCompare(b.label),
-        ),
+        .sort(
+          ([, a], [, b]) =>
+            Number(b.me) - Number(a.me) ||
+            a.label.localeCompare(b.label, t.locale),
+        )
+        .map(([value, { label }]) => ({ value, label })),
       type: filterOptions(
         playbooks.flatMap((playbook) => playbook.content.documentTypes),
       ),
@@ -264,7 +279,7 @@ export function PlaybookTable({
         playbooks.map((playbook) => playbook.content.representedParty),
       ),
       jurisdiction: filterOptions(
-        playbooks.flatMap((playbook) => playbook.content.jurisdictions),
+        playbooks.flatMap(jurisdictionLabels),
       ),
     };
   }, [playbooks]);
@@ -292,8 +307,8 @@ export function PlaybookTable({
       (!active.represented ||
         playbook.content.representedParty.trim() === active.represented) &&
       (!active.jurisdiction ||
-        playbook.content.jurisdictions.some(
-          (value) => value.trim() === active.jurisdiction,
+        jurisdictionLabels(playbook).some(
+          (value) => value === active.jurisdiction,
         )),
   );
 
@@ -346,7 +361,7 @@ export function PlaybookTable({
     <TableScrollArea>
       <div
         role="table"
-        aria-label="Playbooks"
+        aria-label={t("Playbooks")}
         aria-busy={loading}
         className="flex min-h-full min-w-0 flex-col"
       >
@@ -358,7 +373,7 @@ export function PlaybookTable({
             <TableHeaderCell role="columnheader" className={NAME_COLUMN}>
               <input
                 type="checkbox"
-                aria-label="Select all playbooks"
+                aria-label={t("Select all playbooks")}
                 className={TABLE_CHECKBOX_CLASS}
                 disabled={loading || disabled || !displayed.length}
                 checked={
@@ -379,18 +394,18 @@ export function PlaybookTable({
                   )
                 }
               />
-              Name
+              {t("Name")}
             </TableHeaderCell>
             <TableHeaderCell
               role="columnheader"
               className={`${CREATOR_COLUMN} gap-1`}
             >
-              <span>Creator</span>
+              <span>{t("Creator")}</span>
               {showFilters && (
                 <TableFilters
-                  label="Filter by creator"
+                  label={t("Filter by creator")}
                   value={active.creator}
-                  allLabel="All Creators"
+                  allLabel={t("All Creators")}
                   widthClassName="w-48"
                   options={options.creator}
                   onChange={(value) => changeFilter("creator", value)}
@@ -401,12 +416,12 @@ export function PlaybookTable({
               role="columnheader"
               className={`${ACCESS_COLUMN} gap-1`}
             >
-              <span>Access</span>
+              <span>{t("Access")}</span>
               {showFilters && (
                 <TableFilters
-                  label="Filter by access"
+                  label={t("Filter by access")}
                   value={active.access}
-                  allLabel="All Access"
+                  allLabel={t("All Access")}
                   widthClassName="w-40"
                   options={ACCESS_FILTER_OPTIONS}
                   onChange={(value) => changeFilter("access", value)}
@@ -417,12 +432,12 @@ export function PlaybookTable({
               role="columnheader"
               className={`${TYPE_COLUMN} gap-1`}
             >
-              <span>Type</span>
+              <span>{t("Type")}</span>
               {showFilters && (
                 <TableFilters
-                  label="Filter by document type"
+                  label={t("Filter by document type")}
                   value={active.type}
-                  allLabel="All Types"
+                  allLabel={t("All Types")}
                   widthClassName="w-48"
                   options={options.type}
                   onChange={(value) => changeFilter("type", value)}
@@ -433,12 +448,12 @@ export function PlaybookTable({
               role="columnheader"
               className={`${REPRESENTED_COLUMN} gap-1`}
             >
-              <span>Represented</span>
+              <span>{t("Represented")}</span>
               {showFilters && (
                 <TableFilters
-                  label="Filter by represented party"
+                  label={t("Filter by represented party")}
                   value={active.represented}
-                  allLabel="All Parties"
+                  allLabel={t("All Parties")}
                   widthClassName="w-48"
                   options={options.represented}
                   onChange={(value) => changeFilter("represented", value)}
@@ -449,12 +464,12 @@ export function PlaybookTable({
               role="columnheader"
               className={`${JURISDICTION_COLUMN} gap-1`}
             >
-              <span>Jurisdiction</span>
+              <span>{t("Jurisdiction")}</span>
               {showFilters && (
                 <TableFilters
-                  label="Filter by jurisdiction"
+                  label={t("Filter by jurisdiction")}
                   value={active.jurisdiction}
-                  allLabel="All Jurisdictions"
+                  allLabel={t("All Jurisdictions")}
                   widthClassName="w-52"
                   options={options.jurisdiction}
                   onChange={(value) => changeFilter("jurisdiction", value)}
@@ -462,13 +477,13 @@ export function PlaybookTable({
               )}
             </TableHeaderCell>
             <TableHeaderCell role="columnheader" className={RULES_COLUMN}>
-              Rules
+              {t("Rules")}
             </TableHeaderCell>
             <TableHeaderCell role="columnheader" className={UPDATED_COLUMN}>
-              Updated
+              {t("Updated")}
             </TableHeaderCell>
             <TableHeaderCell role="columnheader" className={ACTIONS_COLUMN}>
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("Actions")}</span>
             </TableHeaderCell>
           </TableHeaderRow>
         </div>
@@ -516,11 +531,11 @@ export function PlaybookTable({
           <TableEmptyState>
             <EmptyState
               tone="error"
-              title="Couldn’t load playbooks"
+              title={t("Couldn’t load playbooks")}
               description={error}
               action={
                 <PillButtonUI tone="white" onClick={onRetry}>
-                  Try again
+                  {t("Try again")}
                 </PillButtonUI>
               }
             />
@@ -530,21 +545,21 @@ export function PlaybookTable({
             <EmptyState
               title={
                 filtered
-                  ? "No matching playbooks"
+                  ? t("No matching playbooks")
                   : emptyContext === "shared"
-                    ? "No shared playbooks"
+                    ? t("No shared playbooks")
                     : emptyContext === "public"
-                      ? "No public playbooks"
-                      : "No playbooks yet"
+                      ? t("No public playbooks")
+                      : t("No playbooks yet")
               }
               description={
                 filtered
-                  ? "Try another name or description."
+                  ? t("Try another name or description.")
                   : emptyContext === "shared"
-                    ? "Playbooks shared with your email address will appear here."
+                    ? t("Playbooks shared with your email address will appear here.")
                     : emptyContext === "public"
-                      ? "Playbooks made public to this workspace will appear here."
-                      : "Turn a Word negotiation guide into rules, or write your own."
+                      ? t("Playbooks made public to this workspace will appear here.")
+                      : t("Turn a Word negotiation guide into rules, or write your own.")
               }
               action={
                 !filtered &&
@@ -555,14 +570,14 @@ export function PlaybookTable({
                       onClick={onImport}
                       disabled={disabled}
                     >
-                      Import
+                      {t("Import")}
                     </PillButtonUI>
                     <PillButtonUI
                       tone="white"
                       onClick={onCreate}
                       disabled={disabled}
                     >
-                      Create
+                      {t("Create")}
                     </PillButtonUI>
                   </div>
                 )
@@ -572,8 +587,8 @@ export function PlaybookTable({
         ) : displayed.length === 0 && newImports.length === 0 ? (
           <TableEmptyState>
             <EmptyState
-              title="No matching playbooks"
-              description="Adjust the table filters to see more playbooks."
+              title={t("No matching playbooks")}
+              description={t("Adjust the table filters to see more playbooks.")}
               action={
                 <PillButtonUI
                   tone="white"
@@ -582,7 +597,7 @@ export function PlaybookTable({
                     onSelect(new Set());
                   }}
                 >
-                  Clear filters
+                  {t("Clear filters")}
                 </PillButtonUI>
               }
             />
@@ -593,7 +608,7 @@ export function PlaybookTable({
               const name =
                 attempt.name?.trim() ||
                 attempt.filename.replace(/\.(docx|pdf)$/i, "") ||
-                "Imported playbook";
+                t("Imported playbook");
               return (
                 <TableRow
                   key={`import:${attempt.id}`}
@@ -609,11 +624,11 @@ export function PlaybookTable({
                       className="mr-3 h-2.5 w-2.5 shrink-0 animate-spin text-gray-400 motion-reduce:animate-none"
                     />
                     <span className="min-w-0 truncate text-gray-500" title={name}>
-                      <span className="sr-only">Compiling </span>
+                      <span className="sr-only">{t("Compiling")} </span>
                       {name}
                     </span>
                     <span className="ml-2 shrink-0 text-xs text-gray-400" aria-hidden="true">
-                      Compiling…
+                      {t("Compiling…")}
                     </span>
                   </TableCell>
                   <TableCell role="cell" className={CREATOR_COLUMN}>
@@ -661,7 +676,7 @@ export function PlaybookTable({
                 <TableCell role="cell" className={NAME_COLUMN}>
                   <input
                     type="checkbox"
-                    aria-label={`Select ${playbook.name}`}
+                    aria-label={t("Select {name}", { name: playbook.name })}
                     className={TABLE_CHECKBOX_CLASS}
                     disabled={disabled}
                     checked={selectedIds.has(playbook.id)}
@@ -710,7 +725,7 @@ export function PlaybookTable({
                         aria-hidden="true"
                         className="h-3 w-3 animate-spin motion-reduce:animate-none"
                       />
-                      Compiling…
+                      {t("Compiling…")}
                     </span>
                   )}
                 </TableCell>
@@ -748,9 +763,9 @@ export function PlaybookTable({
                 <TableCell
                   role="cell"
                   className={`${JURISDICTION_COLUMN} ${DETAIL_TEXT}`}
-                  title={listText(playbook.content.jurisdictions) || undefined}
+                  title={listText(jurisdictionLabels(playbook)) || undefined}
                 >
-                  {listText(playbook.content.jurisdictions) || "—"}
+                  {listText(jurisdictionLabels(playbook)) || "—"}
                 </TableCell>
                 <TableCell role="cell" className={RULES_COLUMN}>
                   {playbook.content.topics.reduce(
@@ -761,7 +776,7 @@ export function PlaybookTable({
                 <TableCell role="cell" className={UPDATED_COLUMN}>
                   <time dateTime={playbook.updatedAt}>
                     {new Date(playbook.updatedAt).toLocaleDateString(
-                      undefined,
+                      t.locale,
                       { month: "short", day: "numeric", year: "numeric" },
                     )}
                   </time>
@@ -776,7 +791,7 @@ export function PlaybookTable({
                     </span>
                   ) : (
                     <RowActions
-                      ariaLabel={`Actions for ${playbook.name}`}
+                      ariaLabel={t("Actions for {name}", { name: playbook.name })}
                       renderItems={(onActionChosen) =>
                         renderActions(playbook, onActionChosen)
                       }

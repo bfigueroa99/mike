@@ -20,6 +20,8 @@ import type {
   PlaybookRule,
 } from "@/app/lib/mikeApi";
 import { cn } from "@/app/lib/utils";
+import { ruleText } from "./playbookRules";
+import { t } from "@/app/lib/i18n";
 
 type PositionKind = "standard" | "fallbacks" | "unacceptable";
 type RuleAction = PlaybookRule["actions"][number];
@@ -51,33 +53,33 @@ const POSITION_GROUPS: Record<
 > = {
   standard: {
     dot: "bg-emerald-500",
-    title: "Standard position",
-    label: "Standard",
-    empty: "None yet.",
+    title: t("Standard position"),
+    label: t("Standard"),
+    empty: t("None yet."),
     usage: "preferred",
   },
   fallbacks: {
     dot: "bg-amber-500",
-    title: "Fallback positions",
-    label: "Fallback",
-    empty: "None yet.",
+    title: t("Fallback positions"),
+    label: t("Fallback"),
+    empty: t("None yet."),
     usage: "illustrative",
   },
   unacceptable: {
     dot: "bg-red-500",
-    title: "Unacceptable positions",
-    label: "Unacceptable",
-    empty: "None yet.",
+    title: t("Unacceptable positions"),
+    label: t("Unacceptable"),
+    empty: t("None yet."),
     usage: "unacceptable",
   },
 };
 
 const USAGE_OPTIONS: { value: PlaybookClauseUsage; label: string }[] = [
-  { value: "illustrative", label: "Illustrative" },
-  { value: "preferred", label: "Preferred" },
-  { value: "verbatim", label: "Verbatim" },
-  { value: "accepted", label: "Previously accepted" },
-  { value: "unacceptable", label: "Unacceptable" },
+  { value: "illustrative", label: t("Illustrative") },
+  { value: "preferred", label: t("Preferred") },
+  { value: "verbatim", label: t("Verbatim") },
+  { value: "accepted", label: t("Previously accepted") },
+  { value: "unacceptable", label: t("Unacceptable") },
 ];
 
 // A sample clause is one grey tile: its controls along the top and the clause
@@ -119,9 +121,9 @@ export function clauseUsageConflict(
   if (kind === "unacceptable")
     return usage === "illustrative" || usage === "unacceptable"
       ? null
-      : "Conflicts with this unacceptable position.";
+      : t("Conflicts with this unacceptable position.");
   return usage === "unacceptable"
-    ? "Conflicts with this acceptable position."
+    ? t("Conflicts with this acceptable position.")
     : null;
 }
 
@@ -130,9 +132,13 @@ export function describeSourceRefs(refs: string[]) {
   return refs
     .map((ref) => {
       const paragraph = /^P(\d+)$/.exec(ref);
-      if (paragraph) return `paragraph ${paragraph[1]}`;
+      if (paragraph) return t("paragraph {number}", { number: paragraph[1] });
       const cell = /^T(\d+)R(\d+)C(\d+)$/.exec(ref);
-      if (cell) return `table ${cell[1]}, row ${cell[2]}, cell ${cell[3]}`;
+      if (cell) return t("table {table}, row {row}, cell {cell}", {
+          table: cell[1],
+          row: cell[2],
+          cell: cell[3],
+        });
       return ref;
     })
     .join("; ");
@@ -141,9 +147,9 @@ export function describeSourceRefs(refs: string[]) {
 export type RuleFormTab = "details" | "positions" | "escalation";
 
 export const RULE_FORM_TABS: { id: RuleFormTab; label: string }[] = [
-  { id: "details", label: "Overview" },
-  { id: "positions", label: "Positions" },
-  { id: "escalation", label: "Escalation" },
+  { id: "details", label: t("Overview") },
+  { id: "positions", label: t("Positions") },
+  { id: "escalation", label: t("Escalation") },
 ];
 
 export function PlaybookRuleForm({
@@ -184,7 +190,9 @@ export function PlaybookRuleForm({
     <div className="space-y-4">
       {rule.sourceRefs.length > 0 && (
         <p className="text-xs text-gray-500 [overflow-wrap:anywhere]">
-          Source: {describeSourceRefs(rule.sourceRefs)}
+          {t("Source: {places}", {
+            places: describeSourceRefs(rule.sourceRefs),
+          })}
         </p>
       )}
       <div className="grid gap-4 @[32rem]:grid-cols-2">
@@ -193,7 +201,7 @@ export function PlaybookRuleForm({
             htmlFor={scopeId}
             className={`mb-2 block ${PLAYBOOK_LABEL_CLASS}`}
           >
-            Scope
+            {t("Scope")}
           </label>
           <ModalSelect
             variant="flat"
@@ -203,13 +211,12 @@ export function PlaybookRuleForm({
               onChange({ ...rule, scope: scope as PlaybookRule["scope"] })
             }
             options={[
-              { value: "clause", label: "Clause" },
-              { value: "agreement", label: "Whole agreement" },
+              { value: "clause", label: t("Clause") },
+              { value: "agreement", label: t("Whole agreement") },
             ]}
           />
           <p className="mt-2 text-xs text-gray-500">
-            Choose whether this rule applies to individual clauses or the
-            agreement as a whole.
+            {t("Choose whether this rule applies to individual clauses or the agreement as a whole.")}
           </p>
         </div>
         <div className="min-w-0">
@@ -217,7 +224,7 @@ export function PlaybookRuleForm({
             htmlFor={requiredId}
             className={`mb-2 block ${PLAYBOOK_LABEL_CLASS}`}
           >
-            Requirement
+            {t("Requirement")}
           </label>
           <ModalSelect
             variant="flat"
@@ -227,21 +234,21 @@ export function PlaybookRuleForm({
               onChange({ ...rule, required: value === "required" })
             }
             options={[
-              { value: "optional", label: "Optional" },
-              { value: "required", label: "Required" },
+              { value: "optional", label: t("Optional") },
+              { value: "required", label: t("Required") },
             ]}
           />
           <p className="mt-2 text-xs text-gray-500">
             {rule.required
-              ? "If the contract doesn’t contain this term, the review flags it as missing and suggests a clause to add."
-              : "The review doesn’t flag the contract when this term is absent."}
+              ? t("If the contract doesn’t contain this term, the review flags it as missing and suggests a clause to add.")
+              : t("The review doesn’t flag the contract when this term is absent.")}
           </p>
         </div>
       </div>
       <Field
-        label="Concept to detect"
-        description="Describe the term so the review can find it in any contract."
-        value={rule.concept}
+        label={t("Concept to detect")}
+        description={t("Describe the term so the review can find it in any contract.")}
+        value={ruleText(rule.concept)}
         onChange={(concept) => onChange({ ...rule, concept })}
         multiline
       />
@@ -250,8 +257,8 @@ export function PlaybookRuleForm({
         onChange={(conditions) => onChange({ ...rule, conditions })}
       />
       <Field
-        label="Additional guidance"
-        description="Context or priorities the review should apply to this rule."
+        label={t("Additional guidance")}
+        description={t("Context or priorities the review should apply to this rule.")}
         value={rule.guidance}
         onChange={(guidance) => onChange({ ...rule, guidance })}
         multiline
@@ -292,7 +299,7 @@ function ConditionsField({
   return (
     <div className="min-w-0">
       <label htmlFor={id} className={`mb-2 block ${PLAYBOOK_LABEL_CLASS}`}>
-        Applies only when
+        {t("Applies only when")}
       </label>
       <textarea
         id={id}
@@ -307,7 +314,7 @@ function ConditionsField({
         className={`${PLAYBOOK_TEXTAREA_CLASS} min-h-[3.25rem]`}
       />
       <p id={helpId} className={PLAYBOOK_HELP_CLASS}>
-        One condition per line. Leave empty if the rule always applies.
+        {t("One condition per line. Leave empty if the rule always applies.")}
       </p>
     </div>
   );
@@ -356,13 +363,13 @@ function EscalationField({
   if (rows.length === 0)
     return (
       <EmptyState
-        title="Escalations"
-        description="Describe a situation the review may meet and what the reviewer should do then. An escalation is saved once “Then” is filled in."
+        title={t("Escalations")}
+        description={t("Describe a situation the review may meet and what the reviewer should do then. An escalation is saved once “Then do this” is filled in.")}
         className="m-auto w-fit max-w-full py-12"
         action={
           <PillButtonUI tone="black" onClick={addEscalation}>
             <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-            Add escalation
+            {t("Add escalation")}
           </PillButtonUI>
         }
       />
@@ -374,20 +381,20 @@ function EscalationField({
           key={index}
           className={`min-w-0 space-y-3 rounded-xl px-3 pb-3 pt-1.5 md:px-4 md:pb-4 md:pt-2 ${LIQUID_GLASS_FLAT_CLASS}`}
         >
-          <legend className="sr-only">Escalation {index + 1}</legend>
+          <legend className="sr-only">{t("Escalation {number}", { number: index + 1 })}</legend>
           <div className="flex h-8 items-center justify-between gap-2">
             <span
               aria-hidden="true"
               className="text-sm font-medium text-gray-900"
             >
-              Escalation {index + 1}
+              {t("Escalation {number}", { number: index + 1 })}
             </span>
             <HeaderActionsMenu
-              title={`Actions for escalation ${index + 1}`}
+              title={t("Actions for escalation {number}", { number: index + 1 })}
               triggerClassName="h-6 w-6 shrink-0"
               items={[
                 {
-                  label: "Duplicate",
+                  label: t("Duplicate"),
                   onSelect: () =>
                     commit([
                       ...rows.slice(0, index + 1),
@@ -396,7 +403,7 @@ function EscalationField({
                     ]),
                 },
                 {
-                  label: "Delete",
+                  label: t("Delete"),
                   variant: "danger" as const,
                   onSelect: () => commit(rows.filter((_, i) => i !== index)),
                 },
@@ -404,14 +411,14 @@ function EscalationField({
             />
           </div>
           <Field
-            label="When"
+            label={t("When this happens")}
             value={row.scenario}
             onChange={(scenario) =>
               commit(rows.map((r, i) => (i === index ? { ...r, scenario } : r)))
             }
           />
           <Field
-            label="Then"
+            label={t("Then do this")}
             value={row.instruction}
             onChange={(instruction) =>
               commit(
@@ -424,7 +431,7 @@ function EscalationField({
       ))}
       <TextButtonUI className="-ml-2" onClick={addEscalation}>
         <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-        Add escalation
+        {t("Add escalation")}
       </TextButtonUI>
     </div>
   );
@@ -461,15 +468,17 @@ function PositionGroup({
       onChange(next);
       return;
     }
-    const lost = [
-      removed.criteria.trim() && "criteria",
-      removed.sampleClauses.length > 0 && "sample clauses",
-    ].filter(Boolean);
     onUndoableChange(
       next,
       {
-        title: `${positionLabel(kind, index)} removed`,
-        message: `Its ${lost.join(" and ")} went with it. Undo to put it back.`,
+        title: t("{position} removed", { position: positionLabel(kind, index) }),
+        message: !removed.sampleClauses.length
+          ? t("Its criteria went with it. Undo to put it back.")
+          : removed.criteria.trim()
+            ? t(
+                "Its criteria and sample clauses went with it. Undo to put it back.",
+              )
+            : t("Its sample clauses went with it. Undo to put it back."),
       },
       (latest) => {
         const current = positionsOf(latest, kind);
@@ -509,8 +518,14 @@ function PositionGroup({
     onUndoableChange(
       next,
       {
-        title: "Sample clause removed",
-        message: `Clause ${clauseIndex + 1} was removed from ${positionLabel(kind, positionIndex)}. Undo to put it back.`,
+        title: t("Sample clause removed"),
+        message: t(
+          "Clause {number} was removed from “{position}”. Undo to put it back.",
+          {
+            number: clauseIndex + 1,
+            position: positionLabel(kind, positionIndex),
+          },
+        ),
       },
       (latest) => {
         const current = positionsOf(latest, kind);
@@ -561,7 +576,7 @@ function PositionGroup({
             }
           >
             <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-            Add
+            {t("Add")}
           </TextButtonUI>
         )}
       </div>
@@ -626,7 +641,7 @@ function PositionCard({
           </span>
         )}
         <input
-          aria-label={`${label} name`}
+          aria-label={t("Name of “{position}”", { position: label })}
           value={position.name}
           placeholder={label}
           onChange={(event) =>
@@ -635,25 +650,25 @@ function PositionCard({
           className="h-8 min-w-0 flex-1 rounded-md bg-transparent px-1 text-sm font-medium text-gray-900 outline-none transition-colors placeholder:text-gray-400 hover:bg-app-surface-hover focus-visible:ring-2 focus-visible:ring-blue-500/40"
         />
         <HeaderActionsMenu
-          title={`Actions for ${label}`}
+          title={t("Actions for “{name}”", { name: label })}
           triggerClassName="h-6 w-6 shrink-0"
           items={[
             ...(ordered && count > 1
               ? [
                   {
-                    label: "Move up",
+                    label: t("Move up"),
                     disabled: index === 0,
                     onSelect: () => onMove(-1),
                   },
                   {
-                    label: "Move down",
+                    label: t("Move down"),
                     disabled: index === count - 1,
                     onSelect: () => onMove(1),
                   },
                 ]
               : []),
             {
-              label: "Remove position",
+              label: t("Remove position"),
               variant: "danger" as const,
               onSelect: onRemove,
             },
@@ -661,14 +676,14 @@ function PositionCard({
         />
       </div>
       <Field
-        label="Criteria"
+        label={t("Criteria")}
         value={position.criteria}
         onChange={(criteria) => onChange({ ...position, criteria })}
         multiline
       />
       <div className="min-w-0 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h5 className={PLAYBOOK_LABEL_CLASS}>Sample clauses</h5>
+          <h5 className={PLAYBOOK_LABEL_CLASS}>{t("Sample clauses")}</h5>
           <TextButtonUI
             onClick={() =>
               onChange({
@@ -685,7 +700,7 @@ function PositionCard({
             }
           >
             <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-            Add clause
+            {t("Add clause")}
           </TextButtonUI>
         </div>
         {position.sampleClauses.map((clause, clauseIndex) => (
@@ -731,13 +746,13 @@ function SampleClause({
     <div className={CLAUSE_TILE_CLASS}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-3 pr-1 pt-1">
         <label htmlFor={textId} className="text-xs font-medium text-gray-500">
-          Clause {index + 1}
+          {t("Clause {number}", { number: index + 1 })}
         </label>
         <div className="ml-auto flex min-w-0 items-center gap-1">
           <ModalSelect
             variant="flat"
             id={usageId}
-            aria-label={`Clause ${index + 1} usage`}
+            aria-label={t("Clause {number} usage", { number: index + 1 })}
             value={clause.usage}
             onChange={(usage) =>
               onChange({ ...clause, usage: usage as PlaybookClauseUsage })
@@ -748,8 +763,8 @@ function SampleClause({
           />
           <TextButtonUI
             size="icon-xs"
-            aria-label={`Remove clause ${index + 1}`}
-            title="Remove clause"
+            aria-label={t("Remove clause {number}", { number: index + 1 })}
+            title={t("Remove clause")}
             onClick={onRemove}
           >
             <X aria-hidden="true" className="h-3.5 w-3.5" />

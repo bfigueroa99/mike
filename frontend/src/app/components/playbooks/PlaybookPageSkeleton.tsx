@@ -10,6 +10,7 @@ import {
   PLAYBOOK_SIDE_LIST_CLASS,
   PLAYBOOK_PANE_SURFACE_CLASS,
 } from "./playbookPaneStyles";
+import { t } from "@/app/lib/i18n";
 
 function PillSkeleton({ className }: { className: string }) {
   return (
@@ -29,7 +30,7 @@ export function PlaybookPageSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Loading playbook"
+      aria-label={t("Loading playbook")}
       className="flex min-h-0 flex-1 flex-col"
     >
       <div className="shrink-0">

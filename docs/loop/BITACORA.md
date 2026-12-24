@@ -457,7 +457,20 @@ y por qué: `docs/loop/LOOP.md` §7.
   - Mutación dirigida: el revisor aplicó 22 y sobrevivieron 15. Tras corregir repetí 11 y caen todas salvo una, que quita la limpieza de las marcas `g` e `y` de una expresión regular.
 - Rinde: loop — una prueba que ya no puede fallar tras traducir sale en la puerta, y no depende de que el revisor la vea.
 - Revisión: subagente (opus). Arreglado: el catálogo entero escondía pruebas ciegas de verdad y dejó una ciega; ahora cada comprobación se juzga con los textos de las pantallas que su prueba importa.
-- Skills: revision-adversaria (subagente revisor), crear-loop; de turno, cazar-bugs: un apóstrofo dentro de una expresión regular se tragaba la comprobación siguiente.
+- Skills: revision-adversaria (subagente revisor); de turno, cazar-bugs: un apóstrofo dentro de una expresión regular se tragaba la comprobación siguiente.
 - PR: #37
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: lo que diga el turno; en el backlog sigue UI-ES-E2 (los manuales). Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 27 · UI-ES-E2 · 2026-12-24 · fusionado (#38)
+- Qué: los manuales quedan en español: la lista con sus filtros, crear, importar y editar uno, sus reglas, posiciones y escalamientos, las ejecuciones con sus hallazgos y el selector del chat. Las jurisdicciones se muestran en español y se guardan en inglés, como en los flujos; la primera regla que escribe el backend también se lee en español. De paso, el botón de confirmar ya no dice «Eliminaring...» mientras corre.
+- Por qué: UI-ES-E2, la primera tarea abierta: la interfaz en español que pidió el dueño.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 675c31f1a2) (561 s); el conteo, backend 7088 → 7088 y frontend 5307 → 5324. La línea base salió VERDE (568 s).
+  - Mutación dirigida: el revisor aplicó 9 y sobrevivieron 5. Hay una prueba nueva para cada una (la jurisdicción en la tabla y en el selector, los tres avisos de deshacer, el resultado de una revisión fallida y «Falta»); no repetí las mutaciones.
+  - Capturas a 1280 y 390 de la lista, y a 1280 de las reglas y las ejecuciones: el resultado y el alcance caben enteros. Ninguna e2e abre los manuales.
+- Rinde: producto — revisar un contrato contra las reglas propias se hace en español.
+- Revisión: subagente (opus). Arreglado: elegir un país guardaba su nombre en español, una prueba en rojo por el botón de confirmar, el filtro de creadores ya no ponía primero a quien lee, dos columnas cortaban el texto, la primera regla salía en inglés y una jurisdicción llamada «constructor» botaba la tabla.
+- Skills: revision-adversaria (subagente revisor); de turno, make-interfaces-feel-better: en el selector, los tipos de documento largos ya no empujan el nombre del manual fuera de su fila.
+- PR: #38
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-F1 (los ajustes generales). Quedan «file/files» en `FileDirectory` para UI-ES-I. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
