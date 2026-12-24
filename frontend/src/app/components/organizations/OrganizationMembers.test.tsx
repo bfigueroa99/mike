@@ -421,9 +421,9 @@ describe("OrganizationMembers", () => {
         );
         render(<OrganizationMembers orgId="org-1" />);
         await screen.findByText(role === "owner" ? "Max" : "Olive");
-  
+
         await user.click(tab(tabName));
-  
+
         expect(screen.getByText(empty)).toBeInTheDocument();
         expect(screen.getByText("(0)")).toBeInTheDocument();
       });
