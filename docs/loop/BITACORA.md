@@ -619,3 +619,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #49
 - Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: UI-ES-I4B, las frases de la cuenta (`modules/user`).
+
+## Loop 38 · UI-ES-I3 · 2026-12-24 · fusionado (#50)
+- Qué: los controles compartidos (el editor de Markdown, el buscador, los menús de ordenar) y lo que dicen los hooks, los contextos y `lib/` se leen en español.
+- Por qué: era lo último de la web, fuera de las respuestas del servidor, que salía en inglés: una respuesta detenida, una descarga fallida, una sesión que no se pudo comprobar.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol d00ce81cd5) (855 s); el conteo, backend 7088 → 7088 y frontend 5383 → 5387. La línea base salió VERDE (708 s).
+  - e2e project-management 4 de 4 y workflows-settings 5 de 7 en el Chromium local: las 2 que caen buscan el flujo «Proofread», que este entorno no tiene porque aquí no está el catálogo de flujos; capturas del asistente, los flujos y los ajustes a 1280 y 390, sin textos cortados fuera de los nombres largos de proyecto de la barra.
+  - La puerta corre sobre `dev` con la 39 traída a la rama (conflicto en el final de `es.ts`, resuelto dejando las dos secciones).
+- Rinde: producto — los controles y los avisos que quedaban en inglés se leen en español.
+- Revisión: subagente (opus), sobre el conjunto I3 a I6; lo que encontró se arregló antes de publicar.
+- Skills: revision-adversaria (subagente revisor); de turno, ux-copy: los textos nuevos se leyeron contra sus patrones de errores, confirmaciones y botones; no hubo nada que cambiar. Saltada: agent-security-hardening (asegura las fronteras de un agente; este cambio solo toca textos).
+- PR: #50
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-I4B (la cuenta). La 40 junta la tabla de la 39 con plantillas para las frases que llevan datos.
