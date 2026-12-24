@@ -6,6 +6,7 @@ import { useDocumentWorkspace } from "@/app/contexts/WorkspaceContext";
 import type { PanelDocument } from "../shared/types";
 import { documentCapabilities } from "../shared/documentCapabilities";
 import { t } from "@/app/lib/i18n";
+import { interfaceMessage } from "@/app/lib/userFacingError";
 
 /** The stand-in title of an unnamed case: this app's, or the backend's. */
 const isStandInTitle = (title: string) =>
@@ -45,7 +46,7 @@ function friendlyDocumentError(reason: unknown): string {
     // The source-documents endpoint answers 400 only with a fixed sentence
     // written for the reader: a connection to set up or fix in Settings.
     const status = (reason as { status?: unknown }).status;
-    if (status === 400 && message.trim()) return message;
+    if (status === 400 && message.trim()) return interfaceMessage(message);
     if (message.includes("429") || /rate limit|throttled/i.test(message)) {
         const wait = message.match(/available in\s+(\d+)\s+seconds/i)?.[1];
         return wait

@@ -4427,7 +4427,7 @@ export const ES: Catalog = {
     "Too many upload requests. Please try again later.":
         "Hay demasiadas subidas seguidas. Inténtalo más tarde.",
     "Too many upload sessions. Please try again later.":
-        "Hay demasiadas subidas abiertas. Inténtalo más tarde.",
+        "Has iniciado demasiadas subidas. Inténtalo más tarde.",
     "Upload URLs can only be refreshed for a pending session":
         "Solo se pueden renovar los enlaces de una subida pendiente",
     "Upload batch exceeds the 2 GB total size limit":
@@ -4557,4 +4557,12 @@ export const ES: Catalog = {
         "Conecta Legal Data Hunter en Ajustes → Conectores para ver esta fuente.",
     "CourtListener rejected the configured API token. Check it in Settings → Connectors.":
         "CourtListener rechazó el token de API. Revísalo en Ajustes → Conectores.",
+    "The selected provider": "proveedor elegido",
+    unknown: "desconocido",
+    "{provider} API key is not configured.": "Falta la clave de API ({provider}).",
+    "The model did not return structured JSON.": "El modelo no respondió con el formato pedido.",
+    "The selected model returned invalid structured output twice.":
+        "El modelo elegido respondió dos veces con un formato que no sirve.",
+    "The model did not return a result for this rule. Review it manually before completing the playbook review.":
+        "El modelo no dio un resultado para esta regla. Revísala tú antes de terminar la revisión.",
 };

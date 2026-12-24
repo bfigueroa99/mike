@@ -411,6 +411,18 @@ export const SERVER_MESSAGES: ReadonlyMap<string, string> = new Map([
     ["The playbook could not be imported. Please try again.", t("The playbook could not be imported. Please try again.")],
     ["Connect Legal Data Hunter in Settings → Connectors to view this source.", t("Connect Legal Data Hunter in Settings → Connectors to view this source.")],
     ["CourtListener rejected the configured API token. Check it in Settings → Connectors.", t("CourtListener rejected the configured API token. Check it in Settings → Connectors.")],
+    ["{provider} API key is not configured.", t("{provider} API key is not configured.")],
+    ["The model did not return structured JSON.", t("The model did not return structured JSON.")],
+    ["The selected model returned invalid structured output twice. {retryError}", t("The selected model returned invalid structured output twice.")],
+    ["The model did not return a result for this rule. Review it manually before completing the playbook review.", t("The model did not return a result for this rule. Review it manually before completing the playbook review.")],
+]);
+
+/** What fills a gap without being a name. */
+const DESCRIPTIONS: ReadonlyMap<string, string> = new Map([
+    ["OpenAI-compatible endpoint", t("OpenAI-compatible endpoint")],
+    ["Configured endpoint", t("Configured endpoint")],
+    ["The selected provider", t("The selected provider")],
+    ["unknown", t("unknown")],
 ]);
 
 type Template = { parts: string[]; names: string[]; text: string };
@@ -470,10 +482,10 @@ export function serverMessage(message: string): string | null {
         if (!filled) continue;
         return template.text.replace(PLACEHOLDER, (_, name: string) => {
             const value = filled[template.names.indexOf(name)]!;
-            // The remedy is a sentence of the server's too, and one provider
-            // is a description and not a name; the rest is data.
-            if (name.startsWith("provider") && value === "OpenAI-compatible endpoint") {
-                return t("OpenAI-compatible endpoint");
+            // The remedy is a sentence of the server's too, and some values
+            // are descriptions and not names; the rest is data.
+            if (name.startsWith("provider") || name === "type") {
+                return DESCRIPTIONS.get(value) ?? value;
             }
             return name === "remedy" ? (serverMessage(value) ?? value) : value;
         });

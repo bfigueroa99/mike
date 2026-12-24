@@ -804,7 +804,7 @@ function FindingCard({
       {finding.analysis && (
         <FindingPart label={t("Assessment")}>
           <p className="text-sm leading-relaxed text-gray-700">
-            {finding.analysis}
+            {interfaceMessage(finding.analysis)}
           </p>
         </FindingPart>
       )}

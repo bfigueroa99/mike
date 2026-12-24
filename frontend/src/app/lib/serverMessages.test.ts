@@ -25,6 +25,7 @@ const REFUSALS = new Set([
     "GoogleWorkspaceError",
     "GoogleWriteUncertainError",
     "McpOAuthRequiredError",
+    "PlaybookModelOutputError",
     "PlaybookRequestError",
     "ProviderConfigurationError",
     "UploadSessionValidationError",
@@ -332,6 +333,14 @@ function backendSentences(unreadable: string[] = []): Map<string, string[]> {
             if (ts.isPropertyAssignment(node) && node.name.getText() === "detail") {
                 addDetail(node.initializer, isRefusal(node));
             }
+            // Why a playbook cannot run, and what a rule without an answer says.
+            if (
+                file.startsWith("modules/playbooks/") &&
+                ts.isPropertyAssignment(node) &&
+                /^(reason|analysis)$/.test(node.name.getText())
+            ) {
+                add(node.initializer);
+            }
             if (ts.isShorthandPropertyAssignment(node) && node.name.text === "detail") {
                 addDetail(node.name);
             }
@@ -460,8 +469,8 @@ describe("the server's sentences", () => {
 
     it("leaves out nothing the sentence brings", () => {
         // These repeat a name the text already gives, or carry a word
-        // of English grammar.
-        const REDUNDANT = new Set(["{address}", "{item}", "{label}", "{provider2}", "{s}", "{verb}"]);
+        // of English grammar or a parser's own complaint.
+        const REDUNDANT = new Set(["{address}", "{item}", "{label}", "{provider2}", "{retryError}", "{s}", "{verb}"]);
         const lost = [...SERVER_MESSAGES].flatMap(([sentence, text]) =>
             (sentence.match(/\{\w+\}/g) ?? []).filter(
                 (name) => !text.includes(name) && !REDUNDANT.has(name),
@@ -517,6 +526,14 @@ describe("serverMessage", () => {
                 "The OpenAI-compatible endpoint API key is not configured. Add your own key in Settings → API Keys or contact your administrator.",
             ),
         ).toContain("Endpoint compatible con OpenAI");
+    });
+
+    it("names no provider in English when a playbook lacks its key", () => {
+        expect(serverMessage("Anthropic API key is not configured.")).toBe("Falta la clave de API (Anthropic).");
+        expect(serverMessage("The selected provider API key is not configured.")).toBe(
+            "Falta la clave de API (proveedor elegido).",
+        );
+        expect(serverMessage("Unsupported file type: unknown. Allowed: PDF")).toMatch(/: desconocido\./);
     });
 
     it("does not translate what the person wrote", () => {
