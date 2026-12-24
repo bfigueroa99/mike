@@ -125,12 +125,12 @@ const chileLegal = vi.hoisted(() => ({
     workspaces: [] as (string | undefined)[],
 }));
 vi.mock("@/app/components/settings/ChileLegalConnector", () => ({
-    CHILE_LEGAL_NAME: "Chilean law",
+    CHILE_LEGAL_NAME: "Derecho chileno",
     ChileLegalIcon: () => null,
     ChileLegalConnectorModal: ({ open, onRemove }: { open: boolean; onRemove: () => void }) =>
         open ? (
-            <div role="dialog" aria-label="Chilean law">
-                <button type="button" onClick={onRemove}>Remove</button>
+            <div role="dialog" aria-label="Derecho chileno">
+                <button type="button" onClick={onRemove}>Quitar</button>
             </div>
         ) : null,
     useChileLegalConnector: (workspace?: string) => {
@@ -185,9 +185,9 @@ async function reachAuthStepAndFirstPoll() {
     });
 
     fireEvent.click(
-        screen.getByRole("button", { name: "Add custom connector" }),
+        screen.getByRole("button", { name: "Agregar un conector personalizado" }),
     );
-    fireEvent.change(screen.getByPlaceholderText("Connector label"), {
+    fireEvent.change(screen.getByPlaceholderText("Nombre del conector"), {
         target: { value: "Drive" },
     });
     fireEvent.change(
@@ -196,12 +196,12 @@ async function reachAuthStepAndFirstPoll() {
     );
 
     await act(async () => {
-        fireEvent.click(screen.getByRole("button", { name: "Connect" }));
+        fireEvent.click(screen.getByRole("button", { name: "Conectar" }));
         await flushMicrotasks();
     });
 
     // Consent screen wording confirms we reached the auth step.
-    expect(screen.getByText(/Authentication required/i)).toBeTruthy();
+    expect(screen.getByText(/Falta autorizar/i)).toBeTruthy();
 
     // First poll fires at 1.5s.
     await act(async () => {
@@ -267,12 +267,12 @@ describe("ConnectorsPage OAuth poll cancellation", () => {
         const callsBefore = vi.mocked(getMcpConnector).mock.calls.length;
 
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+            fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
             await flushMicrotasks();
         });
 
         // Modal left the auth step.
-        expect(screen.queryByText(/Authentication required/i)).toBeNull();
+        expect(screen.queryByText(/Falta autorizar/i)).toBeNull();
 
         await act(async () => {
             await vi.advanceTimersByTimeAsync(10_000);
@@ -300,7 +300,7 @@ describe("ConnectorsPage OAuth poll cancellation", () => {
         });
 
         // The card itself opens the modal: there is no per-card Details button.
-        expect(screen.queryByRole("button", { name: "Details" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Detalles" })).toBeNull();
 
         await act(async () => {
             fireEvent.click(screen.getByText("Drive"));
@@ -312,13 +312,13 @@ describe("ConnectorsPage OAuth poll cancellation", () => {
         // A custom connector opens on Details; the tool list and its Refresh
         // live behind the Tools tab.
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "Tools" }));
+            fireEvent.click(screen.getByRole("button", { name: "Herramientas" }));
             await flushMicrotasks();
         });
 
         // Refresh hits the oauth_required branch and starts the popup wait.
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: /refresh/i }));
+            fireEvent.click(screen.getByRole("button", { name: /Actualizar/i }));
             await flushMicrotasks();
         });
         await act(async () => {
@@ -329,7 +329,7 @@ describe("ConnectorsPage OAuth poll cancellation", () => {
 
         // The reconnect flow now surfaces a Cancel affordance; use it.
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+            fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
             await flushMicrotasks();
         });
 
@@ -342,10 +342,10 @@ describe("ConnectorsPage OAuth poll cancellation", () => {
         // …the button is immediately usable again, and a deliberate cancel is
         // not surfaced as an error.
         const refreshButton = screen.getByRole("button", {
-            name: /refresh/i,
+            name: /Actualizar/i,
         }) as HTMLButtonElement;
         expect(refreshButton.disabled).toBe(false);
-        expect(screen.queryByText(/cancelled/i)).toBeNull();
+        expect(screen.queryByRole("alert")).toBeNull();
     });
 
     it("opens a preset-free custom connector form with modal inputs", async () => {
@@ -355,14 +355,14 @@ describe("ConnectorsPage OAuth poll cancellation", () => {
         });
 
         fireEvent.click(
-            screen.getByRole("button", { name: "Add custom connector" }),
+            screen.getByRole("button", { name: "Agregar un conector personalizado" }),
         );
 
-        expect(screen.getByText("New Custom Connector")).toBeTruthy();
+        expect(screen.getByText("Nuevo conector personalizado")).toBeTruthy();
         expect(
             screen.queryByRole("button", { name: /slack mcp\.slack\.com/i }),
         ).toBeNull();
-        const nameInput = screen.getByPlaceholderText("Connector label");
+        const nameInput = screen.getByPlaceholderText("Nombre del conector");
         const urlInput = screen.getByPlaceholderText(
             "https://mcp.example.com/mcp",
         );
@@ -386,9 +386,9 @@ describe("ConnectorsPage OAuth poll cancellation", () => {
             await flushMicrotasks();
         });
         fireEvent.click(
-            screen.getByRole("button", { name: "Add custom connector" }),
+            screen.getByRole("button", { name: "Agregar un conector personalizado" }),
         );
-        fireEvent.change(screen.getByPlaceholderText("Connector label"), {
+        fireEvent.change(screen.getByPlaceholderText("Nombre del conector"), {
             target: { value: "Custom" },
         });
         fireEvent.change(
@@ -397,18 +397,18 @@ describe("ConnectorsPage OAuth poll cancellation", () => {
         );
 
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "Connect" }));
+            fireEvent.click(screen.getByRole("button", { name: "Conectar" }));
             await flushMicrotasks();
         });
 
         const warning = screen.getByRole("alert");
-        expect(warning.textContent).toContain("Could not add connector");
+        expect(warning.textContent).toContain("No se pudo agregar el conector");
         expect(warning.textContent).toContain(
             "The connector URL could not be reached.",
         );
         expect(
             screen.queryByRole("link", {
-                name: "Open connector setup guide",
+                name: "Abrir la guía para configurar el conector",
             }),
         ).toBeNull();
     });
@@ -434,9 +434,9 @@ describe("ConnectorsPage OAuth poll cancellation", () => {
             await flushMicrotasks();
         });
         fireEvent.click(
-            screen.getByRole("button", { name: "Add custom connector" }),
+            screen.getByRole("button", { name: "Agregar un conector personalizado" }),
         );
-        fireEvent.change(screen.getByPlaceholderText("Connector label"), {
+        fireEvent.change(screen.getByPlaceholderText("Nombre del conector"), {
             target: { value: "Custom" },
         });
         fireEvent.change(
@@ -445,15 +445,15 @@ describe("ConnectorsPage OAuth poll cancellation", () => {
         );
 
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "Connect" }));
+            fireEvent.click(screen.getByRole("button", { name: "Conectar" }));
             await flushMicrotasks();
         });
 
         expect(screen.getByRole("alert").textContent).toContain(
-            "could not be removed",
+            "no se pudo quitar",
         );
         expect(
-            screen.getByRole("switch", { name: "Custom connector" }),
+            screen.getByRole("switch", { name: "Conector Custom" }),
         ).toBeTruthy();
     });
 
@@ -479,9 +479,9 @@ describe("ConnectorsPage OAuth poll cancellation", () => {
             await flushMicrotasks();
         });
         fireEvent.click(
-            screen.getByRole("button", { name: "Add custom connector" }),
+            screen.getByRole("button", { name: "Agregar un conector personalizado" }),
         );
-        fireEvent.change(screen.getByPlaceholderText("Connector label"), {
+        fireEvent.change(screen.getByPlaceholderText("Nombre del conector"), {
             target: { value: "Retained connector" },
         });
         fireEvent.change(
@@ -490,13 +490,13 @@ describe("ConnectorsPage OAuth poll cancellation", () => {
         );
 
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "Connect" }));
+            fireEvent.click(screen.getByRole("button", { name: "Conectar" }));
             await flushMicrotasks();
         });
 
         expect(listMcpConnectors).toHaveBeenCalledTimes(2);
         expect(
-            screen.getByRole("switch", { name: "Retained connector connector" }),
+            screen.getByRole("switch", { name: "Conector Retained connector" }),
         ).toBeTruthy();
     });
 });
@@ -547,17 +547,17 @@ describe("ConnectorsPage operator setup guidance", () => {
         });
         await act(async () => {
             fireEvent.click(
-                screen.getByRole("button", { name: "Add Slack connector" }),
+                screen.getByRole("button", { name: "Agregar el conector Slack" }),
             );
             await flushMicrotasks();
         });
 
         const notice = screen.getByRole("alert");
-        expect(notice.textContent).toContain("Could not add connector");
+        expect(notice.textContent).toContain("No se pudo agregar el conector");
         expect(notice.textContent).toContain("administrator setup");
         expect(notice.textContent).not.toContain("localhost");
         expect(
-            screen.getByRole("link", { name: "Open connector setup guide" }),
+            screen.getByRole("link", { name: "Abrir la guía para configurar el conector" }),
         ).toHaveAttribute(
             "href",
             "https://github.com/open-legal-products/mike/blob/main/docs/connectors.md#slack",
@@ -567,10 +567,12 @@ describe("ConnectorsPage operator setup guidance", () => {
         expect(deleteMcpConnector).not.toHaveBeenCalled();
         // Discover never opens the custom connector modal and no connector
         // was inserted to appear in Installed.
-        expect(screen.queryByText(/failed to add connector/i)).toBeNull();
-        expect(screen.queryByText("New Custom Connector")).toBeNull();
         expect(
-            screen.queryByRole("button", { name: /delete connector/i }),
+            screen.queryByText(/No se pudo agregar este conector\./),
+        ).toBeNull();
+        expect(screen.queryByText("Nuevo conector personalizado")).toBeNull();
+        expect(
+            screen.queryByRole("button", { name: /eliminar/i }),
         ).toBeNull();
         expect(window.open).not.toHaveBeenCalled();
         expect(popupClose).not.toHaveBeenCalled();
@@ -612,7 +614,7 @@ describe("ConnectorsPage suggested connectors", () => {
         render(<ConnectorsPage />);
         await act(async () => { await flushMicrotasks(); });
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "Add Legal Data Hunter connector" }));
+            fireEvent.click(screen.getByRole("button", { name: "Agregar el conector Legal Data Hunter" }));
             await flushMicrotasks();
         });
 
@@ -626,10 +628,10 @@ describe("ConnectorsPage suggested connectors", () => {
         );
         expect(startMcpConnectorOAuth).toHaveBeenCalledWith("ldh-1");
         expect(refreshMcpConnectorTools).toHaveBeenCalledWith("ldh-1");
-        expect(screen.queryByRole("button", { name: "Add Legal Data Hunter connector" })).toBeNull();
-        expect(screen.getByRole("switch", { name: "Legal Data Hunter connector" })).toBeInTheDocument();
-        expect(screen.queryByText("New Custom Connector")).toBeNull();
-        expect(screen.getByRole("region", { name: "Legal Data Hunter connector" }).querySelector(".lucide-scale")).not.toBeNull();
+        expect(screen.queryByRole("button", { name: "Agregar el conector Legal Data Hunter" })).toBeNull();
+        expect(screen.getByRole("switch", { name: "Conector Legal Data Hunter" })).toBeInTheDocument();
+        expect(screen.queryByText("Nuevo conector personalizado")).toBeNull();
+        expect(screen.getByRole("region", { name: "Conector Legal Data Hunter" }).querySelector(".lucide-scale")).not.toBeNull();
 
         await act(async () => {
             fireEvent.click(screen.getByText("Legal Data Hunter"));
@@ -637,9 +639,9 @@ describe("ConnectorsPage suggested connectors", () => {
         });
         expect(getMcpConnector).toHaveBeenCalledWith("ldh-1");
         const dialog = screen.getByRole("dialog");
-        expect(within(dialog).getByRole("switch", { name: "Read-only" })).toBeInTheDocument();
-        expect(within(dialog).getByRole("button", { name: "Refresh" })).toBeInTheDocument();
-        expect(within(dialog).queryByRole("button", { name: "Details" })).toBeNull();
+        expect(within(dialog).getByRole("switch", { name: "Solo lectura" })).toBeInTheDocument();
+        expect(within(dialog).getByRole("button", { name: "Actualizar" })).toBeInTheDocument();
+        expect(within(dialog).queryByRole("button", { name: "Detalles" })).toBeNull();
     });
 
     it("recognizes an existing Legal Data Hunter connector without reprovisioning it", async () => {
@@ -648,8 +650,8 @@ describe("ConnectorsPage suggested connectors", () => {
         ]);
         render(<ConnectorsPage />);
         await act(async () => { await flushMicrotasks(); });
-        expect(screen.queryByRole("button", { name: "Add Legal Data Hunter connector" })).toBeNull();
-        expect(screen.getByRole("switch", { name: "My legal research connector" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Agregar el conector Legal Data Hunter" })).toBeNull();
+        expect(screen.getByRole("switch", { name: "Conector My legal research" })).toBeInTheDocument();
         expect(createMcpConnector).not.toHaveBeenCalled();
         expect(startMcpConnectorOAuth).not.toHaveBeenCalled();
     });
@@ -673,10 +675,10 @@ describe("ConnectorsPage suggested connectors", () => {
         });
 
         const configuredHeading = screen.getByRole("heading", {
-            name: "Installed",
+            name: "Instalados",
         });
         const suggestedHeading = screen.getByRole("heading", {
-            name: "Discover",
+            name: "Descubrir",
         });
         expect(
             configuredHeading.compareDocumentPosition(suggestedHeading) &
@@ -686,7 +688,7 @@ describe("ConnectorsPage suggested connectors", () => {
         await act(async () => {
             fireEvent.click(
                 screen.getByRole("button", {
-                    name: "Add Notion connector",
+                    name: "Agregar el conector Notion",
                 }),
             );
             await flushMicrotasks();
@@ -705,7 +707,7 @@ describe("ConnectorsPage suggested connectors", () => {
         expect(screen.queryByText("Connector added")).toBeNull();
         // Once installed, the preset leaves Discover.
         expect(
-            screen.queryByRole("button", { name: "Add Notion connector" }),
+            screen.queryByRole("button", { name: "Agregar el conector Notion" }),
         ).toBeNull();
     });
 
@@ -730,7 +732,7 @@ describe("ConnectorsPage suggested connectors", () => {
         await act(async () => {
             fireEvent.click(
                 screen.getByRole("button", {
-                    name: "Add Airtable connector",
+                    name: "Agregar el conector Airtable",
                 }),
             );
             await flushMicrotasks();
@@ -748,7 +750,7 @@ describe("ConnectorsPage suggested connectors", () => {
         expect(refreshMcpConnectorTools).toHaveBeenCalledTimes(1);
         // Once installed, the preset leaves Discover.
         expect(
-            screen.queryByRole("button", { name: "Add Airtable connector" }),
+            screen.queryByRole("button", { name: "Agregar el conector Airtable" }),
         ).toBeNull();
     });
 
@@ -787,7 +789,7 @@ describe("ConnectorsPage suggested connectors", () => {
         await act(async () => {
             fireEvent.click(
                 screen.getByRole("button", {
-                    name: "Add Linear connector",
+                    name: "Agregar el conector Linear",
                 }),
             );
             await flushMicrotasks();
@@ -803,10 +805,10 @@ describe("ConnectorsPage suggested connectors", () => {
         );
         expect(startMcpConnectorOAuth).toHaveBeenCalledWith("linear-1");
         expect(popupClose).toHaveBeenCalled();
-        expect(screen.queryByText("New Custom Connector")).toBeNull();
+        expect(screen.queryByText("Nuevo conector personalizado")).toBeNull();
         // Once installed, the preset leaves Discover.
         expect(
-            screen.queryByRole("button", { name: "Add Linear connector" }),
+            screen.queryByRole("button", { name: "Agregar el conector Linear" }),
         ).toBeNull();
     });
 
@@ -825,17 +827,17 @@ describe("ConnectorsPage suggested connectors", () => {
 
         // Once installed, the preset leaves Discover.
         expect(
-            screen.queryByRole("button", { name: "Add Notion connector" }),
+            screen.queryByRole("button", { name: "Agregar el conector Notion" }),
         ).toBeNull();
         expect(createMcpConnector).not.toHaveBeenCalled();
         expect(
-            screen.getByRole("switch", { name: "My Notion connector" }),
+            screen.getByRole("switch", { name: "Conector My Notion" }),
         ).toBeTruthy();
-        expect(screen.queryByText("Enabled")).toBeNull();
-        expect(screen.queryByText("Disabled")).toBeNull();
+        expect(screen.queryByText("Activo")).toBeNull();
+        expect(screen.queryByText("Desactivada")).toBeNull();
 
         fireEvent.keyDown(
-            screen.getByRole("switch", { name: "My Notion connector" }),
+            screen.getByRole("switch", { name: "Conector My Notion" }),
             { key: " " },
         );
         expect(getMcpConnector).not.toHaveBeenCalled();
@@ -865,7 +867,7 @@ describe("ConnectorsPage details autosave", () => {
             fireEvent.click(screen.getByText("Drive"));
             await flushMicrotasks();
         });
-        fireEvent.change(screen.getByPlaceholderText("Connector label"), {
+        fireEvent.change(screen.getByPlaceholderText("Nombre del conector"), {
             target: { value: name },
         });
     }
@@ -881,7 +883,7 @@ describe("ConnectorsPage details autosave", () => {
         await openDetailsAndRename("Renamed");
 
         // The footer offers Delete only; the edit commits on its own.
-        expect(screen.queryByRole("button", { name: /^Save/ })).toBeNull();
+        expect(screen.queryByRole("button", { name: /^Guardar/ })).toBeNull();
         expect(updateMcpConnector).not.toHaveBeenCalled();
 
         await act(async () => {
@@ -910,7 +912,7 @@ describe("ConnectorsPage details autosave", () => {
         });
         expect(updateMcpConnector).toHaveBeenCalledTimes(1);
 
-        fireEvent.change(screen.getByPlaceholderText("Connector label"), {
+        fireEvent.change(screen.getByPlaceholderText("Nombre del conector"), {
             target: { value: "Newer edit" },
         });
         await act(async () => {
@@ -919,7 +921,7 @@ describe("ConnectorsPage details autosave", () => {
         });
 
         expect(
-            (screen.getByPlaceholderText("Connector label") as HTMLInputElement)
+            (screen.getByPlaceholderText("Nombre del conector") as HTMLInputElement)
                 .value,
         ).toBe("Newer edit");
     });
@@ -986,33 +988,33 @@ describe("Google Drive connection lifecycle", () => {
         vi.mocked(setGoogleDriveToolEnabled).mockResolvedValue({ ...status, requireWriteApproval: true, tools: status.tools.map((t) => ({ ...t, enabled: !t.write })) });
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
-        fireEvent.click(screen.getByRole("button", { name: "Manage Google Drive" }));
+        fireEvent.click(screen.getByRole("button", { name: "Administrar Google Drive" }));
         const dialog = within(screen.getByRole("dialog"));
         await act(async () => {
-            fireEvent.click(dialog.getByRole("switch", { name: "Ask for permission for write actions" }));
+            fireEvent.click(dialog.getByRole("switch", { name: "Pedir permiso para las acciones de escritura" }));
             await flushMicrotasks();
         });
         expect(updateGoogleDriveSettings).toHaveBeenCalledWith({ requireWriteApproval: true }, "personal");
         await act(async () => {
-            fireEvent.click(dialog.getByRole("switch", { name: "Move to Trash enabled" }));
+            fireEvent.click(dialog.getByRole("switch", { name: "Usar Move to Trash" }));
             await flushMicrotasks();
         });
         expect(setGoogleDriveToolEnabled).toHaveBeenCalledWith("google_drive_trash_file", false, "personal");
     });
 
     it("offers Add files from Google Drive only when the server can open the Picker", async () => {
-        const addFiles = { name: "Add files from Google Drive" };
+        const addFiles = { name: "Agregar archivos de Google Drive" };
         vi.mocked(getGoogleDriveStatus).mockResolvedValue({ ...ready, connected: true });
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
-        fireEvent.click(screen.getByRole("button", { name: "Manage Google Drive" }));
+        fireEvent.click(screen.getByRole("button", { name: "Administrar Google Drive" }));
         expect(within(screen.getByRole("dialog")).queryByRole("button", addFiles)).toBeNull();
         cleanup();
 
         vi.mocked(getGoogleDriveStatus).mockResolvedValue({ ...ready, connected: true, pickerAvailable: true });
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
-        fireEvent.click(screen.getByRole("button", { name: "Manage Google Drive" }));
+        fireEvent.click(screen.getByRole("button", { name: "Administrar Google Drive" }));
         expect(within(screen.getByRole("dialog")).getByRole("button", addFiles)).toHaveAttribute("type", "button");
     });
 
@@ -1039,9 +1041,9 @@ describe("Google Drive connection lifecycle", () => {
     });
 
     const discover = () =>
-        within(screen.getByRole("region", { name: "Discover" }));
+        within(screen.getByRole("region", { name: "Descubrir" }));
     const installed = () =>
-        within(screen.getByRole("region", { name: "Installed" }));
+        within(screen.getByRole("region", { name: "Instalados" }));
 
     async function clickAdd() {
         render(<ConnectorsPage />);
@@ -1049,7 +1051,7 @@ describe("Google Drive connection lifecycle", () => {
         await act(async () => {
             fireEvent.click(
                 discover().getByRole("button", {
-                    name: "Add Google Drive connector",
+                    name: "Agregar el conector Google Drive",
                 }),
             );
             await flushMicrotasks();
@@ -1067,20 +1069,20 @@ describe("Google Drive connection lifecycle", () => {
         );
         await clickAdd();
 
-        expect(screen.getByText("Could not add connector")).toBeTruthy();
+        expect(screen.getByText("No se pudo agregar el conector")).toBeTruthy();
         expect(
             screen.getByText(
                 /Google Drive needs an OAuth client\. Register http:\/\/localhost:3000/,
             ),
         ).toBeTruthy();
         expect(
-            screen.getByRole("link", { name: /setup guide/i }),
+            screen.getByRole("link", { name: /guía para configurar/i }),
         ).toHaveAttribute("href", expect.stringContaining("google-workspace.md#google-drive"));
         // The blank window opened for the flow is closed again.
         expect(popup.close).toHaveBeenCalled();
         expect(
             discover().getByRole("button", {
-                name: "Add Google Drive connector",
+                name: "Agregar el conector Google Drive",
             }),
         ).toBeEnabled();
     });
@@ -1092,9 +1094,9 @@ describe("Google Drive connection lifecycle", () => {
         });
         await clickAdd();
 
-        expect(screen.getByText("Could not add connector")).toBeTruthy();
+        expect(screen.getByText("No se pudo agregar el conector")).toBeTruthy();
         expect(
-            screen.getByText(/apply the Google Drive database migration/i),
+            screen.getByText(/aplicar la migración de la base de datos para Google Drive/i),
         ).toBeTruthy();
         expect(startGoogleDriveOAuth).not.toHaveBeenCalled();
         expect(window.open).not.toHaveBeenCalled();
@@ -1110,9 +1112,9 @@ describe("Google Drive connection lifecycle", () => {
         await clickAdd();
         expect(
             discover().getByRole("button", {
-                name: "Add Google Drive connector",
+                name: "Agregar el conector Google Drive",
             }),
-        ).toHaveTextContent("Adding...");
+        ).toHaveTextContent("Agregando…");
         await act(async () => {
             resolveStart({
                 authorizationUrl: `https://accounts.google.com/authorize?state=${state}`,
@@ -1121,9 +1123,9 @@ describe("Google Drive connection lifecycle", () => {
         });
         expect(
             discover().getByRole("button", {
-                name: "Cancel Google Drive authorization",
+                name: "Cancelar la autorización de Google Drive",
             }),
-        ).toHaveTextContent("Cancel");
+        ).toHaveTextContent("Cancelar");
 
         vi.mocked(getGoogleDriveStatus).mockResolvedValue({
             ...ready,
@@ -1137,19 +1139,19 @@ describe("Google Drive connection lifecycle", () => {
         expect(cancelGoogleDriveOAuth).not.toHaveBeenCalled();
         expect(
             discover().queryByRole("button", {
-                name: "Add Google Drive connector",
+                name: "Agregar el conector Google Drive",
             }),
         ).toBeNull();
         expect(
-            installed().getByRole("switch", { name: "Google Drive connector" }),
+            installed().getByRole("switch", { name: "Conector Google Drive" }),
         ).toHaveAttribute("aria-checked", "true");
-        expect(screen.queryByText("No connectors yet.")).toBeNull();
+        expect(screen.queryByText("Todavía no hay conectores.")).toBeNull();
 
         // Manage opens the same dialog as Slack: tools and Delete.
         await act(async () => {
             fireEvent.click(
                 installed().getByRole("button", {
-                    name: "Manage Google Drive",
+                    name: "Administrar Google Drive",
                 }),
             );
             await flushMicrotasks();
@@ -1157,18 +1159,18 @@ describe("Google Drive connection lifecycle", () => {
         const dialog = within(screen.getByRole("dialog"));
         expect(dialog.getByText("Search files")).toBeTruthy();
         expect(
-            dialog.getByRole("switch", { name: "Ask for permission for write actions" }),
+            dialog.getByRole("switch", { name: "Pedir permiso para las acciones de escritura" }),
         ).toHaveAttribute("aria-checked", "false");
         vi.mocked(getGoogleDriveStatus).mockResolvedValue(ready);
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+            fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
             await flushMicrotasks();
         });
         expect(disconnectGoogleDrive).toHaveBeenCalledOnce();
         expect(screen.queryByRole("dialog")).toBeNull();
         expect(
             discover().getByRole("button", {
-                name: "Add Google Drive connector",
+                name: "Agregar el conector Google Drive",
             }),
         ).toBeEnabled();
     });
@@ -1178,14 +1180,14 @@ describe("Google Drive connection lifecycle", () => {
         await act(async () => {
             fireEvent.click(
                 discover().getByRole("button", {
-                    name: "Cancel Google Drive authorization",
+                    name: "Cancelar la autorización de Google Drive",
                 }),
             );
             await vi.advanceTimersByTimeAsync(0);
             await flushMicrotasks();
         });
         expect(cancelGoogleDriveOAuth).toHaveBeenCalledWith(state, "personal");
-        expect(screen.queryByText("Could not add connector")).toBeNull();
+        expect(screen.queryByText("No se pudo agregar el conector")).toBeNull();
         const count = vi.mocked(getGoogleDriveStatus).mock.calls.length;
         await act(async () => {
             await vi.advanceTimersByTimeAsync(10000);
@@ -1193,7 +1195,7 @@ describe("Google Drive connection lifecycle", () => {
         expect(getGoogleDriveStatus).toHaveBeenCalledTimes(count);
         expect(
             discover().getByRole("button", {
-                name: "Add Google Drive connector",
+                name: "Agregar el conector Google Drive",
             }),
         ).toBeEnabled();
     });
@@ -1207,14 +1209,14 @@ describe("Google Drive connection lifecycle", () => {
         await act(async () => {
             fireEvent.click(
                 discover().getByRole("button", {
-                    name: "Cancel Google Drive authorization",
+                    name: "Cancelar la autorización de Google Drive",
                 }),
             );
             await vi.advanceTimersByTimeAsync(0);
             await flushMicrotasks();
         });
         expect(
-            installed().getByRole("button", { name: "Manage Google Drive" }),
+            installed().getByRole("button", { name: "Administrar Google Drive" }),
         ).toBeTruthy();
     });
 
@@ -1223,7 +1225,10 @@ describe("Google Drive connection lifecycle", () => {
             new Error("internal-sentinel"),
         );
         await clickAdd();
-        expect(screen.getByText("Could not add connector")).toBeTruthy();
+        expect(screen.getByText("No se pudo agregar el conector")).toBeTruthy();
+        expect(screen.getByRole("alert")).toHaveTextContent(
+            "No se pudo agregar este conector. Inténtalo de nuevo.",
+        );
         expect(screen.queryByText(/internal-sentinel/)).toBeNull();
     });
 
@@ -1233,7 +1238,7 @@ describe("Google Drive connection lifecycle", () => {
         );
         await clickAdd();
         expect(
-            screen.getByText(/Could not load Google Drive\. Reload this page/),
+            screen.getByText(/No se pudo cargar Google Drive\. Recarga la página/),
         ).toBeTruthy();
         expect(screen.queryByText(/internal-sentinel/)).toBeNull();
         expect(window.open).not.toHaveBeenCalled();
@@ -1254,7 +1259,7 @@ describe("Google Drive connection lifecycle", () => {
         await act(async () => {
             fireEvent.click(
                 installed().getByRole("switch", {
-                    name: "Google Drive connector",
+                    name: "Conector Google Drive",
                 }),
             );
             await flushMicrotasks();
@@ -1264,7 +1269,7 @@ describe("Google Drive connection lifecycle", () => {
             "personal",
         );
         expect(
-            installed().getByRole("switch", { name: "Google Drive connector" }),
+            installed().getByRole("switch", { name: "Conector Google Drive" }),
         ).toHaveAttribute("aria-checked", "false");
     });
 });
@@ -1321,9 +1326,9 @@ describe("Connector write approval settings", () => {
         await act(flushMicrotasks);
         await act(async () => {
             fireEvent.click(
-                within(screen.getByRole("region", { name: "Installed" })).getByRole(
+                within(screen.getByRole("region", { name: "Instalados" })).getByRole(
                     "button",
-                    { name: "Manage Gmail" },
+                    { name: "Administrar Gmail" },
                 ),
             );
             await flushMicrotasks();
@@ -1347,11 +1352,11 @@ describe("Connector write approval settings", () => {
         const dialog = await openGmail();
 
         // The full account stays visible.
-        expect(dialog.getByText("Account")).toBeTruthy();
+        expect(dialog.getByText("Cuenta")).toBeTruthy();
         expect(dialog.getByText(gmailStatus.accountEmail!)).toBeTruthy();
-        expect(dialog.getByText("Write")).toBeTruthy();
+        expect(dialog.getByText("Escritura")).toBeTruthy();
         const approval = dialog.getByRole("switch", {
-            name: "Ask for permission for write actions",
+            name: "Pedir permiso para las acciones de escritura",
         });
         expect(approval).toHaveAttribute("aria-checked", "false");
         await act(async () => {
@@ -1367,7 +1372,7 @@ describe("Connector write approval settings", () => {
 
         await act(async () => {
             fireEvent.click(
-                dialog.getByRole("switch", { name: "Send email enabled" }),
+                dialog.getByRole("switch", { name: "Usar Send email" }),
             );
             await flushMicrotasks();
         });
@@ -1414,14 +1419,14 @@ describe("Connector write approval settings", () => {
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "Manage Slack" }));
+            fireEvent.click(screen.getByRole("button", { name: "Administrar Slack" }));
             await flushMicrotasks();
         });
         const dialog = within(screen.getByRole("dialog"));
         await act(async () => {
             fireEvent.click(
                 dialog.getByRole("switch", {
-                    name: "Ask for permission for write actions",
+                    name: "Pedir permiso para las acciones de escritura",
                 }),
             );
             await flushMicrotasks();
@@ -1429,7 +1434,7 @@ describe("Connector write approval settings", () => {
         expect(updateMcpConnector).toHaveBeenCalledWith("slack-1", {
             requireWriteApproval: true,
         });
-        const tool = dialog.getByRole("switch", { name: "Post message enabled" });
+        const tool = dialog.getByRole("switch", { name: "Usar Post message" });
         expect(tool).toBeEnabled();
         await act(async () => {
             fireEvent.click(tool);
@@ -1499,20 +1504,20 @@ describe("Connector read-only mode", () => {
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
         await act(async () => {
-            fireEvent.click(within(screen.getByRole("region", { name: "Installed" })).getByRole("button", { name: `Manage ${name}` }));
+            fireEvent.click(within(screen.getByRole("region", { name: "Instalados" })).getByRole("button", { name: `Administrar ${name}` }));
             await flushMicrotasks();
         });
         const dialog = within(screen.getByRole("dialog"));
-        const toggle = dialog.getByRole("switch", { name: "Read-only" });
-        const write = dialog.getByRole("switch", { name: "Create record enabled" });
-        const read = dialog.getByRole("switch", { name: "Search records enabled" });
-        const off = dialog.getByRole("switch", { name: "Delete record enabled" });
+        const toggle = dialog.getByRole("switch", { name: "Solo lectura" });
+        const write = dialog.getByRole("switch", { name: "Usar Create record" });
+        const read = dialog.getByRole("switch", { name: "Usar Search records" });
+        const off = dialog.getByRole("switch", { name: "Usar Delete record" });
         expect(write).toHaveAttribute("aria-checked", "true");
-        expect(dialog.getByRole("switch", { name: "Ask for permission for write actions" })).toHaveAttribute("aria-checked", "true");
+        expect(dialog.getByRole("switch", { name: "Pedir permiso para las acciones de escritura" })).toHaveAttribute("aria-checked", "true");
         await act(async () => { fireEvent.click(toggle); await flushMicrotasks(); });
         expect(toggle).toHaveAttribute("aria-checked", "true");
-        expect(dialog.queryByRole("switch", { name: "Ask for permission for write actions" })).not.toBeInTheDocument();
-        expect(dialog.queryByText("Ask for permission for write actions")).not.toBeInTheDocument();
+        expect(dialog.queryByRole("switch", { name: "Pedir permiso para las acciones de escritura" })).not.toBeInTheDocument();
+        expect(dialog.queryByText("Pedir permiso para las acciones de escritura")).not.toBeInTheDocument();
         expect(write).toHaveAttribute("aria-checked", "false");
         expect(write).toBeDisabled();
         expect(off).toBeDisabled();
@@ -1524,7 +1529,7 @@ describe("Connector read-only mode", () => {
         await act(async () => { fireEvent.click(toggle); await flushMicrotasks(); });
         expect(toggle).toHaveAttribute("aria-checked", "false");
         expect(write).toBeEnabled();
-        expect(dialog.getByRole("switch", { name: "Ask for permission for write actions" })).toHaveAttribute("aria-checked", "true");
+        expect(dialog.getByRole("switch", { name: "Pedir permiso para las acciones de escritura" })).toHaveAttribute("aria-checked", "true");
         expect(write).toHaveAttribute("aria-checked", "true");
         expect(off).toHaveAttribute("aria-checked", "false");
     });
@@ -1536,24 +1541,24 @@ describe("Connector read-only mode", () => {
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "Manage Google Drive" }));
+            fireEvent.click(screen.getByRole("button", { name: "Administrar Google Drive" }));
             await flushMicrotasks();
         });
         const dialog = within(screen.getByRole("dialog"));
-        const toggle = dialog.getByRole("switch", { name: "Read-only" });
+        const toggle = dialog.getByRole("switch", { name: "Solo lectura" });
         await act(async () => { fireEvent.click(toggle); await flushMicrotasks(); });
         expect(toggle).toBeDisabled();
         expect(toggle).toHaveAttribute("aria-busy", "true");
-        expect(dialog.getByRole("switch", { name: "Create record enabled" })).toBeDisabled();
-        expect(dialog.getByRole("switch", { name: "Ask for permission for write actions" })).toBeDisabled();
-        expect(dialog.getByRole("button", { name: "Refresh" })).toBeDisabled();
-        expect(dialog.getByRole("button", { name: "Delete" })).toBeDisabled();
+        expect(dialog.getByRole("switch", { name: "Usar Create record" })).toBeDisabled();
+        expect(dialog.getByRole("switch", { name: "Pedir permiso para las acciones de escritura" })).toBeDisabled();
+        expect(dialog.getByRole("button", { name: "Actualizar" })).toBeDisabled();
+        expect(dialog.getByRole("button", { name: "Eliminar" })).toBeDisabled();
         await act(async () => { finishSave({ ...status, readOnly: true }); await flushMicrotasks(); });
         expect(toggle).toBeEnabled();
         expect(toggle).toHaveAttribute("aria-checked", "true");
-        expect(dialog.queryByRole("switch", { name: "Ask for permission for write actions" })).not.toBeInTheDocument();
-        expect(dialog.queryByText("Ask for permission for write actions")).not.toBeInTheDocument();
-        expect(dialog.getByRole("switch", { name: "Create record enabled" })).toBeDisabled();
+        expect(dialog.queryByRole("switch", { name: "Pedir permiso para las acciones de escritura" })).not.toBeInTheDocument();
+        expect(dialog.queryByText("Pedir permiso para las acciones de escritura")).not.toBeInTheDocument();
+        expect(dialog.getByRole("switch", { name: "Usar Create record" })).toBeDisabled();
     });
 
     it("shows a failed save and leaves write tools unchanged", async () => {
@@ -1562,15 +1567,15 @@ describe("Connector read-only mode", () => {
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "Manage Google Drive" }));
+            fireEvent.click(screen.getByRole("button", { name: "Administrar Google Drive" }));
             await flushMicrotasks();
         });
         const dialog = within(screen.getByRole("dialog"));
-        const toggle = dialog.getByRole("switch", { name: "Read-only" });
+        const toggle = dialog.getByRole("switch", { name: "Solo lectura" });
         await act(async () => { fireEvent.click(toggle); await flushMicrotasks(); });
         expect(toggle).toHaveAttribute("aria-checked", "false");
-        expect(dialog.getByRole("switch", { name: "Create record enabled" })).toHaveAttribute("aria-checked", "true");
-        expect(screen.getByText("Connector update failed")).toBeVisible();
+        expect(dialog.getByRole("switch", { name: "Usar Create record" })).toHaveAttribute("aria-checked", "true");
+        expect(screen.getByText("No se pudo actualizar el conector")).toBeVisible();
         expect(screen.queryByText("private backend detail")).not.toBeInTheDocument();
     });
 
@@ -1582,13 +1587,13 @@ describe("Connector read-only mode", () => {
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
         await act(async () => {
-            fireEvent.click(within(screen.getByRole("region", { name: "Installed" })).getByRole("button", { name: "Manage Slack" }));
+            fireEvent.click(within(screen.getByRole("region", { name: "Instalados" })).getByRole("button", { name: "Administrar Slack" }));
             await flushMicrotasks();
         });
-        const toggle = within(screen.getByRole("dialog")).getByRole("switch", { name: "Read-only" });
+        const toggle = within(screen.getByRole("dialog")).getByRole("switch", { name: "Solo lectura" });
         await act(async () => { fireEvent.click(toggle); await flushMicrotasks(); });
         expect(toggle).toHaveAttribute("aria-checked", "false");
-        expect(screen.getByText("Connector update failed")).toBeVisible();
+        expect(screen.getByText("No se pudo actualizar el conector")).toBeVisible();
         expect(screen.queryByText("private backend detail")).not.toBeInTheDocument();
     });
 });
@@ -1625,8 +1630,8 @@ describe("Google services the operator switched off", () => {
         vi.restoreAllMocks();
     });
 
-    const discover = () => within(screen.getByRole("region", { name: "Discover" }));
-    const installed = () => within(screen.getByRole("region", { name: "Installed" }));
+    const discover = () => within(screen.getByRole("region", { name: "Descubrir" }));
+    const installed = () => within(screen.getByRole("region", { name: "Instalados" }));
 
     it("does not offer an unavailable service in Discover but still offers the others", async () => {
         vi.mocked(getGoogleWorkspaceStatus).mockImplementation(async (provider) => ({
@@ -1635,10 +1640,10 @@ describe("Google services the operator switched off", () => {
         }));
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
-        expect(discover().queryByRole("button", { name: "Add Gmail connector" })).toBeNull();
-        expect(discover().getByRole("button", { name: "Add Google Calendar connector" })).toBeTruthy();
-        expect(discover().getByRole("button", { name: "Add Google Drive connector" })).toBeTruthy();
-        expect(installed().queryByRole("button", { name: "Manage Gmail" })).toBeNull();
+        expect(discover().queryByRole("button", { name: "Agregar el conector Gmail" })).toBeNull();
+        expect(discover().getByRole("button", { name: "Agregar el conector Google Calendar" })).toBeTruthy();
+        expect(discover().getByRole("button", { name: "Agregar el conector Google Drive" })).toBeTruthy();
+        expect(installed().queryByRole("button", { name: "Administrar Gmail" })).toBeNull();
     });
 
     it("keeps a connection made before the switch under Installed so it can be deleted", async () => {
@@ -1649,8 +1654,8 @@ describe("Google services the operator switched off", () => {
         );
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
-        expect(installed().getByRole("button", { name: "Manage Gmail" })).toBeTruthy();
-        expect(discover().queryByRole("button", { name: "Add Gmail connector" })).toBeNull();
+        expect(installed().getByRole("button", { name: "Administrar Gmail" })).toBeTruthy();
+        expect(discover().queryByRole("button", { name: "Agregar el conector Gmail" })).toBeNull();
     });
 });
 
@@ -1667,7 +1672,7 @@ describe("ConnectorsPage CourtListener", () => {
         cleanup();
     });
 
-    const discover = () => within(screen.getByRole("region", { name: "Discover" }));
+    const discover = () => within(screen.getByRole("region", { name: "Descubrir" }));
 
     it.each([
         ["the deployment's bulk data", { tokenSource: null, bulkData: true }],
@@ -1678,35 +1683,35 @@ describe("ConnectorsPage CourtListener", () => {
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
         await act(async () => {
-            fireEvent.click(discover().getByRole("button", { name: "Add CourtListener connector" }));
+            fireEvent.click(discover().getByRole("button", { name: "Agregar el conector CourtListener" }));
         });
         expect(courtListener.setEnabled).toHaveBeenCalledWith(true);
         expect(screen.queryByRole("dialog", { name: "CourtListener token" })).toBeNull();
     });
-    const installed = () => within(screen.getByRole("region", { name: "Installed" }));
+    const installed = () => within(screen.getByRole("region", { name: "Instalados" }));
 
     it("offers CourtListener in Discover until it is installed, with no extra text", async () => {
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
         expect(screen.queryByRole("region", { name: "Built in" })).toBeNull();
-        expect(installed().queryByRole("button", { name: "Manage CourtListener" })).toBeNull();
-        fireEvent.click(discover().getByRole("button", { name: "Add CourtListener connector" }));
+        expect(installed().queryByRole("button", { name: "Administrar CourtListener" })).toBeNull();
+        fireEvent.click(discover().getByRole("button", { name: "Agregar el conector CourtListener" }));
         expect(screen.getByRole("dialog", { name: "CourtListener token" })).toBeTruthy();
         // No explanatory line above the lists.
-        expect(screen.queryByText(/workspace|Personal/)).toBeNull();
+        expect(screen.queryByText(/Las fuentes de datos y herramientas/)).toBeNull();
     });
 
     it("lists an installed CourtListener with its switch under Installed", async () => {
         courtListener.installed = true;
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
-        expect(discover().queryByRole("button", { name: "Add CourtListener connector" })).toBeNull();
+        expect(discover().queryByRole("button", { name: "Agregar el conector CourtListener" })).toBeNull();
         await act(async () => {
-            fireEvent.click(installed().getByRole("switch", { name: "CourtListener connector" }));
+            fireEvent.click(installed().getByRole("switch", { name: "Conector CourtListener" }));
             await flushMicrotasks();
         });
         expect(courtListener.setEnabled).toHaveBeenCalledWith(false);
-        fireEvent.click(installed().getByRole("button", { name: "Manage CourtListener" }));
+        fireEvent.click(installed().getByRole("button", { name: "Administrar CourtListener" }));
         expect(screen.getByRole("dialog", { name: "CourtListener token" })).toBeTruthy();
     });
 });
@@ -1721,8 +1726,8 @@ describe("ConnectorsPage Chilean law", () => {
         cleanup();
     });
 
-    const discover = () => within(screen.getByRole("region", { name: "Discover" }));
-    const installed = () => within(screen.getByRole("region", { name: "Installed" }));
+    const discover = () => within(screen.getByRole("region", { name: "Descubrir" }));
+    const installed = () => within(screen.getByRole("region", { name: "Instalados" }));
 
     it("adds it from Discover with nothing to enter, for the active workspace", async () => {
         workspaceState.workspaceId = "org-1";
@@ -1731,14 +1736,14 @@ describe("ConnectorsPage Chilean law", () => {
         chileLegal.setEnabled.mockResolvedValue(undefined);
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
-        expect(installed().queryByRole("switch", { name: "Chilean law connector" })).toBeNull();
+        expect(installed().queryByRole("switch", { name: "Conector Derecho chileno" })).toBeNull();
         await act(async () => {
-            fireEvent.click(discover().getByRole("button", { name: "Add Chilean law connector" }));
+            fireEvent.click(discover().getByRole("button", { name: "Agregar el conector Derecho chileno" }));
             await flushMicrotasks();
         });
         expect(chileLegal.setEnabled).toHaveBeenCalledWith(true);
         expect(chileLegal.workspaces).toContain("org-1");
-        expect(screen.queryByRole("dialog", { name: "Chilean law" })).toBeNull();
+        expect(screen.queryByRole("dialog", { name: "Derecho chileno" })).toBeNull();
     });
 
     it("says so instead of adding it when its status could not be read", async () => {
@@ -1746,7 +1751,7 @@ describe("ConnectorsPage Chilean law", () => {
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
         await act(async () => {
-            fireEvent.click(discover().getByRole("button", { name: "Add Chilean law connector" }));
+            fireEvent.click(discover().getByRole("button", { name: "Agregar el conector Derecho chileno" }));
         });
         expect(chileLegal.setEnabled).not.toHaveBeenCalled();
     });
@@ -1756,28 +1761,28 @@ describe("ConnectorsPage Chilean law", () => {
         chileLegal.remove.mockResolvedValue(undefined);
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
-        expect(discover().queryByRole("button", { name: "Add Chilean law connector" })).toBeNull();
+        expect(discover().queryByRole("button", { name: "Agregar el conector Derecho chileno" })).toBeNull();
         await act(async () => {
-            fireEvent.click(installed().getByRole("switch", { name: "Chilean law connector" }));
+            fireEvent.click(installed().getByRole("switch", { name: "Conector Derecho chileno" }));
             await flushMicrotasks();
         });
         expect(chileLegal.setEnabled).toHaveBeenCalledWith(false);
-        fireEvent.click(installed().getByRole("button", { name: "Manage Chilean law" }));
-        const dialog = within(screen.getByRole("dialog", { name: "Chilean law" }));
+        fireEvent.click(installed().getByRole("button", { name: "Administrar Derecho chileno" }));
+        const dialog = within(screen.getByRole("dialog", { name: "Derecho chileno" }));
         await act(async () => {
-            fireEvent.click(dialog.getByRole("button", { name: "Remove" }));
+            fireEvent.click(dialog.getByRole("button", { name: "Quitar" }));
             await flushMicrotasks();
         });
         expect(chileLegal.remove).toHaveBeenCalledTimes(1);
-        expect(screen.queryByRole("dialog", { name: "Chilean law" })).toBeNull();
+        expect(screen.queryByRole("dialog", { name: "Derecho chileno" })).toBeNull();
     });
 
     it("waits for its status before placing it", async () => {
         chileLegal.loading = true;
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
-        expect(screen.queryByRole("button", { name: "Add Chilean law connector" })).toBeNull();
-        expect(screen.queryByRole("switch", { name: "Chilean law connector" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Agregar el conector Derecho chileno" })).toBeNull();
+        expect(screen.queryByRole("switch", { name: "Conector Derecho chileno" })).toBeNull();
     });
 });
 
@@ -1798,7 +1803,7 @@ describe("ConnectorsPage first load", () => {
         cleanup();
     });
 
-    const discover = () => within(screen.getByRole("region", { name: "Discover" }));
+    const discover = () => within(screen.getByRole("region", { name: "Descubrir" }));
 
     it("shows no connector card until every source has answered", async () => {
         let resolveDrive!: (value: Awaited<ReturnType<typeof getGoogleDriveStatus>>) => void;
@@ -1810,8 +1815,8 @@ describe("ConnectorsPage first load", () => {
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
         // Gmail, Calendar and the MCP list have answered; Drive has not.
-        expect(discover().queryByRole("button", { name: /^Add / })).toBeNull();
-        expect(screen.queryByText("No connectors yet.")).toBeNull();
+        expect(discover().queryByRole("button", { name: /^Agregar / })).toBeNull();
+        expect(screen.queryByText("Todavía no hay conectores.")).toBeNull();
         await act(async () => {
             resolveDrive({
                 configured: true, available: false, schemaReady: true, connected: false,
@@ -1821,16 +1826,16 @@ describe("ConnectorsPage first load", () => {
             await flushMicrotasks();
         });
         // A switched-off Drive never appeared, so it cannot flash and vanish.
-        expect(discover().queryByRole("button", { name: "Add Google Drive connector" })).toBeNull();
-        expect(discover().getByRole("button", { name: "Add Gmail connector" })).toBeTruthy();
-        expect(screen.getByText("No connectors yet.")).toBeTruthy();
+        expect(discover().queryByRole("button", { name: "Agregar el conector Google Drive" })).toBeNull();
+        expect(discover().getByRole("button", { name: "Agregar el conector Gmail" })).toBeTruthy();
+        expect(screen.getByText("Todavía no hay conectores.")).toBeTruthy();
     });
 
     it("waits for the profile before placing CourtListener", async () => {
         courtListener.loading = true;
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
-        expect(discover().queryByRole("button", { name: /^Add / })).toBeNull();
+        expect(discover().queryByRole("button", { name: /^Agregar / })).toBeNull();
     });
 });
 
@@ -1852,14 +1857,14 @@ describe("ConnectorsPage workspaces", () => {
         cleanup();
     });
 
-    const installed = () => within(screen.getByRole("region", { name: "Installed" }));
+    const installed = () => within(screen.getByRole("region", { name: "Instalados" }));
 
     // Settings lists Connectors under Workspace, which says the connectors
     // are the workspace's own; the page does not repeat it.
     it("says nothing about workspaces, with one workspace or several", async () => {
         const { unmount } = render(<ConnectorsPage />);
         await act(flushMicrotasks);
-        expect(screen.queryByText(/workspace/i)).toBeNull();
+        expect(screen.queryByText(/Espacio de trabajo/i)).toBeNull();
         unmount();
 
         workspaceState.organizations = [{ id: "org-1", name: "Acme LLP" }];
@@ -1867,7 +1872,7 @@ describe("ConnectorsPage workspaces", () => {
         workspaceState.activeOrganization = { id: "org-1", name: "Acme LLP" };
         render(<ConnectorsPage />);
         await act(flushMicrotasks);
-        expect(screen.queryByText(/workspace/i)).toBeNull();
+        expect(screen.queryByText(/Espacio de trabajo/i)).toBeNull();
         expect(screen.queryByText(/Saved for/)).toBeNull();
     });
 
@@ -1905,7 +1910,7 @@ describe("ConnectorsPage workspaces", () => {
         });
         vi.mocked(refreshMcpConnectorTools).mockResolvedValue(notion);
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "Add Notion connector" }));
+            fireEvent.click(screen.getByRole("button", { name: "Agregar el conector Notion" }));
             await flushMicrotasks();
         });
         expect(createMcpConnector).toHaveBeenCalledWith(
@@ -1925,7 +1930,7 @@ describe("ConnectorsPage workspaces", () => {
         );
         const { rerender } = render(<ConnectorsPage />);
         await act(flushMicrotasks);
-        expect(installed().getByRole("button", { name: "Manage Slack" })).toBeTruthy();
+        expect(installed().getByRole("button", { name: "Administrar Slack" })).toBeTruthy();
 
         workspaceState.workspaceId = "org-2";
         workspaceState.activeOrganization = { id: "org-2", name: "Beta LLP" };
@@ -1935,7 +1940,7 @@ describe("ConnectorsPage workspaces", () => {
         expect(listMcpConnectors).toHaveBeenLastCalledWith("org-2");
         expect(getGoogleDriveStatus).toHaveBeenLastCalledWith("org-2");
         expect(courtListener.workspaces.at(-1)).toBe("org-2");
-        expect(installed().queryByRole("button", { name: "Manage Slack" })).toBeNull();
-        expect(screen.getByText("No connectors yet.")).toBeTruthy();
+        expect(installed().queryByRole("button", { name: "Administrar Slack" })).toBeNull();
+        expect(screen.getByText("Todavía no hay conectores.")).toBeTruthy();
     });
 });

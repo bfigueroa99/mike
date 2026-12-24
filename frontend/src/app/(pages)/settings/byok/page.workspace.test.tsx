@@ -61,7 +61,7 @@ describe("Settings > API Keys", () => {
         render(<ByokPage />);
         expect(
             screen.getByText(
-                "Los propietarios y administradores de Acme LLP configuran la sección «Model provider keys» para todas las personas que trabajan ahí.",
+                "Los propietarios y administradores de Acme LLP configuran la sección «Claves de los proveedores de modelos» para todas las personas que trabajan ahí.",
             ),
         ).toBeInTheDocument();
         expect(screen.queryByText("Your keys")).toBeNull();

@@ -168,8 +168,8 @@ describe("an owner or admin", () => {
     await user.click(await screen.findByRole("button", { name: "Add OpenAI" }));
     // The caller has a key of their own for every provider; the dialog is
     // about the organization's, which has none.
-    await user.type(screen.getByLabelText("OpenAI API Key"), " sk-org ");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.type(screen.getByLabelText("Clave de API de OpenAI"), " sk-org ");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     await waitFor(() =>
       expect(mocks.saveOrgApiKey).toHaveBeenCalledExactlyOnceWith(
@@ -200,10 +200,10 @@ describe("an owner or admin", () => {
       await screen.findByRole("button", { name: "Add Amazon Bedrock" }),
     );
     // Not prefilled from the caller's personal region.
-    expect(screen.getByLabelText("AWS region")).toHaveValue("");
-    await user.type(screen.getByLabelText("Amazon Bedrock API Key"), "key");
-    await user.type(screen.getByLabelText("AWS region"), "eu-west-2");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByLabelText("Región de AWS")).toHaveValue("");
+    await user.type(screen.getByLabelText("Clave de API de Amazon Bedrock"), "key");
+    await user.type(screen.getByLabelText("Región de AWS"), "eu-west-2");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     await waitFor(() =>
       expect(mocks.saveOrgApiKey).toHaveBeenCalledWith(
@@ -223,7 +223,7 @@ describe("an owner or admin", () => {
     renderTab();
 
     await user.click(
-      await screen.findByRole("button", { name: "Manage OpenRouter" }),
+      await screen.findByRole("button", { name: "Administrar OpenRouter" }),
     );
 
     const dialog = screen.getByRole("dialog");
@@ -252,7 +252,7 @@ describe("an owner or admin", () => {
     mocks.getOrgApiKeys.mockResolvedValue(orgSettings({ openai: {} }));
     renderTab();
 
-    await user.click(await screen.findByRole("button", { name: "Manage OpenAI" }));
+    await user.click(await screen.findByRole("button", { name: "Administrar OpenAI" }));
 
     expect(screen.queryByTestId("model-selections")).not.toBeInTheDocument();
   });
@@ -266,7 +266,7 @@ describe("an owner or admin", () => {
     renderTab();
 
     await user.click(
-      await screen.findByRole("button", { name: "Manage OpenRouter" }),
+      await screen.findByRole("button", { name: "Administrar OpenRouter" }),
     );
     await user.click(screen.getByRole("button", { name: "Save models" }));
 
@@ -289,7 +289,7 @@ describe("an owner or admin", () => {
     renderTab();
 
     await user.click(
-      await screen.findByRole("button", { name: "Manage OpenRouter" }),
+      await screen.findByRole("button", { name: "Administrar OpenRouter" }),
     );
     await user.click(screen.getByRole("button", { name: "Save models" }));
 
@@ -314,7 +314,7 @@ describe("an owner or admin", () => {
     renderTab();
 
     await user.click(
-      await screen.findByRole("button", { name: "Manage OpenRouter" }),
+      await screen.findByRole("button", { name: "Administrar OpenRouter" }),
     );
     await user.click(screen.getByRole("button", { name: "Save models" }));
     // Neither saved nor failed while the prompt is up.
@@ -333,8 +333,8 @@ describe("an owner or admin", () => {
     mocks.saveOrgApiKey.mockResolvedValue(orgSettings({}));
     renderTab();
 
-    await user.click(await screen.findByRole("button", { name: "Manage OpenAI" }));
-    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(await screen.findByRole("button", { name: "Administrar OpenAI" }));
+    await user.click(screen.getByRole("button", { name: "Borrar" }));
 
     await waitFor(() =>
       expect(mocks.saveOrgApiKey).toHaveBeenCalledWith(

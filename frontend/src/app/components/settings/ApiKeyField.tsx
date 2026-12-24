@@ -16,6 +16,7 @@ import {
 } from "@/app/lib/userFacingError";
 import { useLatestRef } from "@/app/hooks/useLatestRef";
 import { settingsGlassIconButtonClassName } from "@/app/(pages)/settings/settingsStyles";
+import { t } from "@/app/lib/i18n";
 
 // The backend never returns saved keys, so the mask is a fixed-length stand-in.
 const SAVED_KEY_MASK = "x".repeat(24);
@@ -46,7 +47,7 @@ export function ApiKeyField({
   variant = "settings",
   description,
   hasSavedKey,
-  keyLabel = "API key",
+  keyLabel = t("API key"),
   validateKey,
   setting,
   onSave,
@@ -136,10 +137,16 @@ export function ApiKeyField({
       return;
     }
     notifyInfo(
-      "Nothing was sent",
+      t("Nothing was sent"),
       valueRef.current.trim().length > 0
-        ? `Your ${label} has changed since that attempt. Press Save to store the key now in the field.`
-        : `The ${label} field is empty, so there is nothing to retry. Enter the key again and press Save.`,
+        ? t(
+            "“{field}” has changed since that attempt. Press Save to store the key now in the field.",
+            { field: label },
+          )
+        : t(
+            "“{field}” is empty, so there is nothing to retry. Enter the key again and press Save.",
+            { field: label },
+          ),
     );
   };
 
@@ -173,7 +180,14 @@ export function ApiKeyField({
         // The caller reports failure as `false`, with no error to classify.
         notifyError(
           new UserVisibleError(
-            `Mike couldn't save ${owner} ${label}. The key was not changed.`,
+            owner === "your"
+              ? t("Mike couldn't save “{field}”. The key was not changed.", {
+                  field: label,
+                })
+              : t(
+                  "Mike couldn't save the organization's “{field}”. The key was not changed.",
+                  { field: label },
+                ),
             { retryable: true },
           ),
           {
@@ -204,11 +218,18 @@ export function ApiKeyField({
     try {
       const ok = await onRemove();
       if (ok) {
-        notifySuccess(`${label} removed`);
+        notifySuccess(t("{field} removed", { field: label }));
       } else {
         notifyError(
           new UserVisibleError(
-            `Mike couldn't remove ${owner} ${label}. The key is still saved.`,
+            owner === "your"
+              ? t("Mike couldn't remove “{field}”. The key is still saved.", {
+                  field: label,
+                })
+              : t(
+                  "Mike couldn't remove the organization's “{field}”. The key is still saved.",
+                  { field: label },
+                ),
             { retryable: true },
           ),
           {
@@ -242,12 +263,12 @@ export function ApiKeyField({
   };
 
   const saveAction = {
-    label: isSaving ? "Saving..." : saved ? "Saved" : "Save",
+    label: isSaving ? t("Saving...") : saved ? t("Saved") : t("Save"),
     onClick: handleSave,
     disabled: isSaving || !dirty || saved,
   };
   const removeAction = hasSavedKey ? {
-    label: "Remove",
+    label: t("Remove"),
     onClick: handleRemove,
     disabled: isSaving,
   } : undefined;
@@ -295,7 +316,7 @@ export function ApiKeyField({
                 type="button"
                 onClick={() => setReveal((current) => !current)}
                 className={`absolute inset-y-1 right-1.5 flex items-center ${settingsGlassIconButtonClassName}`}
-                aria-label={reveal ? "Hide key" : "Show key"}
+                aria-label={reveal ? t("Hide key") : t("Show key")}
               >
                 {reveal ? (
                   <EyeOff className="h-4 w-4" />

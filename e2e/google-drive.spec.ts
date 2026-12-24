@@ -85,34 +85,34 @@ test("Google Drive add, cancel and delete work like Slack", async ({
         },
     );
     await page.goto("/settings/connectors");
-    const discover = page.getByRole("region", { name: "Discover", exact: true });
-    const installed = page.getByRole("region", { name: "Installed", exact: true });
-    const drive = discover.getByRole("region", { name: "Google Drive connector" });
-    const add = drive.getByRole("button", { name: "Add Google Drive connector", exact: true });
+    const discover = page.getByRole("region", { name: "Descubrir", exact: true });
+    const installed = page.getByRole("region", { name: "Instalados", exact: true });
+    const drive = discover.getByRole("region", { name: "Conector Google Drive" });
+    const add = drive.getByRole("button", { name: "Agregar el conector Google Drive", exact: true });
     await expect(add).toBeEnabled();
     const firstPopup = context.waitForEvent("page");
     await add.click();
     const popup = await firstPopup;
     await expect(popup).toHaveURL(/^https:\/\/accounts\.google\.com\//);
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await drive.getByRole("button", { name: "Cancel Google Drive authorization", exact: true }).click();
+    await drive.getByRole("button", { name: "Cancelar la autorización de Google Drive", exact: true }).click();
     await expect(add).toBeEnabled();
     expect(cancelled).toBe(true);
     // A cancel is not a failure.
-    await expect(page.getByText("Could not add connector")).toHaveCount(0);
+    await expect(page.getByText("No se pudo agregar el conector")).toHaveCount(0);
     if (!popup.isClosed()) await popup.close();
 
     await add.click();
     connected = true; // Represents the successful server-side code exchange.
     // Once installed, the connector leaves Discover.
     await expect(drive).toHaveCount(0);
-    await installed.getByRole("button", { name: "Manage Google Drive" }).click();
+    await installed.getByRole("button", { name: "Administrar Google Drive" }).click();
     const dialog = page.getByRole("dialog", { name: "Google Drive", exact: true });
     await expect(dialog.getByText("Search files")).toBeVisible();
-    const writeApproval = dialog.getByRole("switch", { name: "Ask for permission for write actions" });
+    const writeApproval = dialog.getByRole("switch", { name: "Pedir permiso para las acciones de escritura" });
     await expect(writeApproval).toBeVisible();
     await expect(writeApproval).toHaveAttribute("aria-checked", "false");
-    await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+    await dialog.getByRole("button", { name: "Eliminar", exact: true }).click();
     await expect(dialog).toHaveCount(0);
     await expect(add).toBeEnabled();
     expect(connected).toBe(false);

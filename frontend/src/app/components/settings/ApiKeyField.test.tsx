@@ -25,7 +25,7 @@ function renderField({
     <>
     <ToastViewportUI />
     <ApiKeyField
-      label="Anthropic (Claude) API Key"
+      label="Clave de API de Anthropic (Claude)"
       hasSavedKey={hasSavedKey}
       onSave={onSave}
       onRemove={onRemove}
@@ -33,7 +33,7 @@ function renderField({
     </>,
   );
   const input = screen.getByLabelText(
-    "Anthropic (Claude) API Key",
+    "Clave de API de Anthropic (Claude)",
   ) as HTMLInputElement;
   return { input, onSave, onRemove };
 }
@@ -65,7 +65,7 @@ describe("ApiKeyField", () => {
     expect(input.readOnly).toBe(false);
 
     await user.type(input, "new-key");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     expect(onSave).toHaveBeenCalledWith("new-key");
   });
@@ -86,28 +86,28 @@ describe("ApiKeyField", () => {
     try {
       const { unmount } = render(
         <ApiKeyField
-          label="Anthropic (Claude) API Key"
+          label="Clave de API de Anthropic (Claude)"
           hasSavedKey={false}
           onSave={vi.fn().mockResolvedValue(true)}
           onRemove={vi.fn().mockResolvedValue(true)}
         />,
       );
       const save = async () => {
-        fireEvent.change(screen.getByLabelText("Anthropic (Claude) API Key"), {
+        fireEvent.change(screen.getByLabelText("Clave de API de Anthropic (Claude)"), {
           target: { value: "new-key" },
         });
         await act(async () => {
-          fireEvent.click(screen.getByRole("button", { name: "Save" }));
+          fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
         });
       };
 
       await save();
-      expect(screen.getByRole("button", { name: "Saved" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Guardado" })).toBeInTheDocument();
       await act(() => vi.advanceTimersByTimeAsync(2000));
-      expect(screen.queryByRole("button", { name: "Saved" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Guardado" })).toBeNull();
 
       await save();
-      expect(screen.getByRole("button", { name: "Saved" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Guardado" })).toBeInTheDocument();
       unmount();
       // A timer that outlives the field calls setState after the page is
       // gone; under Vitest that is an unhandled error that fails the run.
@@ -122,15 +122,15 @@ describe("ApiKeyField", () => {
     renderField({ onSave: vi.fn().mockResolvedValue(false) });
 
     await user.type(
-      screen.getByLabelText("Anthropic (Claude) API Key"),
+      screen.getByLabelText("Clave de API de Anthropic (Claude)"),
       "sk-ant-test",
     );
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Couldn't save your Anthropic (Claude) API Key",
+        "Couldn't save your Clave de API de Anthropic (Claude)",
       ),
     ).toBeInTheDocument();
   });
@@ -146,10 +146,10 @@ describe("ApiKeyField", () => {
     });
 
     await user.type(
-      screen.getByLabelText("Anthropic (Claude) API Key"),
+      screen.getByLabelText("Clave de API de Anthropic (Claude)"),
       "sk-test",
     );
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     expect(await screen.findByText(reason)).toBeInTheDocument();
     expect(screen.queryByText(/Please try again/)).toBeNull();
@@ -162,12 +162,12 @@ describe("ApiKeyField", () => {
       onRemove: vi.fn().mockRejectedValue(new Error("network unavailable")),
     });
 
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: "Quitar" }));
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Couldn't remove your Anthropic (Claude) API Key",
+        "Couldn't remove your Clave de API de Anthropic (Claude)",
       ),
     ).toBeInTheDocument();
   });
@@ -175,7 +175,7 @@ describe("ApiKeyField", () => {
 
 describe("ApiKeyField with a required setting", () => {
   const regionSetting = {
-    label: "AWS region",
+    label: "Región de AWS",
     placeholder: "us-east-1",
     normalize: (value: string) =>
       /^[a-z]{2}(?:-[a-z]+)+-\d$/.test(value.trim().toLowerCase())
@@ -195,7 +195,7 @@ describe("ApiKeyField with a required setting", () => {
   } = {}) {
     render(
       <ApiKeyField
-        label="Amazon Bedrock API Key"
+        label="Clave de API de Amazon Bedrock"
         hasSavedKey={hasSavedKey}
         setting={{ ...regionSetting, savedValue }}
         onSave={onSave}
@@ -209,9 +209,9 @@ describe("ApiKeyField with a required setting", () => {
     const user = userEvent.setup();
     const { onSave } = renderWithSetting();
 
-    await user.type(screen.getByLabelText("Amazon Bedrock API Key"), "key-1");
-    await user.type(screen.getByLabelText("AWS region"), "EU-West-2");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.type(screen.getByLabelText("Clave de API de Amazon Bedrock"), "key-1");
+    await user.type(screen.getByLabelText("Región de AWS"), "EU-West-2");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     expect(onSave).toHaveBeenCalledWith("key-1", "eu-west-2");
   });
@@ -220,12 +220,12 @@ describe("ApiKeyField with a required setting", () => {
     const user = userEvent.setup();
     const { onSave } = renderWithSetting();
 
-    await user.type(screen.getByLabelText("Amazon Bedrock API Key"), "key-1");
-    await user.type(screen.getByLabelText("AWS region"), "London");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.type(screen.getByLabelText("Clave de API de Amazon Bedrock"), "key-1");
+    await user.type(screen.getByLabelText("Región de AWS"), "London");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     expect(onSave).not.toHaveBeenCalled();
-    const region = screen.getByLabelText("AWS region");
+    const region = screen.getByLabelText("Región de AWS");
     expect(region).toHaveAttribute("aria-invalid", "true");
     expect(region).toHaveAccessibleDescription(
       "Enter the AWS region the key was created in.",
@@ -238,13 +238,13 @@ describe("ApiKeyField with a required setting", () => {
       hasSavedKey: true,
       savedValue: "us-east-1",
     });
-    const region = screen.getByLabelText("AWS region");
+    const region = screen.getByLabelText("Región de AWS");
     expect(region).toHaveValue("us-east-1");
-    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
 
     await user.clear(region);
     await user.type(region, "us-west-2");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     expect(onSave).toHaveBeenCalledWith("", "us-west-2");
   });
@@ -253,8 +253,8 @@ describe("ApiKeyField with a required setting", () => {
     const user = userEvent.setup();
     renderWithSetting();
 
-    await user.type(screen.getByLabelText("AWS region"), "us-east-1");
+    await user.type(screen.getByLabelText("Región de AWS"), "us-east-1");
 
-    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
   });
 });

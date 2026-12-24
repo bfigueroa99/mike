@@ -9,8 +9,9 @@ import {
   removeChileLegalConnector,
   setChileLegalConnectorEnabled,
 } from "@/app/lib/mikeApi";
+import { t } from "@/app/lib/i18n";
 
-export const CHILE_LEGAL_NAME = "Chilean law";
+export const CHILE_LEGAL_NAME = t("Chilean law");
 
 export function ChileLegalIcon() {
   return <Landmark className="h-5 w-5 text-gray-700" aria-hidden="true" />;
@@ -107,12 +108,12 @@ export function ChileLegalConnectorModal({
     <Modal
       open
       onClose={onClose}
-      breadcrumbs={["Connectors", CHILE_LEGAL_NAME]}
+      breadcrumbs={[t("Connectors"), CHILE_LEGAL_NAME]}
       size="sm"
       className="h-auto max-h-[calc(100vh-2rem)]"
-      primaryAction={{ label: "Done", onClick: onClose, variant: "blue" }}
+      primaryAction={{ label: t("Done"), onClick: onClose, variant: "blue" }}
       secondaryAction={{
-        label: "Remove",
+        label: t("Remove"),
         variant: "danger",
         onClick: onRemove,
         disabled: connector.busy,
@@ -123,20 +124,13 @@ export function ChileLegalConnectorModal({
         className="min-h-0 min-w-0 space-y-3 overflow-y-auto pb-4 text-sm break-words text-gray-600"
       >
         <p>
-          The assistant can search and read Chilean legislation from the
-          Biblioteca del Congreso Nacional (Ley Chile) and decisions of the
-          Tribunal Constitucional, the Tribunales Tributarios y Aduaneros and
-          the Tribunales Ambientales, and cite them like attached documents.
+          {t("The assistant can search and read Chilean legislation from the Biblioteca del Congreso Nacional (Ley Chile) and decisions of the Tribunal Constitucional, the Tribunales Tributarios y Aduaneros and the Tribunales Ambientales, and cite them like attached documents.")}
         </p>
         <p>
-          Decisions of the Corte Suprema and the Cortes de Apelaciones are not
-          included, nor their rulings on appeals from those courts: the Poder
-          Judicial does not allow automated access. Add a connector you trust
-          for them.
+          {t("Decisions of the Corte Suprema and the Cortes de Apelaciones are not included, nor their rulings on appeals from those courts: the Poder Judicial does not allow automated access. Add a connector you trust for them.")}
         </p>
         <p>
-          Ley Chile may refuse connections from outside Chile. When it does,
-          the assistant says so instead of quoting from memory.
+          {t("Ley Chile may refuse connections from outside Chile. When it does, the assistant says so instead of quoting from memory.")}
         </p>
       </div>
     </Modal>

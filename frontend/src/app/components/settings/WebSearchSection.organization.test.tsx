@@ -108,7 +108,7 @@ describe("OrganizationWebSearchSection", () => {
 
     const field = await screen.findByLabelText("Clave de API de Brave Search");
     fireEvent.change(field, { target: { value: " brave-key " } });
-    fireEvent.click(screen.getByRole("button", { name: /^(Save|Guardar)$/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
 
     await waitFor(() =>
       expect(saveOrgApiKey).toHaveBeenCalledWith("org-1", "brave", "brave-key"),
@@ -124,7 +124,7 @@ describe("OrganizationWebSearchSection", () => {
       <OrganizationWebSearchSection orgId="org-1" save={save} />,
     );
     await screen.findByLabelText("Clave de API de Brave Search");
-    expect(screen.queryByRole("button", { name: /^(Remove|Quitar)$/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Quitar" })).toBeNull();
     unmount();
 
     workspace.orgApiKeys = {
@@ -132,7 +132,7 @@ describe("OrganizationWebSearchSection", () => {
     };
     render(<OrganizationWebSearchSection orgId="org-1" save={save} />);
     await screen.findByLabelText("Clave de API de Brave Search");
-    expect(screen.getByRole("button", { name: /^(Remove|Quitar)$/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Quitar" })).toBeInTheDocument();
   });
 });
 

@@ -361,7 +361,7 @@ describe("AssistantMessage timeline", () => {
             openTimeline();
             fireEvent.click(pill("Review the lease"));
 
-            const details = screen.getByText(/ \(Low\): 1,2 K tokens \(presupuesto de 2,5 M\)$/);
+            const details = screen.getByText(/ \(Bajo\): 1,2 K tokens \(presupuesto de 2,5 M\)$/);
             const region = screen.getByRole("region", { name: "Review the lease" });
             expect(region.lastElementChild).toBe(details);
             expect(
@@ -623,7 +623,7 @@ describe("AssistantMessage response details", () => {
     it("shows the model, reasoning and tokens beside the copy button when asked to", () => {
         profileState.responseDetailsVisible = true;
         render(<AssistantMessage events={answer()} />);
-        const details = screen.getByText("Gemini 3.8 Flash (Medium): 1,3 K tokens");
+        const details = screen.getByText("Gemini 3.8 Flash (Medio): 1,3 K tokens");
         expect(details.parentElement).toContainElement(
             screen.getByRole("button", { name: "Copiar respuesta" }),
         );
@@ -646,7 +646,7 @@ describe("AssistantMessage response details", () => {
         });
         render(<AssistantMessage events={[subagent("d1", 400_000), subagent("d2", 208_000), ...answer()]} />);
         expect(
-            screen.getByText("Principal: Gemini 3.8 Flash (Medium): 1,3 K tokens. Subagentes, en total: 608 k tokens."),
+            screen.getByText("Principal: Gemini 3.8 Flash (Medio): 1,3 K tokens. Subagentes, en total: 608 k tokens."),
         ).toBeVisible();
     });
 

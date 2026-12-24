@@ -108,7 +108,7 @@ describe("RouterSettingsSection", () => {
     it("shows matching catalog entries below a full-width typeahead", async () => {
         render(<RouterSettingsSection />);
         const input = screen.getByPlaceholderText(
-            "e.g. anthropic/claude-sonnet-5",
+            "p. ej., anthropic/claude-sonnet-5",
         );
 
         await waitFor(() => expect(getOpenRouterModels).toHaveBeenCalled());
@@ -116,10 +116,10 @@ describe("RouterSettingsSection", () => {
 
         await screen.findByText("GPT 5.4");
         expect(
-            screen.getByText("$1.25/M input · $10/M output"),
+            screen.getByText("US$1,25 por millón de entrada · US$10 por millón de salida"),
         ).toBeInTheDocument();
         expect(screen.queryByText("Claude Sonnet 4.5")).not.toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: /^(Add|Agregar)$/ })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Agregar" })).toBeNull();
 
         // Below the field and in normal flow, so the provider modal's
         // scroll container grows to show it instead of clipping it.
@@ -138,7 +138,7 @@ describe("RouterSettingsSection", () => {
         await waitFor(() => expect(getOpenRouterModels).toHaveBeenCalled());
 
         const chevron = screen.getByRole("button", {
-            name: "Choose OpenRouter model",
+            name: "Elegir un modelo de OpenRouter",
         });
         fireEvent.click(chevron);
         expect(
@@ -159,7 +159,7 @@ describe("RouterSettingsSection", () => {
             </Modal>,
         );
         const input = screen.getByRole("combobox", {
-            name: "OpenRouter models",
+            name: "Modelos de OpenRouter",
         });
         await waitFor(() => expect(getOpenRouterModels).toHaveBeenCalled());
 
@@ -177,7 +177,7 @@ describe("RouterSettingsSection", () => {
         // Focus elsewhere in the dialog (the chevron opened the list): the
         // document-level dismiss path must claim Escape too.
         fireEvent.click(
-            screen.getByRole("button", { name: "Choose OpenRouter model" }),
+            screen.getByRole("button", { name: "Elegir un modelo de OpenRouter" }),
         );
         expect(
             screen.getByTestId("openrouter-model-catalog"),
@@ -197,7 +197,7 @@ describe("RouterSettingsSection", () => {
         updateRouterModels.mockResolvedValue(true);
         render(<RouterSettingsSection />);
         const input = screen.getByRole("combobox", {
-            name: "OpenRouter models",
+            name: "Modelos de OpenRouter",
         });
         await waitFor(() => expect(getOpenRouterModels).toHaveBeenCalled());
 
@@ -224,7 +224,7 @@ describe("RouterSettingsSection", () => {
         updateRouterModels.mockResolvedValue(true);
         render(<RouterSettingsSection />);
         const input = screen.getByRole("combobox", {
-            name: "OpenRouter models",
+            name: "Modelos de OpenRouter",
         });
         await waitFor(() => expect(getOpenRouterModels).toHaveBeenCalled());
 
@@ -234,7 +234,7 @@ describe("RouterSettingsSection", () => {
         // … and the add-verbatim hint shows although catalog rows match.
         expect(screen.getByText("Qwen 2.5 72B Instruct")).toBeInTheDocument();
         expect(
-            screen.getByText("Press Enter to add this model ID."),
+            screen.getByText("Presiona Enter para agregar este ID de modelo."),
         ).toBeInTheDocument();
 
         fireEvent.keyDown(input, { key: "Enter" });
@@ -249,7 +249,7 @@ describe("RouterSettingsSection", () => {
     it("explains why Enter did nothing while the text is not id-shaped", async () => {
         render(<RouterSettingsSection />);
         const input = screen.getByRole("combobox", {
-            name: "OpenRouter models",
+            name: "Modelos de OpenRouter",
         });
         await waitFor(() => expect(getOpenRouterModels).toHaveBeenCalled());
 
@@ -261,14 +261,14 @@ describe("RouterSettingsSection", () => {
         expect(input).toHaveValue("qwen");
         // …but silence would read as a broken key. Say what is wrong.
         expect(
-            screen.getByText(/is not a model ID/),
+            screen.getByText(/no es un ID de modelo/),
         ).toBeInTheDocument();
     });
 
     it("rejects an over-long typed id client-side with a length message", async () => {
         render(<RouterSettingsSection />);
         const input = screen.getByRole("combobox", {
-            name: "OpenRouter models",
+            name: "Modelos de OpenRouter",
         });
         await waitFor(() => expect(getOpenRouterModels).toHaveBeenCalled());
 
@@ -279,7 +279,7 @@ describe("RouterSettingsSection", () => {
 
         expect(updateRouterModels).not.toHaveBeenCalled();
         expect(
-            screen.getByText("Model IDs are at most 200 characters."),
+            screen.getByText("Los ID de modelo tienen 200 caracteres como máximo."),
         ).toBeInTheDocument();
     });
 
@@ -289,16 +289,16 @@ describe("RouterSettingsSection", () => {
         // tech disagree with what aria-activedescendant points at.
         render(<RouterSettingsSection />);
         const input = screen.getByRole("combobox", {
-            name: "OpenRouter models",
+            name: "Modelos de OpenRouter",
         });
         await waitFor(() => expect(getOpenRouterModels).toHaveBeenCalled());
 
         fireEvent.change(input, { target: { value: "qwen/qwen-2" } });
 
         const listbox = screen.getByRole("listbox", {
-            name: "OpenRouter model catalog",
+            name: "Catálogo de modelos de OpenRouter",
         });
-        const hint = screen.getByText("Press Enter to add this model ID.");
+        const hint = screen.getByText("Presiona Enter para agregar este ID de modelo.");
         expect(listbox.contains(hint)).toBe(false);
         for (const child of Array.from(listbox.children)) {
             expect(child.getAttribute("role")).toBe("option");
@@ -312,7 +312,7 @@ describe("RouterSettingsSection", () => {
         updateRouterModels.mockResolvedValue(true);
         render(<RouterSettingsSection />);
         const input = screen.getByRole("combobox", {
-            name: "OpenRouter models",
+            name: "Modelos de OpenRouter",
         });
         await waitFor(() => expect(getOpenRouterModels).toHaveBeenCalled());
 
@@ -331,12 +331,12 @@ describe("RouterSettingsSection", () => {
         render(<RouterSettingsSection />);
 
         const pill = screen.getByRole("button", {
-            name: "Remove anthropic/claude-sonnet-4.5",
+            name: "Quitar anthropic/claude-sonnet-4.5",
         });
         expect(pill).toHaveAttribute("data-slot", "option-pill");
         expect(pill).toHaveClass("rounded-full", "text-xs", "liquid-glass-flat");
         expect(pill).not.toHaveClass("liquid-glass-subtle");
-        expect(screen.getByText("Model Selections", { exact: true })).toBeVisible();
+        expect(screen.getByText("Modelos elegidos", { exact: true })).toBeVisible();
     });
 });
 
@@ -379,14 +379,14 @@ describe("RouterSettingsSection for an organization", () => {
             screen.getByText("Add the models this organization's key may run."),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole("combobox", { name: "Amazon Bedrock models" }),
+            screen.getByRole("combobox", { name: "Modelos de Amazon Bedrock" }),
         ).toBeInTheDocument();
         expect(
             screen.getByText("us.anthropic.claude-opus-5-5"),
         ).toBeInTheDocument();
         // The caller's own OpenRouter key and saved model do not appear.
         expect(
-            screen.queryByRole("combobox", { name: "OpenRouter models" }),
+            screen.queryByRole("combobox", { name: "Modelos de OpenRouter" }),
         ).not.toBeInTheDocument();
         expect(
             screen.queryByText("anthropic/claude-sonnet-4.5"),
@@ -405,7 +405,7 @@ describe("RouterSettingsSection for an organization", () => {
     it("saves to the organization and leaves the caller's own lists alone", async () => {
         render(<RouterSettingsSection store={store() as never} />);
         const input = screen.getByRole("combobox", {
-            name: "Amazon Bedrock models",
+            name: "Modelos de Amazon Bedrock",
         });
         await waitFor(() => expect(getBedrockModels).toHaveBeenCalled());
 
@@ -526,7 +526,7 @@ describe("RouterSettingsSection with OpenCode Go configured", () => {
     it("saves a typed bare model name, which the other routers reject", async () => {
         updateRouterModels.mockResolvedValue(true);
         render(<RouterSettingsSection />);
-        const input = screen.getByPlaceholderText("e.g. glm-5");
+        const input = screen.getByPlaceholderText("p. ej., glm-5");
 
         await waitFor(() => expect(getOpenCodeGoModels).toHaveBeenCalled());
         fireEvent.change(input, { target: { value: "opencode-go/kimi-k3" } });
@@ -562,11 +562,11 @@ describe("RouterSettingsSection with Amazon Bedrock configured", () => {
         updateRouterModels.mockResolvedValue(true);
         render(<RouterSettingsSection />);
         const input = screen.getByPlaceholderText(
-            "e.g. us.anthropic.claude-opus-5-5",
+            "p. ej., us.anthropic.claude-opus-5-5",
         );
 
         expect(input).toHaveAttribute("role", "combobox");
-        await waitFor(() => expect(screen.getByRole("button", { name: "Choose Amazon Bedrock model" })).toBeEnabled());
+        await waitFor(() => expect(screen.getByRole("button", { name: "Elegir un modelo de Amazon Bedrock" })).toBeEnabled());
 
         fireEvent.change(input, {
             target: {
@@ -585,7 +585,7 @@ describe("RouterSettingsSection with Amazon Bedrock configured", () => {
     it("adds a discovered inference profile", async () => {
         updateRouterModels.mockResolvedValue(true);
         render(<RouterSettingsSection />);
-        const choose = screen.getByRole("button", { name: "Choose Amazon Bedrock model" });
+        const choose = screen.getByRole("button", { name: "Elegir un modelo de Amazon Bedrock" });
         await waitFor(() => expect(choose).toBeEnabled());
         fireEvent.click(choose);
         fireEvent.click(screen.getByRole("option", { name: /Test Chat/ }));
@@ -596,8 +596,8 @@ describe("RouterSettingsSection with Amazon Bedrock configured", () => {
         getBedrockModels.mockRejectedValue(new Error("provider failure"));
         updateRouterModels.mockResolvedValue(true);
         render(<RouterSettingsSection />);
-        await screen.findByText(/Amazon Bedrock's model list could not be loaded/);
-        const input = screen.getByRole("combobox", { name: "Amazon Bedrock models" });
+        await screen.findByText(/No se pudo cargar la lista de modelos de Amazon Bedrock/);
+        const input = screen.getByRole("combobox", { name: "Modelos de Amazon Bedrock" });
         fireEvent.change(input, { target: { value: "custom-profile" } });
         fireEvent.keyDown(input, { key: "Enter" });
         await waitFor(() => expect(updateRouterModels).toHaveBeenCalledWith("bedrock", ["custom-profile"]));
@@ -606,9 +606,9 @@ describe("RouterSettingsSection with Amazon Bedrock configured", () => {
     it("limits a provider modal to that provider's models and catalog", async () => {
         render(<RouterSettingsSection provider="bedrock" />);
         await waitFor(() => expect(getBedrockModels).toHaveBeenCalled());
-        expect(screen.queryByRole("combobox", { name: "OpenRouter models" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("combobox", { name: "Modelos de OpenRouter" })).not.toBeInTheDocument();
         expect(getOpenRouterModels).not.toHaveBeenCalled();
-        expect(screen.getByRole("combobox", { name: "Amazon Bedrock models" })).toBeVisible();
+        expect(screen.getByRole("combobox", { name: "Modelos de Amazon Bedrock" })).toBeVisible();
     });
 
     it("validates Bedrock and Azure ids as space-free strings", () => {
@@ -639,7 +639,7 @@ describe("RouterSettingsSection with Vertex AI, xAI and a custom endpoint config
     it("adds an xAI model from the live catalog", async () => {
         updateRouterModels.mockResolvedValue(true);
         render(<RouterSettingsSection provider="xai" />);
-        const choose = screen.getByRole("button", { name: "Choose xAI model" });
+        const choose = screen.getByRole("button", { name: "Elegir un modelo de xAI" });
         await waitFor(() => expect(choose).toBeEnabled());
         fireEvent.click(choose);
         fireEvent.click(screen.getByRole("option", { name: /grok-4.3/ }));
@@ -651,7 +651,7 @@ describe("RouterSettingsSection with Vertex AI, xAI and a custom endpoint config
     it("takes typed Vertex model IDs, which have no catalog", async () => {
         updateRouterModels.mockResolvedValue(true);
         render(<RouterSettingsSection provider="vertex" />);
-        const input = screen.getByPlaceholderText("e.g. gemini-3.1-pro-preview");
+        const input = screen.getByPlaceholderText("p. ej., gemini-3.1-pro-preview");
         expect(input).not.toHaveAttribute("role", "combobox");
         fireEvent.change(input, {
             target: { value: "meta/llama-4-maverick-maas" },
@@ -669,10 +669,10 @@ describe("RouterSettingsSection with Vertex AI, xAI and a custom endpoint config
         render(<RouterSettingsSection provider="custom" />);
         expect(
             await screen.findByText(
-                "OpenAI-compatible endpoint's model list could not be loaded. You can still type a model ID.",
+                "No se pudo cargar la lista de modelos de Endpoint compatible con OpenAI. Igual puedes escribir el ID de un modelo.",
             ),
         ).toBeVisible();
-        const input = screen.getByPlaceholderText("e.g. my-model");
+        const input = screen.getByPlaceholderText("p. ej., my-model");
         fireEvent.change(input, { target: { value: "llama-4-70b" } });
         fireEvent.keyDown(input, { key: "Enter" });
         await waitFor(() =>

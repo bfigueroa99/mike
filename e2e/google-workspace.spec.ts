@@ -119,10 +119,10 @@ test("Google SSO does not auto-connect Gmail; Add asks Google for access and Man
     return route.fulfill({ json: [] });
   });
   await page.goto("/settings/connectors");
-  const discover = page.getByRole("region", { name: "Discover", exact: true });
-  const installed = page.getByRole("region", { name: "Installed", exact: true });
+  const discover = page.getByRole("region", { name: "Descubrir", exact: true });
+  const installed = page.getByRole("region", { name: "Instalados", exact: true });
   const add = discover.getByRole("button", {
-    name: "Add Gmail connector",
+    name: "Agregar el conector Gmail",
     exact: true,
   });
   await expect(add).toBeVisible();
@@ -136,7 +136,7 @@ test("Google SSO does not auto-connect Gmail; Add asks Google for access and Man
   await expect(popup).toHaveURL(/^https:\/\/accounts\.google\.com\//);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(
-    discover.getByRole("button", { name: "Cancel Gmail authorization" }),
+    discover.getByRole("button", { name: "Cancelar la autorización de Gmail" }),
   ).toBeEnabled();
   connected = true;
   grant++;
@@ -144,27 +144,27 @@ test("Google SSO does not auto-connect Gmail; Add asks Google for access and Man
   // Like Slack: the card leaves Discover, and an installed card with an
   // on/off switch appears.
   await expect(
-    discover.getByRole("region", { name: "Gmail connector" }),
+    discover.getByRole("region", { name: "Conector Gmail" }),
   ).toHaveCount(0);
   await expect(
-    installed.getByRole("switch", { name: "Gmail connector", exact: true }),
+    installed.getByRole("switch", { name: "Conector Gmail", exact: true }),
   ).toHaveAttribute("aria-checked", "true");
   await installed
-    .getByRole("button", { name: "Manage Gmail", exact: true })
+    .getByRole("button", { name: "Administrar Gmail", exact: true })
     .click();
   const dialog = page.getByRole("dialog", { name: "Gmail", exact: true });
   await expect(
     dialog.getByText("mail-test@example.com", { exact: true }),
   ).toBeVisible();
-  await expect(dialog.getByText("2 Tools")).toBeVisible();
+  await expect(dialog.getByText("2 herramientas")).toBeVisible();
 
   const approval = dialog.getByRole("switch", {
-    name: "Ask for permission for write actions",
+    name: "Pedir permiso para las acciones de escritura",
   });
   await expect(approval).toHaveAttribute("aria-checked", "false");
   await approval.click();
   await expect(approval).toHaveAttribute("aria-checked", "true");
-  const send = dialog.getByRole("switch", { name: "Send email enabled" });
+  const send = dialog.getByRole("switch", { name: "Usar Send email" });
   await send.click();
   await expect(send).toHaveAttribute("aria-checked", "false");
   expect(patches).toEqual([
@@ -178,10 +178,10 @@ test("Google SSO does not auto-connect Gmail; Add asks Google for access and Man
     },
   ]);
 
-  await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+  await dialog.getByRole("button", { name: "Eliminar", exact: true }).click();
   await expect(add).toBeEnabled();
   await expect(
-    installed.getByRole("button", { name: "Manage Gmail", exact: true }),
+    installed.getByRole("button", { name: "Administrar Gmail", exact: true }),
   ).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(cancelled).toBe(0);
@@ -251,8 +251,8 @@ test("Calendar Add opens Google account selection directly and can be cancelled"
   });
   await page.goto("/settings/connectors");
   const add = page
-    .getByRole("region", { name: "Discover", exact: true })
-    .getByRole("button", { name: "Add Google Calendar connector", exact: true });
+    .getByRole("region", { name: "Descubrir", exact: true })
+    .getByRole("button", { name: "Agregar el conector Google Calendar", exact: true });
   await expect(add).toBeEnabled();
   expect(starts).toBe(0);
   const popupPromise = context.waitForEvent("page");
@@ -262,12 +262,12 @@ test("Calendar Add opens Google account selection directly and can be cancelled"
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page
     .getByRole("button", {
-      name: "Cancel Google Calendar authorization",
+      name: "Cancelar la autorización de Google Calendar",
       exact: true,
     })
     .click();
   await expect(add).toBeEnabled();
-  await expect(page.getByText("Could not add connector")).toHaveCount(0);
+  await expect(page.getByText("No se pudo agregar el conector")).toHaveCount(0);
   expect(starts).toBe(1);
   expect(cancellations).toBe(1);
 });

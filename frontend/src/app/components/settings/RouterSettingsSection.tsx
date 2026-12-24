@@ -29,8 +29,9 @@ import {
   isSafeAccountModelId,
 } from "@/app/lib/accountModelIds";
 import { SettingsDescription } from "./SettingsText";
+import { t } from "@/app/lib/i18n";
 
-const COST_FORMATTER = new Intl.NumberFormat("en-US", {
+const COST_FORMATTER = new Intl.NumberFormat(t.locale, {
   style: "currency",
   currency: "USD",
   minimumFractionDigits: 0,
@@ -50,12 +51,12 @@ function modelCostLabel(model: RouterCatalogModel): string | null {
   const input = formatPerMillion(model.pricing.input);
   const output = formatPerMillion(model.pricing.output);
   const costs = [
-    input ? `${input}/M input` : null,
-    output ? `${output}/M output` : null,
+    input ? t("{cost}/M input", { cost: input }) : null,
+    output ? t("{cost}/M output", { cost: output }) : null,
   ].filter(Boolean);
   if (costs.length === 0) return null;
-  if (model.pricing.tiered) costs.push("tiered pricing");
-  if (model.pricing.variesByProvider) costs.push("varies by provider");
+  if (model.pricing.tiered) costs.push(t("tiered pricing"));
+  if (model.pricing.variesByProvider) costs.push(t("varies by provider"));
   return costs.join(" · ");
 }
 
@@ -79,49 +80,49 @@ const ROUTER_MODEL_ID: Record<
 > = {
   openrouter: {
     accepts: (id) => CATALOG_MODEL_ID_RE.test(id),
-    shape: "vendor/model",
+    shape: t("vendor/model"),
     example: "anthropic/claude-sonnet-5",
   },
   vercel: {
     accepts: (id) => CATALOG_MODEL_ID_RE.test(id),
-    shape: "vendor/model",
+    shape: t("vendor/model"),
     example: "anthropic/claude-sonnet-5",
   },
   "opencode-go": {
     accepts: (id) => /^[^\s]+$/.test(id),
-    shape: "a model name with no spaces",
+    shape: t("a model name with no spaces"),
     example: "glm-5",
   },
   bedrock: {
     accepts: accountModelId("bedrock"),
-    shape: "a Bedrock model or inference-profile ID with no spaces",
+    shape: t("a Bedrock model or inference-profile ID with no spaces"),
     example: "us.anthropic.claude-opus-5-5",
   },
   azure: {
     accepts: accountModelId("azure"),
-    shape: "a deployment name with no spaces",
+    shape: t("a deployment name with no spaces"),
     example: "gpt-6.1-sol",
   },
   "azure-foundry": {
     accepts: accountModelId("azure-foundry"),
-    shape: "a deployment name with no spaces",
+    shape: t("a deployment name with no spaces"),
     example: "claude-opus-5-5",
-    hint: "Claude deployments are recognised by name. If a deployment is named differently, add it as anthropic:<name>, or openai:<name> for any other model.",
+    hint: t("Claude deployments are recognised by name. If a deployment is named differently, add it as anthropic:<name>, or openai:<name> for any other model."),
   },
   vertex: {
     accepts: accountModelId("vertex"),
-    shape: "a Vertex AI model ID with no spaces",
+    shape: t("a Vertex AI model ID with no spaces"),
     example: "gemini-3.1-pro-preview",
-    hint: "Claude and publisher/model IDs are recognised by name. For other partner models add openai:<id>; anthropic:<id> and gemini:<id> also work.",
+    hint: t("Claude and publisher/model IDs are recognised by name. For other partner models add openai:<id>; anthropic:<id> and gemini:<id> also work."),
   },
   xai: {
     accepts: accountModelId("xai"),
-    shape: "a model name with no spaces",
+    shape: t("a model name with no spaces"),
     example: "grok-4.3",
   },
   custom: {
     accepts: accountModelId("custom"),
-    shape: "a model name with no spaces",
+    shape: t("a model name with no spaces"),
     example: "my-model",
   },
 };
@@ -191,7 +192,7 @@ const ROUTER_SETTINGS: readonly {
   { provider: "xai", label: "xAI", loadCatalog: getXaiModels },
   {
     provider: "custom",
-    label: "OpenAI-compatible endpoint",
+    label: t("OpenAI-compatible endpoint"),
     loadCatalog: getCustomEndpointModels,
     catalogScope: (settings) => settings?.custom?.baseUrl,
   },
@@ -232,7 +233,7 @@ export function RouterSettingsSection({
           settings: profile.apiKeySettings,
           save: updateRouterModels,
           description:
-            "Add the models you want to use. Saved models appear in model selectors.",
+            t("Add the models you want to use. Saved models appear in model selectors."),
         }
       : null);
   if (!source) return null;
@@ -245,7 +246,7 @@ export function RouterSettingsSection({
 
   return (
     <section id="routers" className="scroll-mt-6 space-y-3">
-      <FieldLabel as="p">Model Selections</FieldLabel>
+      <FieldLabel as="p">{t("Model Selections")}</FieldLabel>
       <SettingsDescription>{source.description}</SettingsDescription>
       <div className="space-y-4">
         {visible.map((router) => (
@@ -308,7 +309,10 @@ function RouterModelsSetting({
         if (!cancelled) {
           setCatalog([]);
           setError(
-            `${label}'s model list could not be loaded. You can still type a model ID.`,
+            t(
+              "The {name} model list could not be loaded. You can still type a model ID.",
+              { name: label },
+            ),
           );
         }
       });
@@ -351,7 +355,7 @@ function RouterModelsSetting({
     setError(null);
     const ok = await onSave(next);
     setSaving(false);
-    if (!ok) setError(`${label} model preferences could not be saved.`);
+    if (!ok) setError(t("The {name} model selection could not be saved.", { name: label }));
   };
 
   // Enter with no explicit highlight adds exactly what the user typed — and
@@ -366,8 +370,13 @@ function RouterModelsSetting({
     if (!model) {
       setError(
         candidate.length > MAX_MODEL_ID_LENGTH
-          ? `Model IDs are at most ${MAX_MODEL_ID_LENGTH} characters.`
-          : `"${candidate}" is not a model ID — pick one from the list, or type it as ${ROUTER_MODEL_ID[provider].shape}.`,
+          ? t("Model IDs are at most {count} characters.", {
+              count: MAX_MODEL_ID_LENGTH,
+            })
+          : t(
+              "“{candidate}” is not a model ID — pick one from the list, or type it as {shape}.",
+              { candidate, shape: ROUTER_MODEL_ID[provider].shape },
+            ),
       );
       return;
     }
@@ -424,7 +433,7 @@ function RouterModelsSetting({
             id={`${provider}-model-input`}
             ref={inputRef}
             type="text"
-            aria-label={`${label} models`}
+            aria-label={t("{name} models", { name: label })}
             // Without a catalog there is no list to control: a plain textbox.
             {...(loadCatalog
               ? {
@@ -440,7 +449,9 @@ function RouterModelsSetting({
               : {})}
             value={input}
             disabled={saving}
-            placeholder={`e.g. ${ROUTER_MODEL_ID[provider].example}`}
+            placeholder={t("e.g. {example}", {
+              example: ROUTER_MODEL_ID[provider].example,
+            })}
             className={loadCatalog ? "pr-9" : undefined}
             onChange={(event) => {
               setInput(event.target.value);
@@ -489,7 +500,7 @@ function RouterModelsSetting({
             <button
               type="button"
               disabled={saving || catalog.length === 0}
-              aria-label={`Choose ${label} model`}
+              aria-label={t("Choose a {name} model", { name: label })}
               aria-controls={catalogId}
               aria-expanded={catalogOpen}
               aria-haspopup="listbox"
@@ -526,14 +537,14 @@ function RouterModelsSetting({
                             disagree with aria-activedescendant. */}
             {typedModelId && (
               <div className="px-3 py-2 text-xs text-gray-400">
-                Press Enter to add this model ID.
+                {t("Press Enter to add this model ID.")}
               </div>
             )}
             <div
               id={catalogId}
               role="listbox"
               aria-multiselectable="true"
-              aria-label={`${label} model catalog`}
+              aria-label={t("{name} model catalog", { name: label })}
             >
               {visibleCatalog.map((model, index) => {
                 const selected = selection.includes(model.id);
@@ -575,7 +586,7 @@ function RouterModelsSetting({
             </div>
             {visibleCatalog.length === 0 && (
               <div className="px-3 py-2 text-xs text-gray-400">
-                No matching models.
+                {t("No matching models.")}
               </div>
             )}
           </DropdownSurface>
@@ -588,8 +599,8 @@ function RouterModelsSetting({
               key={model}
               surface="flat"
               disabled={saving}
-              aria-label={`Remove ${model}`}
-              title={`Remove ${model}`}
+              aria-label={t("Remove {name}", { name: model })}
+              title={t("Remove {name}", { name: model })}
               onClick={() =>
                 void save(selection.filter((item) => item !== model))
               }

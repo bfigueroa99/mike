@@ -43,7 +43,11 @@ function usage(over: Record<string, unknown> = {}) {
         ],
         by_provider: [row("claude", "Anthropic", { requests: 4 })],
         by_key_source: [row("org", "Organization key", { requests: 4 })],
-        by_feature: [row("chat", "Assistant"), row("chat_title", "Chat titles")],
+        by_feature: [
+            row("chat", "Assistant"),
+            row("chat_title", "Chat titles"),
+            row("later", "A feature added later"),
+        ],
         by_member: [
             {
                 ...row("user-1", "Ada Lovelace-Byron with an unusually long display name"),
@@ -69,31 +73,33 @@ describe("ApiKeyUsageSection", () => {
         expect(screen.getByTestId("api-key-usage-loading")).toBeTruthy();
         expect(
             await screen.findByText(
-                "4 requests, 4.8K tokens in total, about $2.50 at list price.",
+                "4 solicitudes, 4,8 mil tokens en total, aproximadamente US$2,50 a precio de lista.",
             ),
         ).toBeTruthy();
         expect(api.getApiKeyUsage).toHaveBeenCalledWith({ orgId: "org-1" }, expect.any(AbortSignal));
 
         // One column per day of the month, days to come described as such.
-        const chart = screen.getByRole("list", { name: "API key usage by day" });
+        const chart = screen.getByRole("list", { name: "Uso de las claves de API por día" });
         expect(within(chart).getAllByRole("listitem")).toHaveLength(31);
-        // A day is written in the reader's own locale ("2 Dec", "Dec 2",
-        // "2. Dez."), so its label is formatted here, not spelled.
         expect(
             within(chart).getByText(
-                `${formatUsageDay("2026-12-02")}: 2 requests, 2.4K tokens, $1.25 at list price`,
+                `${formatUsageDay("2026-12-02")}: 2 solicitudes, 2,4 mil tokens, US$1,25 a precio de lista`,
             ),
         ).toBeTruthy();
         expect(
-            within(chart).getByText(`${formatUsageDay("2026-12-10")}: still to come`),
+            within(chart).getByText(`${formatUsageDay("2026-12-10")}: aún no llega`),
         ).toBeTruthy();
 
-        for (const title of ["By model", "By provider", "By feature", "By member"])
+        for (const title of ["Por modelo", "Por proveedor", "Por función", "Por miembro"])
             expect(screen.getByText(title)).toBeTruthy();
+        // The server's groups are named in the app's language; one it does not
+        // know keeps the server's name.
+        expect(screen.getByText("Títulos de los chats")).toBeTruthy();
+        expect(screen.getByText("A feature added later")).toBeTruthy();
         // A single key source needs no card of its own.
-        expect(screen.queryByText("By key")).toBeNull();
+        expect(screen.queryByText("Por clave")).toBeNull();
         // A model without a price shows its tokens only.
-        expect(screen.getAllByText("2.4K tokens")).toHaveLength(1);
+        expect(screen.getAllByText("2,4 mil tokens")).toHaveLength(1);
         expect(screen.getByText("Ada Lovelace-Byron with an unusually long display name")).toBeTruthy();
     });
 
@@ -118,42 +124,42 @@ describe("ApiKeyUsageSection", () => {
 
         expect(
             await screen.findByText(
-                "4 requests, 4.8K tokens in total, at least $2.50 at list price.",
+                "4 solicitudes, 4,8 mil tokens en total, al menos US$2,50 a precio de lista.",
             ),
         ).toBeTruthy();
         expect(
-            screen.getByText(/Some models here have no list price, so amounts that include their usage count the priced models only\./),
+            screen.getByText(/Algunos de estos modelos no tienen precio de lista, así que los montos que los incluyen cuentan solo los modelos con precio\./),
         ).toBeTruthy();
-        const chart = screen.getByRole("list", { name: "API key usage by day" });
+        const chart = screen.getByRole("list", { name: "Uso de las claves de API por día" });
         expect(
             within(chart).getByText(
-                `${formatUsageDay("2026-12-02")}: 2 requests, 2.4K tokens, at least $1.25 at list price`,
+                `${formatUsageDay("2026-12-02")}: 2 solicitudes, 2,4 mil tokens, al menos US$1,25 a precio de lista`,
             ),
         ).toBeTruthy();
         // A day wholly on priced models keeps its plain amount.
         expect(
             within(chart).getByText(
-                `${formatUsageDay("2026-12-08")}: 2 requests, 2.4K tokens, $1.25 at list price`,
+                `${formatUsageDay("2026-12-08")}: 2 solicitudes, 2,4 mil tokens, US$1,25 a precio de lista`,
             ),
         ).toBeTruthy();
-        expect(screen.getByText("2.4K tokens, at least $1.25 at list price")).toBeTruthy();
+        expect(screen.getByText("2,4 mil tokens, al menos US$1,25 a precio de lista")).toBeTruthy();
     });
 
     it("says nothing about missing prices when every amount is whole", async () => {
         api.getApiKeyUsage.mockResolvedValue(usage());
         render(<ApiKeyUsageSection orgId="org-1" now={now} />);
 
-        await screen.findByText("4 requests, 4.8K tokens in total, about $2.50 at list price.");
-        expect(screen.queryByText(/no list price/)).toBeNull();
-        expect(screen.queryByText(/at least/)).toBeNull();
+        await screen.findByText("4 solicitudes, 4,8 mil tokens en total, aproximadamente US$2,50 a precio de lista.");
+        expect(screen.queryByText(/no tienen precio de lista/)).toBeNull();
+        expect(screen.queryByText(/al menos/)).toBeNull();
     });
 
     it("tells a member that only their own usage is shown, without a member card", async () => {
         api.getApiKeyUsage.mockResolvedValue(usage({ own_only: true, by_member: [] }));
         render(<ApiKeyUsageSection orgId="org-1" now={now} />);
 
-        expect(await screen.findByText(/Only your own usage in this organization is shown\./)).toBeTruthy();
-        expect(screen.queryByText("By member")).toBeNull();
+        expect(await screen.findByText(/Solo se muestra tu propio uso en esta organización\./)).toBeTruthy();
+        expect(screen.queryByText("Por miembro")).toBeNull();
     });
 
     it("says there is no usage yet, with no breakdowns", async () => {
@@ -170,18 +176,18 @@ describe("ApiKeyUsageSection", () => {
         );
         render(<ApiKeyUsageSection orgId={null} now={now} />);
 
-        expect(await screen.findByText("No usage in this period yet.")).toBeTruthy();
-        expect(screen.queryByText("By model")).toBeNull();
+        expect(await screen.findByText("Todavía no hay uso en este período.")).toBeTruthy();
+        expect(screen.queryByText("Por modelo")).toBeNull();
     });
 
     it("reads the chosen period", async () => {
         api.getApiKeyUsage.mockResolvedValue(usage());
         const user = userEvent.setup();
         render(<ApiKeyUsageSection orgId={null} now={now} />);
-        await screen.findByText(/in total/);
+        await screen.findByText(/en total/);
 
-        await user.click(screen.getByRole("button", { name: "Usage period: This period" }));
-        await user.click(await screen.findByRole("menuitemradio", { name: "Last 7 days" }));
+        await user.click(screen.getByRole("button", { name: "Período de uso: Este período" }));
+        await user.click(await screen.findByRole("menuitemradio", { name: "Últimos 7 días" }));
 
         await waitFor(() =>
             expect(api.getApiKeyUsage).toHaveBeenLastCalledWith(
@@ -189,7 +195,7 @@ describe("ApiKeyUsageSection", () => {
                 expect.any(AbortSignal),
             ),
         );
-        expect(screen.getByRole("button", { name: "Usage period: Last 7 days" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Período de uso: Últimos 7 días" })).toBeTruthy();
     });
 
     it("offers a retry when usage cannot be read", async () => {
@@ -201,7 +207,7 @@ describe("ApiKeyUsageSection", () => {
 
         const alert = await screen.findByRole("alert");
         expect(alert.textContent).not.toMatch(/Internal/);
-        await user.click(screen.getByRole("button", { name: "Retry" }));
-        expect(await screen.findByText(/in total/)).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
+        expect(await screen.findByText(/en total/)).toBeTruthy();
     });
 });

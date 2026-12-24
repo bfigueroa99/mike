@@ -8,6 +8,7 @@ import {
     type McpConnectorFormDraft,
 } from "@/app/components/settings/McpConnectorForm";
 import type { McpConnectorSummary } from "@/app/lib/mikeApi";
+import { t } from "@/app/lib/i18n";
 
 export type NewCustomMcpDraft = McpConnectorFormDraft;
 
@@ -50,21 +51,21 @@ export function NewCustomMcpModal({
         <Modal
             open={open}
             onClose={onClose}
-            breadcrumbs={["Connectors", "New Custom Connector"]}
+            breadcrumbs={[t("Connectors"), t("New Custom Connector")]}
             size="lg"
             primaryAction={
                 step === "success" && result
                     ? {
-                          label: "View connector",
+                          label: t("View connector"),
                           onClick: () => onOpenConnector(result.id),
                       }
                     : {
                           label:
                               step === "working"
-                                  ? "Connecting..."
+                                  ? t("Connecting...")
                                   : step === "auth"
-                                    ? "Authorizing..."
-                                    : "Connect",
+                                    ? t("Authorizing...")
+                                    : t("Connect"),
                           icon:
                               step === "working" || step === "auth" ? (
                                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -82,7 +83,7 @@ export function NewCustomMcpModal({
                 step === "working"
                     ? false
                     : {
-                          label: step === "success" ? "Done" : "Cancel",
+                          label: step === "success" ? t("Done") : t("Cancel"),
                           onClick: onClose,
                       }
             }
@@ -93,7 +94,7 @@ export function NewCustomMcpModal({
                 <NewCustomMcpAuth
                     message={
                         authMessage ??
-                        "Complete authorization in the popup to finish connecting this MCP server."
+                        t("Complete authorization in the popup to finish connecting this MCP server.")
                     }
                 />
             ) : (
@@ -102,7 +103,7 @@ export function NewCustomMcpModal({
                         idPrefix="new-mcp"
                         draft={draft}
                         showToken={showToken}
-                        tokenPlaceholder="Bearer token"
+                        tokenPlaceholder={t("Bearer token")}
                         disabled={step === "working"}
                         className="pt-1"
                         onDraftChange={onDraftChange}
@@ -125,8 +126,11 @@ function NewCustomMcpSuccess({
                 tone="success"
                 role="status"
                 className="shrink-0"
-                title={`${connector.name} is connected`}
-                message={`${connector.tools.length} ${connector.tools.length === 1 ? "tool" : "tools"} discovered.`}
+                title={t("{name} is connected", { name: connector.name })}
+                message={t.plural(connector.tools.length, {
+                    one: "{count} tool discovered.",
+                    other: "{count} tools discovered.",
+                })}
             />
             <div className="min-h-0 flex-1 overflow-hidden rounded-lg border border-gray-100 bg-white/60">
                 <div className="max-h-full overflow-y-auto divide-y divide-gray-100">
@@ -146,7 +150,7 @@ function NewCustomMcpSuccess({
                                 )}
                             </div>
                             <span className="text-xs text-gray-400">
-                                {tool.enabled ? "Enabled" : "Disabled"}
+                                {tool.enabled ? t("Enabled") : t("Disabled")}
                             </span>
                         </div>
                     ))}
@@ -164,7 +168,7 @@ function NewCustomMcpAuth({ message }: { message: string }) {
             </div>
             <div className="max-w-sm space-y-1">
                 <h3 className="text-sm font-medium text-gray-700">
-                    Authentication required
+                    {t("Authentication required")}
                 </h3>
                 <p className="text-sm text-gray-500">{message}</p>
             </div>

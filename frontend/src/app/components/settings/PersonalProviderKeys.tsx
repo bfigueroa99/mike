@@ -27,6 +27,7 @@ import { useUserProfile } from "@/app/contexts/UserProfileContext";
 import { type ApiKeyProvider } from "@/app/lib/mikeApi";
 import { isProviderOffered } from "@/app/lib/offeredProviders";
 import { reportFault } from "@/app/lib/userFacingError";
+import { t } from "@/app/lib/i18n";
 
 /**
  * A provider is listed as saved once the user has saved their own key for it. It
@@ -37,14 +38,14 @@ const PROVIDER_SECTIONS = [
     {
         id: "active",
         active: true,
-        title: "Saved Providers",
-        empty: "No saved providers yet. Add an API key to one of the providers below.",
+        title: t("Saved Providers"),
+        empty: t("No saved providers yet. Add an API key to one of the providers below."),
     },
     {
         id: "available",
         active: false,
-        title: "Available Providers",
-        empty: "Every provider has a key saved.",
+        title: t("Available Providers"),
+        empty: t("Every provider has a key saved."),
     },
 ] as const;
 
@@ -86,11 +87,11 @@ export function PersonalProviderKeys({
         setToggleError(null);
         try {
             const saved = await updateApiKeyEnabled(provider, enabled);
-            if (!saved) setToggleError("The provider could not be updated. Please try again.");
+            if (!saved) setToggleError(t("The provider could not be updated. Please try again."));
         } catch (error) {
             // The message is fixed; the report keeps the fault's identity.
             reportFault(error, { operation: "settings.keys" });
-            setToggleError("The provider could not be updated. Please try again.");
+            setToggleError(t("The provider could not be updated. Please try again."));
         } finally {
             setBusyProvider(null);
         }
@@ -126,17 +127,17 @@ export function PersonalProviderKeys({
                 onOpen={hasSavedKey ? open : undefined}
                 action={
                     hasSavedKey ? (
-                        renderToggle(field, `${field.name} provider`)
+                        renderToggle(field, t("{name} provider", { name: field.name }))
                     ) : (
                         <PillButtonUI
                             tone="blue"
                             size="sm"
                             disabled={blocked}
-                            aria-label={`Add ${field.name}`}
+                            aria-label={t("Add {name}", { name: field.name })}
                             aria-haspopup="dialog"
                             onClick={open}
                         >
-                            Add
+                            {t("Add")}
                         </PillButtonUI>
                     )
                 }
@@ -165,14 +166,14 @@ export function PersonalProviderKeys({
                 enabledToggle={
                     selected &&
                     profile?.apiKeys[selected.provider]?.source === "user"
-                        ? renderToggle(selected, `Use ${selected.name}`)
+                        ? renderToggle(selected, t("Use {name}", { name: selected.name }))
                         : undefined
                 }
                 onClose={() => setSelectedProvider(null)}
             />
             <WarningPopup
                 open={toggleError !== null}
-                title="Provider update failed"
+                title={t("Provider update failed")}
                 message={toggleError}
                 onClose={() => setToggleError(null)}
             />
@@ -194,7 +195,7 @@ export function PersonalProviderKeys({
                 {saved.length > 0 && (
                     <section aria-labelledby={savedLabelId}>
                         <FieldLabel as="p" id={savedLabelId}>
-                            Saved providers
+                            {t("Saved providers")}
                         </FieldLabel>
                         {/* Rows, not cards: the step is already one card. */}
                         <ul className="space-y-1">
@@ -208,7 +209,7 @@ export function PersonalProviderKeys({
                                         disabled={
                                             busyProvider === field.provider
                                         }
-                                        aria-label={`Manage ${field.name}`}
+                                        aria-label={t("Manage {name}", { name: field.name })}
                                         aria-haspopup="dialog"
                                         onClick={() =>
                                             setSelectedProvider(field.provider)
@@ -228,7 +229,7 @@ export function PersonalProviderKeys({
                                     <span className="flex shrink-0">
                                         {renderToggle(
                                             field,
-                                            `${field.name} provider`,
+                                            t("{name} provider", { name: field.name }),
                                         )}
                                     </span>
                                 </li>
@@ -237,10 +238,10 @@ export function PersonalProviderKeys({
                     </section>
                 )}
                 <div>
-                    <FieldLabel htmlFor={addMenuId}>Add a provider</FieldLabel>
+                    <FieldLabel htmlFor={addMenuId}>{t("Add a provider")}</FieldLabel>
                     {available.length === 0 ? (
                         <SettingsDescription>
-                            Every provider has a key saved.
+                            {t("Every provider has a key saved.")}
                         </SettingsDescription>
                     ) : (
                         <Dropdown>
@@ -253,7 +254,7 @@ export function PersonalProviderKeys({
                                     className={`flex h-9 w-full items-center justify-between text-left text-sm text-gray-400 outline-none disabled:cursor-not-allowed disabled:opacity-60 ${authInputUIClassName}`}
                                 >
                                     <span className="truncate">
-                                        Select a provider
+                                        {t("Select a provider")}
                                     </span>
                                     <ChevronDown
                                         aria-hidden="true"

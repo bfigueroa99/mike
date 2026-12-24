@@ -93,14 +93,14 @@ describe("ChileLegalConnectorModal", () => {
         const onRemove = vi.fn();
         const onClose = vi.fn();
         render(<ChileLegalConnectorModal open onClose={onClose} connector={connector} onRemove={onRemove} />);
-        const dialog = screen.getByRole("dialog", { name: "Chilean law" });
+        const dialog = screen.getByRole("dialog", { name: "Derecho chileno" });
         expect(dialog.textContent).toContain("Tribunal Constitucional");
         expect(dialog.textContent).toContain("Tribunales Tributarios y Aduaneros");
         expect(dialog.textContent).toContain("Tribunales Ambientales");
         expect(dialog.textContent).toContain("Corte Suprema");
-        await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+        await userEvent.click(screen.getByRole("button", { name: "Quitar" }));
         expect(onRemove).toHaveBeenCalledTimes(1);
-        await userEvent.click(screen.getByRole("button", { name: "Done" }));
+        await userEvent.click(screen.getByRole("button", { name: "Listo" }));
         expect(onClose).toHaveBeenCalled();
     });
 

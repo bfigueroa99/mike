@@ -11,6 +11,7 @@ import {
   setCourtListenerConnectorEnabled,
 } from "@/app/lib/mikeApi";
 import { ApiKeyField } from "./ApiKeyField";
+import { t } from "@/app/lib/i18n";
 
 export const COURTLISTENER_NAME = "CourtListener";
 
@@ -135,8 +136,8 @@ export function CourtListenerTokenModal({
   return (
     <ApiKeyField
       variant="modal"
-      label="CourtListener API token"
-      keyLabel={organizationToken ? "Your API token (optional)" : "API token"}
+      label={t("CourtListener API token")}
+      keyLabel={organizationToken ? t("Your API token (optional)") : t("API token")}
       hasSavedKey={hasOwnToken}
       onSave={async (value) => {
         // Saving a token also turns the connector on (server-side), as
@@ -154,13 +155,13 @@ export function CourtListenerTokenModal({
         <Modal
           open
           onClose={onClose}
-          breadcrumbs={["Connectors", COURTLISTENER_NAME]}
+          breadcrumbs={[t("Connectors"), COURTLISTENER_NAME]}
           size="sm"
           className="h-auto max-h-[calc(100vh-2rem)]"
           primaryAction={{ ...saveAction, variant: "blue" }}
           secondaryAction={
             removeAction
-              ? { ...removeAction, label: "Delete", variant: "danger" }
+              ? { ...removeAction, label: t("Delete"), variant: "danger" }
               : undefined
           }
         >
@@ -170,13 +171,19 @@ export function CourtListenerTokenModal({
           >
             {organizationToken && (
               <p className="text-sm break-words text-gray-500">
-                {organizationName ?? "Your organization"} provides a
-                CourtListener token, so your own token is optional.
+                {organizationName
+                  ? t(
+                      "{organization} provides a CourtListener token, so your own token is optional.",
+                      { organization: organizationName },
+                    )
+                  : t(
+                      "Your organization provides a CourtListener token, so your own token is optional.",
+                    )}
               </p>
             )}
             {status?.bulkData && connector.enabled && (
               <p className="text-sm text-gray-500">
-                Bulk data installed and in use
+                {t("Bulk data installed and in use")}
               </p>
             )}
             {fields}

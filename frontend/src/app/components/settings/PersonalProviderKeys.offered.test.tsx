@@ -100,13 +100,13 @@ describe("a backend that does not offer the Vercel AI Gateway (the desktop app)"
         getUserProfile.mockResolvedValue(profileFrom(true));
         renderSettings();
 
-        const saved = await screen.findByRole("button", { name: "Manage OpenRouter" });
-        expect(within(screen.getByRole("region", { name: "Saved Providers" })).getAllByRole("button")).toEqual([
-            screen.getByRole("button", { name: "Manage OpenAI" }),
+        const saved = await screen.findByRole("button", { name: "Administrar OpenRouter" });
+        expect(within(screen.getByRole("region", { name: "Proveedores guardados" })).getAllByRole("button")).toEqual([
+            screen.getByRole("button", { name: "Administrar OpenAI" }),
             saved,
         ]);
         expect(
-            within(screen.getByRole("region", { name: "Available Providers" })).getByRole("button", { name: "Add Amazon Bedrock" }),
+            within(screen.getByRole("region", { name: "Proveedores disponibles" })).getByRole("button", { name: "Agregar Amazon Bedrock" }),
         ).toBeVisible();
         expect(vercelCard()).not.toBeInTheDocument();
     });
@@ -115,7 +115,7 @@ describe("a backend that does not offer the Vercel AI Gateway (the desktop app)"
         const user = userEvent.setup();
         getUserProfile.mockResolvedValue(profileFrom(true));
         renderSettings();
-        await screen.findByRole("button", { name: "Manage OpenRouter" });
+        await screen.findByRole("button", { name: "Administrar OpenRouter" });
 
         await user.click(screen.getByRole("button", { name: "Choose model" }));
 
@@ -126,14 +126,14 @@ describe("a backend that does not offer the Vercel AI Gateway (the desktop app)"
     it("lays out no Vercel AI Gateway card while a later visit's profile loads", async () => {
         getUserProfile.mockResolvedValue(profileFrom(true));
         const first = renderSettings();
-        await screen.findByRole("button", { name: "Manage OpenRouter" });
+        await screen.findByRole("button", { name: "Administrar OpenRouter" });
         first.unmount();
 
         getUserProfile.mockReturnValue(new Promise(() => {}));
         renderSettings();
 
-        const available = screen.getByRole("region", { name: "Available Providers" });
-        expect(within(available).getByRole("button", { name: "Add OpenAI" })).toBeInTheDocument();
+        const available = screen.getByRole("region", { name: "Proveedores disponibles" });
+        expect(within(available).getByRole("button", { name: "Agregar OpenAI" })).toBeInTheDocument();
         expect(vercelCard()).not.toBeInTheDocument();
     });
 });
@@ -144,10 +144,10 @@ describe("a backend that offers every provider (the web app)", () => {
         getUserProfile.mockResolvedValue(profileFrom(false));
         renderSettings();
 
-        await screen.findByRole("button", { name: "Manage OpenRouter" });
+        await screen.findByRole("button", { name: "Administrar OpenRouter" });
         expect(
-            within(screen.getByRole("region", { name: "Saved Providers" })).getByRole("button", {
-                name: "Manage Vercel AI Gateway",
+            within(screen.getByRole("region", { name: "Proveedores guardados" })).getByRole("button", {
+                name: "Administrar Vercel AI Gateway",
             }),
         ).toBeVisible();
         await user.click(screen.getByRole("button", { name: "Choose model" }));
@@ -159,7 +159,7 @@ describe("a backend that offers every provider (the web app)", () => {
         renderSettings();
 
         expect(
-            within(screen.getByRole("region", { name: "Available Providers" })).getByRole("button", { name: "Add Vercel AI Gateway" }),
+            within(screen.getByRole("region", { name: "Proveedores disponibles" })).getByRole("button", { name: "Agregar Vercel AI Gateway" }),
         ).toBeInTheDocument();
     });
 });

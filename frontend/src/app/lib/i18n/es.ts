@@ -2635,4 +2635,282 @@ export const ES: Catalog = {
     "check your security settings": "comprobar tus ajustes de seguridad",
     "turn off two-factor authentication": "desactivar la autenticación multifactor",
     "update your login verification setting": "cambiar el ajuste de verificación al iniciar sesión",
+    // Settings: connectors, models, keys and usage
+    "Model provider keys": "Claves de los proveedores de modelos",
+    "Couldn't load your connectors": "No se pudieron cargar tus conectores",
+    "Couldn't load this connector": "No se pudo cargar este conector",
+    "Couldn't add this connector": "No se pudo agregar este conector",
+    "Couldn't save this connector": "No se pudo guardar este conector",
+    "Couldn't clear the stored token": "No se pudo borrar el token guardado",
+    "Couldn't delete this connector": "No se pudo eliminar este conector",
+    "Couldn't refresh this connector":
+        "No se pudo actualizar la lista de herramientas de este conector",
+    "Couldn't change this connector": "No se pudo cambiar este conector",
+    "Couldn't change this tool": "No se pudo cambiar esta herramienta",
+    "Couldn't update this connector": "No se pudo actualizar este conector",
+    "Couldn't change write approval for this connector":
+        "No se pudo cambiar el permiso para las acciones de escritura de este conector",
+    "Couldn't change this connector's read-only setting":
+        "No se pudo cambiar el modo de solo lectura de este conector",
+    "{failure}. Try again.": "{failure}. Inténtalo de nuevo.",
+    "Could not load {name}. Reload this page and try again.":
+        "No se pudo cargar {name}. Recarga la página e inténtalo de nuevo.",
+    "An administrator needs to apply the {service} database migration and restart the server before you can add {name}.":
+        "Un administrador debe aplicar la migración de la base de datos para {service} y reiniciar el servidor antes de que puedas agregar {name}.",
+    "Gmail and Calendar": "Gmail y Calendar",
+    "Complete authorization in the popup to finish connecting this MCP server.":
+        "Termina la autorización en la ventana emergente para conectar este servidor MCP.",
+    "Authorization was cancelled, but the incomplete connector could not be removed. Remove it from Installed before trying again.":
+        "Se canceló la autorización, pero el conector incompleto no se pudo quitar. Quítalo de «Instalados» antes de intentarlo de nuevo.",
+    Installed: "Instalados",
+    "Add custom connector": "Agregar un conector personalizado",
+    Custom: "Personalizado",
+    "No connectors yet.": "Todavía no hay conectores.",
+    Discover: "Descubrir",
+    "Every available connector is installed.": "Todos los conectores disponibles están instalados.",
+    "Saved token encrypted": "Token guardado y cifrado",
+    "Bearer token": "Token de portador (bearer)",
+    Cleared: "Borrado",
+    Clear: "Borrar",
+    "Add files from Google Drive": "Agregar archivos de Google Drive",
+    "Could not add connector": "No se pudo agregar el conector",
+    "Connector update failed": "No se pudo actualizar el conector",
+    "Administrator setup required": "Falta que un administrador lo configure",
+    "{name} connector": "Conector {name}",
+    "Cancel the {name} authorization": "Cancelar la autorización de {name}",
+    "Add the {name} connector": "Agregar el conector {name}",
+    "Adding...": "Agregando…",
+    "Model preferences": "Preferencias de modelos",
+    "Could not load the organization's model preferences.":
+        "No se pudieron cargar las preferencias de modelos de la organización.",
+    "By default, titles use a low cost model from the chat provider. Choose a model here to override that.":
+        "Por omisión, los títulos usan un modelo económico del proveedor del chat. Elige aquí otro modelo si lo prefieres.",
+    "Automatic — same provider as chat": "Automático: el mismo proveedor del chat",
+    "Preselected when creating a review. Each review stores its own model and can be changed separately.":
+        "Viene elegido al crear una revisión. Cada revisión guarda su propio modelo, que se puede cambiar por separado.",
+    "No default model": "Sin modelo por omisión",
+    "Used after conversations to identify durable information worth keeping. By default, memory uses the model selected for the chat.":
+        "Se usa después de las conversaciones para identificar la información que conviene conservar. Por omisión, la memoria usa el modelo elegido en el chat.",
+    "Automatic — use chat model": "Automático: el modelo del chat",
+    "Mike can hand parts of a task to subagents that work on them separately and report back. These are the defaults it follows unless you ask for something else in the chat.":
+        "Mike puede encargar partes de una tarea a subagentes, que las trabajan por separado y le informan. Estos son los valores que usa si no le pides otra cosa en el chat.",
+    "The model each subagent runs on. Chosen per task lets Mike match the model to the work.":
+        "El modelo que usa cada subagente. Con «Según la tarea», Mike elige el modelo adecuado para cada trabajo.",
+    "Chosen per task": "Según la tarea",
+    "How much each subagent thinks before it answers.":
+        "Cuánto razona cada subagente antes de responder.",
+    "API key": "Clave de API",
+    "Nothing was sent": "No se envió nada",
+    "“{field}” has changed since that attempt. Press Save to store the key now in the field.":
+        "El campo «{field}» cambió después de ese intento. Presiona «Guardar» para guardar la clave que está ahora en él.",
+    "“{field}” is empty, so there is nothing to retry. Enter the key again and press Save.":
+        "El campo «{field}» está vacío, así que no hay nada que reintentar. Escribe la clave de nuevo y presiona «Guardar».",
+    "Mike couldn't save “{field}”. The key was not changed.":
+        "Mike no pudo guardar tu «{field}». La clave no cambió.",
+    "Mike couldn't save the organization's “{field}”. The key was not changed.":
+        "Mike no pudo guardar «{field}» de la organización. La clave no cambió.",
+    "{field} removed": "Se quitó «{field}»",
+    "Mike couldn't remove “{field}”. The key is still saved.":
+        "Mike no pudo quitar tu «{field}». La clave sigue guardada.",
+    "Mike couldn't remove the organization's “{field}”. The key is still saved.":
+        "Mike no pudo quitar «{field}» de la organización. La clave sigue guardada.",
+    "Hide key": "Ocultar la clave",
+    "Show key": "Mostrar la clave",
+    "AWS region": "Región de AWS",
+    "Enter the AWS region the key was created in, for example us-east-1.":
+        "Escribe la región de AWS en que se creó la clave, por ejemplo us-east-1.",
+    "Azure AI Foundry resource name or endpoint":
+        "Nombre del recurso o endpoint de Azure AI Foundry",
+    "contoso-foundry or https://contoso-foundry.services.ai.azure.com":
+        "contoso-foundry o https://contoso-foundry.services.ai.azure.com",
+    "Enter a resource name, or an https endpoint on services.ai.azure.com, cognitiveservices.azure.com or openai.azure.com.":
+        "Escribe el nombre de un recurso o un endpoint https de services.ai.azure.com, cognitiveservices.azure.com u openai.azure.com.",
+    "Vertex AI location": "Ubicación de Vertex AI",
+    "us-central1 or global": "us-central1 o global",
+    "Enter the Vertex AI location to call, for example us-central1, europe-west4 or global.":
+        "Escribe la ubicación de Vertex AI que se usará, por ejemplo us-central1, europe-west4 o global.",
+    "Base URL": "URL base",
+    "Enter the endpoint's public https base URL, for example https://llm.example.com/v1.":
+        "Escribe la URL base pública del endpoint, con https, por ejemplo https://llm.example.com/v1.",
+    "Azure OpenAI resource name or endpoint": "Nombre del recurso o endpoint de Azure OpenAI",
+    "contoso-openai or https://contoso-openai.openai.azure.com":
+        "contoso-openai o https://contoso-openai.openai.azure.com",
+    "Enter a resource name, or an https endpoint on openai.azure.com, cognitiveservices.azure.com or services.ai.azure.com.":
+        "Escribe el nombre de un recurso o un endpoint https de openai.azure.com, cognitiveservices.azure.com o services.ai.azure.com.",
+    "Paste the full contents of a Google Cloud service-account key file (JSON).":
+        "Pega el contenido completo de un archivo de clave de cuenta de servicio de Google Cloud (JSON).",
+    "Model Providers": "Proveedores de modelos",
+    "Chilean law": "Derecho chileno",
+    "The assistant can search and read Chilean legislation from the Biblioteca del Congreso Nacional (Ley Chile) and decisions of the Tribunal Constitucional, the Tribunales Tributarios y Aduaneros and the Tribunales Ambientales, and cite them like attached documents.":
+        "El asistente puede buscar y leer la legislación chilena de la Biblioteca del Congreso Nacional (Ley Chile) y las sentencias del Tribunal Constitucional, los Tribunales Tributarios y Aduaneros y los Tribunales Ambientales, y citarlas igual que los documentos adjuntos.",
+    "Decisions of the Corte Suprema and the Cortes de Apelaciones are not included, nor their rulings on appeals from those courts: the Poder Judicial does not allow automated access. Add a connector you trust for them.":
+        "No incluye las sentencias de la Corte Suprema ni de las Cortes de Apelaciones, tampoco lo que resuelven en los recursos contra las decisiones de esos tribunales: el Poder Judicial no permite el acceso automatizado. Para ellas, agrega un conector en que confíes.",
+    "Ley Chile may refuse connections from outside Chile. When it does, the assistant says so instead of quoting from memory.":
+        "Ley Chile puede rechazar conexiones desde fuera de Chile. Cuando pasa, el asistente lo dice en vez de citar de memoria.",
+    "{name} provider": "Proveedor {name}",
+    "{name} organization": "Organización {name}",
+    "{name} invitation": "Invitación de {name}",
+    "Manage {name}": "Administrar {name}",
+    Connector: "Conector",
+    Tools: "Herramientas",
+    "Disable all write tools. Turn off to restore your individual tool settings.":
+        "Desactiva todas las herramientas de escritura. Al apagarlo, vuelve lo que habías elegido para cada una.",
+    "Ask for permission for write actions": "Pedir permiso para las acciones de escritura",
+    "Mike asks you in the chat before running an action that changes data.":
+        "Mike te pregunta en el chat antes de ejecutar una acción que cambia datos.",
+    "This connector has no write actions right now.":
+        "Este conector no tiene acciones de escritura por ahora.",
+    Refresh: "Actualizar",
+    "No tools discovered yet.": "Todavía no se encuentran herramientas.",
+    Write: "Escritura",
+    "Use {name}": "Usar {name}",
+    "{count} Tools": { one: "{count} herramienta", other: "{count} herramientas" },
+    "Open connector setup guide": "Abrir la guía para configurar el conector",
+    "CourtListener API token": "Token de API de CourtListener",
+    "Your API token (optional)": "Tu token de API (opcional)",
+    "API token": "Token de API",
+    "{organization} provides a CourtListener token, so your own token is optional.":
+        "{organization} entrega un token de CourtListener, así que el tuyo es opcional.",
+    "Your organization provides a CourtListener token, so your own token is optional.":
+        "Tu organización entrega un token de CourtListener, así que el tuyo es opcional.",
+    "Bulk data installed and in use": "La base de datos completa está instalada y en uso",
+    "Connector label": "Nombre del conector",
+    "URL endpoint": "URL del servidor",
+    "Tokens are stored encrypted.": "Los tokens se guardan cifrados.",
+    "Hide token": "Ocultar el token",
+    "Show token": "Mostrar el token",
+    "Custom headers": "Encabezados personalizados",
+    "Secrets are stored encrypted.": "Los secretos se guardan cifrados.",
+    "New Custom Connector": "Nuevo conector personalizado",
+    "View connector": "Ver el conector",
+    "Connecting...": "Conectando…",
+    "Authorizing...": "Autorizando…",
+    Connect: "Conectar",
+    "{name} is connected": "{name} está conectado",
+    Disabled: "Inactivo",
+    "Authentication required": "Falta autorizar",
+    "{count} tools discovered.": {
+        one: "Se encontró {count} herramienta.",
+        other: "Se encontraron {count} herramientas.",
+    },
+    "Saved Providers": "Proveedores guardados",
+    "No saved providers yet. Add an API key to one of the providers below.":
+        "Todavía no hay proveedores guardados. Agrega una clave de API a uno de los de abajo.",
+    "Available Providers": "Proveedores disponibles",
+    "Every provider has a key saved.": "Todos los proveedores tienen una clave guardada.",
+    "The provider could not be updated. Please try again.":
+        "No se pudo actualizar el proveedor. Inténtalo de nuevo.",
+    "Add {name}": "Agregar {name}",
+    "Provider update failed": "No se pudo actualizar el proveedor",
+    "Saved providers": "Proveedores guardados",
+    "Add a provider": "Agregar un proveedor",
+    "Select a provider": "Elige un proveedor",
+    "{cost}/M input": "{cost} por millón de entrada",
+    "{cost}/M output": "{cost} por millón de salida",
+    "tiered pricing": "precio por tramos",
+    "varies by provider": "varía según el proveedor",
+    "vendor/model": "proveedor/modelo",
+    "a model name with no spaces": "un nombre de modelo sin espacios",
+    "a Bedrock model or inference-profile ID with no spaces":
+        "un ID de modelo o de perfil de inferencia de Bedrock, sin espacios",
+    "a deployment name with no spaces": "un nombre de despliegue sin espacios",
+    "Claude deployments are recognised by name. If a deployment is named differently, add it as anthropic:<name>, or openai:<name> for any other model.":
+        "Los despliegues de Claude se reconocen por el nombre. Si uno se llama de otra forma, agrégalo como anthropic:<nombre>, o como openai:<nombre> si es de otro modelo.",
+    "a Vertex AI model ID with no spaces": "un ID de modelo de Vertex AI sin espacios",
+    "Claude and publisher/model IDs are recognised by name. For other partner models add openai:<id>; anthropic:<id> and gemini:<id> also work.":
+        "Los ID de Claude y los de la forma editor/modelo se reconocen por el nombre. Para otros modelos asociados, agrega openai:<id>; también sirven anthropic:<id> y gemini:<id>.",
+    "OpenAI-compatible endpoint": "Endpoint compatible con OpenAI",
+    "Add the models you want to use. Saved models appear in model selectors.":
+        "Agrega los modelos que quieras usar. Los guardados aparecen en los selectores de modelo.",
+    "Model Selections": "Modelos elegidos",
+    "The {name} model list could not be loaded. You can still type a model ID.":
+        "No se pudo cargar la lista de modelos de {name}. Igual puedes escribir el ID de un modelo.",
+    "The {name} model selection could not be saved.":
+        "No se pudieron guardar los modelos elegidos de {name}.",
+    "Model IDs are at most {count} characters.":
+        "Los ID de modelo tienen {count} caracteres como máximo.",
+    "“{candidate}” is not a model ID — pick one from the list, or type it as {shape}.":
+        "«{candidate}» no es un ID de modelo. Elige uno de la lista o escríbelo con esta forma: {shape}.",
+    "e.g. {example}": "p. ej., {example}",
+    "Choose a {name} model": "Elegir un modelo de {name}",
+    "Press Enter to add this model ID.": "Presiona Enter para agregar este ID de modelo.",
+    "{name} model catalog": "Catálogo de modelos de {name}",
+    "No matching models.": "Ningún modelo coincide.",
+    "Google Vertex AI service-account key": "Clave de cuenta de servicio de Google Vertex AI",
+    "Service-account key (JSON)": "Clave de cuenta de servicio (JSON)",
+    "Allow popups for Mike, then try adding the connector again.":
+        "Permite las ventanas emergentes de Mike y vuelve a agregar el conector.",
+    "Google authorization timed out. Try again.":
+        "Se agotó el tiempo para autorizar en Google. Inténtalo de nuevo.",
+    "No files added.": "No se agregaron archivos.",
+    "Google Drive could not be opened. Try again.":
+        "No se pudo abrir Google Drive. Inténtalo de nuevo.",
+    "Added {count} files. Mike can now search and read them.": {
+        one: "Se agregó {count} archivo. Mike ya puede buscar en él y leerlo.",
+        other: "Se agregaron {count} archivos. Mike ya puede buscar en ellos y leerlos.",
+    },
+    "Could not load usage.": "No se pudo cargar el uso.",
+    "API key usage": "Uso de las claves de API",
+    "Billed by the key’s provider. Amounts are estimates at list price.":
+        "Lo cobra el proveedor de la clave. Los montos son estimaciones a precio de lista.",
+    "Some models here have no list price, so amounts that include their usage count the priced models only.":
+        "Algunos de estos modelos no tienen precio de lista, así que los montos que los incluyen cuentan solo los modelos con precio.",
+    "Only your own usage in this organization is shown.":
+        "Solo se muestra tu propio uso en esta organización.",
+    "Usage period: {period}": "Período de uso: {period}",
+    "By model": "Por modelo",
+    "By provider": "Por proveedor",
+    "By key": "Por clave",
+    "By feature": "Por función",
+    "By member": "Por miembro",
+    "{activity} in total.": "{activity} en total.",
+    "{activity} in total, {amount}.": "{activity} en total, {amount}.",
+    "{activity} in total, about {amount}.": "{activity} en total, aproximadamente {amount}.",
+    "Daily usage": "Uso diario",
+    "No usage in this period yet.": "Todavía no hay uso en este período.",
+    "API key usage by day": "Uso de las claves de API por día",
+    "{day}: still to come": "{day}: aún no llega",
+    "{count} tokens": "{count} tokens",
+    "Personal key": "Clave personal",
+    "Organization key": "Clave de la organización",
+    "Deployment key": "Clave de la instalación",
+    "Project chats": "Chats de proyectos",
+    "Tabular review chats": "Chats de revisiones tabulares",
+    "Tabular review": "Revisión tabular",
+    "Column prompts": "Instrucciones de columnas",
+    "Playbook reviews": "Revisiones con manuales",
+    "Playbook imports": "Importaciones de manuales",
+    "Chat titles": "Títulos de los chats",
+    "{count}M": "{count} M",
+    "{count}K": "{count} mil",
+    "{amount} at list price": "{amount} a precio de lista",
+    "{amount} at list price for priced models only":
+        "{amount} a precio de lista, solo por los modelos con precio",
+    "at least {amount} at list price": "al menos {amount} a precio de lista",
+    "This period": "Este período",
+    "Last 90 days": "Últimos 90 días",
+    "{count} requests, {tokens} tokens": {
+        one: "{count} solicitud, {tokens} tokens",
+        other: "{count} solicitudes, {tokens} tokens",
+    },
+
+    // Settings: connectors, models, keys and usage
+    "The incomplete connector could not be removed; remove it from Installed before trying again.":
+        "El conector incompleto no se pudo quitar: quítalo de «Instalados» antes de intentarlo de nuevo.",
+
+    // Models: reasoning levels and list labels
+    "Configured endpoint": "Endpoint configurado",
+    "Former member": "Exmiembro",
+    "OpenAI-compatible endpoint API key": "Clave de API del endpoint compatible con OpenAI",
+
+    // Models: reasoning levels and list labels
+    Low: "Bajo",
+    Medium: "Medio",
+    High: "Alto",
+    XHigh: "Muy alto",
+    Max: "Máximo",
+    Configured: "Configurado",
+    Direct: "Directo",
+    Local: "Local",
+    "Other providers": "Otros proveedores",
 };
