@@ -8,6 +8,7 @@
                                                5 sin permiso · 6 sin remoto o sin red · 64 uso)
      node tools/loop.mjs soltar N              libera el reclamo de loop/N sin borrar la rama
      node tools/loop.mjs puerta [--linea-base] todos los pasos, un código (0 verde · 1 roja · 2 incompleta); sella;
+                                               si uno de los que tardan segundos sale rojo, no sigue con las suites;
                                                corre el canario de las fuentes chilenas y da la línea «- Canario:»
      node tools/loop.mjs vecinas N             qué archivos tuyos tocan otras ramas recientes o lo fusionado (1 = PISA)
      node tools/loop.mjs cierre N [--solo-formato]   0 si la iteración N está lista (antes del merge) o cerrada
@@ -743,16 +744,17 @@ export function mutadosDesfasados(config, mutados) {
 const SOLO_LOOP = ['docs/loop/**'];
 
 /** Los pasos, en el orden en que corren: los del propio loop y los de .github/workflows/ci.yml (GitHub Actions no
-    corre en este fork: la puerta local es la única). */
+    corre en este fork: la puerta local es la única). Los que van con `temprano` tardan segundos y no miran el
+    producto corriendo: si uno sale rojo, la puerta del cambio termina ahí, sin las suites (`cortaTemprano`). */
 export const PASOS = [
-  { id: 'loop-check', cmd: ['node', 'tools/loop.mjs', 'check'], entorno: [2] },
-  { id: 'loop-pruebas', cmd: ['node', '--test', 'tools/loop.test.mjs', 'tools/esperar.test.mjs'] },
-  { id: 'guardia', cmd: ['python3', '.claude/hooks/guardia.py', '--probar'], requiere: PYTHON },
-  { id: 'frontera', cmd: ['python3', 'tools/frontera.py'], requiere: PYTHON, lineaBase: 'sin diff que juzgar' },
-  { id: 'frontera-config', cmd: ['python3', 'tools/frontera.py', '--validar-config'], requiere: PYTHON },
-  { id: 'diff-check', cmd: ['git', 'diff', '--check', '@BASE'], lineaBase: 'sin diff que juzgar' },
-  { id: 'lockfiles', cmd: ['node', '-e', "for (const d of ['backend','frontend','word-addin']) for (const f of ['package.json','package-lock.json']) JSON.parse(require('fs').readFileSync(d + '/' + f, 'utf8'))"] },
-  { id: 'negativas', cmd: ['node', 'tools/loop.mjs', 'negativas'], entorno: [2], fuera: SOLO_LOOP },
+  { temprano: true, id: 'loop-check', cmd: ['node', 'tools/loop.mjs', 'check'], entorno: [2] },
+  { temprano: true, id: 'loop-pruebas', cmd: ['node', '--test', 'tools/loop.test.mjs', 'tools/esperar.test.mjs'] },
+  { temprano: true, id: 'guardia', cmd: ['python3', '.claude/hooks/guardia.py', '--probar'], requiere: PYTHON },
+  { temprano: true, id: 'frontera', cmd: ['python3', 'tools/frontera.py'], requiere: PYTHON, lineaBase: 'sin diff que juzgar' },
+  { temprano: true, id: 'frontera-config', cmd: ['python3', 'tools/frontera.py', '--validar-config'], requiere: PYTHON },
+  { temprano: true, id: 'diff-check', cmd: ['git', 'diff', '--check', '@BASE'], lineaBase: 'sin diff que juzgar' },
+  { temprano: true, id: 'lockfiles', cmd: ['node', '-e', "for (const d of ['backend','frontend','word-addin']) for (const f of ['package.json','package-lock.json']) JSON.parse(require('fs').readFileSync(d + '/' + f, 'utf8'))"] },
+  { temprano: true, id: 'negativas', cmd: ['node', 'tools/loop.mjs', 'negativas'], entorno: [2], fuera: SOLO_LOOP },
   { id: 'deps-backend', deps: 'backend', fuera: SOLO_LOOP },
   { id: 'backend-publish-images', dir: 'backend', cmd: ['node', '--test', '../scripts/publish-images.test.mjs'], fuera: SOLO_LOOP },
   { id: 'backend-tests', dir: 'backend', cmd: ['npm', 'run', 'test:coverage'], cuenta: 'backend', fuera: SOLO_LOOP },
@@ -779,6 +781,13 @@ export const PASOS = [
   { id: 'imagenes', cmd: ['bash', '-c', CONSTRUIR_IMAGENES], toca: TOCA_IMAGENES, requiere: DOCKER },
   { id: 'conteo', interno: 'conteo', lineaBase: 'es la línea base' },
 ];
+
+/** Si la puerta del cambio termina antes de `paso`: un paso temprano ya salió rojo y este ya no es temprano. La
+    puerta será ROJA igual y las suites se volverían a correr tras el arreglo. La línea base sigue hasta el final:
+    con `dev` roto se quiere saber todo lo que está roto. */
+export function cortaTemprano(paso, hechos, lineaBase = false) {
+  return !lineaBase && !paso.temprano && hechos.some((r) => r.temprano && r.estado === 'ROJO');
+}
 
 /** `**` vale por cualquier cantidad de directorios, `*` por un nombre. */
 export function coincide(ruta, patron) {
@@ -945,7 +954,13 @@ function cmdPuerta(args) {
   const pasos = process.env.LOOP_PASOS ? JSON.parse(process.env.LOOP_PASOS) : PASOS;
   console.log(`puerta${lineaBase ? ' (línea base)' : ''}: ${pasos.length} pasos sobre ${git(['rev-parse', '--short', 'HEAD']).trim()}; logs en ${dirLogs}`);
   const resultados = [];
-  for (const paso of pasos) {
+  let cortadaEn = null;
+  for (const [k, paso] of pasos.entries()) {
+    if (cortaTemprano(paso, resultados, lineaBase)) {
+      console.log(`  sin correr  ${pasos.length - k} pasos, desde ${paso.id}: ya hay uno rojo de los que tardan segundos; arréglalo y lánzala otra vez`);
+      cortadaEn = paso.id;
+      break;
+    }
     const t = Date.now();
     let r;
     try {
@@ -954,7 +969,7 @@ function cmdPuerta(args) {
       r = { estado: 'no-evaluado', motivo: `error de la herramienta: ${err.message}` };
     }
     const s = Math.round((Date.now() - t) / 1000);
-    resultados.push({ id: paso.id, ...r, s });
+    resultados.push({ id: paso.id, temprano: Boolean(paso.temprano), ...r, s });
     console.log(`  ${r.estado.padEnd(11)} ${paso.id} (${s} s)${r.motivo ? `: ${r.motivo}` : ''}`);
     if (r.estado === 'ROJO') console.log(`${cola(r.log)}\n      (salida entera: ${r.log})`);
   }
@@ -964,7 +979,7 @@ function cmdPuerta(args) {
   const cambio = foto() !== antes;
   const total = Math.round((Date.now() - t0) / 1000);
   const limpio = !git(['status', '--porcelain']).trim();
-  const registro = { fecha: new Date(ahora() * 1000).toISOString(), head: git(['rev-parse', 'HEAD']).trim(), arbol: git(['rev-parse', 'HEAD^{tree}']).trim(), pruebas: ctx.pruebas, pasos: resultados.map(({ id, estado, motivo, s }) => ({ id, estado, motivo, s })), segundos: total };
+  const registro = { fecha: new Date(ahora() * 1000).toISOString(), head: git(['rev-parse', 'HEAD']).trim(), arbol: git(['rev-parse', 'HEAD^{tree}']).trim(), pruebas: ctx.pruebas, pasos: resultados.map(({ id, estado, motivo, s }) => ({ id, estado, motivo, s })), cortadaEn, segundos: total };
   writeFileSync(join(estadoDir, lineaBase ? 'puerta-linea-base.json' : 'puerta.json'), `${JSON.stringify(registro, null, 2)}\n`);
   if (cambio) {
     console.log(`puerta: ROJA (el árbol cambió mientras corría: no se edita lo que la puerta lee) (${total} s)`);
