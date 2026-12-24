@@ -766,3 +766,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #60
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-J3 (nombres por omisión). Propuesta: el CSV separa con comas y Excel configurado para Chile suele esperar punto y coma; el manifiesto firmado de un proyecto conserva su nombre en inglés y la web no lo usa.
+
+## Loop 50 · UI-ES-J3 · 2026-12-24 · fusionado (#61)
+- Qué: los nombres que el servidor pone por omisión («Untitled document», «Untitled playbook», «Unknown folder» y los de los chats) se ven en español en documentos, manuales, proyectos, revisiones, el asistente, la actividad y el Excel. La base, el servidor y el modelo siguen con el nombre guardado, también al renombrar sin cambiar nada.
+- Por qué: un documento sin nombre se veía como «Untitled document» en una web en español.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol a673689a37) (689 s); el conteo, backend 7109 → 7109 y frontend 5435 → 5461. La línea base salió VERDE (711 s).
+  - 2.140 pruebas de las carpetas tocadas (1.286 y 854), con 11 nuevas.
+  - Mutación propia: 4 (mandar el título traducido, mostrar la fila cruda y guardar la traducción al renombrar, dos veces) y las 4 caen.
+- Rinde: producto — nadie ve ya un nombre en inglés que no escribió.
+- Revisión: subagente (opus), 8 mutaciones y 4 sobrevivían; encontró 12 pantallas que aún mostraban el nombre crudo. Se corrigieron todas y las cuatro mutaciones tienen prueba. Quedan dos menores: la búsqueda que hace el servidor en la biblioteca compara el nombre guardado, y una copia («Untitled document (copy)») sigue en inglés.
+- Skills: revision-adversaria (subagente revisor); de turno, typescript-patterns: mirar en el borde los valores que llegan guardados mostró uno que faltaba, «Unknown folder»
+- PR: #61
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-J4 (buscar por área). Propuesta: que la búsqueda de la biblioteca en el servidor reconozca también el nombre traducido.
