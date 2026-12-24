@@ -632,3 +632,15 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #49
 - Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: UI-ES-I4B, las frases de la cuenta (`modules/user`).
+
+## Loop 40 · ROJO · 2026-12-24 · fusionado (#51)
+- Qué: la bitácora vuelve a estar en orden (la 38 antes de la 39) y `cierre` rechaza una entrada fuera de orden, antes y después del merge.
+- Por qué: las iteraciones 38 y 39 corrieron a la vez y la 39 cerró primero; la 38 escribió su entrada al final y `dev` quedó roja en `loop-check`. La puerta no podía verlo, porque la entrada se escribe con la puerta ya verde.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 1738c5b41c) (615 s); el conteo, backend 7088 → 7088 y frontend 5383 → 5387. La línea base salió ROJA solo por `loop-check` (749 s): «los números no van en orden creciente: …, 37, 39, 38»; las suites del producto, verdes.
+  - La prueba nueva de `cierre` cae sin el cambio y pasa con él (20 de 20 las de `cierre`); las entradas son las mismas antes y después de ordenar.
+- Rinde: evidencia — `dev` vuelve a estar verde y dos sesiones a la vez no la dejan roja de nuevo por esto.
+- Revisión: subagente (opus), dos mutaciones: una sobrevivía (el orden solo se miraba con `--solo-formato`) y el cierre después del merge no lo miraba. Los dos arreglados.
+- Skills: systematic-debugging, revision-adversaria (subagente revisor); de turno, validate-data: se cruzó el registro (las mismas entradas antes y después, y cada una con su PR en la historia de `dev`). Saltada: prompt-caching-strategy (el cambio no llama a ningún modelo).
+- PR: #51
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-I4B sigue abierta y está escrita: la toma la 41.
