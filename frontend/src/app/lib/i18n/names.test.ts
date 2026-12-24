@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { COUNTRY_OPTIONS } from "@/app/onboarding/options";
-import { LANGUAGE_OPTIONS } from "@/app/components/workflows/NewWorkflowModal";
+import { LANGUAGE_OPTIONS } from "@/app/components/workflows/languages";
 import { countryLabel, languageLabel, sortByLabel } from "./names";
 
 afterEach(() => {

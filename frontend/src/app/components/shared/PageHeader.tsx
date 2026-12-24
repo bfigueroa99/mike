@@ -343,7 +343,7 @@ function PageHeaderSearchActionControl({
 }) {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
-    const placeholder = action.placeholder ?? "Search…";
+    const placeholder = action.placeholder ?? t("Search…");
     const hasValue = action.value.length > 0;
     const expanded = open || hasValue;
 

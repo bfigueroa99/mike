@@ -91,7 +91,7 @@ function AuthCallbackContent() {
                     await refreshSession();
                 } catch (caught) {
                     setError(
-                        describeCallbackError(caught, "confirm your request"),
+                        describeCallbackError(caught, t("confirm your request")),
                     );
                     return;
                 }
@@ -101,7 +101,7 @@ function AuthCallbackContent() {
                     session = await getAuthSession();
                 } catch (caught) {
                     setError(
-                        describeCallbackError(caught, "confirm your request"),
+                        describeCallbackError(caught, t("confirm your request")),
                     );
                     return;
                 }

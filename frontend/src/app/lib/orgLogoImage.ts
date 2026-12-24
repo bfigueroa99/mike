@@ -126,7 +126,7 @@ export function renderOrgLogo(
     canvas.height = ORG_LOGO_OUTPUT_SIDE;
     const context = canvas.getContext("2d");
     if (!context)
-        throw new OrgLogoImageError("That image could not be prepared.");
+        throw new OrgLogoImageError(t("That image could not be prepared."));
     const placement = orgLogoPlacement(frame, ORG_LOGO_OUTPUT_SIDE);
     // Whatever the picture does not cover stays transparent.
     context.clearRect(0, 0, ORG_LOGO_OUTPUT_SIDE, ORG_LOGO_OUTPUT_SIDE);

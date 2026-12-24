@@ -4960,4 +4960,13 @@ export const ES: Catalog = {
 
     // Stored names nobody chose (lib/storedNames)
     Untitled: "Sin título",
+
+    // Found by the test that looks for untranslated texts (UI-ES-L1)
+    folder: "carpeta",
+    file: "archivo",
+
+    // Copies of an email, and an image that could not be drawn
+    Cc: "Cc",
+    Bcc: "Cco",
+    "That image could not be prepared.": "No se pudo preparar esa imagen.",
 };
