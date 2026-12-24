@@ -409,25 +409,25 @@ describe("OrganizationMembers", () => {
       ).toBeInTheDocument();
     });
 
-    it.each([
+    for (const [role, tabName, empty] of [
       ["owner", "Propietarios", "Esta organización no tiene propietarios."],
       ["admin", "Administradores", "Esta organización no tiene administradores."],
       ["member", "Miembros", "Nadie tiene el rol Miembro en esta organización."],
-    ])("says so when nobody is %s", async (role, tabName, empty) => {
-      const user = userEvent.setup();
-      mocks.listOrgMembers.mockResolvedValue(
-        roster.filter((person) => person.role !== role),
-      );
-      render(<OrganizationMembers orgId="org-1" />);
-      await screen.findByText(role === "owner" ? "Max" : "Olive");
-
-      await user.click(tab(tabName));
-
-      expect(
-        screen.getByText(empty),
-      ).toBeInTheDocument();
-      expect(screen.getByText("(0)")).toBeInTheDocument();
-    });
+    ] as const) {
+      it(`says so when nobody is ${role}`, async () => {
+        const user = userEvent.setup();
+        mocks.listOrgMembers.mockResolvedValue(
+          roster.filter((person) => person.role !== role),
+        );
+        render(<OrganizationMembers orgId="org-1" />);
+        await screen.findByText(role === "owner" ? "Max" : "Olive");
+  
+        await user.click(tab(tabName));
+  
+        expect(screen.getByText(empty)).toBeInTheDocument();
+        expect(screen.getByText("(0)")).toBeInTheDocument();
+      });
+    }
 
     it("drops a selection when the tab changes", async () => {
       const user = userEvent.setup();
