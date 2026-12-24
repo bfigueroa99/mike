@@ -18,6 +18,7 @@ import { useOrgPreferencesSettings } from "@/app/hooks/useOrgPreferencesSettings
 import { useWorkspaceSettingsScope } from "@/app/hooks/useWorkspaceSettingsScope";
 import { WorkspaceScopePending } from "@/app/components/settings/WorkspaceScopePending";
 import { notifyError } from "@/app/lib/userFacingError";
+import { t } from "@/app/lib/i18n";
 
 /**
  * Settings > Features, for the active workspace: the caller's own in
@@ -29,7 +30,7 @@ export default function FeaturesPage() {
   if (scope.kind === "loading" || scope.kind === "unavailable")
     return <WorkspaceScopePending unavailable={scope.kind === "unavailable"} />;
   if (scope.kind === "managed")
-    return <ManagedByOrganization subject="Features" orgName={scope.orgName} />;
+    return <ManagedByOrganization subject={t("Features")} orgName={scope.orgName} />;
   if (scope.kind === "organization")
     return <OrganizationFeatures key={scope.orgId} orgId={scope.orgId} />;
   return <PersonalFeatures />;
@@ -84,10 +85,10 @@ function OrganizationFeatures({ orgId }: { orgId: string }) {
       <GlassCardUI>
         <SettingsRow>
           <p className="text-sm text-red-600" role="alert">
-            Could not load the organization&apos;s features.
+            {t("Could not load the organization's features.")}
           </p>
           <PillButtonUI tone="white" size="sm" onClick={retry}>
-            Retry
+            {t("Retry")}
           </PillButtonUI>
         </SettingsRow>
       </GlassCardUI>
@@ -148,34 +149,33 @@ function FeaturesView({
   return (
     <div className="space-y-8">
       <section className="space-y-3">
-        <SettingsHeading id="assistant-features">Assistant</SettingsHeading>
+        <SettingsHeading id="assistant-features">{t("Assistant")}</SettingsHeading>
         <GlassCardUI>
           <SettingsRow>
             <div className="min-w-0 space-y-1">
-              <SettingsLabel>Quick actions</SettingsLabel>
+              <SettingsLabel>{t("Quick actions")}</SettingsLabel>
               <SettingsDescription>
-                Show the quick actions row on the assistant start screen.
+                {t("Show the quick actions row on the assistant start screen.")}
               </SettingsDescription>
             </div>
             <FeatureToggle
               checked={quickActionsVisible}
               saving={savingQuickActions}
-              label="Quick actions"
+              label={t("Quick actions")}
               onCheckedChange={(checked) => void setQuickActionsVisible(checked)}
             />
           </SettingsRow>
           <SettingsRow>
             <div className="min-w-0 space-y-1">
-              <SettingsLabel>Response details</SettingsLabel>
+              <SettingsLabel>{t("Response details")}</SettingsLabel>
               <SettingsDescription>
-                Show the model, reasoning effort and token count under each
-                response and subagent.
+                {t("Show the model, reasoning effort and token count under each response and subagent.")}
               </SettingsDescription>
             </div>
             <FeatureToggle
               checked={responseDetailsVisible}
               saving={savingResponseDetails}
-              label="Response details"
+              label={t("Response details")}
               onCheckedChange={(checked) =>
                 void setResponseDetailsVisible(checked)
               }

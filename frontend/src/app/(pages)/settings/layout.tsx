@@ -28,6 +28,7 @@ import {
 } from "@/app/components/shared/AppSidebarSkeuoIcons";
 import { SettingsSearch } from "@/app/components/settings/SettingsSearch";
 import { SETTINGS_SEARCH_ENTRIES } from "@/app/lib/settingsSearch";
+import { t } from "@/app/lib/i18n";
 
 // Settings come in two groups, the person's own first. Workspace settings
 // belong to the workspace in view (Personal, or one of the person's
@@ -40,40 +41,40 @@ import { SETTINGS_SEARCH_ENTRIES } from "@/app/lib/settingsSearch";
 const GROUPS: SettingsSectionGroup[] = [
     {
         id: "personal",
-        label: "Personal",
+        label: t("Personal"),
         sections: [
             {
                 id: "account",
-                label: "Account",
-                description: "Your name, photo, email and plan.",
+                label: t("Account"),
+                description: t("Your name, photo, email and plan."),
                 href: "/settings/account",
                 icon: AccountSkeuoIcon,
             },
             {
                 id: "personalisation",
-                label: "Personalisation",
-                description: "Your background, and how Mike shapes its answers.",
+                label: t("Personalisation"),
+                description: t("Your background, and how Mike shapes its answers."),
                 href: "/settings/personalisation",
                 icon: PersonalisationSkeuoIcon,
             },
             {
                 id: "appearance",
-                label: "Appearance",
-                description: "Light or dark mode.",
+                label: t("Appearance"),
+                description: t("Light or dark mode."),
                 href: "/settings/appearance",
                 icon: AppearanceSkeuoIcon,
             },
             {
                 id: "security",
-                label: "Security",
-                description: "Your password and multi-factor authentication.",
+                label: t("Security"),
+                description: t("Your password and multi-factor authentication."),
                 href: "/settings/security",
                 icon: SecuritySkeuoIcon,
             },
             {
                 id: "my-activity",
-                label: "My Activity",
-                description: "A log of what you have done in Mike.",
+                label: t("My Activity"),
+                description: t("A log of what you have done in Mike."),
                 href: "/settings/my-activity",
                 icon: ActivitySkeuoIcon,
             },
@@ -82,8 +83,8 @@ const GROUPS: SettingsSectionGroup[] = [
             // from here or from the account menu.
             {
                 id: "organizations",
-                label: "Organizations",
-                description: "The organizations you belong to, and your invitations.",
+                label: t("Organizations"),
+                description: t("The organizations you belong to, and your invitations."),
                 href: "/settings/organizations",
                 icon: OrganizationSkeuoIcon,
             },
@@ -91,54 +92,54 @@ const GROUPS: SettingsSectionGroup[] = [
     },
     {
         id: "workspace",
-        label: "Workspace",
+        label: t("Workspace"),
         sections: [
             {
                 id: "memory",
-                label: "Memory",
-                description: "What Mike remembers about you, and whether it remembers at all.",
+                label: t("Memory"),
+                description: t("What Mike remembers about you, and whether it remembers at all."),
                 href: "/settings/memory",
                 icon: MemorySkeuoIcon,
             },
             {
                 id: "connectors",
-                label: "Connectors",
-                description: "The data sources and tools Mike can use in this workspace.",
+                label: t("Connectors"),
+                description: t("The data sources and tools Mike can use in this workspace."),
                 href: "/settings/connectors",
                 icon: ConnectorSkeuoIcon,
             },
             {
                 id: "features",
-                label: "Features",
-                description: "Quick actions, web search and the details shown under each response.",
+                label: t("Features"),
+                description: t("Quick actions, web search and the details shown under each response."),
                 href: "/settings/features",
                 icon: FeaturesSkeuoIcon,
             },
             {
                 id: "models",
-                label: "Model Preferences",
-                description: "The models Mike uses for titles, reviews, memory and subagents.",
+                label: t("Model Preferences"),
+                description: t("The models Mike uses for titles, reviews, memory and subagents."),
                 href: "/settings/models",
                 icon: ModelsSkeuoIcon,
             },
             {
                 id: "byok",
-                label: "API Keys",
-                description: "Your own keys for model providers such as Anthropic and OpenAI.",
+                label: t("API Keys"),
+                description: t("Your own keys for model providers such as Anthropic and OpenAI."),
                 href: "/settings/byok",
                 icon: KeysSkeuoIcon,
             },
             {
                 id: "usage",
-                label: "Usage",
-                description: "Requests and tokens on API keys, with estimates at list price.",
+                label: t("Usage"),
+                description: t("Requests and tokens on API keys, with estimates at list price."),
                 href: "/settings/usage",
                 icon: UsageSkeuoIcon,
             },
             {
                 id: "privacy-data",
-                label: "Privacy & Data",
-                description: "Export your data, or delete it in bulk.",
+                label: t("Privacy & Data"),
+                description: t("Export your data, or delete it in bulk."),
                 href: "/settings/privacy-data",
                 icon: PrivacySkeuoIcon,
             },
@@ -249,7 +250,7 @@ export default function SettingsLayout({
 
     return (
         <SettingsShell
-            title="Settings"
+            title={t("Settings")}
             rootHref="/settings"
             groups={groups}
             search={<SettingsSearch entries={searchEntries} />}
@@ -264,7 +265,10 @@ function InvitationCountBadge({ count }: { count: number }) {
         <span className="ml-2 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs font-semibold tabular-nums text-white">
             {count}{" "}
             <span className="sr-only">
-                {count === 1 ? "pending invitation" : "pending invitations"}
+                {t.plural(count, {
+                    one: "pending invitation",
+                    other: "pending invitations",
+                })}
             </span>
         </span>
     );

@@ -88,10 +88,10 @@ describe("FeaturesPage in an organization's workspace", () => {
     it("shows the organization's settings, not the caller's", () => {
         render(<FeaturesPage />);
         expect(
-            screen.getByRole("switch", { name: "Quick actions" }),
+            screen.getByRole("switch", { name: "Acciones rápidas" }),
         ).toHaveAttribute("aria-checked", "false");
         expect(
-            screen.getByRole("switch", { name: "Response details" }),
+            screen.getByRole("switch", { name: "Detalles de la respuesta" }),
         ).toHaveAttribute("aria-checked", "true");
         expect(screen.getByText("Web search for org-1")).toBeInTheDocument();
         expect(screen.queryByText("Your web search")).toBeNull();
@@ -101,13 +101,13 @@ describe("FeaturesPage in an organization's workspace", () => {
         const user = userEvent.setup();
         render(<FeaturesPage />);
 
-        await user.click(screen.getByRole("switch", { name: "Quick actions" }));
+        await user.click(screen.getByRole("switch", { name: "Acciones rápidas" }));
 
         expect(state.save).toHaveBeenCalledWith({ quick_actions_visible: true });
         expect(state.updateQuickActionsVisible).not.toHaveBeenCalled();
         await waitFor(() =>
             expect(
-                screen.getByRole("switch", { name: "Quick actions" }),
+                screen.getByRole("switch", { name: "Acciones rápidas" }),
             ).toHaveAttribute("aria-checked", "true"),
         );
     });
@@ -118,7 +118,7 @@ describe("FeaturesPage in an organization's workspace", () => {
         const user = userEvent.setup();
         render(<FeaturesPage />);
 
-        await user.click(screen.getByRole("switch", { name: "Quick actions" }));
+        await user.click(screen.getByRole("switch", { name: "Acciones rápidas" }));
 
         await waitFor(() =>
             expect(state.notifyError).toHaveBeenCalledWith(
@@ -127,7 +127,7 @@ describe("FeaturesPage in an organization's workspace", () => {
             ),
         );
         expect(
-            screen.getByRole("switch", { name: "Quick actions" }),
+            screen.getByRole("switch", { name: "Acciones rápidas" }),
         ).toHaveAttribute("aria-checked", "false");
     });
 
@@ -136,11 +136,11 @@ describe("FeaturesPage in an organization's workspace", () => {
         render(<FeaturesPage />);
 
         expect(
-            screen.getByText("Managed by your organization"),
+            screen.getByText("Lo administra tu organización"),
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                "Features in Acme LLP are set by its owners and admins for everyone working there.",
+                "Los propietarios y administradores de Acme LLP configuran la sección «Funciones» para todas las personas que trabajan ahí.",
             ),
         ).toBeInTheDocument();
         expect(screen.queryByRole("switch")).toBeNull();

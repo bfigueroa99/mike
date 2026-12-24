@@ -15,6 +15,7 @@ import {
   SettingsLabel,
 } from "@/app/components/settings/SettingsText";
 import { cn } from "@/app/lib/utils";
+import { t } from "@/app/lib/i18n";
 
 export type SettingsSelectOption = {
   value: string;
@@ -73,7 +74,7 @@ export function SettingsSelectRow({
               authInputUIClassName,
             )}
           >
-            <span className="truncate">{selected?.label ?? "Loading..."}</span>
+            <span className="truncate">{selected?.label ?? t("Loading...")}</span>
             <ChevronDown className="h-4 w-4 shrink-0 text-gray-400" />
           </button>
         </DropdownTrigger>

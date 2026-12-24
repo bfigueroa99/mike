@@ -2,6 +2,7 @@ import { GlassCardUI, PillButtonUI } from "@mike/ui";
 import { SettingsRow } from "@/app/components/settings/SettingsRow";
 import { SkeletonLine } from "@/app/components/shared/TablePrimitive";
 import { useWorkspace } from "@/app/contexts/WorkspaceContext";
+import { t } from "@/app/lib/i18n";
 
 /**
  * Stands in for a Workspace settings page (Features, Model Preferences,
@@ -21,7 +22,7 @@ export function WorkspaceScopePending({
             <GlassCardUI>
                 <SettingsRow>
                     <p className="text-sm text-red-600" role="alert">
-                        Could not load this workspace&apos;s settings.
+                        {t("Could not load this workspace's settings.")}
                     </p>
                     <PillButtonUI
                         type="button"
@@ -29,7 +30,7 @@ export function WorkspaceScopePending({
                         size="sm"
                         onClick={() => void refreshOrganizations()}
                     >
-                        Retry
+                        {t("Retry")}
                     </PillButtonUI>
                 </SettingsRow>
             </GlassCardUI>

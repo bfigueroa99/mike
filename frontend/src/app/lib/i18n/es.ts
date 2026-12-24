@@ -2168,4 +2168,291 @@ export const ES: Catalog = {
     "Leaving...": "Saliendo...",
     "Removing...": "Quitando...",
     "Continuing…": "Continuando…",
+    // Settings
+    Personal: "Personal",
+    "Your name, photo, email and plan.": "Tu nombre, foto, correo y plan.",
+    Personalisation: "Personalización",
+    "Your background, and how Mike shapes its answers.":
+        "Tu perfil profesional y cómo da forma Mike a sus respuestas.",
+    Appearance: "Apariencia",
+    "Light or dark mode.": "Modo claro u oscuro.",
+    Security: "Seguridad",
+    "Your password and multi-factor authentication.":
+        "Tu contraseña y la autenticación multifactor.",
+    "A log of what you have done in Mike.": "Un registro de lo que has hecho en Mike.",
+    Organizations: "Organizaciones",
+    "The organizations you belong to, and your invitations.":
+        "Las organizaciones a las que perteneces y tus invitaciones.",
+    "What Mike remembers about you, and whether it remembers at all.":
+        "Lo que Mike recuerda de ti, y si recuerda algo.",
+    Connectors: "Conectores",
+    "The data sources and tools Mike can use in this workspace.":
+        "Las fuentes de datos y herramientas que Mike puede usar en este espacio de trabajo.",
+    Features: "Funciones",
+    "Quick actions, web search and the details shown under each response.":
+        "Las acciones rápidas, la búsqueda web y los detalles que aparecen bajo cada respuesta.",
+    "Model Preferences": "Preferencias de modelos",
+    "The models Mike uses for titles, reviews, memory and subagents.":
+        "Los modelos que Mike usa para títulos, revisiones, memoria y subagentes.",
+    "API Keys": "Claves de API",
+    "Your own keys for model providers such as Anthropic and OpenAI.":
+        "Tus propias claves de proveedores de modelos como Anthropic y OpenAI.",
+    Usage: "Uso",
+    "Requests and tokens on API keys, with estimates at list price.":
+        "Solicitudes y tokens de las claves de API, con estimaciones a precio de lista.",
+    "Privacy & Data": "Privacidad y datos",
+    "Export your data, or delete it in bulk.": "Exporta tus datos o elimínalos todos juntos.",
+    "pending invitations": { one: "invitación pendiente", other: "invitaciones pendientes" },
+    "Back to {area}": "Volver a {area}",
+    "Managed by your organization": "Lo administra tu organización",
+    "{subject} in {organization} are set by its owners and admins for everyone working there.":
+        "Los propietarios y administradores de {organization} configuran la sección «{subject}» para todas las personas que trabajan ahí.",
+    "Could not load this workspace's settings.":
+        "No se pudieron cargar los ajustes de este espacio de trabajo.",
+    "Search settings": "Buscar en los ajustes",
+    "Settings search results": "Resultados de la búsqueda en los ajustes",
+    Matches: "Coincidencias",
+    Related: "Relacionados",
+    "{count} settings found": {
+        one: "{count} ajuste encontrado",
+        other: "{count} ajustes encontrados",
+    },
+    "No settings match “{query}”.": "Ningún ajuste coincide con «{query}».",
+    "a, an, the, and, or, of, to, for, in, on, my, me, i, is, it, do, how, can, where, find, change, set, setting, settings, want, with, up":
+        "a, al, el, la, los, las, lo, un, una, unos, unas, y, e, o, u, de, del, en, para, por, con, mi, mis, me, se, es, que, yo, cómo, dónde, puedo, puede, quiero, hacer, hago, encontrar, encuentro, buscar, busco, cambiar, cambio, poner, pongo, ajuste, ajustes, configuración, configurar",
+    "Your display name and profile photo.": "Tu nombre visible y tu foto de perfil.",
+    "name, display name, photo, picture, avatar, upload photo, username, nickname":
+        "nombre, nombre visible, foto, imagen, avatar, subir foto, usuario, nombre de usuario, apodo",
+    "The email address you sign in with, and how to change it.":
+        "El correo con el que inicias sesión y cómo cambiarlo.",
+    "email address, change email, update email, login email, sign in, mail":
+        "correo electrónico, dirección de correo, cambiar correo, actualizar correo, iniciar sesión, email, mail",
+    "The plan your account is on.": "El plan de tu cuenta.",
+    "plan, subscription, billing, free, pro, tier, upgrade, pricing, usage":
+        "plan, suscripción, facturación, pago, gratis, pro, nivel, mejorar plan, precios, uso",
+    "Permanently delete your account and personal workspace.":
+        "Elimina para siempre tu cuenta y tu espacio de trabajo personal.",
+    "danger zone, remove account, close account, deactivate, cancel account, erase":
+        "zona de peligro, borrar cuenta, cerrar cuenta, desactivar, cancelar cuenta, dar de baja, borrar",
+    "Your background": "Tu perfil profesional",
+    "Your title, professional setting, jurisdiction and practice areas, so responses fit your context.":
+        "Tu cargo, tu ámbito profesional, tu jurisdicción y tus áreas de práctica, para que las respuestas se ajusten a tu contexto.",
+    "role, job title, profession, jurisdiction, country, practice area, practice areas, law firm, in-house, lawyer, solicitor, attorney, context, personalization, profile, about me":
+        "rol, cargo, profesión, jurisdicción, país, área de práctica, áreas de práctica, estudio jurídico, fiscalía de empresa, abogado, abogada, contexto, personalización, perfil, sobre mí",
+    "Response style": "Estilo de respuesta",
+    "How Mike shapes its answers: verbosity, tone and language.":
+        "Cómo da forma Mike a sus respuestas: extensión, tono e idioma.",
+    "verbosity, concise, detailed, tone, language, formal, casual, length, short answers, long answers, writing style, output style, translate, locale":
+        "extensión, conciso, detallado, tono, idioma, lengua, formal, informal, largo, respuestas cortas, respuestas largas, estilo de escritura, traducir, español, inglés",
+    "Whether Mike remembers durable information from your conversations.":
+        "Si Mike recuerda información duradera de tus conversaciones.",
+    "remember, forget, memories, recall, context, history, learn, retain, memorise, memorize":
+        "recordar, recuerda, olvidar, recuerdos, contexto, historial, aprender, guardar, memorizar",
+    "Read and edit what Mike has remembered about you.":
+        "Lee y edita lo que Mike ha recordado de ti.",
+    "edit memory, memory notes, what mike knows, saved facts, clear memory, memory contents":
+        "editar memoria, notas de la memoria, qué sabe mike, datos guardados, borrar memoria, contenido de la memoria",
+    "theme, dark, light mode, night mode, colour, color, palette, display, look, contrast, black background":
+        "tema, oscuro, modo claro, modo noche, color, colores, paleta, pantalla, aspecto, contraste, fondo negro, dark mode",
+    "shortcuts, start screen, home screen, suggestions, prompt suggestions, assistant, buttons":
+        "atajos, pantalla de inicio, inicio, sugerencias, asistente, botones",
+    "token count, tokens, usage, model name, reasoning effort, metadata, debug, stats, show model, cost":
+        "cantidad de tokens, tokens, uso, nombre del modelo, esfuerzo de razonamiento, metadatos, estadísticas, mostrar modelo, costo",
+    "Download your chats, tabular reviews, account JSON and memory.":
+        "Descarga tus chats, tus revisiones tabulares, el JSON de tu cuenta y tu memoria.",
+    "download, backup, export chats, export reviews, json, take my data, data portability, gdpr, archive, copy of my data":
+        "descargar, respaldo, copia de seguridad, exportar chats, exportar revisiones, json, llevarme mis datos, portabilidad de datos, archivo, copia de mis datos",
+    "Delete all your chats, tabular reviews, projects or memory.":
+        "Elimina todos tus chats, revisiones tabulares, proyectos o memoria.",
+    "delete chats, delete all chats, clear history, delete projects, delete reviews, delete memory, wipe, erase, purge, remove data, clear everything, gdpr":
+        "eliminar chats, eliminar todos los chats, borrar historial, eliminar proyectos, eliminar revisiones, eliminar memoria, borrar, limpiar, vaciar, borrar datos, borrar todo",
+    "activity log, audit, audit log, history, events, recent actions, what did i do, timeline, sessions":
+        "registro de actividad, auditoría, registro, historial, eventos, acciones recientes, qué hice, cronología, sesiones",
+    "Multi-Factor Authentication": "Autenticación multifactor",
+    "Add an authenticator app to protect sensitive actions, and ask for a code on every login.":
+        "Agrega una app de autenticación para proteger las acciones delicadas y pide un código en cada inicio de sesión.",
+    "mfa, 2fa, two factor, two-factor, two step, authenticator, authenticator app, totp, verification code, login verification, one time code, otp, google authenticator, authy, secure account, protect account":
+        "mfa, 2fa, doble factor, dos factores, dos pasos, verificación en dos pasos, autenticador, app de autenticación, totp, código de verificación, verificación al iniciar sesión, código de un solo uso, otp, google authenticator, authy, proteger cuenta",
+    Password: "Contraseña",
+    "Set a password or send yourself a password-reset link.":
+        "Crea una contraseña o envíate un enlace para restablecerla.",
+    "change password, reset password, forgot password, new password, passcode, credentials, login, sign in":
+        "cambiar contraseña, restablecer contraseña, olvidé mi contraseña, nueva contraseña, clave, credenciales, iniciar sesión, password",
+    "Chat title generation": "Títulos de los chats",
+    "Which model names your chats.": "El modelo que pone nombre a tus chats.",
+    "chat titles, conversation name, auto title, naming, cheap model, low cost model":
+        "título del chat, nombre de la conversación, título automático, modelo barato, modelo económico",
+    "Tabular review model": "Modelo de las revisiones tabulares",
+    "The model preselected when you create a tabular review.":
+        "El modelo que aparece elegido al crear una revisión tabular.",
+    "tabular, review model, table review, spreadsheet, extraction model, default model":
+        "tabular, modelo de revisión, tabla, planilla, modelo de extracción, modelo predeterminado",
+    "Memory curation model": "Modelo que cuida la memoria",
+    "The model that decides what is worth remembering after a conversation.":
+        "El modelo que decide qué vale la pena recordar después de una conversación.",
+    "memory model, curation, remember, default model":
+        "modelo de la memoria, recordar, modelo predeterminado",
+    "The default model and reasoning effort for the subagents Mike hands work to.":
+        "El modelo y el esfuerzo de razonamiento predeterminados de los subagentes a los que Mike les pasa trabajo.",
+    "subagent, sub-agent, agents, reasoning, reasoning effort, thinking, delegate, parallel, worker model, effort level":
+        "subagente, agentes, razonamiento, esfuerzo de razonamiento, pensar, delegar, en paralelo, nivel de esfuerzo",
+    "Add your own API keys for model providers such as Anthropic, OpenAI, Google and Azure.":
+        "Agrega tus propias claves de API de proveedores de modelos como Anthropic, OpenAI, Google y Azure.",
+    "byok, bring your own keys, api key, api keys, key, keys, token, secret, credentials, provider, providers, model provider, anthropic, claude, openai, chatgpt, gpt, gemini, google, mistral, xai, grok, bedrock, aws, azure, vertex, openrouter, vercel, ai gateway, custom endpoint, base url, own model, connect model, llm, add key, add provider, enable provider, disable provider, no models, missing key":
+        "byok, usa tus propias claves, clave de api, api key, api keys, clave, claves, token, secreto, credenciales, proveedor, proveedores, proveedor de modelos, anthropic, claude, openai, chatgpt, gpt, gemini, google, mistral, xai, grok, bedrock, aws, azure, vertex, openrouter, vercel, ai gateway, endpoint propio, url base, modelo propio, conectar modelo, llm, agregar clave, agregar proveedor, activar proveedor, desactivar proveedor, sin modelos, falta una clave",
+    "Requests and tokens by day, model, provider and feature, with estimates at list price.":
+        "Solicitudes y tokens por día, modelo, proveedor y función, con estimaciones a precio de lista.",
+    "usage, api usage, tokens, requests, cost, costs, spend, spending, price, list price, estimate, how much, consumption, metering, statistics, stats, model usage, by model, by provider, daily":
+        "uso, uso de la api, tokens, solicitudes, costo, costos, gasto, gastos, precio, precio de lista, estimación, cuánto, consumo, medición, estadísticas, uso de modelos, por modelo, por proveedor, diario",
+    "Installed connectors": "Conectores instalados",
+    "The data sources and tools connected to this workspace.":
+        "Las fuentes de datos y herramientas conectadas a este espacio de trabajo.",
+    "connector, integration, integrations, mcp, mcp server, plugin, plugins, tools, data source, connected apps, remove connector, disconnect":
+        "conector, integración, integraciones, mcp, servidor mcp, plugin, complemento, herramientas, fuente de datos, apps conectadas, quitar conector, desconectar",
+    "Discover connectors": "Descubrir conectores",
+    "Connect Google Drive, Gmail, Calendar, CourtListener, Chilean law, or a custom MCP server.":
+        "Conecta Google Drive, Gmail, Calendar, CourtListener, el derecho chileno o un servidor MCP propio.",
+    "google drive, gmail, google calendar, calendar, drive, courtlistener, court listener, case law, chile, chilean law, ley chile, bcn, tribunal constitucional, jurisprudencia, legislación, add connector, custom connector, mcp, oauth, connect google, link account, integration":
+        "google drive, gmail, google calendar, calendario, drive, courtlistener, court listener, jurisprudencia, chile, derecho chileno, ley chile, bcn, tribunal constitucional, legislación, leyes, agregar conector, conector propio, mcp, oauth, conectar google, vincular cuenta, integración",
+    "My organizations": "Mis organizaciones",
+    "The organizations you belong to, and each one's settings.":
+        "Las organizaciones a las que perteneces y los ajustes de cada una.",
+    "organisation, organization, org, team, workspace, company, firm, members, admin, switch organization, leave organization, create organization":
+        "organización, equipo, espacio de trabajo, empresa, estudio, miembros, administrador, cambiar de organización, salir de la organización, crear organización",
+    Invitations: "Invitaciones",
+    "Organizations that have invited you to join.": "Organizaciones que te invitaron a unirte.",
+    "invite, invitation, invited, join, join team, pending invitations, accept invitation, decline":
+        "invitar, invitación, unirme, unirse, unirme a un equipo, invitaciones pendientes, aceptar invitación, rechazar",
+    "Enter a valid email address.": "Escribe un correo válido.",
+    "Log in again before changing your email.":
+        "Vuelve a iniciar sesión antes de cambiar tu correo.",
+    "One confirmation was accepted. Confirm the email change from both your current and new addresses to finish.":
+        "Se aceptó una confirmación. Para terminar, confirma el cambio desde tu correo actual y desde el nuevo.",
+    "Email updated.": "Correo actualizado.",
+    "Confirmation sent to your current address and {pendingEmail}. Confirm both messages to finish the change. Your current email remains {currentEmail} until then.":
+        "Enviamos una confirmación a tu correo actual y a {pendingEmail}. Confirma los dos mensajes para terminar el cambio. Hasta entonces, tu correo sigue siendo {currentEmail}.",
+    "Unable to update your email. Try again.":
+        "No se pudo actualizar tu correo. Inténtalo de nuevo.",
+    "Email already registered": "Correo ya registrado",
+    "An account with this email already exists.": "Ya existe una cuenta con este correo.",
+    "Email change unavailable": "Cambio de correo no disponible",
+    "You can’t change your email this often. Wait a few minutes before trying again.":
+        "No puedes cambiar tu correo tan seguido. Espera unos minutos antes de intentarlo de nuevo.",
+    Profile: "Perfil",
+    "Display Name": "Nombre visible",
+    "Enter your name": "Escribe tu nombre",
+    "Email address": "Correo electrónico",
+    "Enter your email": "Escribe tu correo",
+    "Pending confirmation: {email}": "Pendiente de confirmar: {email}",
+    "Current email: {email}": "Correo actual: {email}",
+    "Usage Plan": "Plan de uso",
+    Free: "Gratis",
+    "Danger Zone": "Zona de peligro",
+    "Delete account": "Eliminar cuenta",
+    "Permanently delete your account and personal workspace. Organization work follows the member removal policy.":
+        "Elimina para siempre tu cuenta y tu espacio de trabajo personal. El trabajo en organizaciones sigue la política de retiro de miembros.",
+    "Delete account?": "¿Eliminar la cuenta?",
+    "This permanently deletes your account and personal workspace. In each organization, shared work without another owner transfers to a remaining organization owner. Unshared private work is retained for 30 days for organization owners to recover or delete. You must appoint another owner or delete any organization you solely own first.":
+        "Tu cuenta y tu espacio de trabajo personal se eliminan para siempre. En cada organización, el trabajo compartido que quede sin otro propietario pasa a uno de los propietarios de la organización. El trabajo privado sin compartir se conserva 30 días para que los propietarios de la organización lo recuperen o lo eliminen. Si eres la única persona propietaria de una organización, primero nombra a otra o elimina la organización.",
+    "Change email": "Cambiar correo",
+    "Go to Security": "Ir a Seguridad",
+    "Your account was created with Google. To change your email, first add a password in Settings > Security > Password.":
+        "Tu cuenta se creó con Google. Para cambiar tu correo, primero agrega una contraseña en Ajustes > Seguridad > Contraseña.",
+    "Two-factor verification required": "Se requiere la autenticación multifactor",
+    "Account deletion is sensitive. Enter a code from your authenticator app to continue.":
+        "Eliminar la cuenta es una acción delicada. Escribe un código de tu app de autenticación para continuar.",
+    "Email changes are sensitive. Enter a code from your authenticator app to continue.":
+        "Cambiar el correo es una acción delicada. Escribe un código de tu app de autenticación para continuar.",
+    "Could not save your profile photo. Try again.":
+        "No se pudo guardar tu foto de perfil. Inténtalo de nuevo.",
+    "Profile photo": "Foto de perfil",
+    "Shown beside your name when you share or work with others.":
+        "Aparece junto a tu nombre cuando compartes o trabajas con otras personas.",
+    "Upload profile photo": "Subir foto de perfil",
+    "Choose another image.": "Elige otra imagen.",
+    "Upload photo": "Subir foto",
+    You: "Tú",
+    "Could not update the appearance setting.": "No se pudo cambiar la apariencia.",
+    "Dark mode": "Modo oscuro",
+    "Use a darker color palette throughout Mike.":
+        "Usa una paleta de colores más oscura en todo Mike.",
+    "Could not load the organization's features.":
+        "No se pudieron cargar las funciones de la organización.",
+    "Show the quick actions row on the assistant start screen.":
+        "Muestra la fila de acciones rápidas en la pantalla de inicio del asistente.",
+    "Response details": "Detalles de la respuesta",
+    "Show the model, reasoning effort and token count under each response and subagent.":
+        "Muestra el modelo, el esfuerzo de razonamiento y la cantidad de tokens bajo cada respuesta y subagente.",
+    "This action cannot be undone.": "Esta acción no se puede deshacer.",
+    "Delete all chats in {workspace}?": "¿Eliminar todos los chats de {workspace}?",
+    "This will permanently delete your assistant and tabular review chat history in {workspace}.":
+        "Se eliminará para siempre tu historial de chats del asistente y de las revisiones tabulares en {workspace}.",
+    "Delete all chats?": "¿Eliminar todos los chats?",
+    "This will permanently delete your assistant and tabular review chat history.":
+        "Se eliminará para siempre tu historial de chats del asistente y de las revisiones tabulares.",
+    "Delete all tabular reviews in {workspace}?":
+        "¿Eliminar todas las revisiones tabulares de {workspace}?",
+    "This will permanently delete all tabular reviews you own in {workspace}, including their cells and review chats.":
+        "Se eliminarán para siempre todas las revisiones tabulares de las que eres propietario en {workspace}, con sus celdas y chats.",
+    "Delete all tabular reviews?": "¿Eliminar todas las revisiones tabulares?",
+    "This will permanently delete all tabular reviews you own, including their cells and review chats.":
+        "Se eliminarán para siempre todas las revisiones tabulares de las que eres propietario, con sus celdas y chats.",
+    "Delete all projects?": "¿Eliminar todos los proyectos?",
+    "This will permanently delete all projects you own, including their documents, chats, and tabular reviews.":
+        "Se eliminarán para siempre todos los proyectos de los que eres propietario, con sus documentos, chats y revisiones tabulares.",
+    "Delete all projects in {workspace}?": "¿Eliminar todos los proyectos de {workspace}?",
+    "This will permanently delete all projects you own in {workspace}, including their documents, chats, and tabular reviews.":
+        "Se eliminarán para siempre todos los proyectos de los que eres propietario en {workspace}, con sus documentos, chats y revisiones tabulares.",
+    "This will permanently delete all projects you created in {workspace}, including their documents, chats, and tabular reviews. Colleagues lose them too.":
+        "Se eliminarán para siempre todos los proyectos que creaste en {workspace}, con sus documentos, chats y revisiones tabulares. Tus colegas también los perderán.",
+    "Delete all memory?": "¿Eliminar toda la memoria?",
+    "This permanently deletes your app memory and memories for private projects you created. Project collaborators will also lose those memories. Memory remains enabled and can be rebuilt from future conversations.":
+        "Se eliminan para siempre tu memoria de la app y las memorias de los proyectos privados que creaste. Quienes colaboran en esos proyectos también las perderán. La memoria sigue activa y puede volver a formarse con las próximas conversaciones.",
+    "Delete all memory in {workspace}?": "¿Eliminar toda la memoria de {workspace}?",
+    "This permanently deletes your {workspace} memory and memories for private projects you created. Project collaborators will also lose those memories. Memory remains enabled and can be rebuilt from future conversations.":
+        "Se eliminan para siempre tu memoria de {workspace} y las memorias de los proyectos privados que creaste. Quienes colaboran en esos proyectos también las perderán. La memoria sigue activa y puede volver a formarse con las próximas conversaciones.",
+    "This permanently deletes your memory in {workspace}. Project memories there are not affected. Memory remains enabled and can be rebuilt from future conversations.":
+        "Se elimina para siempre tu memoria en {workspace}. Las memorias de los proyectos de ahí no cambian. La memoria sigue activa y puede volver a formarse con las próximas conversaciones.",
+    "Exporting and bulk-deleting your data in {organization} is managed by its owners and is not available to members.":
+        "En {organization}, exportar tus datos o eliminarlos todos juntos lo administran sus propietarios y no está disponible para los miembros.",
+    "Exporting and bulk-deleting your data in this organization is managed by its owners and is not available to members.":
+        "En esta organización, exportar tus datos o eliminarlos todos juntos lo administran sus propietarios y no está disponible para los miembros.",
+    "Mike couldn't build the export. Try again, and contact support if it keeps happening.":
+        "Mike no pudo preparar la exportación. Inténtalo de nuevo y, si sigue pasando, contacta a soporte.",
+    "The export is taking longer than expected. It may still be building, so try again in a few minutes.":
+        "La exportación está tardando más de lo esperado. Puede que todavía se esté preparando, así que inténtalo de nuevo en unos minutos.",
+    "Export data": "Exportar datos",
+    "Export chats": "Exportar chats",
+    "Download assistant and tabular review chat history as JSON.":
+        "Descarga en JSON el historial de chats del asistente y de las revisiones tabulares.",
+    "Exporting...": "Exportando...",
+    "Export tabular reviews": "Exportar revisiones tabulares",
+    "Download all owned tabular reviews, cells, and review chat records as JSON.":
+        "Descarga en JSON todas tus revisiones tabulares, con sus celdas y sus chats.",
+    "Export account JSON": "Exportar el JSON de la cuenta",
+    "Download account metadata, projects, document metadata, workflows, playbooks, and review data as JSON.":
+        "Descarga en JSON los metadatos de la cuenta, los proyectos, los metadatos de los documentos, los flujos de trabajo, los manuales y los datos de las revisiones.",
+    "Download your projects, document metadata, workflows, playbooks, and review data here as JSON.":
+        "Descarga en JSON tus proyectos de este espacio, los metadatos de los documentos, los flujos de trabajo, los manuales y los datos de las revisiones.",
+    "Export memory": "Exportar memoria",
+    "Download your app memory and every project memory you can access as Markdown files in a ZIP archive.":
+        "Descarga tu memoria de la app y la de todos los proyectos a los que tienes acceso, como archivos Markdown en un ZIP.",
+    "Delete data": "Eliminar datos",
+    "Delete all chats": "Eliminar todos los chats",
+    "Permanently delete your assistant and tabular review chat history.":
+        "Elimina para siempre tu historial de chats del asistente y de las revisiones tabulares.",
+    "Delete all tabular reviews": "Eliminar todas las revisiones tabulares",
+    "Permanently delete all tabular reviews you own, including cells and review chats.":
+        "Elimina para siempre todas las revisiones tabulares de las que eres propietario, con sus celdas y chats.",
+    "Delete all projects": "Eliminar todos los proyectos",
+    "Permanently delete all projects you own, including documents, chats, and tabular reviews.":
+        "Elimina para siempre todos los proyectos de los que eres propietario, con sus documentos, chats y revisiones tabulares.",
+    "Permanently delete all projects you created here, including documents, chats, and tabular reviews.":
+        "Elimina para siempre todos los proyectos que creaste aquí, con sus documentos, chats y revisiones tabulares.",
+    "Delete all memory": "Eliminar toda la memoria",
+    "Permanently delete your app memory and memories for private projects you created.":
+        "Elimina para siempre tu memoria de la app y las memorias de los proyectos privados que creaste.",
+    "Permanently delete your memory.": "Elimina para siempre tu memoria.",
+    "This action is sensitive. Enter a code from your authenticator app to continue.":
+        "Esta es una acción delicada. Escribe un código de tu app de autenticación para continuar.",
 };
