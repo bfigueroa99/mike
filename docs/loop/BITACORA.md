@@ -580,3 +580,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #46
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-I2, los avisos de error y de permiso.
+
+## Loop 36 · UI-ES-I2 · 2026-12-24 · fusionado (#47)
+- Qué: los avisos de error y la ventana que dice que falta un permiso quedan en español, con la acción que falló, qué pasó y a quién pedirle acceso.
+- Por qué: una falla es donde más se necesita entender la pantalla, y los avisos eran lo más visible que seguía en inglés.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol cae8f9f252) (510 s); el conteo, backend 7088 → 7088 y frontend 5357 → 5378. La línea base salió VERDE (545 s).
+  - El núcleo que comparte con el complemento de Word (`packages/client`) sigue escribiendo en inglés y la web traduce lo que recibe; una prueba recorre todos los tipos de falla y cae si uno llega sin traducción.
+  - Capturas a 1280 y 390 de tres fallas provocadas (error 500, sin red y un 403 al eliminar un proyecto): título, explicación y botones en español, sin cortes. e2e: `project-management` 4 de 4 (la de `chat-management` se salta sin clave de modelo).
+- Rinde: producto — quien ve una falla lee en español qué no se pudo hacer y qué hacer ahora.
+- Revisión: subagente (opus), antes de abrir la iteración; lo que encontró quedó arreglado en este cambio.
+- Skills: revision-adversaria (subagente revisor); de turno, error-handling: se comprobó que ninguna falla pierde su causa (el error original se informa antes de traducir su texto) y que todo tipo de falla tiene su frase. No hubo nada que cambiar.
+- PR: #47
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-I3, los controles compartidos y lo que queda en hooks, contextos y lib.
