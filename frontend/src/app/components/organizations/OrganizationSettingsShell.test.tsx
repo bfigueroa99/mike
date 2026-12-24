@@ -260,7 +260,7 @@ describe("the frame", () => {
     renderShell();
 
     expect(
-      await screen.findByText("Organization not found"),
+      await screen.findByText("No se encontró la organización"),
     ).toBeInTheDocument();
     // No frame and no sections: there is no area to show.
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
