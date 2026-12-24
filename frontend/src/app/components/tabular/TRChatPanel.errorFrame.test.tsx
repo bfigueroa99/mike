@@ -161,7 +161,7 @@ describe("TRChatPanel terminal error frame", () => {
                 }),
             ]),
         );
-        await user.click(within(alert).getByRole("button", { name: "Retry" }));
+        await user.click(within(alert).getByRole("button", { name: "Reintentar" }));
 
         await waitFor(() => expect(streamTabularChat).toHaveBeenCalledTimes(1));
         const [, resentMessages, resentChatId] = vi.mocked(streamTabularChat).mock.calls[0];
@@ -182,7 +182,7 @@ describe("TRChatPanel terminal error frame", () => {
         await user.click(await screen.findByRole("button", { name: "Ask" }));
         await screen.findByRole("alert");
         rerender(<ToastViewportUI />);
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
         expect(streamTabularChat).toHaveBeenCalledTimes(1);
         expect(screen.getByRole("status")).toHaveTextContent("Este chat cambió");
     });
@@ -213,7 +213,7 @@ describe("TRChatPanel terminal error frame", () => {
         );
         // Re-sending the same question cannot change a refusal like this.
         expect(
-            within(alert).queryByRole("button", { name: "Retry" }),
+            within(alert).queryByRole("button", { name: "Reintentar" }),
         ).not.toBeInTheDocument();
     });
 });
@@ -312,7 +312,7 @@ describe("TRChatPanel dropped connection", () => {
                 created_at: "2026-10-03T00:00:01Z",
             },
         ]);
-        await user.click(within(alert).getByRole("button", { name: "Retry" }));
+        await user.click(within(alert).getByRole("button", { name: "Reintentar" }));
 
         expect(
             await screen.findByText(/Clause 4 says the tenant pays\./),
@@ -397,7 +397,7 @@ describe("TRChatPanel dropped connection", () => {
                 created_at: "2026-10-03T00:00:01Z",
             },
         ]);
-        await user.click(within(alert).getByRole("button", { name: "Retry" }));
+        await user.click(within(alert).getByRole("button", { name: "Reintentar" }));
 
         expect(
             await screen.findByText(/Clause 4 says the tenant pays\./),
@@ -432,7 +432,7 @@ describe("TRChatPanel dropped connection", () => {
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent("Puede que la respuesta siga en curso");
         expect(
-            within(alert).queryByRole("button", { name: "Retry" }),
+            within(alert).queryByRole("button", { name: "Reintentar" }),
         ).not.toBeInTheDocument();
         const listLoads = vi.mocked(getTabularChats).mock.calls.length;
         await user.click(

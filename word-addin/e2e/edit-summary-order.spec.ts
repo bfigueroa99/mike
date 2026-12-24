@@ -85,7 +85,7 @@ test("keeps edit activity out of the pre-response wrapper", async ({
 
   await expect(page.getByText("The Supplier", { exact: true })).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /^(Working|Completed in \d+ steps?)/ }),
+    page.getByRole("button", { name: /^(Trabajando|Terminado en \d+ pasos?)/ }),
   ).toHaveCount(0);
   await expect(page.getByText("Applying tracked change…")).toHaveCount(0);
   await expect(page.getByText("Tracked change ready for review")).toHaveCount(
@@ -93,7 +93,7 @@ test("keeps edit activity out of the pre-response wrapper", async ({
   );
   await expect(page.getByText(SUMMARY, { exact: true })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
   await expect
     .poll(async () => (await addin.wordCalls()).trackedChanges)
     .toEqual([

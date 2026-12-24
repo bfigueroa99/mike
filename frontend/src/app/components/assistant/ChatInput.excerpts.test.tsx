@@ -83,7 +83,7 @@ describe("ChatInput excerpts", () => {
 
         act(() => ref.current?.addExcerpt({ text: "Notice is 30 days." }));
         // The pill names what it is; the passage itself is one click away.
-        expect(screen.getByText("Excerpt")).toBeInTheDocument();
+        expect(screen.getByText("Extracto")).toBeInTheDocument();
         expect(screen.queryByText("Notice is 30 days.")).toBeNull();
         // A bare excerpt asks nothing yet.
         expect(
@@ -100,7 +100,7 @@ describe("ChatInput excerpts", () => {
                 }),
             ),
         );
-        expect(screen.queryByText("Excerpt")).toBeNull();
+        expect(screen.queryByText("Extracto")).toBeNull();
     });
 
     it("sends an annotated excerpt without any typed message", async () => {
@@ -110,7 +110,7 @@ describe("ChatInput excerpts", () => {
         act(() =>
             ref.current?.addExcerpt({ text: "Clause 4", note: "Why?" }),
         );
-        expect(screen.getByText("Annotated Excerpt")).toBeInTheDocument();
+        expect(screen.getByText("Extracto con nota")).toBeInTheDocument();
 
         await user.click(screen.getByRole("button", { name: "Enviar mensaje" }));
 
@@ -127,12 +127,12 @@ describe("ChatInput excerpts", () => {
 
         act(() => ref.current?.addExcerpt({ text: "Clause 4" }));
         act(() => ref.current?.addExcerpt({ text: "Clause 4" }));
-        expect(screen.getAllByText("Excerpt")).toHaveLength(1);
+        expect(screen.getAllByText("Extracto")).toHaveLength(1);
 
         await user.click(
-            screen.getByRole("button", { name: "Remove excerpt: Clause 4" }),
+            screen.getByRole("button", { name: "Quitar el extracto: Clause 4" }),
         );
-        expect(screen.queryByText("Excerpt")).toBeNull();
+        expect(screen.queryByText("Extracto")).toBeNull();
     });
 
     it("opens the full excerpt and its annotation from the pill", async () => {
@@ -143,14 +143,14 @@ describe("ChatInput excerpts", () => {
             ref.current?.addExcerpt({ text: "Clause 4", note: "Why?" }),
         );
         await user.click(
-            screen.getByRole("button", { name: "View excerpt: Clause 4" }),
+            screen.getByRole("button", { name: "Ver el extracto: Clause 4" }),
         );
 
         const dialog = await screen.findByRole("dialog", {
-            name: "Annotated Excerpt",
+            name: "Extracto con nota",
         });
         expect(within(dialog).getByText("Clause 4")).toBeInTheDocument();
-        expect(within(dialog).getByText("Annotation")).toBeInTheDocument();
+        expect(within(dialog).getByText("Nota")).toBeInTheDocument();
         expect(within(dialog).getByText("Why?")).toBeInTheDocument();
     });
 
@@ -158,7 +158,7 @@ describe("ChatInput excerpts", () => {
         const { ref } = renderInput(false);
 
         act(() => ref.current?.addExcerpt({ text: "Clause 4" }));
-        expect(screen.queryByText("Excerpt")).toBeNull();
+        expect(screen.queryByText("Extracto")).toBeNull();
     });
 
     it("shows a nameless playbook in Spanish and sends the name it is stored with", async () => {

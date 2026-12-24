@@ -70,12 +70,12 @@ test("attaches a playbook from the plus menu, sends it, and shows it on the mess
 
   const composer = page.getByTestId("chat-input");
   const remove = composer.getByRole("button", {
-    name: "Remove playbook NDA review",
+    name: "Quitar el manual NDA review",
   });
   await expect(remove).toBeVisible();
   await expect(remove).toHaveAttribute("type", "button");
   await expect(
-    composer.getByRole("button", { name: "Open playbook NDA review" }),
+    composer.getByRole("button", { name: "Abrir el manual NDA review" }),
   ).toBeVisible();
 
   await page.getByPlaceholder("How can I help?").fill("Review this NDA");
@@ -112,7 +112,7 @@ test("removing the pill sends the message without a playbook", async ({
   await modal.getByRole("button", { name: "Use" }).click();
   await page
     .getByTestId("chat-input")
-    .getByRole("button", { name: "Remove playbook NDA review" })
+    .getByRole("button", { name: "Quitar el manual NDA review" })
     .click();
 
   await page.getByPlaceholder("How can I help?").fill("Just summarise it");

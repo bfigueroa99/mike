@@ -162,7 +162,7 @@ describe("useDirectoryData failures", () => {
         renderDirectory();
 
         await waitFor(() => screen.getByRole("alert"));
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
         await waitFor(() => expect(getLibrary).toHaveBeenCalledTimes(2));
     });

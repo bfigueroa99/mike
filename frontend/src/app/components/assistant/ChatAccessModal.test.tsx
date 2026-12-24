@@ -369,7 +369,7 @@ describe("ChatAccessModal", () => {
             </>,
         );
 
-        fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
+        fireEvent.click(await screen.findByRole("button", { name: "Reintentar" }));
 
         await waitFor(() => expect(getChatAccess).toHaveBeenCalledTimes(2));
     });

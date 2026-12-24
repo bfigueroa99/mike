@@ -317,7 +317,7 @@ describe("SettingsPage Google email changes", () => {
         await user.click(screen.getByRole("button", { name: "Eliminar" }));
         expect(deleteAccount).toHaveBeenCalledTimes(1);
 
-        await user.click(await screen.findByRole("button", { name: "Retry" }));
+        await user.click(await screen.findByRole("button", { name: "Reintentar" }));
 
         // Retry re-opens the confirmation instead of deleting outright.
         expect(deleteAccount).toHaveBeenCalledTimes(1);

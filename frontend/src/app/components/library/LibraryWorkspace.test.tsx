@@ -134,7 +134,7 @@ describe("LibraryCollectionPage", () => {
         renderLibrary();
 
         await waitFor(() => screen.getByText("No fue posible cargar tus archivos"));
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
         await waitFor(() =>
             expect(getLibraryLevels).toHaveBeenCalledTimes(2),

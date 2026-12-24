@@ -1,3 +1,5 @@
+import { t } from "@mike/client";
+
 export function workflowSlashCommandFromTitle(title: string): string | null {
     const titleSlug = title
         .trim()
@@ -43,16 +45,17 @@ export function withoutSlashCommand(value: string): string {
 
 export function WorkflowSlashCommandUI({ title }: { title: string }) {
     const command = workflowSlashCommandFromTitle(title);
+    const [before, after] = t("Type {command} in chat to activate this workflow.").split("{command}");
 
     return (
         <p className="mt-2 min-h-5 text-xs leading-5 text-gray-500">
             {command ? (
                 <>
-                    Type{" "}
+                    {before}
                     <span className="text-gray-700">
                         {command}
-                    </span>{" "}
-                    in chat to activate this workflow.
+                    </span>
+                    {after}
                 </>
             ) : (
                 <span aria-hidden="true">&nbsp;</span>

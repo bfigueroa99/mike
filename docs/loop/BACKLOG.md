@@ -112,7 +112,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: buscar un proyecto por el nombre en español de su área de práctica lo encuentra (la base guarda el área en inglés; loop 17), con su migración y la prueba de la ruta.
 - [x] **UI-ES-L1** Una prueba que impide el inglés en la web — #63
   - Terminada cuando: una prueba recorre `frontend/src` (`packages/ui/src` entra con UI-ES-K1, que lo traduce) y falla con un texto visible fuera de `t()`, salvo una lista corta y comentada de lo que queda en inglés; se le inyecta un texto sin envolver y falla; corre en la puerta.
-- [ ] **UI-ES-K1** El traductor y los controles compartidos
+- [x] **UI-ES-K1** El traductor y los controles compartidos — #66
   - Terminada cuando: el traductor pasa a `@mike/client` con un catálogo compartido, el complemento arma su `t` con `REACT_APP_UI_LANGUAGE`, los textos de `packages/ui` están en español con la regla común de `docs/interface-language.md` («The rule every step meets») y las tres imágenes Docker construyen. La prueba de UI-ES-L1 pasa a recorrer también `packages/ui/src`.
 - [ ] **UI-ES-K2** Las frases de `@mike/client`
   - Terminada cuando: los avisos, errores y nombres que escribe `packages/client/src` se leen en español con la regla común de `docs/interface-language.md` («The rule every step meets»).

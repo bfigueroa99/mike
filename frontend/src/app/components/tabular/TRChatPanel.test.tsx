@@ -555,7 +555,7 @@ describe("TRChatPanel header", () => {
             await screen.findByRole("button", { name: "Current draft" }),
         ).toBeVisible();
         expect(
-            within(alert).getByRole("button", { name: "Retry" }),
+            within(alert).getByRole("button", { name: "Reintentar" }),
         ).toBeVisible();
     });
 
@@ -647,7 +647,7 @@ describe("TRChatPanel header", () => {
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent("No fue posible cargar tu historial de chats");
         expect(
-            within(alert).getByRole("button", { name: "Retry" }),
+            within(alert).getByRole("button", { name: "Reintentar" }),
         ).toBeVisible();
     });
 });

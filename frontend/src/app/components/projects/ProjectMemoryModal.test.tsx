@@ -225,7 +225,7 @@ describe("ProjectMemoryModal", () => {
     const editor = await screen.findByRole("textbox", {
       name: "Memoria del proyecto",
     });
-    await screen.findByRole("button", { name: "Close" });
+    await screen.findByRole("button", { name: "Cerrar" });
 
     vi.useFakeTimers();
     try {
@@ -301,7 +301,7 @@ describe("ProjectMemoryModal", () => {
       ),
     ).toBeVisible();
 
-    await user.click(screen.getByRole("button", { name: "Close" }));
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByText("¿Cerrar sin guardar?")).toBeVisible();
 

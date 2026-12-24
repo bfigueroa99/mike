@@ -45,7 +45,7 @@ describe("ResponseSelectionMenuUI", () => {
 
         expect(
             screen.getAllByRole("menuitem").map((item) => item.textContent),
-        ).toEqual(["Copy", "Ask", "Annotate and ask"]);
+        ).toEqual(["Copiar", "Preguntar", "Anotar y preguntar"]);
     });
 
     it("stays closed for a selection outside a response", async () => {
@@ -92,7 +92,7 @@ describe("ResponseSelectionMenuUI", () => {
         renderThread();
         await highlight("The notice period is 30 days.");
 
-        fireEvent.click(screen.getByRole("menuitem", { name: "Copy" }));
+        fireEvent.click(screen.getByRole("menuitem", { name: "Copiar" }));
         expect(writeText).toHaveBeenCalledWith("The notice period is 30 days.");
     });
 
@@ -100,7 +100,7 @@ describe("ResponseSelectionMenuUI", () => {
         const onAddExcerpt = renderThread();
         await highlight("The notice period is 30 days.");
 
-        fireEvent.click(screen.getByRole("menuitem", { name: "Ask" }));
+        fireEvent.click(screen.getByRole("menuitem", { name: "Preguntar" }));
         expect(onAddExcerpt).toHaveBeenCalledWith({
             text: "The notice period is 30 days.",
         });
@@ -112,13 +112,13 @@ describe("ResponseSelectionMenuUI", () => {
         await highlight("The notice period is 30 days.");
 
         fireEvent.click(
-            screen.getByRole("menuitem", { name: "Annotate and ask" }),
+            screen.getByRole("menuitem", { name: "Anotar y preguntar" }),
         );
         const note = await screen.findByRole("textbox", {
-            name: "Note about the selected text",
+            name: "Nota sobre el texto seleccionado",
         });
         const submit = screen.getByRole("button", {
-            name: "Add annotation to chat",
+            name: "Agregar la nota al chat",
         });
         expect(submit).toBeDisabled();
 
@@ -130,7 +130,7 @@ describe("ResponseSelectionMenuUI", () => {
         });
         expect(
             screen.queryByRole("textbox", {
-                name: "Note about the selected text",
+                name: "Nota sobre el texto seleccionado",
             }),
         ).toBeNull();
     });
@@ -141,17 +141,17 @@ describe("ResponseSelectionMenuUI", () => {
         await highlight("The notice period is 30 days.");
 
         fireEvent.click(
-            screen.getByRole("menuitem", { name: "Annotate and ask" }),
+            screen.getByRole("menuitem", { name: "Anotar y preguntar" }),
         );
         const note = await screen.findByRole("textbox", {
-            name: "Note about the selected text",
+            name: "Nota sobre el texto seleccionado",
         });
         await user.type(note, "Draft{Escape}");
 
         expect(onAddExcerpt).not.toHaveBeenCalled();
         expect(
             screen.queryByRole("textbox", {
-                name: "Note about the selected text",
+                name: "Nota sobre el texto seleccionado",
             }),
         ).toBeNull();
     });
@@ -168,10 +168,10 @@ describe("ResponseSelectionMenuUI", () => {
                 await new Promise((resolve) => setTimeout(resolve, 0));
             });
             fireEvent.click(
-                screen.getByRole("menuitem", { name: "Annotate and ask" }),
+                screen.getByRole("menuitem", { name: "Anotar y preguntar" }),
             );
             const note = await screen.findByRole("textbox", {
-                name: "Note about the selected text",
+                name: "Nota sobre el texto seleccionado",
             });
             const bubble = note.closest<HTMLElement>("[data-excerpt-bubble]")!;
             // 320px wide with an 8px margin: clamped off the right edge.
@@ -191,7 +191,7 @@ describe("ResponseSelectionMenuUI", () => {
 
         expect(
             screen.getAllByRole("menuitem").map((item) => item.textContent),
-        ).toEqual(["Copy"]);
+        ).toEqual(["Copiar"]);
     });
 
     it("offers asking in the side chat where there is one", async () => {
@@ -210,9 +210,9 @@ describe("ResponseSelectionMenuUI", () => {
 
         expect(
             screen.getAllByRole("menuitem").map((item) => item.textContent),
-        ).toEqual(["Copy", "Ask", "Annotate and ask", "Ask in side chat"]);
+        ).toEqual(["Copiar", "Preguntar", "Anotar y preguntar", "Preguntar en un chat lateral"]);
         await userEvent.click(
-            screen.getByRole("menuitem", { name: "Ask in side chat" }),
+            screen.getByRole("menuitem", { name: "Preguntar en un chat lateral" }),
         );
 
         expect(onAskInSideChat).toHaveBeenCalledWith({
@@ -259,7 +259,7 @@ describe("ResponseSelectionMenuUI", () => {
         );
         await highlight("It runs from delivery.");
         await userEvent.click(
-            screen.getByRole("menuitem", { name: "Ask in side chat" }),
+            screen.getByRole("menuitem", { name: "Preguntar en un chat lateral" }),
         );
 
         expect(onAskInSideChat).toHaveBeenCalledWith({

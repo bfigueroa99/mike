@@ -152,7 +152,7 @@ describe("RowActions delete failures", () => {
             screen.getByRole("button", { name: "Abrir las acciones de la fila" }),
         );
         await user.click(screen.getByRole("menuitem", { name: /^Eliminar/ }));
-        await user.click(await screen.findByRole("button", { name: "Retry" }));
+        await user.click(await screen.findByRole("button", { name: "Reintentar" }));
 
         expect(onDelete).toHaveBeenCalledTimes(2);
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();

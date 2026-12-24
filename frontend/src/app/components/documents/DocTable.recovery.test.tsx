@@ -157,7 +157,7 @@ describe("DocTable failure reporting", () => {
         // The optimistically removed row is back in the table.
         expect(screen.getByText("Lease.pdf")).toBeInTheDocument();
         expect(
-            screen.getByRole("button", { name: "Retry" }),
+            screen.getByRole("button", { name: "Reintentar" }),
         ).toBeInTheDocument();
     });
 
@@ -205,7 +205,7 @@ describe("DocTable failure reporting", () => {
             "No fue posible eliminar el documento",
         );
 
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
         await waitFor(() => expect(deleteDocument).toHaveBeenCalledTimes(2));
         // The retry's own failure is reported, not swallowed.
@@ -278,7 +278,7 @@ describe("DocTable failure reporting", () => {
             "No se pudo sacar 1 documento de su carpeta: Lease.pdf.",
         );
         moveDocument.mockClear();
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
         // Only the row that failed is sent again: NDA.pdf already moved.
         await waitFor(() => expect(moveDocument).toHaveBeenCalledTimes(1));
@@ -319,7 +319,7 @@ describe("DocTable failure reporting", () => {
             "No se pudo mover 1 documento: Lease.pdf.",
         );
         moveDocument.mockClear();
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
         // The retry goes through the same reporting: the file that still
         // failed is named and can be retried again.
@@ -327,7 +327,7 @@ describe("DocTable failure reporting", () => {
         expect(moveDocument).toHaveBeenCalledWith("doc-1", "folder-1");
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent("Lease.pdf");
-        expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
     });
 
     it("reports a failed download of the selection with a retry", async () => {
@@ -354,7 +354,7 @@ describe("DocTable failure reporting", () => {
         expect(downloadDocumentsZip).toHaveBeenCalled();
         expect(alert).toHaveTextContent("No fue posible descargar los archivos seleccionados");
         expect(
-            screen.getByRole("button", { name: "Retry" }),
+            screen.getByRole("button", { name: "Reintentar" }),
         ).toBeInTheDocument();
     });
 });

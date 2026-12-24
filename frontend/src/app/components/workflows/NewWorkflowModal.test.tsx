@@ -665,7 +665,7 @@ describe("NewWorkflowModal editing", () => {
         );
         await screen.findByText(/El flujo de trabajo se creó, pero no se dio acceso/);
 
-        await user.click(screen.getByRole("button", { name: "Close" }));
+        await user.click(screen.getByRole("button", { name: "Cerrar" }));
         expect(onClose).toHaveBeenCalledWith(true);
     });
 
@@ -676,7 +676,7 @@ describe("NewWorkflowModal editing", () => {
             <NewWorkflowModal open onClose={onClose} onCreated={vi.fn()} />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Close" }));
+        await user.click(screen.getByRole("button", { name: "Cerrar" }));
         expect(onClose).toHaveBeenCalledWith(false);
     });
 
@@ -695,7 +695,7 @@ describe("NewWorkflowModal editing", () => {
         await screen.findByRole("button", { name: "Creando…" });
 
         await user.keyboard("{Escape}");
-        await user.click(screen.getByRole("button", { name: "Close" }));
+        await user.click(screen.getByRole("button", { name: "Cerrar" }));
         expect(onClose).not.toHaveBeenCalled();
     });
 });

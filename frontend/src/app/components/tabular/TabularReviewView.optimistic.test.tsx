@@ -352,7 +352,7 @@ describe("TRView optimistic reverts", () => {
         await act(async () => {
             tableProps.current!.onUpdateColumn({ ...columnB, name: "Length" });
         });
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
         // The retry re-sends its own column merged onto the config as it is
         // now, instead of the whole snapshot it failed with.
@@ -394,7 +394,7 @@ describe("TRView optimistic reverts", () => {
         await act(async () => {
             tableProps.current!.onUpdateColumn({ ...columnB, name: "Length" });
         });
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
         // The retry re-enters the current handler, so it sends the review's
         // current version — the frozen one would be refused as stale.
@@ -527,7 +527,7 @@ describe("TRView optimistic reverts", () => {
         const patchesBeforeRetry =
             vi.mocked(updateTabularReview).mock.calls.length;
         const readsBeforeRetry = vi.mocked(getTabularReview).mock.calls.length;
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
         await waitFor(() =>
             expect(vi.mocked(getTabularReview).mock.calls.length).toBe(
@@ -576,7 +576,7 @@ describe("TRView optimistic reverts", () => {
         await screen.findByRole("alert");
         expect(screen.getByTestId("col-0")).toHaveTextContent("New column");
         vi.mocked(getTabularReview).mockResolvedValue(detail({ columns: [{index: 0, name: "New column", prompt: "new?"}], rows: [makeRow("r1")], cells: [makeCell("r1", "Fresh answer")] }));
-        await user.click(screen.getByRole("button", {name: "Retry"}));
+        await user.click(screen.getByRole("button", {name: "Reintentar"}));
         await screen.findByText("Fresh answer");
         expect(updateTabularReview).toHaveBeenCalledTimes(1);
         expect(clearTabularCells).toHaveBeenCalledTimes(1);

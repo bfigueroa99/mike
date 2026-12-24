@@ -149,7 +149,7 @@ describe("ProjectWorkspaceProvider failures", () => {
         // Retry never deletes from the notice: the confirmation is still
         // (or again) the only way to delete.
         vi.mocked(deleteProject).mockClear();
-        await user.click(within(alert).getByRole("button", { name: "Retry" }));
+        await user.click(within(alert).getByRole("button", { name: "Reintentar" }));
         expect(deleteProject).not.toHaveBeenCalled();
         await user.click(
             await screen.findByRole("button", { name: "Confirm delete" }),
@@ -187,7 +187,7 @@ describe("ProjectWorkspaceProvider failures", () => {
         vi.mocked(getProjectAccess).mockResolvedValue({
             grants: [{ email: "someone@example.com", role: "editor" }],
         } as unknown as Awaited<ReturnType<typeof getProjectAccess>>);
-        await user.click(within(alert).getByRole("button", { name: "Retry" }));
+        await user.click(within(alert).getByRole("button", { name: "Reintentar" }));
         await waitFor(() =>
             expect(screen.getByTestId("access-modal")).toHaveTextContent(
                 "1 people with access",

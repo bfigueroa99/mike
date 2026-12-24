@@ -69,13 +69,13 @@ describe("AppToasts", () => {
                 tone: "error",
                 title: "No fue posible obtener una respuesta",
                 message: "Select another model.",
-                actions: [{ label: "Retry", onClick: onRetry }],
+                actions: [{ label: "Reintentar", onClick: onRetry }],
                 supportHref: "mailto:support@example.com",
             });
             showToast({ tone: "success", title: "Changes saved" });
         });
 
-        const region = screen.getByRole("region", { name: "Notifications" });
+        const region = screen.getByRole("region", { name: "Notificaciones" });
         const warning = screen.getByRole("alert");
         expect(region).toContainElement(warning);
         expect(region).toContainElement(screen.getByRole("status"));

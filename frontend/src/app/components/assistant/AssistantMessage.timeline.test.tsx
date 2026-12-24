@@ -149,7 +149,7 @@ describe("AssistantMessage timeline", () => {
 
         // …while the failed step still reports itself once the steps are open.
         fireEvent.click(
-            screen.getByRole("button", { name: "Completed in 1 step" }),
+            screen.getByRole("button", { name: "Terminado en 1 paso" }),
         );
         expect(container.querySelector(".bg-red-400")).not.toBeNull();
         expect(screen.getByText("Connector unavailable")).toBeInTheDocument();
@@ -171,7 +171,7 @@ describe("AssistantMessage timeline", () => {
             />,
         );
         fireEvent.click(
-            screen.getByRole("button", { name: "Completed in 1 step" }),
+            screen.getByRole("button", { name: "Terminado en 1 paso" }),
         );
         expect(container.querySelector(".bg-green-400")).not.toBeNull();
         expect(container.querySelector(".bg-red-400")).toBeNull();
@@ -191,7 +191,7 @@ describe("AssistantMessage timeline", () => {
             />,
         );
         fireEvent.click(
-            screen.getByRole("button", { name: "Completed in 1 step" }),
+            screen.getByRole("button", { name: "Terminado en 1 paso" }),
         );
         expect(failed.container.querySelector(".bg-red-400")).not.toBeNull();
         expect(failed.container.querySelector(".bg-green-400")).toBeNull();
@@ -236,7 +236,7 @@ describe("AssistantMessage timeline", () => {
         );
 
         fireEvent.click(
-            screen.getByRole("button", { name: "Completed in 2 steps" }),
+            screen.getByRole("button", { name: "Terminado en 2 pasos" }),
         );
         fireEvent.click(screen.getByText("Pidió aprobación"));
         expect(screen.getByText("Aprobado")).toBeVisible();
@@ -273,7 +273,7 @@ describe("AssistantMessage timeline", () => {
             />,
         );
         fireEvent.click(
-            screen.getByRole("button", { name: "Completed in 2 steps" }),
+            screen.getByRole("button", { name: "Terminado en 2 pasos" }),
         );
         expect(screen.getByText("Google Drive: Buscar archivos")).toBeVisible();
         expect(screen.getByText("Mailer: Send email")).toBeVisible();
@@ -368,7 +368,7 @@ describe("AssistantMessage timeline", () => {
             ...overrides,
         });
         const second = delegation({ delegation_id: "d2", title: "Check the guarantee" });
-        const openTimeline = (label = "Completed in 1 step · 1 subagent") =>
+        const openTimeline = (label = "Terminado en 1 paso · 1 subagente") =>
             fireEvent.click(screen.getByRole("button", { name: label }));
         const pill = (title: RegExp | string) =>
             within(screen.getByRole("group", { name: "Subagentes" })).getByRole("button", {
@@ -392,7 +392,7 @@ describe("AssistantMessage timeline", () => {
                     ]}
                 />,
             );
-            openTimeline("Completed in 3 steps · 2 subagents");
+            openTimeline("Terminado en 3 pasos · 2 subagentes");
 
             expect(screen.getByText("Inició 2 subagentes")).toBeVisible();
             expect(pill("Review the lease")).toHaveAttribute("aria-pressed", "false");
@@ -497,7 +497,7 @@ describe("AssistantMessage timeline", () => {
             [[delegation({ continued_from: "d0" }), second], "Inició 1 y retomó 1 subagentes"],
         ])("says when Mike resumed a subagent", (delegations, label) => {
             render(<AssistantMessage events={[...delegations, { type: "content", text: "Done." }]} />);
-            openTimeline(`Completed in 1 step · ${delegations.length} subagent${delegations.length === 1 ? "" : "s"}`);
+            openTimeline(`Terminado en 1 paso · ${delegations.length} subagente${delegations.length === 1 ? "" : "s"}`);
             expect(screen.getByText(label)).toBeVisible();
         });
 
@@ -575,7 +575,7 @@ describe("AssistantMessage timeline", () => {
                     ]}
                 />,
             );
-            openTimeline("Completed in 3 steps · 3 subagents");
+            openTimeline("Terminado en 3 pasos · 3 subagentes");
             expect(laneIcon("Check the guarantee").tint).toBe("violet");
             expect(laneIcon("Recheck the guarantee").tint).toBe("violet");
         });
@@ -718,7 +718,7 @@ describe("AssistantMessage response details", () => {
             screen.getByRole("button", { name: "Copiar respuesta" }),
         );
         // The details never open a timeline of their own.
-        expect(screen.queryByRole("button", { name: /^Completed in/ })).toBeNull();
+        expect(screen.queryByRole("button", { name: /^Terminado en/ })).toBeNull();
     });
 
     it("adds what the answer's subagents used between them", () => {
@@ -788,7 +788,7 @@ describe("AssistantMessage citations", () => {
             <AssistantMessage isStreaming events={events} citations={[citation]} />,
         );
         // Like every step, it folds away once the answer starts.
-        fireEvent.click(screen.getByRole("button", { name: /1 step/ }));
+        fireEvent.click(screen.getByRole("button", { name: /1 paso/ }));
         expect(screen.getByText("Se registraron 2 citas de")).toBeVisible();
         expect(screen.getByText("Lease.pdf")).toBeVisible();
         expect(screen.getByText("Companies Act 2006")).toBeVisible();
@@ -807,7 +807,7 @@ describe("AssistantMessage citations", () => {
         });
         render(<AssistantMessage isStreaming events={[step("Old.pdf"), step("Lease.pdf"), events[1]]}
             citations={[citation]} onOpenCitationSource={onOpenCitationSource} />);
-        fireEvent.click(screen.getByRole("button", { name: /2 steps/ }));
+        fireEvent.click(screen.getByRole("button", { name: /2 pasos/ }));
         expect(screen.getByText("Old.pdf")).toBeVisible();
         expect(screen.queryByRole("button", { name: "Old.pdf" })).toBeNull();
         fireEvent.click(screen.getByRole("button", { name: "Lease.pdf" }));
@@ -821,7 +821,7 @@ describe("AssistantMessage citations", () => {
                 sources: [{ name: "Memo.pdf", type: "pdf", ref: 1 }], rejected: 0, quotes_not_found: 0 }],
         };
         render(<AssistantMessage isStreaming events={[child, ...events]} citations={[citation]} onOpenCitationSource={vi.fn()} />);
-        fireEvent.click(screen.getByRole("button", { name: /2 steps.*1 subagent/ }));
+        fireEvent.click(screen.getByRole("button", { name: /2 pasos.*1 subagente/ }));
         fireEvent.click(screen.getByRole("button", { name: /^Research,/ }));
         expect(screen.getByText("Memo.pdf")).toBeVisible();
         expect(screen.queryByRole("button", { name: "Memo.pdf" })).toBeNull();
@@ -838,7 +838,7 @@ describe("AssistantMessage citations", () => {
                 onOpenCitationSource={onOpenCitationSource}
             />,
         );
-        fireEvent.click(screen.getByRole("button", { name: /1 step/ }));
+        fireEvent.click(screen.getByRole("button", { name: /1 paso/ }));
         fireEvent.click(screen.getByRole("button", { name: "Lease.pdf" }));
         expect(onOpenCitationSource).toHaveBeenCalledExactlyOnceWith(citation);
         // No citation with ref 2 has arrived yet, so the statute is not a button.
@@ -852,7 +852,7 @@ describe("AssistantMessage citations", () => {
             quotes_not_found: 0, rejected: 0,
         };
         render(<AssistantMessage isStreaming events={[events[0], removal, events[1]]} citations={[]} onOpenCitationSource={vi.fn()} />);
-        fireEvent.click(screen.getByRole("button", { name: /2 steps/ }));
+        fireEvent.click(screen.getByRole("button", { name: /2 pasos/ }));
         expect(screen.getByText("Se quitó 1 cita")).toBeVisible();
         expect(screen.queryByRole("button", { name: citation.filename })).toBeNull();
     });
@@ -860,7 +860,7 @@ describe("AssistantMessage citations", () => {
     it("says in one step what a recording withdrew and what it recorded", () => {
         const mixed = { ...events[0], removed_refs: [3] } as AssistantEvent;
         render(<AssistantMessage isStreaming events={[mixed, events[1]]} citations={[citation]} />);
-        fireEvent.click(screen.getByRole("button", { name: /1 step/ }));
+        fireEvent.click(screen.getByRole("button", { name: /1 paso/ }));
         expect(screen.getByText("Se quitó 1 cita y se registraron 2 de")).toBeVisible();
     });
 

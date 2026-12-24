@@ -275,8 +275,8 @@ describe("notifyError", () => {
         const alert = screen.getByRole("alert");
         expect(alert).toHaveTextContent("No fue posible guardar el documento");
         expect(alert).not.toHaveTextContent("internal");
-        expect(screen.getByRole("button", { name: "Retry" })).toBeVisible();
-        const support = screen.getByRole("link", { name: "Contact support" });
+        expect(screen.getByRole("button", { name: "Reintentar" })).toBeVisible();
+        const support = screen.getByRole("link", { name: "Contactar a soporte" });
         expect(support.getAttribute("href")).toMatch(
             /^mailto:support@mikeoss\.com\?/,
         );
@@ -320,7 +320,7 @@ describe("notifyError", () => {
                 });
                 const href = decodeURIComponent(
                     screen
-                        .getByRole("link", { name: "Contact support" })
+                        .getByRole("link", { name: "Contactar a soporte" })
                         .getAttribute("href") ?? "",
                 );
                 expect(href.startsWith("mailto:support@mikeoss.com?")).toBe(true);
@@ -331,7 +331,7 @@ describe("notifyError", () => {
                 expect(href).toContain("Details: While renaming Contract.docx");
                 // Support is a link, never an in-app action.
                 expect(
-                    screen.queryByRole("button", { name: "Contact support" }),
+                    screen.queryByRole("button", { name: "Contactar a soporte" }),
                 ).toBeNull();
                 unmount();
             } finally {
@@ -392,9 +392,9 @@ describe("notifyError", () => {
         expect(screen.getByRole("alert")).toHaveTextContent(
             "La contraseña puede ocupar 72 bytes en UTF-8 como máximo. Las letras con tilde y los emojis pueden ocupar más de un byte.",
         );
-        expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
         expect(
-            screen.queryByRole("link", { name: "Contact support" }),
+            screen.queryByRole("link", { name: "Contactar a soporte" }),
         ).toBeNull();
     });
 
@@ -456,7 +456,7 @@ describe("notifyError options", () => {
         expect(
             screen.getByRole("button", { name: "Open settings" }),
         ).toBeVisible();
-        const links = screen.getAllByRole("link", { name: "Contact support" });
+        const links = screen.getAllByRole("link", { name: "Contactar a soporte" });
         expect(links).toHaveLength(1);
         expect(decodeURIComponent(links[0].getAttribute("href") ?? "")).toContain(
             "Details: While renaming Contract.docx",
@@ -596,9 +596,9 @@ describe("failed toast retries", () => {
         act(() => { notifyError(new TypeError("Failed to fetch"), {
             action: "cargar este documento", onRetry,
         }); });
-        await act(async () => { screen.getByRole("button", { name: "Retry" }).click(); });
+        await act(async () => { screen.getByRole("button", { name: "Reintentar" }).click(); });
         expect(screen.getByRole("alert")).toHaveTextContent("No fue posible cargar este documento");
-        await act(async () => { screen.getByRole("button", { name: "Retry" }).click(); });
+        await act(async () => { screen.getByRole("button", { name: "Reintentar" }).click(); });
         expect(onRetry).toHaveBeenCalledTimes(2);
         expect(screen.queryByRole("alert")).toBeNull();
     });
@@ -630,13 +630,13 @@ describe("notifyPartialFailure", () => {
         expect(alert).toHaveTextContent("No fue posible mover esos documentos");
         expect(alert).toHaveTextContent("2 documents could not be moved: a.pdf, b.pdf.");
         act(() => {
-            screen.getByRole("button", { name: "Retry" }).click();
+            screen.getByRole("button", { name: "Reintentar" }).click();
         });
         expect(onRetry).toHaveBeenCalledOnce();
         // The items' own requests were already reported by the API client.
         expect(described).toMatchObject({ kind: "conflict", retryable: true, supportable: false });
         expect(reported.reportError).not.toHaveBeenCalled();
-        expect(screen.queryByRole("link", { name: "Contact support" })).toBeNull();
+        expect(screen.queryByRole("link", { name: "Contactar a soporte" })).toBeNull();
     });
 
     it("offers no Retry when there is nothing to re-run", () => {
@@ -647,6 +647,6 @@ describe("notifyPartialFailure", () => {
         });
         expect(described).toMatchObject({ retryable: false });
         expect(screen.getByRole("alert")).toHaveTextContent("1 folder could not be deleted.");
-        expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
     });
 });

@@ -205,20 +205,20 @@ describe("document step labels", () => {
 describe("stopped reads, finds and CourtListener calls", () => {
     it("labels a stopped document read as stopped", () => {
         render(<DocReadBlock filename="brief.docx" interrupted />);
-        expect(screen.getByText("Read stopped")).toBeInTheDocument();
-        expect(screen.queryByText("Read")).not.toBeInTheDocument();
+        expect(screen.getByText("Lectura detenida")).toBeInTheDocument();
+        expect(screen.queryByText("Leído")).not.toBeInTheDocument();
     });
 
     it("labels a stopped document find as stopped, without a match count", () => {
         render(<DocFindBlock filename="brief.docx" query="term" totalMatches={0} interrupted />);
-        expect(screen.getByText("Find stopped")).toBeInTheDocument();
-        expect(screen.queryByText(/0 matches/)).not.toBeInTheDocument();
+        expect(screen.getByText("Búsqueda detenida")).toBeInTheDocument();
+        expect(screen.queryByText(/0 coincidencias/)).not.toBeInTheDocument();
     });
 
     it("keeps the match count on a find that finished", () => {
         render(<DocFindBlock filename="brief.docx" query="term" totalMatches={2} />);
-        expect(screen.getByText("Found")).toBeInTheDocument();
-        expect(screen.getByText(/2 matches/)).toBeInTheDocument();
+        expect(screen.getByText("Encontrado")).toBeInTheDocument();
+        expect(screen.getByText(/2 coincidencias/)).toBeInTheDocument();
     });
 
     it("gives a stopped CourtListener call a gray dot, not a green one", () => {

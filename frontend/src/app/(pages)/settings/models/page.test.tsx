@@ -124,6 +124,6 @@ describe("model preferences page legacy ids", () => {
 
         // The group's heading, and the source beside each of the two.
         expect(screen.getAllByText("Configurado")).toHaveLength(3);
-        expect(screen.queryByText("Configured")).not.toBeInTheDocument();
+        expect(screen.queryByText("Configurados")).not.toBeInTheDocument();
     });
 });

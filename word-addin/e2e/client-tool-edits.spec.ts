@@ -107,10 +107,10 @@ test("Review mode validates a forwarded call and reports it as proposed", async 
   // Nothing was written to the document; the card waits for Apply.
   expect((await addin.wordCalls()).trackedChanges).toEqual([]);
   await expect(
-    page.getByRole("button", { name: "Apply", exact: true }),
+    page.getByRole("button", { name: "Aplicar", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "View", exact: true }),
+    page.getByRole("button", { name: "Ver", exact: true }),
   ).toBeVisible();
   await expect(page.getByText(REPLACEMENT).first()).toBeVisible();
   await expect(
@@ -125,7 +125,7 @@ test("Review mode validates a forwarded call and reports it as proposed", async 
   ).toBeVisible();
 
   // Applying it later is the ordinary review lifecycle.
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
   await expect
     .poll(async () => (await addin.wordCalls()).trackedChanges)
     .toEqual([
@@ -173,10 +173,10 @@ test("Edit mode applies a forwarded call and reports it as applied", async ({
     ]);
   // …and renders as a reviewable card.
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Reject", exact: true }),
+    page.getByRole("button", { name: "Rechazar", exact: true }),
   ).toBeVisible();
 });
 
@@ -392,7 +392,7 @@ test("persists tool edits through the canonical edit rows", async ({
   await page.getByPlaceholder("How can I help?").fill("Fix the supplier typo");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(
-    page.getByRole("button", { name: "Apply", exact: true }),
+    page.getByRole("button", { name: "Aplicar", exact: true }),
   ).toBeVisible();
 
   // Tool edits are ordinary edit rows: same endpoint, same body shape, only
@@ -449,7 +449,7 @@ test("ignores an <EDITS> block in the prose once a tool call has arrived", async
   await page.waitForTimeout(1_000);
   expect((await addin.wordCalls()).trackedChanges).toHaveLength(1);
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(1);
 });
 
@@ -602,7 +602,7 @@ test("restores tool-applied cards and anchors from the persisted edit rows", asy
   await page.getByRole("button", { name: "Send" }).click();
   await toolResultPromise;
   await expect(
-    page.getByRole("button", { name: "View", exact: true }),
+    page.getByRole("button", { name: "Ver", exact: true }),
   ).toBeVisible();
 
   // The anchor is keyed by the tool ordinal, so the reloaded pane finds the
@@ -627,10 +627,10 @@ test("restores tool-applied cards and anchors from the persisted edit rows", asy
   // again, with the tracked change still resolvable through the bookmark.
   await expect(page.getByText(REPLACEMENT).first()).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "View", exact: true }),
+    page.getByRole("button", { name: "Ver", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toBeVisible();
 });
 
@@ -808,13 +808,13 @@ test("a proposed row whose change is already in the document restores as applied
   // edit's own revision, report a conflict, and offer "Accept & apply" —
   // which writes the same change a second time.
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Apply", exact: true }),
+    page.getByRole("button", { name: "Aplicar", exact: true }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Accept & apply" }),
+    page.getByRole("button", { name: "Aceptar y aplicar" }),
   ).toHaveCount(0);
   // And the record is corrected so the next reload need not re-probe.
   await expect

@@ -50,7 +50,7 @@ async function chooseApplyMode(
 }
 
 async function applyReviewProposal(page: Page): Promise<void> {
-  const apply = page.getByRole("button", { name: "Apply", exact: true });
+  const apply = page.getByRole("button", { name: "Aplicar", exact: true });
   await expect(apply).toHaveCount(1);
   await apply.click();
 }
@@ -114,7 +114,7 @@ test("review mode: one card applies and accepts every occurrence", async ({
   await applyReviewProposal(page);
 
   // Three occurrences change, but they stay ONE reviewable card.
-  const accept = page.getByRole("button", { name: "Accept", exact: true });
+  const accept = page.getByRole("button", { name: "Aceptar", exact: true });
   await expect(accept).toHaveCount(1);
   await expect
     .poll(async () => (await addin.wordCalls()).trackedChanges)
@@ -155,7 +155,7 @@ test("a replace-all pass Word faulted on keeps the card unconfirmed, with no Acc
   ).toBeVisible();
   await expect(page.getByText(/the rest couldn’t be applied/)).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: /^(Accept|Reject)$/ }),
+    page.getByRole("button", { name: /^(Aceptar|Rechazar)$/ }),
   ).toHaveCount(0);
   expect((await addin.wordCalls()).trackedChanges).toEqual([WRITE]);
 });
@@ -174,7 +174,7 @@ test("review mode: rejecting the card rejects every occurrence", async ({
   await page.getByRole("button", { name: "Send" }).click();
   await applyReviewProposal(page);
 
-  const reject = page.getByRole("button", { name: "Reject", exact: true });
+  const reject = page.getByRole("button", { name: "Rechazar", exact: true });
   await expect(reject).toHaveCount(1);
   await reject.click();
   await expect(page.getByText("Rejected.", { exact: true })).toBeVisible();
@@ -197,7 +197,7 @@ test("edit mode: every occurrence is applied immediately as tracked changes", as
     .fill("Replace all Acme Corp with Acme Ltd");
   await page.getByRole("button", { name: "Send" }).click();
 
-  const accept = page.getByRole("button", { name: "Accept", exact: true });
+  const accept = page.getByRole("button", { name: "Aceptar", exact: true });
   await expect(accept).toHaveCount(1);
   const calls = await addin.wordCalls();
   expect(calls.trackedChanges).toEqual([WRITE, WRITE, WRITE]);
@@ -218,7 +218,7 @@ test("a replace-all card survives a task-pane reload and still resolves all occu
   await page.getByRole("button", { name: "Send" }).click();
   await applyReviewProposal(page);
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(1);
   // One hidden bookmark per applied occurrence.
   await expect
@@ -235,7 +235,7 @@ test("a replace-all card survives a task-pane reload and still resolves all occu
     .getByRole("menuitem", { name: /Replace all occurrences/ })
     .click();
 
-  const accept = page.getByRole("button", { name: "Accept", exact: true });
+  const accept = page.getByRole("button", { name: "Aceptar", exact: true });
   await expect(accept).toHaveCount(1);
   await accept.click();
   await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
@@ -254,7 +254,7 @@ test("replace-all keeps reverse host order, saves once per pass, and stops at fi
   await addin.expectAuthedShell();
   await page.getByPlaceholder("How can I help?").fill("Rename the company everywhere");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByRole("button", { name: "Apply", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Aplicar", exact: true })).toBeVisible();
   const savesBefore = (await addin.wordCalls()).settingsSaves;
   await applyReviewProposal(page);
   await expect(page.getByText(/Applied 50 of 51 occurrences/)).toBeVisible();

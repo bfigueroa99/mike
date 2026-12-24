@@ -90,7 +90,7 @@ describe("AppSidebar failures", () => {
         renderSidebar();
 
         await waitFor(() => screen.getByRole("alert"));
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
         await waitFor(() =>
             expect(listProjectsPage).toHaveBeenCalledTimes(2),
@@ -114,7 +114,7 @@ describe("AppSidebar failures", () => {
             ),
         );
         expect(
-            screen.getByRole("button", { name: "Retry" }),
+            screen.getByRole("button", { name: "Reintentar" }),
         ).toBeInTheDocument();
     });
 });

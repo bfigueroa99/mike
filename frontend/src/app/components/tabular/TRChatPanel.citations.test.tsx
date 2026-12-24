@@ -101,7 +101,7 @@ describe("TRChatPanel citations", () => {
             const user = userEvent.setup();
             render(<TRChatPanel reviewId="review-1" onCitationClick={vi.fn()} />);
             await user.click(await screen.findByRole("button", { name: "Ask" }));
-            const toggle = await screen.findByRole("button", { name: /step/i });
+            const toggle = await screen.findByRole("button", { name: /paso/i });
             if (!screen.queryByText("Registro de citas detenido")) await user.click(toggle);
             expect(await screen.findByText("Registro de citas detenido")).toBeVisible();
             expect(screen.queryByText("Registrando las citas...")).toBeNull();
@@ -143,7 +143,7 @@ describe("TRChatPanel citations", () => {
         await screen.findByText(/Rent is \$5,000 a month/);
 
         // Like every step, it folds away once the answer is written.
-        await user.click(screen.getByRole("button", { name: /1 step/ }));
+        await user.click(screen.getByRole("button", { name: /1 paso/ }));
         expect(screen.getByText("Se registró 1 cita de")).toBeVisible();
         await user.click(screen.getByRole("button", { name: "Lease A.pdf" }));
         expect(onCitationClick).toHaveBeenCalledExactlyOnceWith(0, 2);

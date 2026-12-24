@@ -24,18 +24,18 @@ describe("EditCardUI", () => {
             />,
         );
 
-        expect(screen.getByLabelText("Tracked change 2")).toHaveTextContent(
+        expect(screen.getByLabelText("Control de cambios, cambio 2")).toHaveTextContent(
             "2",
         );
         // The change's slab is less rounded than a standalone text slab.
         const slab = screen.getByText("new text").parentElement;
         expect(slab).toHaveClass("rounded-md");
         expect(slab).not.toHaveClass("rounded-xl");
-        expect(screen.getByLabelText("Tracked change 2")).toHaveClass(
+        expect(screen.getByLabelText("Control de cambios, cambio 2")).toHaveClass(
             "self-start",
             "mt-0.5",
         );
-        expect(screen.getByLabelText("Tracked change 2")).not.toHaveClass(
+        expect(screen.getByLabelText("Control de cambios, cambio 2")).not.toHaveClass(
             "self-center",
         );
         expect(screen.getByText("new text")).toHaveClass("text-green-700");
@@ -49,11 +49,11 @@ describe("EditCardUI", () => {
         );
         expect(
             screen.getAllByRole("button").map((button) => button.textContent),
-        ).toEqual(["Accept", "Reject", "View"]);
+        ).toEqual(["Aceptar", "Rechazar", "Ver"]);
 
-        await user.click(screen.getByRole("button", { name: "View" }));
-        await user.click(screen.getByRole("button", { name: "Accept" }));
-        await user.click(screen.getByRole("button", { name: "Reject" }));
+        await user.click(screen.getByRole("button", { name: "Ver" }));
+        await user.click(screen.getByRole("button", { name: "Aceptar" }));
+        await user.click(screen.getByRole("button", { name: "Rechazar" }));
 
         expect(onView).toHaveBeenCalledOnce();
         expect(onAccept).toHaveBeenCalledOnce();
@@ -67,7 +67,7 @@ describe("EditCardUI", () => {
         const { container } = render(
             <EditCardUI
                 status="view-only"
-                statusMessage="Tracked change found — review it in Word."
+                statusMessage="Control de cambios, cambio found — review it in Word."
                 statusMessageClassName="text-gray-500"
                 ariaBusy
                 actionsDisabled
@@ -82,7 +82,7 @@ describe("EditCardUI", () => {
         expect(container.firstChild).toHaveAttribute("aria-busy", "true");
         expect(screen.getByRole("status")).toHaveClass("text-gray-500");
 
-        await user.click(screen.getByRole("button", { name: "View" }));
+        await user.click(screen.getByRole("button", { name: "Ver" }));
         expect(onView).not.toHaveBeenCalled();
     });
 
@@ -101,9 +101,9 @@ describe("EditCardUI", () => {
 
         expect(
             screen.getAllByRole("button").map((button) => button.textContent),
-        ).toEqual(["Apply", "View"]);
-        await user.click(screen.getByRole("button", { name: "Apply" }));
-        await user.click(screen.getByRole("button", { name: "View" }));
+        ).toEqual(["Aplicar", "Ver"]);
+        await user.click(screen.getByRole("button", { name: "Aplicar" }));
+        await user.click(screen.getByRole("button", { name: "Ver" }));
         expect(onApply).toHaveBeenCalledOnce();
         expect(onView).toHaveBeenCalledOnce();
     });
@@ -114,7 +114,7 @@ describe("EditCardUI", () => {
         );
 
         expect(
-            screen.getByRole("button", { name: "Applying..." }),
+            screen.getByRole("button", { name: "Aplicando..." }),
         ).toBeDisabled();
         expect(container.firstChild).toHaveAttribute("aria-busy", "true");
     });

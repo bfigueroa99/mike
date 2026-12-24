@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { t } from "@mike/client";
 export { TextCardUI } from "./TextCardUI";
 
 type EventDotColor = "green" | "gray" | "red";
@@ -113,7 +114,7 @@ export function DocReadBlockUI({
         >
             <div className="flex min-w-0 items-center gap-1.5">
                 <span className="shrink-0 font-medium">
-                    {isStreaming ? "Reading" : interrupted ? "Read stopped" : "Read"}
+                    {isStreaming ? t("Reading") : interrupted ? t("Read stopped") : t("Read")}
                 </span>
                 {filename ? (
                     <EventSourceUI
@@ -152,7 +153,7 @@ export function DocFindBlockUI({
     const matchSuffix =
         isStreaming || interrupted
             ? ""
-            : ` (${totalMatches} ${totalMatches === 1 ? "match" : "matches"})`;
+            : ` (${t.plural(totalMatches, { one: "{count} match", other: "{count} matches" })})`;
 
     return (
         <DocumentEventBlockUI
@@ -161,11 +162,11 @@ export function DocFindBlockUI({
             dotColor={!interrupted && totalMatches > 0 ? "green" : "gray"}
         >
             <span className="font-medium">
-                {isStreaming ? "Finding" : interrupted ? "Find stopped" : "Found"}
+                {isStreaming ? t("Finding") : interrupted ? t("Find stopped") : t("Found")}
             </span>{" "}
             <span>
                 &ldquo;{query}&rdquo;{matchSuffix}
-                <span className="ml-1 text-gray-400">in </span>
+                <span className="ml-1 text-gray-400">{t("in")} </span>
                 {!isStreaming && onClick ? (
                     <button
                         type="button"

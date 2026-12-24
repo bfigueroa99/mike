@@ -90,10 +90,10 @@ test("Edit mode applies streamed edits immediately as pending tracked changes", 
     .toBe(2);
   expect((await addin.wordCalls()).acceptedChanges).toEqual([]);
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(2);
   await expect(
-    page.getByRole("button", { name: "Reject", exact: true }),
+    page.getByRole("button", { name: "Rechazar", exact: true }),
   ).toHaveCount(2);
 
   // The document retains both pending revision groups.
@@ -117,15 +117,15 @@ test("Review mode waits for Apply before writing a tracked change", async ({
   await page.getByRole("button", { name: "Send" }).click();
 
   await expect(
-    page.getByRole("button", { name: "Apply", exact: true }),
+    page.getByRole("button", { name: "Aplicar", exact: true }),
   ).toHaveCount(2);
   expect((await addin.wordCalls()).trackedChanges).toEqual([]);
   await expect(
-    page.getByRole("button", { name: "View", exact: true }),
+    page.getByRole("button", { name: "Ver", exact: true }),
   ).toHaveCount(2);
   expect((await addin.wordCalls()).acceptedChanges).toEqual([]);
 
-  await page.getByRole("button", { name: "View", exact: true }).first().click();
+  await page.getByRole("button", { name: "Ver", exact: true }).first().click();
   await expect
     .poll(async () => (await addin.wordCalls()).revealedChanges)
     .toEqual([
@@ -133,23 +133,23 @@ test("Review mode waits for Apply before writing a tracked change", async ({
     ]);
 
   await page
-    .getByRole("button", { name: "Apply", exact: true })
+    .getByRole("button", { name: "Aplicar", exact: true })
     .first()
     .click();
   await expect
     .poll(async () => (await addin.wordCalls()).trackedChanges.length)
     .toBe(1);
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(1);
   await expect(
-    page.getByRole("button", { name: "Reject", exact: true }),
+    page.getByRole("button", { name: "Rechazar", exact: true }),
   ).toHaveCount(1);
   await expect(
-    page.getByRole("button", { name: "Apply", exact: true }),
+    page.getByRole("button", { name: "Aplicar", exact: true }),
   ).toHaveCount(1);
 
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByRole("button", { name: "Aceptar", exact: true }).click();
   await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
   expect((await addin.wordCalls()).acceptedChanges).toEqual([
     { text: "The Supplier", location: "After", original: "The Suplier" },
@@ -181,13 +181,13 @@ test("changing mode does not auto-apply proposals already prepared for review", 
   await page.getByPlaceholder("How can I help?").fill("Fix the contract");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(
-    page.getByRole("button", { name: "Apply", exact: true }),
+    page.getByRole("button", { name: "Aplicar", exact: true }),
   ).toHaveCount(2);
   await chooseApplyMode(page, "Edit");
 
   // Already-prepared cards keep their approval-before-application lifecycle.
   await expect(
-    page.getByRole("button", { name: "Apply", exact: true }),
+    page.getByRole("button", { name: "Aplicar", exact: true }),
   ).toHaveCount(2);
   expect((await addin.wordCalls()).trackedChanges).toEqual([]);
   expect((await addin.wordCalls()).acceptedChanges).toEqual([]);

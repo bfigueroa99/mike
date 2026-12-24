@@ -13,7 +13,7 @@ import {
 describe("ToastUI", () => {
     it("centres its column on the page beside the sidebar, not the window", () => {
         render(<ToastViewportUI />);
-        const viewport = screen.getByRole("region", { name: "Notifications" });
+        const viewport = screen.getByRole("region", { name: "Notificaciones" });
         expect(viewport).toHaveClass("content-area-inset-x", "mx-auto");
         expect(viewport).not.toHaveClass("left-1/2", "-translate-x-1/2");
     });
@@ -42,7 +42,7 @@ describe("ToastUI", () => {
         expect(alert).toHaveClass("liquid-glass-float");
 
         fireEvent.click(
-            screen.getByRole("button", { name: "Dismiss notification" }),
+            screen.getByRole("button", { name: "Cerrar la notificación" }),
         );
         expect(screen.queryByRole("alert")).toBeNull();
     });
@@ -55,10 +55,10 @@ describe("ToastUI", () => {
                 tone: "error",
                 title: "Failed",
                 message: "Details.",
-                actions: [{ label: "Retry", onClick: onRetry }],
+                actions: [{ label: "Reintentar", onClick: onRetry }],
             });
         });
-        fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+        fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
         expect(onRetry).toHaveBeenCalledOnce();
         expect(screen.queryByRole("alert")).toBeNull();
     });
@@ -72,7 +72,7 @@ describe("ToastUI", () => {
                 supportHref: "mailto:support@mikeoss.com?subject=x",
             });
         });
-        const link = screen.getByRole("link", { name: "Contact support" });
+        const link = screen.getByRole("link", { name: "Contactar a soporte" });
         expect(link).toHaveAttribute("href", "mailto:support@mikeoss.com?subject=x");
     });
 
@@ -83,7 +83,7 @@ describe("ToastUI", () => {
                 tone: "error",
                 title: "Sticky",
                 message: "Details.",
-                actions: [{ label: "Retry", onClick: () => {} }],
+                actions: [{ label: "Reintentar", onClick: () => {} }],
             });
             showToast({ tone: "success", title: "Saved" });
         });
@@ -132,7 +132,7 @@ describe("ToastUI", () => {
         render(<ToastViewportUI />);
         act(() => { showToast({ title: "Read this", durationMs: 2000 }); });
         const toast = screen.getByRole("status");
-        const dismiss = screen.getByRole("button", { name: "Dismiss notification" });
+        const dismiss = screen.getByRole("button", { name: "Cerrar la notificación" });
         fireEvent.mouseEnter(toast);
         fireEvent.focus(dismiss);
         fireEvent.mouseLeave(toast);
@@ -173,7 +173,7 @@ describe("ToastUI", () => {
                 tone: "error",
                 title: "Upload failed",
                 message: "Details.",
-                actions: [{ label: "Retry", onClick: () => {} }],
+                actions: [{ label: "Reintentar", onClick: () => {} }],
             });
             for (let i = 0; i < MAX_VISIBLE_TOASTS; i += 1) {
                 showToast({ tone: "success", title: `Saved ${i}` });
@@ -183,7 +183,7 @@ describe("ToastUI", () => {
         expect(items).toHaveLength(MAX_VISIBLE_TOASTS);
         expect(items[0]).toHaveTextContent("Upload failed");
         expect(
-            screen.getByRole("button", { name: "Retry" }),
+            screen.getByRole("button", { name: "Reintentar" }),
         ).toBeInTheDocument();
         // The oldest success was dropped in its place.
         expect(screen.queryByText("Saved 0")).toBeNull();
@@ -197,7 +197,7 @@ describe("ToastUI", () => {
                     tone: "error",
                     title: `Error ${i}`,
                     message: "Details.",
-                    actions: [{ label: "Retry", onClick: () => {} }],
+                    actions: [{ label: "Reintentar", onClick: () => {} }],
                 });
             }
         });
@@ -236,7 +236,7 @@ describe("ToastUI", () => {
 
     it("labels the viewport as a region and leaves the live role to each toast", () => {
         render(<ToastViewportUI />);
-        const region = screen.getByRole("region", { name: "Notifications" });
+        const region = screen.getByRole("region", { name: "Notificaciones" });
         // A live region wrapping live items is announced twice, or not at all.
         expect(region).not.toHaveAttribute("aria-live");
         act(() => {
@@ -262,7 +262,7 @@ describe("ToastUI", () => {
                 tone: "error",
                 title: "Failed",
                 message: "Details.",
-                actions: [{ label: "Retry", onClick: () => {} }],
+                actions: [{ label: "Reintentar", onClick: () => {} }],
             });
         });
         expect(document.activeElement).toBe(outside);
@@ -301,7 +301,7 @@ describe("ToastUI", () => {
                 dedupeKey: "looks",
             });
         });
-        expect(looks(["Contact support"])).toEqual(["black"]);
+        expect(looks(["Contactar a soporte"])).toEqual(["black"]);
 
         act(() => {
             showToast({
@@ -309,11 +309,11 @@ describe("ToastUI", () => {
                 title: "Failed",
                 message: "Details.",
                 supportHref: "mailto:support@example.com",
-                actions: [{ label: "Retry", onClick: () => {} }],
+                actions: [{ label: "Reintentar", onClick: () => {} }],
                 dedupeKey: "looks",
             });
         });
-        expect(looks(["Contact support", "Retry"])).toEqual(["text", "black"]);
+        expect(looks(["Contactar a soporte", "Reintentar"])).toEqual(["text", "black"]);
 
         act(() => {
             showToast({
@@ -322,13 +322,13 @@ describe("ToastUI", () => {
                 message: "Details.",
                 supportHref: "mailto:support@example.com",
                 actions: [
-                    { label: "Retry", onClick: () => {} },
+                    { label: "Reintentar", onClick: () => {} },
                     { label: "Sign in", onClick: () => {} },
                 ],
                 dedupeKey: "looks",
             });
         });
-        expect(looks(["Contact support", "Retry", "Sign in"])).toEqual([
+        expect(looks(["Contactar a soporte", "Reintentar", "Sign in"])).toEqual([
             "blue",
             "text",
             "black",

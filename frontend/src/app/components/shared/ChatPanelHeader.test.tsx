@@ -109,7 +109,7 @@ describe("ChatPanelHeader", () => {
 
         // ThemeTokensUI.css fills dropdown inputs unless they opt out.
         expect(
-            screen.getByRole("searchbox", { name: "Search chats" }),
+            screen.getByRole("searchbox", { name: "Buscar chats" }),
         ).toHaveAttribute("data-dropdown-input", "flush");
     });
 

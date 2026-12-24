@@ -115,7 +115,7 @@ que `AGENTS.md` pide. **GitHub Actions no corre en este fork**: no hay «CI verd
   esa regla la repiten `check` y `cierre`, también para el registro escrito después del sello. Una prueba nueva que
   lea `docs/loop/` obliga a repetir su regla ahí o a quitar el atajo.
 - **`negativas`**: una comprobación «no está» de la web que busca el texto en inglés de algo ya traducido pasa
-  siempre, y la prueba parece sana. El paso cruza cada una con el catálogo (`frontend/src/app/lib/i18n/es.ts`) y sale
+  siempre, y la prueba parece sana. El paso cruza cada una con el catálogo (`frontend/src/app/lib/i18n/es.ts` y el común, `packages/client/src/i18n/es.ts`) y sale
   rojo con el archivo y la línea; calla si el texto sigue suelto en lo que la prueba importa o en ella misma. Mira
   las pruebas de `frontend/src`; no ve las e2e ni un texto armado en una variable. Si la pantalla todavía está en
   inglés, la comprobación nombra los dos (`/Delete|Eliminar/`): escribir solo el español la dejaría ciega. Al traducir una

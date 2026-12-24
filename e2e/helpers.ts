@@ -21,7 +21,7 @@ export const CLAUDE_MODEL_LABEL = "Claude Sonnet 5.5";
  * in compact, icon-only project composers.
  */
 export async function selectClaudeModel(page: Page) {
-    const trigger = page.getByRole("button", { name: "Choose model", exact: true });
+    const trigger = page.getByRole("button", { name: "Elegir modelo", exact: true });
     // Cold hydration under the 4x CPU stress profile can outlast 10 seconds
     // before the authenticated composer mounts, even after route warmup.
     await expect(trigger).toBeVisible({
@@ -29,7 +29,7 @@ export async function selectClaudeModel(page: Page) {
     });
     await trigger.click();
     await page.getByRole("menuitem", { name: CLAUDE_MODEL_LABEL }).click();
-    await expect(trigger).toHaveAttribute("title", `Choose model — ${CLAUDE_MODEL_LABEL}`, {
+    await expect(trigger).toHaveAttribute("title", `Elegir modelo: ${CLAUDE_MODEL_LABEL}`, {
         timeout: 5_000,
     });
 }

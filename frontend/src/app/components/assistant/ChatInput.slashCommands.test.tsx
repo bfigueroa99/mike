@@ -328,7 +328,7 @@ describe("composer workspace identity", () => {
         view.rerender(<ChatInput ref={ref} {...props} />);
         expect(screen.getByRole("combobox")).toHaveValue("");
         expect(screen.queryByText("Private workflow")).toBeNull();
-        expect(screen.queryByText("Excerpt")).toBeNull();
+        expect(screen.queryByText("Extracto")).toBeNull();
         expect(screen.queryByRole("button", { name: "Quitar private.pdf" })).toBeNull();
         await user.type(screen.getByRole("combobox"), "New question{Enter}");
         expect(JSON.stringify(props.onSubmit.mock.calls)).not.toContain("Privado");

@@ -26,10 +26,10 @@ describe("TextCardUI", () => {
     expect(container.querySelector(".whitespace-pre-wrap")?.textContent).toBe(
       text,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Copy Draft email" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copiar Draft email" }));
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "Copied Draft email" }),
+        screen.getByRole("button", { name: "Draft email: copiado" }),
       ).toBeVisible(),
     );
     expect(writeText).toHaveBeenCalledWith(text);
@@ -42,11 +42,11 @@ describe("TextCardUI", () => {
     });
     render(<TextCardUI title="Clause" text="Copy me" />);
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Copy Clause" }));
+      fireEvent.click(screen.getByRole("button", { name: "Copiar Clause" }));
     });
-    expect(screen.getByRole("button", { name: "Copied Clause" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Clause: copiado" })).toBeVisible();
     act(() => vi.advanceTimersByTime(2000));
-    expect(screen.getByRole("button", { name: "Copy Clause" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Copiar Clause" })).toBeVisible();
   });
 
   it("keeps the text available for manual copying when clipboard access fails", async () => {
@@ -56,9 +56,9 @@ describe("TextCardUI", () => {
       },
     });
     render(<TextCardUI title="Clause" text="Copy me" />);
-    fireEvent.click(screen.getByRole("button", { name: "Copy Clause" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copiar Clause" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Select the text and copy it manually",
+      "Selecciona el texto y cópialo tú",
     );
     expect(screen.getByText("Copy me")).toBeVisible();
     expect(screen.queryByText("Permission denied")).toBeNull();

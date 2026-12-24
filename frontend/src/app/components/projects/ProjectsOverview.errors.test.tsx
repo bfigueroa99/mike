@@ -132,7 +132,7 @@ describe("ProjectsOverview failures", () => {
         // Reverted: the row the user saw disappear is back.
         expect(screen.getByText("Matter A")).toBeInTheDocument();
         expect(
-            within(alert).getByRole("button", { name: "Retry" }),
+            within(alert).getByRole("button", { name: "Reintentar" }),
         ).toBeInTheDocument();
     });
 
@@ -158,7 +158,7 @@ describe("ProjectsOverview failures", () => {
         expect(screen.queryByText("Matter A")).not.toBeInTheDocument();
 
         vi.mocked(deleteProject).mockClear();
-        await user.click(within(alert).getByRole("button", { name: "Retry" }));
+        await user.click(within(alert).getByRole("button", { name: "Reintentar" }));
 
         // Retry re-runs only what failed.
         await waitFor(() =>

@@ -79,5 +79,5 @@ test("a failed workflow load names the endpoint it could not reach", async ({
   ).toBeVisible();
   const toast = page.getByTestId("toast");
   await expect(toast).toContainText("Couldn't load your workflows");
-  await expect(toast.getByRole("button", { name: "Retry" })).toBeVisible();
+  await expect(toast.getByRole("button", { name: "Reintentar" })).toBeVisible();
 });

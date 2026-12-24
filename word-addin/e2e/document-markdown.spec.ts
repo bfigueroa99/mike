@@ -78,7 +78,7 @@ test("an edit quoting the renderer's heading marker still applies as a tracked c
 
   await page.getByPlaceholder("How can I help?").fill("Rename the heading");
   await page.getByRole("button", { name: "Send" }).click();
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
 
   // "# Definitions" exists nowhere in the document — the leading "# " is
   // the context renderer's heading marker. The verbatim search misses; the
@@ -90,7 +90,7 @@ test("an edit quoting the renderer's heading marker still applies as a tracked c
     "Definitions",
   );
   await expect(
-    page.getByRole("button", { name: "Accept", exact: true }),
+    page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(1);
   await expect(
     page.getByText("Skipped — source text was not found."),

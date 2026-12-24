@@ -22,7 +22,7 @@ describe("EditCardsSectionUI", () => {
         expect(screen.queryByText("1 tracked change")).toBeNull();
         expect(screen.queryByRole("button", { name: "Accept all" })).toBeNull();
         expect(
-            screen.queryByRole("button", { name: "Collapse edits" }),
+            screen.queryByRole("button", { name: "Contraer los cambios" }),
         ).toBeNull();
     });
 
@@ -42,17 +42,17 @@ describe("EditCardsSectionUI", () => {
 
         expect(screen.getByText("2 tracked changes")).toHaveClass("text-sm");
         expect(
-            screen.getByRole("group", { name: "Tracked change actions" }),
+            screen.getByRole("group", { name: "Acciones sobre los cambios" }),
         ).toBeInTheDocument();
         expect(screen.getByText("First edit")).toBeVisible();
 
-        await user.click(screen.getByRole("button", { name: "Collapse edits" }));
+        await user.click(screen.getByRole("button", { name: "Contraer los cambios" }));
         expect(screen.queryByText("First edit")).toBeNull();
         expect(
-            screen.getByRole("button", { name: "Expand edits" }),
+            screen.getByRole("button", { name: "Mostrar los cambios" }),
         ).toHaveAttribute("aria-expanded", "false");
 
-        await user.click(screen.getByRole("button", { name: "Expand edits" }));
+        await user.click(screen.getByRole("button", { name: "Mostrar los cambios" }));
         expect(screen.getByText("Second edit")).toBeVisible();
     });
 

@@ -15,7 +15,6 @@ import {
     showToast,
     toastHasActions,
     useToasts,
-    type ToastRecord,
 } from "@mike/ui";
 import { WarningPopup } from "@/app/components/popups/WarningPopup";
 import { t } from "@/app/lib/i18n";
@@ -71,21 +70,6 @@ export function useOfflineNotice() {
     }, []);
 }
 
-/** The shared notifier names "Retry" and "Contact support" in English. */
-function withInterfaceLabels(toast: ToastRecord): ToastRecord {
-    const supportLabel = toast.supportLabel ?? t("Contact support");
-    if (!toast.actions) return { ...toast, supportLabel };
-    return {
-        ...toast,
-        supportLabel,
-        actions: toast.actions.map((action) =>
-            action.label === "Retry"
-                ? { ...action, label: t("Retry") }
-                : action,
-        ),
-    };
-}
-
 export function AppToasts() {
     useOfflineNotice();
     const warnings = useToasts().filter((toast) => toast.tone === "error");
@@ -102,7 +86,7 @@ export function AppToasts() {
                     onClose={() => dismissToast(toast.id)}
                     actions={
                         toastHasActions(toast) ? (
-                            <ToastActionsUI toast={withInterfaceLabels(toast)} />
+                            <ToastActionsUI toast={toast} />
                         ) : undefined
                     }
                 />

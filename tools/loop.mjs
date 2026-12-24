@@ -1539,6 +1539,10 @@ function informar(problemas, noEvaluados) {
 /** La web muestra el español del catálogo; las pruebas la leen como la persona. Una comprobación negativa que quedó
     con el texto en inglés («no está "Delete project"») pasa siempre: ese texto ya no lo dibuja nadie. */
 export const CATALOGO = 'frontend/src/app/lib/i18n/es.ts';
+/** El de los paquetes, que la web también muestra (`t` de `@mike/client`). */
+export const CATALOGO_COMUN = 'packages/client/src/i18n/es.ts';
+const CATALOGOS = [CATALOGO, CATALOGO_COMUN];
+const leerCatalogos = (leer) => CATALOGOS.map((r) => leer(r) || '').join('\n');
 const PRUEBAS_WEB = 'frontend/src';
 const CADENA = '"(?:[^"\\\\\\n]|\\\\.)*"';
 const LITERAL = new RegExp(`(${CADENA})|/((?:[^/\\\\\\n[]|\\\\.|\\[(?:[^\\]\\\\\\n]|\\\\.)*\\])+)/([a-z]*)`);
@@ -1709,7 +1713,7 @@ export function negativasCiegas({ catalogo, leer, pruebas }) {
     const texto = leer(ruta) || '';
     const negativas = comprobacionesNegativas(texto);
     if (!negativas.length) continue;
-    const alcance = new Set([ruta, CATALOGO]);
+    const alcance = new Set([ruta, ...CATALOGOS]);
     for (const m of texto.matchAll(/\bvi\.mock\(\s*["']([^"']+)["']/g)) {
       const simulado = resolverImport(ruta, m[1], (r) => leer(r) !== null);
       const fin = cerrar(texto, m.index + 'vi.mock'.length);
@@ -1748,9 +1752,9 @@ function cmdNegativas() {
     if (!memoria.has(ruta)) memoria.set(ruta, existsSync(join(RAIZ, ruta)) ? leerLocal(ruta) : null);
     return memoria.get(ruta);
   };
-  const catalogo = leer(CATALOGO);
-  if (!catalogo || !leerCatalogo(catalogo).length) {
-    console.log(`negativas: no pude leer el catálogo (${CATALOGO})`);
+  const catalogo = leerCatalogos(leer);
+  if (!leerCatalogo(catalogo).length) {
+    console.log(`negativas: no pude leer el catálogo (${CATALOGOS.join(', ')})`);
     return SALIDA.ENTORNO;
   }
   const pruebas = git(['ls-files', '--cached', '--others', '--exclude-standard', '--', PRUEBAS_WEB]).split('\n').filter((r) => /\.test\.tsx?$/.test(r) && leer(r) !== null);
@@ -1766,7 +1770,7 @@ function cmdNegativas() {
 const PRUEBAS_E2E = 'e2e';
 
 /** Donde un texto puede seguir en inglés aunque otra pantalla lo traduzca. */
-const CODIGO_WEB = ['frontend/src', 'packages/ui/src'];
+const CODIGO_WEB = ['frontend/src', 'packages/ui/src', 'packages/client/src'];
 
 /** El mismo texto con los comentarios en blanco, sin mover las líneas. Un `//` dentro de una cadena no lo es. */
 const sinComentarios = (texto) =>
@@ -1858,14 +1862,14 @@ export function e2eEnIngles({ catalogo, leer, pruebas, codigo = [] }) {
 
 function cmdInglesE2e() {
   const leer = (ruta) => (existsSync(join(RAIZ, ruta)) ? leerLocal(ruta) : null);
-  const catalogo = leer(CATALOGO);
-  if (!catalogo || !leerCatalogo(catalogo).length) {
-    console.log(`e2e-ingles: no pude leer el catálogo (${CATALOGO})`);
+  const catalogo = leerCatalogos(leer);
+  if (!leerCatalogo(catalogo).length) {
+    console.log(`e2e-ingles: no pude leer el catálogo (${CATALOGOS.join(', ')})`);
     return SALIDA.ENTORNO;
   }
   const pruebas = git(['ls-files', '--cached', '--others', '--exclude-standard', '--', PRUEBAS_E2E]).split('\n').filter((r) => /\.ts$/.test(r) && leer(r) !== null);
   const codigo = git(['ls-files', '--cached', '--others', '--exclude-standard', '--', ...CODIGO_WEB]).split('\n')
-    .filter((r) => /\.tsx?$/.test(r) && !/\.test\.tsx?$/.test(r) && r !== CATALOGO);
+    .filter((r) => /\.tsx?$/.test(r) && !/\.test\.tsx?$/.test(r) && !CATALOGOS.includes(r));
   const halladas = e2eEnIngles({ catalogo, leer, pruebas, codigo });
   for (const h of halladas) console.log(`e2e-ingles: ${h.ruta}:${h.linea} busca ${h.texto}, y la web ya muestra «${h.clave.length > 80 ? `${h.clave.slice(0, 80)}…` : h.clave}» en español`);
   console.log(`e2e-ingles: ${halladas.length ? `${halladas.length} texto(s) en inglés; escribe el del catálogo` : `ninguno visto en ${pruebas.length} archivos`}`);

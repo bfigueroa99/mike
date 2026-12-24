@@ -137,7 +137,7 @@ describe("add-in notify", () => {
         });
         const alert = screen.getByRole("alert");
         expect(alert).toHaveTextContent("Couldn't apply the edit");
-        expect(screen.getByRole("button", { name: "Retry" })).toBeVisible();
+        expect(screen.getByRole("button", { name: "Reintentar" })).toBeVisible();
 
         const support = screen.getByRole("button", { name: "Contact support" });
         await act(async () => {
@@ -171,7 +171,7 @@ describe("add-in notify", () => {
         });
         expect(screen.getAllByRole("alert")).toHaveLength(1);
         expect(screen.getByRole("alert")).toHaveTextContent("session has expired");
-        expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
     });
 
     it("userMessage returns the sentence without showing anything", () => {
@@ -195,9 +195,9 @@ describe("failed toast retries", () => {
         act(() => { notifyError(new TypeError("Failed to fetch"), {
             action: "load this document", onRetry,
         }); });
-        await act(async () => { screen.getByRole("button", { name: "Retry" }).click(); });
+        await act(async () => { screen.getByRole("button", { name: "Reintentar" }).click(); });
         expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load this document");
-        await act(async () => { screen.getByRole("button", { name: "Retry" }).click(); });
+        await act(async () => { screen.getByRole("button", { name: "Reintentar" }).click(); });
         expect(onRetry).toHaveBeenCalledTimes(2);
         expect(screen.queryByRole("alert")).toBeNull();
     });
@@ -212,9 +212,9 @@ describe("an unreachable session check", () => {
         const recheck = vi.fn().mockRejectedValueOnce(new TypeError("Failed to fetch"))
             .mockResolvedValueOnce(undefined);
         act(() => { notifySessionCheckFailed(recheck); });
-        await act(async () => { screen.getByRole("button", { name: "Retry" }).click(); });
+        await act(async () => { screen.getByRole("button", { name: "Reintentar" }).click(); });
         expect(screen.getByRole("alert")).toHaveTextContent("Connection problem");
-        await act(async () => { screen.getByRole("button", { name: "Retry" }).click(); });
+        await act(async () => { screen.getByRole("button", { name: "Reintentar" }).click(); });
         expect(recheck).toHaveBeenCalledTimes(2);
         expect(screen.queryByRole("alert")).toBeNull();
     });

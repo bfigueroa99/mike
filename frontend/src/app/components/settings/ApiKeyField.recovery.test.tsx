@@ -91,7 +91,7 @@ describe("ApiKeyField", () => {
         expect(alertSpy).not.toHaveBeenCalled();
 
         await user.click(
-            await screen.findByRole("button", { name: "Retry" }),
+            await screen.findByRole("button", { name: "Reintentar" }),
         );
         expect(onSave).toHaveBeenCalledTimes(2);
 
@@ -128,7 +128,7 @@ describe("ApiKeyField", () => {
         // The user fixes the key before reaching for the toast.
         await user.clear(input);
         await user.type(input, "sk-correct");
-        await user.click(await screen.findByRole("button", { name: "Retry" }));
+        await user.click(await screen.findByRole("button", { name: "Reintentar" }));
 
         // The stale value is never sent again...
         expect(onSave).toHaveBeenCalledTimes(1);
@@ -150,7 +150,7 @@ describe("ApiKeyField", () => {
 
         await user.type(screen.getByLabelText("Anthropic API key"), "sk-same");
         await user.click(screen.getByRole("button", { name: "Guardar" }));
-        await user.click(await screen.findByRole("button", { name: "Retry" }));
+        await user.click(await screen.findByRole("button", { name: "Reintentar" }));
 
         expect(onSave).toHaveBeenCalledTimes(2);
         expect(onSave).toHaveBeenLastCalledWith("sk-same");

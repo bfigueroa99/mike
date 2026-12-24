@@ -818,3 +818,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #65
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-K1 (el traductor compartido). Las imágenes Docker sí construyen en la nube: la receta está en las notas del dueño. Propuesta: el diálogo de un error inesperado del escritorio muestra el mensaje técnico tal cual, desde antes de este cambio.
+
+## Loop 55 · R53 · 2026-12-24 · fusionado (#66)
+- Qué: rescata loop/53 y termina su tarea, UI-ES-K1: los controles que comparten la web y el complemento de Word están en español en los dos, con el traductor y un catálogo común en `@mike/client`. Las imágenes toman el idioma como argumento de construcción.
+- Por qué: loop/53 reclamó la tarea y la frenó, con K2 a K6, porque su sesión no podía construir las imágenes Docker.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol c79d9a0f7a) (882 s); el conteo, backend 7115 → 7115 y frontend 5501 → 5510. La línea base salió VERDE (624 s).
+  - Las imágenes `frontend` (335 s) y `word-addin` (61 s) construyen en la nube con una base que confía en el proxy de la sesión; el paso `imagenes` de la puerta construye las tres.
+  - La primera puerta salió ROJA (`frontend-tests`, 13 de 5510): pruebas que todavía buscaban el otro idioma; corregidas (109 pasan en esos archivos).
+  - `tsc` limpio en la web y en Word.
+- Rinde: producto — los botones, avisos y menús comunes se leen en español en la web y en Word.
+- Revisión: subagente (opus): encontró que las imágenes no recibían el idioma, que el nivel «XHigh» y la fuente de un modelo seguían en inglés y varias comprobaciones «no está» que ya no podían fallar; corregidos antes de la puerta.
+- Skills: revision-adversaria (subagente revisor); de turno, idempotency-and-side-effects: `scripts/dev.sh` reescribía `.env` en cada corrida y borraba un idioma elegido; ahora lo conserva (corrido dos veces, el archivo no cambia)
+- PR: #66
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-K2 (las frases de `@mike/client`).

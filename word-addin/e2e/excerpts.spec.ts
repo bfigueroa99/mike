@@ -64,13 +64,13 @@ test("quotes a highlighted passage with a note and sends it on its own", async (
   await highlightAnswer(page);
 
   await expect(page.getByRole("menuitem")).toHaveText([
-    "Copy",
-    "Ask",
-    "Annotate and ask",
+    "Copiar",
+    "Preguntar",
+    "Anotar y preguntar",
   ]);
-  await page.getByRole("menuitem", { name: "Annotate and ask" }).click();
+  await page.getByRole("menuitem", { name: "Anotar y preguntar" }).click();
   const note = page.getByRole("textbox", {
-    name: "Note about the selected text",
+    name: "Nota sobre el texto seleccionado",
   });
   await expect(note).toBeFocused();
   await note.fill("Is that enforceable?");
@@ -80,10 +80,10 @@ test("quotes a highlighted passage with a note and sends it on its own", async (
   expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
 
   // The composer names the excerpt; the passage is one click away.
-  const pill = page.getByRole("button", { name: `View excerpt: ${ANSWER}` });
-  await expect(pill).toHaveText("Annotated Excerpt");
+  const pill = page.getByRole("button", { name: `Ver el extracto: ${ANSWER}` });
+  await expect(pill).toHaveText("Extracto con nota");
   await pill.click();
-  const dialog = page.getByRole("dialog", { name: "Annotated Excerpt" });
+  const dialog = page.getByRole("dialog", { name: "Extracto con nota" });
   await expect(dialog).toContainText(ANSWER);
   await expect(dialog).toContainText("Is that enforceable?");
   await page.keyboard.press("Escape");
@@ -98,8 +98,8 @@ test("quotes a highlighted passage with a note and sends it on its own", async (
 
   // The sent message shows the pill, not the raw quote.
   await expect(
-    page.getByRole("button", { name: `View excerpt: ${ANSWER}` }),
-  ).toHaveText("Annotated Excerpt");
+    page.getByRole("button", { name: `Ver el extracto: ${ANSWER}` }),
+  ).toHaveText("Extracto con nota");
   await expect(page.getByText(/^> /)).toHaveCount(0);
 });
 
@@ -112,9 +112,9 @@ test("dismissing the note leaves nothing highlighted", async ({
   await addin.expectAuthedShell();
   await highlightAnswer(page);
 
-  await page.getByRole("menuitem", { name: "Annotate and ask" }).click();
+  await page.getByRole("menuitem", { name: "Anotar y preguntar" }).click();
   const note = page.getByRole("textbox", {
-    name: "Note about the selected text",
+    name: "Nota sobre el texto seleccionado",
   });
   await note.fill("Never sent");
   await expect.poll(() => markedPassage(page)).toBe(ANSWER);
@@ -124,7 +124,7 @@ test("dismissing the note leaves nothing highlighted", async ({
   await expect(note).toBeHidden();
   await expect.poll(() => markedPassage(page)).toBe("");
   expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
-  await expect(page.getByRole("button", { name: /View excerpt/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Ver el extracto/ })).toHaveCount(0);
 });
 
 test("adds a plain excerpt on Ask and sends it above the typed question", async ({
@@ -136,10 +136,10 @@ test("adds a plain excerpt on Ask and sends it above the typed question", async 
   await addin.expectAuthedShell();
   await highlightAnswer(page);
 
-  await page.getByRole("menuitem", { name: "Ask", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Preguntar", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: `View excerpt: ${ANSWER}` }),
-  ).toHaveText("Excerpt");
+    page.getByRole("button", { name: `Ver el extracto: ${ANSWER}` }),
+  ).toHaveText("Extracto");
   // A bare excerpt asks nothing yet.
   await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
 

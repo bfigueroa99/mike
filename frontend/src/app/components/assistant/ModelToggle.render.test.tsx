@@ -79,20 +79,20 @@ describe("ModelToggle responsive trigger", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Choose model" }));
+        await user.click(screen.getByRole("button", { name: "Elegir modelo" }));
         const reasoning = screen.getByRole("slider", {
-            name: "Reasoning level",
+            name: "Nivel de razonamiento",
         });
         expect(reasoning).toHaveAttribute("min", "0");
         expect(reasoning).toHaveAttribute("max", "4");
         expect(reasoning).toHaveValue("3");
-        expect(reasoning).toHaveAttribute("aria-valuetext", "High");
+        expect(reasoning).toHaveAttribute("aria-valuetext", "Alto");
 
         fireEvent.change(reasoning, { target: { value: "4" } });
 
         expect(onReasoningChange).toHaveBeenLastCalledWith("xhigh");
         expect(
-            screen.getByRole("slider", { name: "Reasoning level" }),
+            screen.getByRole("slider", { name: "Nivel de razonamiento" }),
         ).toBeInTheDocument();
     });
 
@@ -109,10 +109,10 @@ describe("ModelToggle responsive trigger", () => {
         );
 
         await userEvent.click(
-            screen.getByRole("button", { name: "Choose model" }),
+            screen.getByRole("button", { name: "Elegir modelo" }),
         );
         const reasoning = screen.getByRole("slider", {
-            name: "Reasoning level",
+            name: "Nivel de razonamiento",
         });
         expect(reasoning).toHaveAttribute("max", "5");
         expect(reasoning).toHaveValue("1");
@@ -135,10 +135,10 @@ describe("ModelToggle responsive trigger", () => {
         );
 
         await userEvent.click(
-            screen.getByRole("button", { name: "Choose model" }),
+            screen.getByRole("button", { name: "Elegir modelo" }),
         );
         const reasoning = screen.getByRole("slider", {
-            name: "Reasoning level",
+            name: "Nivel de razonamiento",
         });
         expect(reasoning).toHaveAttribute("max", "4");
         expect(reasoning).toHaveValue("1");
@@ -158,11 +158,11 @@ describe("ModelToggle responsive trigger", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Choose model" }));
+        await user.click(screen.getByRole("button", { name: "Elegir modelo" }));
         await user.keyboard("{End}");
 
         const reasoning = screen.getByRole("slider", {
-            name: "Reasoning level",
+            name: "Nivel de razonamiento",
         });
         expect(reasoning).toHaveFocus();
 
@@ -179,7 +179,7 @@ describe("ModelToggle responsive trigger", () => {
             />,
         );
 
-        const trigger = screen.getByRole("button", { name: "Choose model" });
+        const trigger = screen.getByRole("button", { name: "Elegir modelo" });
         expect(trigger).toHaveClass("w-8", "rounded-lg");
         expect(trigger).not.toHaveClass("rounded-full");
         expect(trigger).not.toHaveTextContent(/API key|clave de API/i);
@@ -208,7 +208,7 @@ describe("ModelToggle responsive trigger", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Choose model" }));
+        await user.click(screen.getByRole("button", { name: "Elegir modelo" }));
 
         const selectedRow = screen
             .getAllByText("Gemini 3.8 Flash")
@@ -231,7 +231,7 @@ describe("ModelToggle responsive trigger", () => {
         );
 
         await userEvent.click(
-            screen.getByRole("button", { name: "Choose model" }),
+            screen.getByRole("button", { name: "Elegir modelo" }),
         );
 
         const modelRow = screen
@@ -267,12 +267,12 @@ describe("ModelToggle availability states", () => {
         );
 
         expect(
-            screen.getByRole("button", { name: "Choose model" }),
+            screen.getByRole("button", { name: "Elegir modelo" }),
         ).toHaveTextContent("Local Qwen");
         await userEvent.click(
-            screen.getByRole("button", { name: "Choose model" }),
+            screen.getByRole("button", { name: "Elegir modelo" }),
         );
-        expect(screen.getByText("Configured")).toBeInTheDocument();
+        expect(screen.getByText("Configurado")).toBeInTheDocument();
     });
 
     it("renders a neutral disabled trigger while keys are loading", () => {
@@ -284,7 +284,7 @@ describe("ModelToggle availability states", () => {
             />,
         );
 
-        const trigger = screen.getByRole("button", { name: "Choose model" });
+        const trigger = screen.getByRole("button", { name: "Elegir modelo" });
         expect(trigger).toBeDisabled();
         // The load-time flash: never claim "No API Key" before we know.
         expect(trigger).not.toHaveTextContent(/API key|clave de API/i);
@@ -296,7 +296,7 @@ describe("ModelToggle availability states", () => {
             <ModelToggle value="gemini-3.8-flash" onChange={vi.fn()} />,
         );
 
-        const trigger = screen.getByRole("button", { name: "Choose model" });
+        const trigger = screen.getByRole("button", { name: "Elegir modelo" });
         expect(trigger).toBeEnabled();
         expect(trigger).not.toHaveTextContent(/API key|clave de API/i);
         expect(trigger).toHaveTextContent("Gemini 3.8 Flash");
@@ -315,7 +315,7 @@ describe("ModelToggle availability states", () => {
         );
 
         const trigger = screen.getByRole("button", {
-            name: "No models available",
+            name: "No hay modelos disponibles",
         });
         expect(trigger).toBeEnabled();
         expect(trigger).toHaveTextContent("Sin modelos");
@@ -338,7 +338,7 @@ describe("ModelToggle availability states", () => {
         );
 
         await user.click(
-            screen.getByRole("button", { name: "No models available" }),
+            screen.getByRole("button", { name: "No hay modelos disponibles" }),
         );
         expect(onNoModelsClick).toHaveBeenCalledWith("router-models");
     });
@@ -360,7 +360,7 @@ describe("ModelToggle availability states", () => {
         );
 
         await user.click(
-            screen.getByRole("button", { name: "No models available" }),
+            screen.getByRole("button", { name: "No hay modelos disponibles" }),
         );
         expect(onNoModelsClick).toHaveBeenCalledWith("org-router-models");
     });
@@ -379,7 +379,7 @@ describe("ModelToggle availability states", () => {
         );
 
         await user.click(
-            screen.getByRole("button", { name: "No models available" }),
+            screen.getByRole("button", { name: "No hay modelos disponibles" }),
         );
         expect(onNoModelsClick).toHaveBeenCalledWith("org-api-keys");
     });
@@ -396,7 +396,7 @@ describe("ModelToggle availability states", () => {
         // Claude has no key: the stored selection is not offered, so the
         // trigger falls back to the picker prompt.
         expect(
-            screen.getByRole("button", { name: "Choose model" }),
+            screen.getByRole("button", { name: "Elegir modelo" }),
         ).toHaveTextContent("Elegir modelo");
     });
 });
@@ -422,7 +422,7 @@ describe("ModelToggle provider grouping", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Choose model" }));
+        await user.click(screen.getByRole("button", { name: "Elegir modelo" }));
         await user.click(await screen.findByText("Zhipu AI"));
 
         expect(await screen.findByText("Glm 5")).toBeInTheDocument();
@@ -440,7 +440,7 @@ describe("ModelToggle provider grouping", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Choose model" }));
+        await user.click(screen.getByRole("button", { name: "Elegir modelo" }));
 
         expect(screen.queryByText("OpenCode")).not.toBeInTheDocument();
     });
@@ -456,9 +456,9 @@ describe("ModelToggle provider grouping", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Choose model" }));
+        await user.click(screen.getByRole("button", { name: "Elegir modelo" }));
 
-        expect(screen.getByText("Direct")).toBeInTheDocument();
+        expect(screen.getByText("Directo")).toBeInTheDocument();
         expect(screen.getByText("OpenRouter")).toBeInTheDocument();
     });
 
@@ -478,7 +478,7 @@ describe("ModelToggle provider grouping", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Choose model" }));
+        await user.click(screen.getByRole("button", { name: "Elegir modelo" }));
         const row = screen.getByRole("menuitem", { name: new RegExp(source) });
         expect(row).toHaveTextContent(source);
         await user.click(row);
@@ -497,7 +497,7 @@ describe("ModelToggle tone", () => {
             />,
         );
 
-        expect(screen.getByRole("button", { name: "Choose model" })).toHaveClass(
+        expect(screen.getByRole("button", { name: "Elegir modelo" })).toHaveClass(
             "text-gray-700",
         );
     });

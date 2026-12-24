@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { GlassCardUI } from "./GlassCardUI";
+import { t } from "@mike/client";
 
 export interface PreResponseWrapperUIProps {
     children: ReactNode;
@@ -61,7 +62,7 @@ function ActivityList({ children }: { children: ReactNode }) {
             <div
                 ref={viewportRef}
                 role="region"
-                aria-label="Assistant activity"
+                aria-label={t("Assistant activity")}
                 tabIndex={0}
                 className="max-h-80 overflow-y-auto overscroll-contain focus-visible:rounded-b-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
@@ -110,14 +111,13 @@ export function PreResponseWrapperUI({
         setIsOpen(!shouldMinimize && !hasMinimizedRef.current);
     }, [forceOpen, shouldMinimize, userToggled]);
 
-    const stepWord = `step${stepCount === 1 ? "" : "s"}`;
     const subagents =
         subagentCount > 0
-            ? ` · ${subagentCount} subagent${subagentCount === 1 ? "" : "s"}`
+            ? ` · ${t.plural(subagentCount, { one: "{count} subagent", other: "{count} subagents" })}`
             : "";
     const label = isStreaming
-        ? "Working"
-        : `Completed in ${stepCount} ${stepWord}${subagents}`;
+        ? t("Working")
+        : `${t.plural(stepCount, { one: "Completed in {count} step", other: "Completed in {count} steps" })}${subagents}`;
 
     return (
         <GlassCardUI>

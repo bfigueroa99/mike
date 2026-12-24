@@ -165,7 +165,7 @@ describe("notifyMoveFailure", () => {
         });
         expect(screen.getByRole("alert")).toHaveTextContent(title);
         act(() => {
-            screen.getByRole("button", { name: "Retry" }).click();
+            screen.getByRole("button", { name: "Reintentar" }).click();
         });
         expect(retry).toHaveBeenCalledOnce();
     });

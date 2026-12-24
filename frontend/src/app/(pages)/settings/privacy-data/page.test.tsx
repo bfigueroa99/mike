@@ -138,7 +138,7 @@ describe("privacy-data async exports", () => {
             "Mike no pudo preparar la exportación. Inténtalo de nuevo y, si sigue pasando, contacta a soporte.",
         );
         expect(
-            screen.getByRole("button", { name: "Retry" }),
+            screen.getByRole("button", { name: "Reintentar" }),
         ).toBeInTheDocument();
         expect(alertSpy).not.toHaveBeenCalled();
         expect(mockedStart).toHaveBeenCalledWith("chats", {
@@ -295,7 +295,7 @@ describe("privacy-data async exports", () => {
         await waitFor(() => expect(mockedDeleteMemories).toHaveBeenCalledOnce());
 
         await userEvent.click(
-            await screen.findByRole("button", { name: "Retry" }),
+            await screen.findByRole("button", { name: "Reintentar" }),
         );
 
         // Nothing is erased straight from the toast; the dialog comes back.

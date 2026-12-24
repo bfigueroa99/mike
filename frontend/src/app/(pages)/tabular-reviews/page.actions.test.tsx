@@ -136,7 +136,7 @@ describe("review overview selection actions", () => {
 
         // The selection the page reads now is no longer the failed batch.
         deleteReview.mockClear();
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Reintentar" }));
         await waitFor(() => expect(deleteReview).toHaveBeenCalledTimes(1));
         expect(deleteReview).toHaveBeenCalledWith("r2");
     });

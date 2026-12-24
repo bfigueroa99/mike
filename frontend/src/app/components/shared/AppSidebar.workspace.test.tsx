@@ -180,7 +180,7 @@ describe("AppSidebar workspace switcher", () => {
     await openAccountMenu(user);
     expect(screen.getByRole("menuitem", { name: "Ajustes" })).toBeVisible();
     expect(screen.queryByRole("menuitemradio")).not.toBeInTheDocument();
-    expect(screen.queryByText("Workspace")).not.toBeInTheDocument();
+    expect(screen.queryByText("Espacio de trabajo")).not.toBeInTheDocument();
   });
 
   it("heads the sidebar with the organization's name in its workspace", () => {
@@ -302,7 +302,7 @@ describe("AppSidebar workspace switcher", () => {
     await openAccountMenu(user);
     expect(screen.getByRole("menuitem", { name: "Cerrar sesión" })).toBeVisible();
     expect(screen.queryByRole("menuitemradio")).not.toBeInTheDocument();
-    expect(screen.queryByText("Workspace")).not.toBeInTheDocument();
+    expect(screen.queryByText("Espacio de trabajo")).not.toBeInTheDocument();
   });
 
   it("sets the Workspace heading over the option text, bold and in normal case", async () => {
@@ -311,7 +311,7 @@ describe("AppSidebar workspace switcher", () => {
     render(<AppSidebar isOpen onToggle={vi.fn()} />);
 
     await openWorkspaceMenu(user);
-    const label = screen.getByText("Workspace");
+    const label = screen.getByText("Espacio de trabajo");
     const option = screen.getByRole("menuitemradio", { name: "Personal" });
     const horizontalPadding = (element: HTMLElement) =>
       [...element.classList].filter((name) => /^px-/.test(name));

@@ -80,7 +80,7 @@ describe("PasswordSettingsSection", () => {
 
         const dialog = screen.getByRole("dialog", { name: "Crear contraseña" });
         await waitFor(() =>
-            expect(within(dialog).getByRole("button", { name: "Close" })).toHaveFocus(),
+            expect(within(dialog).getByRole("button", { name: "Cerrar" })).toHaveFocus(),
         );
         await user.type(
             within(dialog).getByLabelText("Contraseña"),

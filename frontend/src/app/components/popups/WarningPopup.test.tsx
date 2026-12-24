@@ -80,7 +80,7 @@ describe("WarningPopup", () => {
         );
 
         expect(
-            screen.getByRole("region", { name: "Notifications" }),
+            screen.getByRole("region", { name: "Notificaciones" }),
         ).toContainElement(screen.getByRole("alert"));
     });
 

@@ -14,7 +14,7 @@ test("bulk acceptance resolves twenty edits through their own revisions in one b
   await page.getByRole("menuitem", { name: /Edit/ }).click();
   await page.getByPlaceholder("How can I help?").fill("Clarify every clause");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(20);
+  await expect(page.getByRole("button", { name: "Aceptar", exact: true })).toHaveCount(20);
   await expect.poll(async () => (await addin.wordDocument()).bookmarks.length).toBe(20);
   const before = await addin.wordCalls();
   await page.getByRole("button", { name: "Accept all", exact: true }).click();
@@ -49,7 +49,7 @@ test("bulk acceptance of format edits saves the anchor registry once", async ({ 
   await page.getByRole("menuitem", { name: /Edit/ }).click();
   await page.getByPlaceholder("How can I help?").fill("Bold every term");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(8);
+  await expect(page.getByRole("button", { name: "Aceptar", exact: true })).toHaveCount(8);
   await expect.poll(async () => (await addin.wordDocument()).bookmarks.length).toBe(8);
   const before = await addin.wordCalls();
   await page.getByRole("button", { name: "Accept all", exact: true }).click();
@@ -72,10 +72,10 @@ test("switching chats releases every applied edit in one Word batch", async ({ a
   await page.getByRole("menuitem", { name: /Edit/ }).click();
   await page.getByPlaceholder("How can I help?").fill("Clarify every clause");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(12);
+  await expect(page.getByRole("button", { name: "Aceptar", exact: true })).toHaveCount(12);
   const before = (await addin.wordCalls()).runs;
   await page.getByRole("button", { name: "New chat" }).click();
-  await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Aceptar", exact: true })).toHaveCount(0);
   // At most one untrack batch per apply batch, not one per edit.
   const { trackAllContexts } = await addin.wordCalls();
   await expect.poll(async () => (await addin.wordCalls()).runs - before).toBeGreaterThan(0);
@@ -144,7 +144,7 @@ test("Accept all shows every outcome without waiting for each record to save", a
   await page.getByRole("menuitem", { name: /Edit/ }).click();
   await page.getByPlaceholder("How can I help?").fill("Shorten the party names");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(5);
+  await expect(page.getByRole("button", { name: "Aceptar", exact: true })).toHaveCount(5);
   await page.getByRole("button", { name: "Accept all", exact: true }).click();
   await expect(page.getByText("Accepted.", { exact: true })).toHaveCount(5);
   release();
@@ -174,7 +174,7 @@ test("reopening a chat validates its proposed edits in one Word batch", async ({
   await page.getByRole("button", { name: "Chat history" }).click();
   const before = await addin.wordCalls();
   await page.getByRole("menu").getByRole("menuitem", { name: /Proposed review/ }).click();
-  await expect(page.getByRole("button", { name: "Apply", exact: true })).toHaveCount(9);
+  await expect(page.getByRole("button", { name: "Aplicar", exact: true })).toHaveCount(9);
   await expect(page.locator('[data-edit-status="validating"]')).toHaveCount(0);
   const after = await addin.wordCalls();
   // One batch probes the document for already-applied rows; one validates all
@@ -194,11 +194,11 @@ test("applying one tracked edit costs at most eight host round trips", async ({ 
   await addin.expectAuthedShell();
   await page.getByPlaceholder("How can I help?").fill("Fix the typo");
   await page.getByRole("button", { name: "Send" }).click();
-  const apply = page.getByRole("button", { name: "Apply", exact: true });
+  const apply = page.getByRole("button", { name: "Aplicar", exact: true });
   await expect(apply).toBeEnabled();
   const before = await addin.wordCalls();
   await apply.click();
-  await expect(page.getByRole("button", { name: "Accept", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Aceptar", exact: true })).toBeVisible();
   const after = await addin.wordCalls();
   expect(after.insertedBookmarks).toHaveLength(1);
   // Read mode, TrackAll, search, revision check + paragraph, mutation (with
@@ -216,12 +216,12 @@ test("a bookmark Word refuses at sync stays a warning", async ({ addin, page }) 
   await addin.expectAuthedShell();
   await page.getByPlaceholder("How can I help?").fill("Fix the typo");
   await page.getByRole("button", { name: "Send" }).click();
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar", exact: true }).click();
   // Still applied and reviewable; only the durable View link is missing.
-  await expect(page.getByRole("button", { name: "Accept", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Aceptar", exact: true })).toBeVisible();
   await expect(page.getByText(/View link may not survive/)).toBeVisible();
   expect((await addin.wordDocument()).bookmarks).toEqual([]);
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByRole("button", { name: "Aceptar", exact: true }).click();
   await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
 });
 
@@ -255,14 +255,14 @@ test("Word for Mac restores many edits with one adjacency round trip", async ({ 
   await page.getByRole("button", { name: "Chat history" }).click();
   const before = (await addin.wordCalls()).syncs;
   await page.getByRole("menu").getByRole("menuitem", { name: /Mac restore/ }).click();
-  await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(6);
+  await expect(page.getByRole("button", { name: "Aceptar", exact: true })).toHaveCount(6);
   // Bookmark lookup, their revisions with type and text, the document
   // revision inventory with range text, the adjacency probes for every edit
   // at once, and tracking.
   // Bounded, not exact: one sync per restored edit (10), or per-item
   // revision field loads (7), would exceed it.
   expect((await addin.wordCalls()).syncs - before).toBeLessThanOrEqual(6);
-  await page.getByRole("button", { name: "Accept", exact: true }).first().click();
+  await page.getByRole("button", { name: "Aceptar", exact: true }).first().click();
   await expect(page.getByText("Accepted.", { exact: true })).toHaveCount(1);
   expect((await addin.wordCalls()).acceptedChanges).toHaveLength(1);
 });
@@ -311,7 +311,7 @@ test("a card decision re-renders only the assistant message that owns it", async
     await addin.mockChatStream([`Turn ${i}. ` + wordEdits(replacementEdit(original, `Clause ${i} text`, "Tighten."))]);
     await page.getByPlaceholder("How can I help?").fill(`Tighten clause ${i}`);
     await page.getByRole("button", { name: "Send" }).click();
-    await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(i + 1);
+    await expect(page.getByRole("button", { name: "Aceptar", exact: true })).toHaveCount(i + 1);
   }
   await page.evaluate(() => {
     const renders = (window as unknown as { __MESSAGE_RENDERS__: Record<string, number> }).__MESSAGE_RENDERS__;
@@ -319,7 +319,7 @@ test("a card decision re-renders only the assistant message that owns it", async
   });
   // dispatchEvent: in WebKit Playwright never sees this mid-transcript
   // button as "stable" (layout keeps settling), though it is clickable.
-  await page.getByRole("button", { name: "Accept", exact: true }).nth(2).dispatchEvent("click");
+  await page.getByRole("button", { name: "Aceptar", exact: true }).nth(2).dispatchEvent("click");
   await expect(page.getByText("Accepted.", { exact: true })).toHaveCount(1);
   const renders = await page.evaluate(() => (window as unknown as { __MESSAGE_RENDERS__: Record<string, number> }).__MESSAGE_RENDERS__);
   // Busy, then accepted: one message, never the other four.

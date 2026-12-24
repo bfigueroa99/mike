@@ -41,7 +41,7 @@ describe("EditCardsSection", () => {
 
         expect(
             screen
-                .getByRole("group", { name: "Tracked change actions" })
+                .getByRole("group", { name: "Acciones sobre los cambios" })
                 .querySelectorAll("button"),
         ).toHaveLength(2);
         expect(screen.getByRole("button", { name: "Aceptar todo" })).toBeVisible();

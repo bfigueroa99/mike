@@ -262,7 +262,7 @@ test("a failed grouped cleanup after Accept all is reported once, never swallowe
   await page.getByRole("menuitem", { name: /Edit/ }).click();
   await page.getByPlaceholder("How can I help?").fill("Shorten the recitals");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(4);
+  await expect(page.getByRole("button", { name: "Aceptar", exact: true })).toHaveCount(4);
   await page.getByRole("button", { name: "Accept all", exact: true }).click();
   // The document decision stands; only the proxy release failed.
   await expect(page.getByText("Accepted.", { exact: true })).toHaveCount(4);

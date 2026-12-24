@@ -8,10 +8,7 @@ import {
     DropdownRadioItem,
     DropdownSeparator,
 } from "./dropdown";
-import {
-    workspaceMenuOptions,
-    type WorkspaceOrg,
-} from "@mike/client";
+import { workspaceMenuOptions, type WorkspaceOrg, t } from "@mike/client";
 
 export interface WorkspaceMenuUIProps {
     /** The active workspace: "personal" or an organization id. */
@@ -51,10 +48,10 @@ export function WorkspaceMenuUI({
                 text; normal case, and the size and weight of the sidebar's
                 own section headings. */}
             <DropdownLabel className="px-2 text-xs font-semibold normal-case tracking-normal">
-                Workspace
+                {t("Workspace")}
             </DropdownLabel>
             <DropdownRadioGroup
-                aria-label="Workspace"
+                aria-label={t("Workspace")}
                 value={workspaceId}
                 onValueChange={onSelect}
                 className="max-h-44 overflow-y-auto"

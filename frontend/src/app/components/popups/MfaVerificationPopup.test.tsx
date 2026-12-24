@@ -73,7 +73,7 @@ describe("MfaVerificationPopup", () => {
 
         await enterCode(user);
         await user.keyboard("{Escape}");
-        await user.click(screen.getByRole("button", { name: "Close" }));
+        await user.click(screen.getByRole("button", { name: "Cerrar" }));
         expect(onCancel).not.toHaveBeenCalled();
 
         check.resolve();

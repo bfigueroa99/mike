@@ -1012,7 +1012,7 @@ describe("NewProjectModal sharing", () => {
         await submit(user);
         await screen.findByText(/El proyecto se creó, pero no se pudo dar acceso/);
 
-        await user.click(screen.getByRole("button", { name: "Close" }));
+        await user.click(screen.getByRole("button", { name: "Cerrar" }));
         expect(onCreated).not.toHaveBeenCalled();
         expect(onClose).toHaveBeenCalledWith(true);
     });
@@ -1029,7 +1029,7 @@ describe("NewProjectModal sharing", () => {
         await submit(user);
         await waitFor(() => expect(createProject).toHaveBeenCalled());
 
-        await user.click(screen.getByRole("button", { name: "Close" }));
+        await user.click(screen.getByRole("button", { name: "Cerrar" }));
         fireEvent.keyDown(document, { key: "Escape" });
         expect(onClose).not.toHaveBeenCalled();
     });

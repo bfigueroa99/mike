@@ -380,7 +380,7 @@ describe("Tabular reviews page creation", () => {
         fireEvent.click(create);
         await screen.findByText(/La revisión se creó, pero no se dio acceso/);
 
-        fireEvent.click(screen.getByRole("button", { name: "Close" }));
+        fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
         expect(retry).toHaveBeenCalledTimes(1);
     });
 
@@ -391,7 +391,7 @@ describe("Tabular reviews page creation", () => {
         );
         await screen.findByLabelText("Nombre de la revisión");
 
-        fireEvent.click(screen.getByRole("button", { name: "Close" }));
+        fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
 
         expect(retry).not.toHaveBeenCalled();
     });
@@ -404,7 +404,7 @@ describe("Tabular reviews page creation", () => {
         fireEvent.click(create);
         await waitFor(() => expect(createTabularReview).toHaveBeenCalled());
 
-        fireEvent.click(screen.getByRole("button", { name: "Close" }));
+        fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
 
         expect(screen.getByRole("dialog")).toBeInTheDocument();
         expect(retry).not.toHaveBeenCalled();

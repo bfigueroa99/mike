@@ -60,19 +60,19 @@ describe("UserMessage", () => {
         );
 
         expect(screen.getByText("Explain.")).toBeInTheDocument();
-        expect(screen.getByText("Annotated Excerpt")).toBeInTheDocument();
-        expect(screen.getByText("Excerpt")).toBeInTheDocument();
+        expect(screen.getByText("Extracto con nota")).toBeInTheDocument();
+        expect(screen.getByText("Extracto")).toBeInTheDocument();
         // The passage and note stay out of the bubble until a pill is opened.
         expect(screen.queryByText("Notice is 30 days.")).toBeNull();
         expect(screen.queryByText(/^>/)).toBeNull();
 
         await user.click(
             screen.getByRole("button", {
-                name: "View excerpt: Notice is 30 days.",
+                name: "Ver el extracto: Notice is 30 days.",
             }),
         );
         const dialog = await screen.findByRole("dialog", {
-            name: "Annotated Excerpt",
+            name: "Extracto con nota",
         });
         expect(within(dialog).getByText("Notice is 30 days.")).toBeVisible();
         expect(within(dialog).getByText("Is that standard?")).toBeVisible();
@@ -83,7 +83,7 @@ describe("UserMessage", () => {
             <UserMessage content={"> Clause 4\nNote: Why?"} />,
         );
 
-        expect(screen.getByText("Annotated Excerpt")).toBeInTheDocument();
+        expect(screen.getByText("Extracto con nota")).toBeInTheDocument();
         expect(container.querySelector("p")).toBeNull();
     });
 });

@@ -135,6 +135,10 @@ WORD_ADDIN_PUBLIC_URL=https://word.example.com \
 npm run build
 ```
 
+`REACT_APP_UI_LANGUAGE=en` builds the add-in in English; without it, it is in
+Spanish ([`interface-language.md`](interface-language.md)). The add-in's image
+takes it as a build argument, and `scripts/dev.sh` keeps the one in `.env`.
+
 The build writes task-pane assets and a URL-rewritten manifest to `dist/`.
 The checked-in `manifest.xml` remains configured for localhost.
 

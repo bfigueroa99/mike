@@ -36,7 +36,7 @@ describe("ProfilePhotoSettings", () => {
   });
   it("cancels without updating the account", async () => {
     render(<ProfilePhotoSettings />); upload();
-    fireEvent.click(await screen.findByRole("button", { name: "Close" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Cerrar" }));
     expect(state.save).not.toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
