@@ -23,7 +23,7 @@ import {
   type PlaybookFinding,
   type PlaybookRun,
 } from "@/app/lib/mikeApi";
-import { reportFault } from "@/app/lib/userFacingError";
+import { interfaceMessage, reportFault } from "@/app/lib/userFacingError";
 import {
   notifyPlaybookRunsChanged,
   setViewedPlaybookRun,
@@ -624,7 +624,7 @@ function RunResults({
       <div className="space-y-4">
         {settings}
         <p role="alert" className="text-sm text-red-600">
-          {run.error}
+          {interfaceMessage(run.error)}
         </p>
       </div>
     );

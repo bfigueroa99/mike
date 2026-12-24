@@ -109,7 +109,7 @@ import { SelectionActionsMenu } from "@/app/components/shared/SelectionActionsMe
 import { AddDocumentsModal } from "@/app/components/modals/AddDocumentsModal";
 import { AccessModal } from "@/app/components/modals/AccessModal";
 import { useAuth } from "@/app/contexts/AuthContext";
-import { userFacingApiError } from "@/app/lib/userFacingError";
+import { interfaceMessage, userFacingApiError } from "@/app/lib/userFacingError";
 import { settleBulkRequests } from "@/app/lib/bulkRequests";
 import type {
   ContentVisibility,
@@ -738,9 +738,9 @@ function PlaybooksWorkspace() {
   importFinished.current = async (attempt) => {
     const followed = attempt.id === followedImportId;
     if (attempt.status === "failed") {
-      const message =
-        attempt.error ??
-        t("The playbook could not be imported. Please try again.");
+      const message = attempt.error
+        ? interfaceMessage(attempt.error)
+        : t("The playbook could not be imported. Please try again.");
       if (followed) {
         // Back to the form, with the chosen file still there to retry.
         setFollowedImportId(null);

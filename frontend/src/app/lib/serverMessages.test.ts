@@ -443,7 +443,7 @@ describe("the server's sentences", () => {
         const fill = (text: string) =>
             text.replace(/\{(\w+)\}/g, (_, name: string) =>
                 // What fills a gap may hold spaces; a verb is one word.
-                name === "verb" ? "are" : `<a ${name}>`);
+                name === "verb" ? "are" : `<${name} x>`);
         for (const [sentence, text] of SERVER_MESSAGES) {
             expect(serverMessage(fill(sentence)), sentence).toBe(fill(text));
         }
@@ -527,6 +527,17 @@ describe("serverMessage", () => {
 
     it("translates a fixed sentence", () => {
         expect(serverMessage("This account is being deleted.")).toBe(ES["This account is being deleted."]);
+    });
+
+    it("keeps what the server filled in, in its place", () => {
+        expect(serverMessage("ana@example.com does not belong to a Mike user.")).toBe(
+            "ana@example.com no es de una persona que use Mike.",
+        );
+        expect(
+            serverMessage(
+                'Model "gpt (beta) $&" is not available. Select another model.',
+            ),
+        ).toBe("El modelo «gpt (beta) $&» no está disponible. Elige otro.");
     });
 
     it("matches the whole sentence and nothing but its letters", () => {

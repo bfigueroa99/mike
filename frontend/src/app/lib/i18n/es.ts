@@ -4336,4 +4336,225 @@ export const ES: Catalog = {
         "Una descarga ZIP puede incluir {documents} documentos como máximo.",
     "A ZIP download can include at most 2 GB of source files.":
         "Una descarga ZIP puede incluir 2 GB de archivos como máximo.",
+
+    // Server sentences: projects, documents, uploads, workflows and playbooks (serverMessages.ts)
+    "You are not a member of that organization.": "No eres miembro de esa organización.",
+    "Only an organization's item can be shared with the whole organization.":
+        "Solo se puede compartir con toda la organización lo que pertenece a ella.",
+    "The project creator already has owner access": "Quien creó el proyecto ya es propietario",
+    "Its creator already has owner access": "Quien lo creó ya es propietario",
+    "{email} is not a member of this organization.": "{email} no es miembro de esta organización.",
+    "Workflow not found": "No se encontró el flujo de trabajo",
+    "Folder not found": "No se encontró la carpeta",
+    "Parent folder not found": "No se encontró la carpeta que la contiene",
+    "Library not found": "No se encontró la biblioteca",
+    "1 to 100 levels are required": "Pide entre 1 y 100 niveles de carpetas a la vez",
+    "Cannot move a folder into itself or a descendant":
+        "No se puede mover una carpeta dentro de sí misma ni de una de sus subcarpetas",
+    "Invalid folder path": "La ruta de la carpeta no es válida",
+    "Could not prepare this folder upload. Please try again.":
+        "No se pudo preparar la subida de esta carpeta. Inténtalo de nuevo.",
+    "Only a project owner can change project settings.":
+        "Solo un propietario del proyecto puede cambiar sus ajustes.",
+    "Only a project owner can change who has access.":
+        "Solo un propietario del proyecto puede cambiar quién tiene acceso.",
+    "Only a project owner can delete this project.":
+        "Solo un propietario puede eliminar este proyecto.",
+    "You cannot share a project with yourself.": "No puedes compartir un proyecto contigo.",
+    "Access override not found": "No se encontró ese permiso",
+    "Access grant not found": "No se encontró ese permiso",
+    "One or more of those documents belong to a different workspace. Choose documents from this workspace, or upload them here.":
+        "Uno o más de esos documentos pertenecen a otro espacio de trabajo. Elige documentos de este espacio o súbelos aquí.",
+    "This folder contains documents added by other people. Only the project owner can delete it.":
+        "Esta carpeta contiene documentos que agregaron otras personas. Solo el propietario del proyecto puede eliminarla.",
+    "You do not have permission to organize documents in this project.":
+        "No tienes permiso para ordenar los documentos de este proyecto.",
+    "You do not have permission to edit content in this project.":
+        "No tienes permiso para editar el contenido de este proyecto.",
+    "You do not have permission to write in this project.":
+        "No tienes permiso para escribir en este proyecto.",
+    "Document not found": "No se encontró el documento",
+    "Document not found.": "No se encontró el documento.",
+    "Document not found in storage": "No se encontró el archivo del documento",
+    "Document bytes not available": "El archivo del documento no está disponible",
+    "No documents found": "No se encontraron documentos",
+    "No file available": "No hay un archivo disponible",
+    "No files available": "No hay archivos disponibles",
+    "No file to edit": "No hay un archivo que editar",
+    "Edit not found": "No se encontró el cambio",
+    "Version not found": "No se encontró la versión",
+    "Source document not found": "No se encontró el documento de origen",
+    "Source document not found.": "No se encontró el documento de origen.",
+    "Source document has no active version": "El documento de origen no tiene una versión activa",
+    "Source document has no active version.": "El documento de origen no tiene una versión activa.",
+    "Source document bytes not available.":
+        "El archivo del documento de origen no está disponible.",
+    "Source and target documents must be different.":
+        "El documento de origen y el de destino deben ser distintos.",
+    "Only the source document's creator can move it into a version.":
+        "Solo quien creó el documento de origen puede convertirlo en una versión.",
+    "Cannot delete the only document version.":
+        "No se puede eliminar la única versión del documento.",
+    "This document changed. Reopen the latest version and try again.":
+        "Este documento cambió. Abre la última versión e inténtalo de nuevo.",
+    "You do not have permission to delete this document.":
+        "No tienes permiso para eliminar este documento.",
+    "You do not have permission to delete this version.":
+        "No tienes permiso para eliminar esta versión.",
+    "You do not have permission to replace this version.":
+        "No tienes permiso para reemplazar esta versión.",
+    "Choose a scope and a phrase of 2–500 characters, with a limit of 1–20.":
+        "Elige dónde buscar y escribe una frase de 2 a 500 caracteres.",
+    "Supply at most 100 document IDs.": "Se pueden consultar 100 documentos a la vez como máximo.",
+    "Storage is not configured": "Falta configurar el almacenamiento de archivos",
+    "Storage not configured": "Falta configurar el almacenamiento de archivos",
+    "Object storage is not configured.": "Falta configurar el almacenamiento de archivos.",
+    "File not found": "No se encontró el archivo",
+    "Invalid link": "El enlace no es válido",
+    "Invalid or expired link": "El enlace no es válido o expiró",
+    "Invalid or expired upload link": "El enlace de subida no es válido o expiró",
+    "Upload content type does not match the link":
+        "El tipo de archivo no corresponde al enlace de subida",
+    "Upload size does not match the link":
+        "El tamaño del archivo no corresponde al enlace de subida",
+    "Another upload is already updating this item.":
+        "Otra subida ya está actualizando este elemento.",
+    "Files already being processed cannot be cancelled":
+        "No se puede cancelar un archivo que ya se está procesando",
+    "Invalid completion request": "No se pudo cerrar la subida: faltan datos",
+    "Invalid upload manifest": "La lista de archivos no es válida",
+    "The uploaded file is not available yet.": "El archivo subido todavía no está disponible.",
+    "Too many upload requests. Please try again later.":
+        "Hay demasiadas subidas seguidas. Inténtalo más tarde.",
+    "Too many upload sessions. Please try again later.":
+        "Hay demasiadas subidas abiertas. Inténtalo más tarde.",
+    "Upload URLs can only be refreshed for a pending session":
+        "Solo se pueden renovar los enlaces de una subida pendiente",
+    "Upload batch exceeds the 2 GB total size limit":
+        "Los archivos superan el máximo de 2 GB por subida",
+    "Each uploaded file must be 100 MB or smaller": "Cada archivo puede pesar 100 MB como máximo",
+    "Unsupported file type: {type}. Allowed: {allowed}":
+        "Tipo de archivo no admitido: {type}. Se admiten: {allowed}",
+    "Upload file not found": "No se encontró el archivo de la subida",
+    "Upload session cannot be cancelled": "Esta subida ya no se puede cancelar",
+    "Upload session expired": "La subida expiró",
+    "Upload session is already being completed and cannot be cancelled":
+        "La subida ya está terminando y no se puede cancelar",
+    "Upload session is not active": "La subida ya no está activa",
+    "Upload session not found": "No se encontró la subida",
+    "Upload status was checked too often. Please try again shortly.":
+        "Se consultó demasiadas veces el estado de la subida. Inténtalo en un momento.",
+    "Uploaded file type ({uploaded}) does not match version type ({version}).":
+        "El tipo del archivo ({uploaded}) no es el de la versión ({version}).",
+    "Asset not found": "No se encontró el archivo",
+    "Asset not found in storage": "No se encontró el archivo guardado",
+    "Assets are only available for assistant workflows":
+        "Solo los flujos de trabajo del asistente tienen archivos",
+    "Assets are only supported for assistant workflows":
+        "Solo los flujos de trabajo del asistente admiten archivos",
+    "Add-on not found": "No se encontró el complemento",
+    "One or more files are not ready": "Uno o más archivos no están listos",
+    "One or more files could not be found": "No se encontraron uno o más archivos",
+    "Only a workflow owner can change who has access.":
+        "Solo un propietario del flujo de trabajo puede cambiar quién tiene acceso.",
+    "Workflow contributions are disabled": "No se admiten aportes de flujos de trabajo",
+    "Workflow not found or not editable":
+        "No se encontró el flujo de trabajo o no lo puedes editar",
+    "Workflow not found or not open-sourceable":
+        "No se encontró el flujo de trabajo o no se puede publicar",
+    "You cannot share a workflow with yourself.":
+        "No puedes compartir un flujo de trabajo contigo.",
+    "You do not have permission to add documents to this workflow.":
+        "No tienes permiso para agregar documentos a este flujo de trabajo.",
+    "Playbook not found.": "No se encontró el manual.",
+    "Import not found.": "No se encontró la importación.",
+    "Run not found.": "No se encontró la ejecución.",
+    "Workspace not found.": "No se encontró el espacio de trabajo.",
+    "Add a .docx or .pdf file.": "Agrega un archivo .docx o .pdf.",
+    "Choose a document to add.": "Elige un documento para agregar.",
+    "Could not prepare the upload. Please try again.":
+        "No se pudo preparar la subida. Inténtalo de nuevo.",
+    "Playbook import requires a .docx or .pdf file.":
+        "Para importar un manual hace falta un archivo .docx o .pdf.",
+    "Supplementary documents must be between 1 byte and {max} MB.":
+        "Los documentos de apoyo pueden pesar hasta {max} MB y no pueden estar vacíos.",
+    "Supplementary documents must be {max} MB or smaller.":
+        "Los documentos de apoyo pueden pesar hasta {max} MB.",
+    "A playbook can keep up to {max} supplementary documents.":
+        "Un manual puede tener hasta {max} documentos de apoyo.",
+    "The playbook must be between 1 byte and {max} MB.":
+        "El manual puede pesar hasta {max} MB y no puede estar vacío.",
+    "The uploaded playbook is no longer available.": "El manual que subiste ya no está disponible.",
+    "The uploaded playbook is too large.": "El manual que subiste es demasiado grande.",
+    "The uploaded playbook could not be read.": "No se pudo leer el manual que subiste.",
+    "The uploaded playbook is empty.": "El manual que subiste está vacío.",
+    "This playbook has no source document.": "Este manual no tiene un documento de origen.",
+    "Upload the playbook before importing it.": "Sube el manual antes de importarlo.",
+    "Upload the document before adding it.": "Sube el documento antes de agregarlo.",
+    "Add between 1 and 50 email addresses.": "Agrega entre 1 y 50 correos.",
+    "Use valid email addresses.": "Usa correos válidos.",
+    "Choose owner, editor or viewer.": "Elige propietario, editor o lector.",
+    "Choose owner, editor, viewer or deny.": "Elige propietario, editor, lector o sin acceso.",
+    "Only an owner of this playbook can change who can open it.":
+        "Solo un propietario de este manual puede cambiar quién lo abre.",
+    "That person's access was not found.": "No se encontró el acceso de esa persona.",
+    "You cannot share a playbook with yourself.": "No puedes compartir un manual contigo.",
+    "Complete the playbook name, rules, and positions before running a review.":
+        "Completa el nombre, las reglas y las posiciones del manual antes de ejecutar una revisión.",
+    "Document text is required.": "Falta el texto del documento.",
+    "Select a model.": "Elige un modelo.",
+    "The document could not be read. Check that it is a valid .docx or .pdf file.":
+        "No se pudo leer el documento. Comprueba que sea un archivo .docx o .pdf válido.",
+    "The document could not be read.": "No se pudo leer el documento.",
+    "The uploaded document could not be read.": "No se pudo leer el documento que subiste.",
+    "The uploaded document is no longer available.":
+        "El documento que subiste ya no está disponible.",
+    "The document is too large for a complete playbook review. Review a shorter document or selected sections.":
+        "El documento es demasiado largo para una revisión completa con el manual. Revisa uno más corto o solo algunas secciones.",
+    "The document is too large to import.": "El documento es demasiado largo para importarlo.",
+    "The model could not tie the imported rule “{rule}” to the source document.":
+        "El modelo no pudo relacionar la regla importada «{rule}» con el documento de origen.",
+    "The playbook contains an invalid field or exceeds a field limit.":
+        "El manual tiene un campo que no es válido o que supera su límite.",
+    "The playbook is too large for a complete review. Split it into smaller playbooks.":
+        "El manual es demasiado largo para una revisión completa. Divídelo en manuales más cortos.",
+    "The playbook is too large to compile in one pass. Split it into smaller playbooks before importing.":
+        "El manual es demasiado largo para importarlo de una vez. Divídelo en manuales más cortos.",
+    "“{model}” is not a model MikeOSS can use. Choose another model.":
+        "Mike no puede usar el modelo «{model}». Elige otro.",
+    "Only an owner of this playbook can do that.":
+        "Solo un propietario de este manual puede hacer eso.",
+    "You can view this playbook but not change it.": "Puedes ver este manual, pero no cambiarlo.",
+    "This playbook is being replaced. Wait for the import to finish.":
+        "Este manual se está reemplazando. Espera a que termine la importación.",
+    "The playbook was edited while the replacement was compiling. Replace it again.":
+        "Alguien editó el manual mientras se preparaba el reemplazo. Vuelve a reemplazarlo.",
+    "The playbook name is too long.": "El nombre del manual es demasiado largo.",
+    "This PDF has no text layer, so its content cannot be read. It is most likely scanned and needs OCR before it can be imported.":
+        "Este PDF no tiene texto, así que no se puede leer. Lo más probable es que esté escaneado: pásale un reconocimiento de texto (OCR) antes de importarlo.",
+    "This review is no longer running.": "Esta revisión ya no está en curso.",
+    "This review is still running. Delete it once it has finished.":
+        "Esta revisión sigue en curso. Elimínala cuando termine.",
+    "Deny is only available for organization members":
+        "Solo se puede denegar el acceso a miembros de la organización",
+    "Provide between 1 and 100 valid run ids.": "Elige entre 1 y 100 ejecuciones válidas.",
+    "Assistant workflows need instructions before they can be opened source.":
+        "Un flujo del asistente necesita instrucciones para publicarse como código abierto.",
+    "Tabular workflows need at least one column before they can be opened source.":
+        "Un flujo tabular necesita al menos una columna para publicarse como código abierto.",
+    "The review timed out before the model answered. Try again, or review a shorter document.":
+        "La revisión tardó demasiado y el modelo no alcanzó a responder. Inténtalo de nuevo o revisa un documento más corto.",
+    "The model returned a review that did not match the expected format. Try again.":
+        "El modelo devolvió una revisión con un formato inesperado. Inténtalo de nuevo.",
+    "The review failed. Try again.": "La revisión falló. Inténtalo de nuevo.",
+    "The review stopped before it finished. Run it again.":
+        "La revisión se detuvo antes de terminar. Ejecútala de nuevo.",
+    "The import stopped before it finished. Import the playbook again.":
+        "La importación se detuvo antes de terminar. Importa el manual de nuevo.",
+    "The selected model did not finish within {minutes} min. Try again or select another model.":
+        "El modelo elegido no terminó dentro del límite de {minutes} min. Inténtalo de nuevo o elige otro modelo.",
+    "Connect Legal Data Hunter in Settings → Connectors to view this source.":
+        "Conecta Legal Data Hunter en Ajustes → Conectores para ver esta fuente.",
+    "CourtListener rejected the configured API token. Check it in Settings → Connectors.":
+        "CourtListener rechazó el token de API. Revísalo en Ajustes → Conectores.",
 };
