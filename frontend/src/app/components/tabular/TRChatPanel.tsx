@@ -54,7 +54,7 @@ import {
 } from "@/app/lib/citationsRecorded";
 import { chatRequestError } from "@/app/lib/assistantTurnStream";
 import { restoreOptimisticallyDeletedRows } from "@/app/lib/optimisticRows";
-import { notifyError, notifyInfo } from "@/app/lib/userFacingError";
+import { interfaceMessage, notifyError, notifyInfo } from "@/app/lib/userFacingError";
 import {
     CHAT_CHANGED_MESSAGE,
     CHAT_CHANGED_TITLE,
@@ -356,7 +356,7 @@ function TRAssistantMessage({
             )}
             {msg.error ? (
                 <p className="mt-2 text-sm leading-6 text-red-700">
-                    {msg.error}
+                    {interfaceMessage(msg.error)}
                 </p>
             ) : null}
         </div>

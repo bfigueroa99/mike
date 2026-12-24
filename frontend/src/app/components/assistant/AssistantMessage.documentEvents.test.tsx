@@ -284,6 +284,8 @@ it("shows the specific failure reason from saved search history", () => {
     ]} />);
     fireEvent.click(screen.getByRole("button", { name: "Completed in 1 step" }));
     fireEvent.click(screen.getByRole("button", { name: /No se pudo buscar/ }));
-    expect(screen.getByText(error)).toBeVisible();
+    expect(
+        screen.getByText(/^La búsqueda en documentos no está disponible porque/),
+    ).toBeVisible();
     expect(screen.queryByText("0 coincidencias")).not.toBeInTheDocument();
 });

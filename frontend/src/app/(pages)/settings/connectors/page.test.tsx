@@ -554,7 +554,7 @@ describe("ConnectorsPage operator setup guidance", () => {
 
         const notice = screen.getByRole("alert");
         expect(notice.textContent).toContain("No se pudo agregar el conector");
-        expect(notice.textContent).toContain("administrator setup");
+        expect(notice.textContent).toContain("que un administrador lo configure");
         expect(notice.textContent).not.toContain("localhost");
         expect(
             screen.getByRole("link", { name: "Abrir la guía para configurar el conector" }),

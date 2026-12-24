@@ -97,6 +97,7 @@ import { exportTabularReviewToExcel } from "./exportToExcel";
 import { readSseFrames } from "@/app/lib/sse";
 import {
     UserVisibleError,
+    interfaceMessage,
     notifyError,
     reportFlowFailure,
 } from "@/app/lib/userFacingError";
@@ -858,7 +859,7 @@ export function TRView({ reviewId, projectId }: Props) {
                             data.safe_to_display === true &&
                             typeof data.message === "string" &&
                             data.message.trim()
-                                ? data.message.trim()
+                                ? interfaceMessage(data.message.trim())
                                 : t(
                                       "The review could not be completed. Please try again.",
                                   ),

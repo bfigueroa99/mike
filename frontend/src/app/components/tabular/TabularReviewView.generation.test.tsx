@@ -277,7 +277,11 @@ describe("TabularReviewView server-owned generation", () => {
         );
         stream.done();
         await screen.findByTitle("Ejecutar la revisión");
-        expect(await screen.findByText(message)).toBeInTheDocument();
+        expect(
+            await screen.findByText(
+                "La solicitud se detuvo porque dejó de avanzar. Inténtalo de nuevo.",
+            ),
+        ).toBeInTheDocument();
     });
 
     it("hides unsafe server error details", async () => {

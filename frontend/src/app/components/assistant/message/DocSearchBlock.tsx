@@ -3,6 +3,7 @@ import type { DocumentSearchEvent } from "@mike/contracts";
 import { EventBlock } from "./EventBlocks";
 import { EventDisclosureButton, EventLabel } from "./EventDisclosure";
 import { t } from "@/app/lib/i18n";
+import { interfaceMessage } from "@/app/lib/userFacingError";
 
 /** A document search uses the timeline's disclosure and reveals only its match count. */
 export function DocSearchBlock({ event, isStreaming, interrupted, showConnector }: {
@@ -43,7 +44,9 @@ export function DocSearchBlock({ event, isStreaming, interrupted, showConnector 
             )}
             {open && !isStreaming && !interrupted && (
                 <div className="mt-2">
-                    {event.error ?? t.plural(count, { one: "{count} match", other: "{count} matches" })}
+                    {event.error
+                        ? interfaceMessage(event.error)
+                        : t.plural(count, { one: "{count} match", other: "{count} matches" })}
                 </div>
             )}
         </EventBlock>

@@ -701,3 +701,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #55
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-I6 (chat, revisiones tabulares y conectores).
+
+## Loop 45 · UI-ES-I6 · 2026-12-24 · fusionado (#56)
+- Qué: lo que responde el servidor en el chat, las revisiones tabulares y los conectores, y las fallas de proveedores y herramientas, se lee en español en la web. La prueba lee ya todo el backend, no una lista de carpetas.
+- Por qué: la persona leía en inglés por qué falló una respuesta, una búsqueda o una acción de Google.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol bc803ead4e) (959 s); el conteo, backend 7088 → 7088 y frontend 5402 → 5412. La línea base salió VERDE (761 s). Antes, una puerta se detuvo con la suite web en rojo: una prueba de conectores seguía pidiendo la frase en inglés; corregida.
+  - Quitar la traducción de las siete fallas del conector y de jurisprudencia hace caer sus siete pruebas nuevas.
+  - Pruebas de los archivos tocados (226) y del catálogo, `tsc` y ESLint sin errores; `serverMessages.ts` con el 100% de cobertura. El servidor no cambia. Sin capturas ni e2e: solo cambian las palabras de avisos que ya había.
+- Rinde: producto — las fallas del chat, las revisiones y los conectores se leen en español.
+- Revisión: subagente (opus), 8 mutaciones y 3 sobrevivían. Halló siete avisos sin prueba y tres frases imprecisas, arreglados; y que siguen en inglés las herramientas de Google y la ventana de autorización, que pasan a UI-ES-I7. Una de las que viven cambia dos huecos en una traducción: ninguna prueba compara el sentido.
+- Skills: revision-adversaria (subagente revisor); de turno, cost-aware-llm-pipeline: se comparó en los dos idiomas el consejo de reintentar de las 522 frases; ninguna lo gana ni lo pierde, así que no cambió nada
+- PR: #56
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-I7 (herramientas de Google y ventana de autorización).

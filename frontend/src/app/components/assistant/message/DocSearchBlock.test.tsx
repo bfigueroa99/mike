@@ -33,7 +33,7 @@ describe("document search disclosure", () => {
         expect(screen.queryByText("0 coincidencias")).not.toBeInTheDocument();
         rerender(<DocSearchBlock event={{ ...event, error: "Document search could not be completed. Try again." }} />);
         expect(screen.getByRole("button", { name: /No se pudo buscar/ })).toHaveAttribute("aria-expanded", "true");
-        expect(screen.getByText("Document search could not be completed. Try again.")).toBeVisible();
+        expect(screen.getByText("No se pudo completar la búsqueda en documentos. Inténtalo de nuevo.")).toBeVisible();
         expect(screen.queryByText("0 coincidencias")).not.toBeInTheDocument();
     });
 });

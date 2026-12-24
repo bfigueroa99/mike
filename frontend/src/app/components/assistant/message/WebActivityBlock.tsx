@@ -5,6 +5,7 @@ import type { AssistantEvent } from "../../shared/types";
 import { EventBlock } from "./EventBlocks";
 import { EventDisclosureButton, EventLabel } from "./EventDisclosure";
 import { t } from "@/app/lib/i18n";
+import { interfaceMessage } from "@/app/lib/userFacingError";
 
 type WebSearchEvent = Extract<AssistantEvent, { type: "web_search" }>;
 type WebReadEvent = Extract<AssistantEvent, { type: "web_read" }>;
@@ -118,7 +119,7 @@ function WebEventLabel({ children }: { children: ReactNode }) {
 
 function WebToolError({ message }: { message?: string }) {
     return message ? (
-        <p className="mt-0.5 text-xs text-red-600">{message}</p>
+        <p className="mt-0.5 text-xs text-red-600">{interfaceMessage(message)}</p>
     ) : null;
 }
 

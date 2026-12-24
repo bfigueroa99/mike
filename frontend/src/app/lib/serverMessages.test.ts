@@ -1,7 +1,7 @@
 // Keeps serverMessages.ts in step with the backend (UI-ES-I): every sentence a
-// person can read in a refusal of the covered files has its entry, and every
-// entry still matches a sentence one of them writes.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+// person can read in a refusal has its entry, and every
+// entry still matches a sentence the backend writes.
+import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
@@ -12,7 +12,7 @@ import {
     userFacingApiError,
 } from "@/app/lib/userFacingError";
 import { ES } from "./i18n/es";
-import { SERVER_MESSAGES, SERVER_MESSAGE_SOURCES, serverMessage } from "./serverMessages";
+import { SERVER_MESSAGES, serverMessage } from "./serverMessages";
 
 const BACKEND = resolve(__dirname, "../../../../backend/src");
 
@@ -380,16 +380,12 @@ function backendSentences(unreadable: string[] = []): Map<string, string[]> {
 /** Two sentences are the same when only the names they fill in differ. */
 const shape = (sentence: string) => sentence.replace(/\{[^{}]*\}/g, "{}");
 
-const covered = (file: string) =>
-    SERVER_MESSAGE_SOURCES.some((source) => file.startsWith(source));
-
 describe("the server's sentences", () => {
     const unreadable: string[] = [];
-    const all = backendSentences(unreadable);
-    const sentences = new Map([...all].filter(([, files]) => files.some(covered)));
+    const sentences = backendSentences(unreadable);
 
     it("reads the backend's sentences (a positive control)", () => {
-        expect(all.size).toBeGreaterThan(300);
+        expect(sentences.size).toBeGreaterThan(300);
         // A refusal, a table's row, a template and a concatenation.
         expect(sentences.has("Single sign-on is not enabled.")).toBe(true);
         expect(sentences.has("Authenticator apps are not enabled.")).toBe(true);
@@ -403,16 +399,10 @@ describe("the server's sentences", () => {
         ).toBe(true);
     });
 
-    it("can read every refusal of the covered files", () => {
+    it("can read every refusal", () => {
         // Write the sentence in the refusal, a constant or a function of the
         // same file; CARRIED is for a helper whose caller writes it.
-        expect(unreadable.filter((at) => covered(at))).toEqual([]);
-    });
-
-    it("covers files and folders that exist", () => {
-        for (const source of SERVER_MESSAGE_SOURCES) {
-            expect(existsSync(join(BACKEND, source)), source).toBe(true);
-        }
+        expect(unreadable).toEqual([]);
     });
 
     it("shows every one of them in the interface's language", () => {
@@ -428,7 +418,7 @@ describe("the server's sentences", () => {
         expect(missing).toEqual([]);
     });
 
-    it("keeps no entry that no covered file writes", () => {
+    it("keeps no entry that the backend no longer writes", () => {
         const written = new Set([...sentences.keys()].map(shape));
         expect(
             [...SERVER_MESSAGES.keys()].filter(
@@ -544,6 +534,26 @@ describe("serverMessage", () => {
 
     it("translates a fixed sentence", () => {
         expect(serverMessage("This account is being deleted.")).toBe(ES["This account is being deleted."]);
+    });
+
+    it("translates a sentence filled in inside another", () => {
+        expect(
+            serverMessage(
+                'OpenRouter refused the request: "No provider" Check your OpenRouter account settings and billing, or select another model.',
+            ),
+        ).toBe(
+            "OpenRouter rechazó la solicitud: «No provider» Revisa los ajustes y los pagos de tu cuenta de OpenRouter, o elige otro modelo.",
+        );
+    });
+
+    it("ends a quoted reason at its last quotation mark", () => {
+        expect(
+            serverMessage(
+                'OpenAI refused the request: "Model "gpt-5" requires a card" Check your OpenAI account settings and billing, or select another model.',
+            ),
+        ).toBe(
+            "OpenAI rechazó la solicitud: «Model \"gpt-5\" requires a card» Revisa los ajustes y los pagos de tu cuenta de OpenAI, o elige otro modelo.",
+        );
     });
 
     it("keeps what the server filled in, in its place", () => {

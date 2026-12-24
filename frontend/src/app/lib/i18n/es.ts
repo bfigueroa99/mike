@@ -4565,4 +4565,304 @@ export const ES: Catalog = {
         "El modelo elegido respondió dos veces con un formato que no sirve.",
     "The model did not return a result for this rule. Review it manually before completing the playbook review.":
         "El modelo no dio un resultado para esta regla. Revísala tú antes de terminar la revisión.",
+
+    // Server sentences: chat, tabular reviews, connectors, providers and tools (serverMessages.ts)
+    "Quick action not found": "No se encontró la acción rápida",
+    "Target project not found": "No se encontró el proyecto de destino",
+    "A response is already being generated for this chat.":
+        "Ya hay una respuesta en curso en este chat.",
+    "Chat not found": "No se encontró el chat",
+    "Message not found": "No se encontró el mensaje",
+    "Invalid chat cursor": "No se pudo cargar más del historial",
+    "Leave the project to leave this chat.": "Para salir de este chat, sal del proyecto.",
+    "Owners cannot leave their chat.": "Los propietarios no pueden salir de su chat.",
+    "This chat is not shared directly with you.": "Este chat no se compartió contigo directamente.",
+    "Only a chat owner can change who has access.":
+        "Solo un propietario del chat puede cambiar quién tiene acceso.",
+    "Only the chat's creator or a project editor can stop this response.":
+        "Solo quien creó el chat o un editor del proyecto puede detener esta respuesta.",
+    "Only the user who started this turn can answer these questions":
+        "Solo quien hizo la pregunta puede responder estas preguntas",
+    "Project-owned chats inherit access from their project.":
+        "Los chats de un proyecto tienen los mismos accesos que el proyecto.",
+    "The answers do not match the pending questions":
+        "Las respuestas no corresponden a las preguntas pendientes",
+    "These questions have already been answered or are no longer active":
+        "Estas preguntas ya se respondieron o ya no están activas",
+    "This chat includes documents or workflows from a different workspace. Choose ones from this workspace, or start a new chat here.":
+        "Este chat incluye documentos o flujos de trabajo de otro espacio de trabajo. Elige los de este espacio o empieza un chat nuevo aquí.",
+    "This response is no longer being generated.": "Esta respuesta ya no está en curso.",
+    "You cannot share a chat with yourself.": "No puedes compartir un chat contigo.",
+    "You do not have permission to delete this chat": "No tienes permiso para eliminar este chat",
+    "You do not have permission to modify this chat": "No tienes permiso para cambiar este chat",
+    "An API key is required to use {model}. Add the configured key or select a different tabular review model.":
+        "Para usar {model} hace falta una clave de API. Agrégala o elige otro modelo para las revisiones tabulares.",
+    "{provider} API key is required to use {model}. Add an API key or select a different tabular review model.":
+        "Para usar {model} hace falta una clave de API de {provider}. Agrégala o elige otro modelo para las revisiones tabulares.",
+    "{provider} is turned off. Turn it on in Settings → API Keys or select a different tabular review model.":
+        "{provider} está desactivado. Actívalo en Ajustes → Claves de API o elige otro modelo para las revisiones tabulares.",
+    "Select a default tabular review model in Settings → Model Preferences before generating a column prompt.":
+        "Elige un modelo para las revisiones tabulares en Ajustes → Preferencias de modelos antes de generar las instrucciones de una columna.",
+    "This organization has no default tabular review model. An owner or admin can choose one in Settings → Model Preferences.":
+        "Esta organización no tiene un modelo para las revisiones tabulares. Un propietario o administrador puede elegirlo en Ajustes → Preferencias de modelos.",
+    "Provide between 1 and 100 valid review ids": "Elige entre 1 y 100 revisiones válidas",
+    "Extraction still running": "La extracción sigue en curso",
+    "No generation is running for this review.": "Esta revisión no está en curso.",
+    "This tabular review is already running elsewhere.":
+        "Esta revisión tabular ya está en curso en otra parte.",
+    "This tabular review is currently running.": "Esta revisión tabular está en curso.",
+    "A newer version of this tabular review is available.":
+        "Hay una versión más nueva de esta revisión tabular.",
+    "Review not found": "No se encontró la revisión",
+    "Review row not found": "No se encontró la fila",
+    "Column not found": "No se encontró la columna",
+    "No columns configured": "La revisión no tiene columnas",
+    "Only a review editor can change columns":
+        "Solo un editor de la revisión puede cambiar las columnas",
+    "Only a review editor can change review settings":
+        "Solo un editor de la revisión puede cambiar sus ajustes",
+    "Only a review editor can clear cells": "Solo un editor de la revisión puede vaciar celdas",
+    "Only a review editor can regenerate cells":
+        "Solo un editor de la revisión puede volver a generar celdas",
+    "Only a review owner can change who has access.":
+        "Solo un propietario de la revisión puede cambiar quién tiene acceso.",
+    "Only the chat's creator can modify it": "Solo quien creó el chat puede cambiarlo",
+    "Only the review's creator can move a review": "Solo quien creó la revisión puede moverla",
+    "Project-owned reviews inherit access from their project.":
+        "Las revisiones de un proyecto tienen los mismos accesos que el proyecto.",
+    "This review belongs to an organization and can only be moved to a project in the same organization.":
+        "Esta revisión es de una organización y solo se puede mover a un proyecto de la misma organización.",
+    "This review uses documents from the workspace it is in, so it cannot be moved to a project in another one.":
+        "Esta revisión usa documentos de su espacio de trabajo, así que no se puede mover a un proyecto de otro.",
+    "You do not have permission to edit content in this review.":
+        "No tienes permiso para editar el contenido de esta revisión.",
+    "You cannot share a tabular review with yourself.":
+        "No puedes compartir una revisión tabular contigo.",
+    "You do not have permission to delete this review":
+        "No tienes permiso para eliminar esta revisión",
+    "You do not have permission to move this review.":
+        "No tienes permiso para mover esta revisión.",
+    "Chats in an organization's workspace are saved to your account. Turn on cloud history to chat here.":
+        "Los chats del espacio de una organización se guardan en tu cuenta. Activa el historial en la nube para chatear aquí.",
+    "Could not check the playbook": "No se pudo comprobar el manual",
+    "Could not validate Word chat attachments":
+        "No se pudieron comprobar los archivos adjuntos del chat",
+    "Adding files from Google Drive is not set up on this server.":
+        "Este servidor no está configurado para agregar archivos de Google Drive.",
+    "This Google Drive connection already covers your whole Drive. Reconnect Google Drive to switch to per-file access and add files one at a time.":
+        "Esta conexión ya abarca todo tu Google Drive. Vuelve a conectarlo para dar acceso archivo por archivo.",
+    "Google Drive OAuth client is not configured.":
+        "Falta configurar la conexión con Google Drive en este servidor.",
+    "Google Drive access expired. Reconnect Google Drive.":
+        "El acceso a Google Drive expiró. Vuelve a conectarlo.",
+    "Google Drive access was revoked. Reconnect Google Drive.":
+        "Se revocó el acceso a Google Drive. Vuelve a conectarlo.",
+    "Google Drive access was rejected. Reconnect Google Drive.":
+        "Google Drive rechazó el acceso. Vuelve a conectarlo.",
+    "Google Drive read permission is missing. Reconnect Google Drive.":
+        "Falta el permiso para leer Google Drive. Vuelve a conectarlo.",
+    "A folder cannot be moved into itself.": "No se puede mover una carpeta dentro de sí misma.",
+    "Choose an available Google Drive folder as the destination.":
+        "Elige como destino una carpeta de Google Drive que esté disponible.",
+    "Connect Google Drive first.": "Primero conecta Google Drive.",
+    "Content replacement supports plain-text files and Google Docs only. Other file types must be edited in their own application.":
+        "Solo se puede reemplazar el contenido de archivos de texto y de Documentos de Google. Los demás se editan en su propia aplicación.",
+    "Google Drive authorization expired or was cancelled. Please connect again.":
+        "La autorización de Google Drive expiró o se canceló. Vuelve a conectarlo.",
+    "Google Drive cannot copy a folder with this tool.":
+        "Esta herramienta no puede copiar carpetas de Google Drive.",
+    "Google Drive could not complete the request. Please try again.":
+        "Google Drive no pudo completar la solicitud. Inténtalo de nuevo.",
+    "Google Drive could not verify this file. Try reading it again.":
+        "Google Drive no pudo verificar este archivo. Vuelve a leerlo.",
+    "Google Drive file readers are busy. Please try again.":
+        "Hay demasiados archivos de Google Drive en lectura. Inténtalo de nuevo.",
+    "Google Drive is busy. Please try again later.":
+        "Google Drive está ocupado. Inténtalo más tarde.",
+    "Google Drive is turned off in Settings → Connectors.":
+        "Google Drive está desactivado en Ajustes → Conectores.",
+    "Google Drive read access and offline access are required. Please reconnect and grant access.":
+        "Faltan los permisos para leer Google Drive y usarlo sin que estés presente. Vuelve a conectarlo y acéptalos.",
+    "Google Drive took too long to respond. Please try again.":
+        "Google Drive tardó demasiado en responder. Inténtalo de nuevo.",
+    "Google Drive write access is unavailable. Reconnect in Settings → Connectors and allow the requested permissions.":
+        "Falta el permiso para escribir en Google Drive. Vuelve a conectarlo en Ajustes → Conectores y acepta los permisos.",
+    "Invalid Google Drive action details.":
+        "Los datos de la acción de Google Drive no son válidos.",
+    "No readable text was found in this Drive file. Scanned PDFs require OCR.":
+        "Este archivo de Google Drive no tiene texto que se pueda leer. Los PDF escaneados necesitan un reconocimiento de texto (OCR).",
+    "The Google Drive connection changed after this action was reviewed. Review a new action.":
+        "La conexión con Google Drive cambió después de revisar esta acción. Pide la acción otra vez.",
+    "The Google Drive connection changed. Review the action again.":
+        "La conexión con Google Drive cambió. Revisa la acción de nuevo.",
+    "The outcome is uncertain. Check Google Drive before trying again; Mike will not retry this action.":
+        "No se sabe si la acción se hizo. Revisa Google Drive antes de intentarlo de nuevo: Mike no la repetirá.",
+    "The outcome is uncertain. Check {service} before trying again; Mike will not retry it.":
+        "No se sabe si la acción se hizo. Revisa {service} antes de intentarlo de nuevo: Mike no la repetirá.",
+    "This Drive file could not be read within the processing limits. Open it in Google Drive.":
+        "Este archivo superó los límites de lectura. Ábrelo en Google Drive.",
+    "This Drive file exceeds this server's {max} MiB download limit. Open it in Google Drive.":
+        "Este archivo supera el máximo de {max} MiB de este servidor. Ábrelo en Google Drive.",
+    "This Drive file is in Trash. Restore it before changing it.":
+        "Este archivo está en la papelera de Google Drive. Restáuralo antes de cambiarlo.",
+    "This Drive file changed after it was reviewed. Read it again and review a new action.":
+        "El archivo cambió después de revisar la acción. Léelo de nuevo y pide la acción otra vez.",
+    "This Drive file or destination changed after it was reviewed. Read it again and review a new action.":
+        "El archivo o su destino cambió después de revisar la acción. Léelo de nuevo y pide la acción otra vez.",
+    "This Google Drive action requires approval in the assistant.":
+        "Esta acción de Google Drive necesita tu aprobación en el asistente.",
+    "This Google Drive file is unavailable or access is not permitted.":
+        "Este archivo de Google Drive no está disponible o no tienes acceso.",
+    "This Google Drive tool is turned off in Settings → Connectors.":
+        "Esta herramienta de Google Drive está desactivada en Ajustes → Conectores.",
+    "This connector is set to read-only in Settings → Connectors.":
+        "Este conector está en solo lectura en Ajustes → Conectores.",
+    "Google Drive returned a response that is too large. Please try a smaller request.":
+        "Google Drive entregó una respuesta demasiado grande. Pide algo más acotado.",
+    "Unknown Google Drive tool.": "Esa herramienta de Google Drive no existe.",
+    "Authorization expired or was cancelled. Connect again.":
+        "La autorización expiró o se canceló. Vuelve a conectar.",
+    "Connect this Google service in Settings → Connectors first. Google sign-in does not connect it.":
+        "Primero conecta este servicio de Google en Ajustes → Conectores. Iniciar sesión con Google no lo conecta.",
+    "Connect {service} first.": "Primero conecta {service}.",
+    "Could not verify the selected Google account. Connect again.":
+        "No se pudo verificar la cuenta de Google elegida. Vuelve a conectar.",
+    "Editing drafts with attachments is not supported. Edit this draft in Gmail.":
+        "No se pueden editar aquí los borradores con archivos adjuntos. Edítalo en Gmail.",
+    "Editing or deleting a recurring series is not supported. Choose a single occurrence.":
+        "No se puede editar ni eliminar toda una serie de eventos. Elige uno solo.",
+    "Editing reply drafts is not supported. Edit this draft in Gmail.":
+        "No se pueden editar aquí los borradores de respuesta. Edítalo en Gmail.",
+    "Event end must be later than start. All-day end dates are exclusive.":
+        "El evento debe terminar después de empezar. Si es de día completo, la fecha de término es el día siguiente al último.",
+    "Google OAuth is not configured.": "Falta configurar la conexión con Google en este servidor.",
+    "Google access could not be refreshed. Reconnect this integration.":
+        "No se pudo renovar el acceso a Google. Vuelve a conectar este servicio.",
+    "Google authorization did not provide offline access. Reconnect.":
+        "La autorización de Google no permite usarlo sin que estés presente. Vuelve a conectar.",
+    "Google connection changed or is disconnected. Reconnect it in Settings → Connectors.":
+        "La conexión con Google cambió o se cortó. Vuelve a conectarla en Ajustes → Conectores.",
+    "Google connection changed. Please try again.":
+        "La conexión con Google cambió. Inténtalo de nuevo.",
+    "Google did not grant write access to this connection. Reconnect it in Settings → Connectors and allow the requested permissions.":
+        "Google no dio permiso para escribir con esta conexión. Vuelve a conectarla en Ajustes → Conectores y acepta los permisos.",
+    "Google did not provide an event version. Try again.":
+        "Google no entregó la versión del evento. Inténtalo de nuevo.",
+    "Google did not return a complete response within the request limits. Try a smaller request.":
+        "Google no alcanzó a entregar una respuesta completa. Pide algo más acotado.",
+    "Invalid Google action.": "La acción de Google no es válida.",
+    "Invalid Google tool arguments. Check required IDs, recipients, dates, and limits.":
+        "Los datos de la acción de Google no son válidos. Revisa los identificadores, los destinatarios, las fechas y los límites.",
+    "Invalid all-day date.": "La fecha del evento de día completo no es válida.",
+    "Invalid event time zone.": "La zona horaria del evento no es válida.",
+    "Provide at least one event field to change.":
+        "Indica al menos un dato del evento para cambiar.",
+    "Required Google permissions were not granted. Reconnect and grant the requested access.":
+        "Faltan permisos de Google. Vuelve a conectar y acéptalos.",
+    "Start and end must both be dates or both be timestamps.":
+        "El inicio y el término deben ser los dos fechas o los dos horas.",
+    "Supply both start and end when changing event time.":
+        "Para cambiar la hora del evento, indica el inicio y el término.",
+    "The Gmail draft changed since it was reviewed. Read it again and retry.":
+        "El borrador de Gmail cambió después de revisarlo. Léelo de nuevo y vuelve a intentarlo.",
+    "The Google connection changed after this action was reviewed. Ask again to review it on the current connection.":
+        "La conexión con Google cambió después de revisar esta acción. Pídela otra vez para revisarla con la conexión actual.",
+    "The Google connection changed. Review the action again.":
+        "La conexión con Google cambió. Revisa la acción de nuevo.",
+    "The Google result is too large. Narrow the search or request fewer results.":
+        "El resultado de Google es demasiado grande. Acota la búsqueda o pide menos resultados.",
+    "The connected sender address is not supported.":
+        "No se puede enviar desde la dirección conectada.",
+    "The event version is missing. Read the event again and retry.":
+        "Falta la versión del evento. Léelo de nuevo y vuelve a intentarlo.",
+    "This Google action requires approval in the assistant.":
+        "Esta acción de Google necesita tu aprobación en el asistente.",
+    "This Google tool is turned off in Settings → Connectors.":
+        "Esta herramienta de Google está desactivada en Ajustes → Conectores.",
+    "This action is too large to review in Mike. Use Google directly.":
+        "Esta acción es demasiado grande para revisarla en Mike. Hazla en Google.",
+    "Unknown Google action.": "Esa acción de Google no existe.",
+    "Unknown Google read tool.": "Esa herramienta de Google no existe.",
+    "Unknown Google tool.": "Esa herramienta de Google no existe.",
+    "OAuth reconnect is required for this MCP server.":
+        "Hay que volver a conectar este servidor MCP.",
+    "OAuth token refresh failed. Please reconnect.":
+        "No se pudo renovar el acceso. Vuelve a conectar.",
+    "Destination resolves to a blocked network address.":
+        "La dirección del servidor no está permitida.",
+    "The server's address is not allowed.": "La dirección del servidor no está permitida.",
+    "Reconnect this connector before reviewing its actions.":
+        "Vuelve a conectar este conector antes de revisar sus acciones.",
+    "This action is too large to review in Mike.":
+        "Esta acción es demasiado grande para revisarla en Mike.",
+    "This connector tool was changed, turned off, or removed after it was reviewed.":
+        "La herramienta del conector cambió, se desactivó o se quitó después de revisarla.",
+    "{service} is not offered on this Mike server.": "Este servidor de Mike no ofrece {service}.",
+    "Mike closed before this response finished. You can continue the conversation.":
+        "Mike se cerró antes de terminar esta respuesta. Puedes seguir la conversación.",
+    "The model returned an empty response. Try again, or pick a different model.":
+        "El modelo no respondió nada. Inténtalo de nuevo o elige otro modelo.",
+    "The request timed out because it stopped responding. Please try again.":
+        "La solicitud se detuvo porque dejó de avanzar. Inténtalo de nuevo.",
+    "The request ran longer than the maximum allowed time and was stopped.":
+        "La solicitud superó el tiempo máximo y se detuvo.",
+    "The response could not be completed. Please try again.":
+        "No se pudo completar la respuesta. Inténtalo de nuevo.",
+    "{provider} stopped responding, so the request was ended. Please try again, or select another model.":
+        "{provider} dejó de responder y la solicitud se detuvo. Inténtalo de nuevo o elige otro modelo.",
+    "Your {provider} account is out of credits. Add credits to it, or change the key in Settings → API Keys.":
+        "Tu cuenta de {provider} no tiene saldo. Cárgale saldo o cambia la clave en Ajustes → Claves de API.",
+    "Your organization's {provider} account is out of credits. Ask an organization admin to add credits or change the key.":
+        "La cuenta de {provider} de tu organización no tiene saldo. Pide a un administrador que cargue saldo o cambie la clave.",
+    "The {provider} account this server uses is out of credits. Select another model, or contact support.":
+        "La cuenta de {provider} de este servidor no tiene saldo. Elige otro modelo o contacta a soporte.",
+    "The {provider} account is out of credits. Top up, or select another model.":
+        "La cuenta de {provider} no tiene saldo. Cárgale saldo o elige otro modelo.",
+    "{model} isn't available with the {provider} API key. Select another model.":
+        "{model} no está disponible con la clave de API de {provider}. Elige otro modelo.",
+    "The {provider} plan doesn't include {model}. Select another model, or upgrade the plan.":
+        "El plan de {provider} no incluye {model}. Elige otro modelo o mejora el plan.",
+    "{provider} rate limit or quota reached. Wait a moment and try again, or select another model.":
+        "Se llegó al límite de uso de {provider}. Espera un momento e inténtalo de nuevo, o elige otro modelo.",
+    "{provider} refused the request. Ask an administrator to check the account, or select another model.":
+        "{provider} rechazó la solicitud. Pide a un administrador que revise la cuenta o elige otro modelo.",
+    "{provider} refused the request: \"{reason}\" {remedy}":
+        "{provider} rechazó la solicitud: «{reason}» {remedy}",
+    "{provider} refused the request. {remedy}": "{provider} rechazó la solicitud. {remedy}",
+    "Check your {provider} account settings and billing, or select another model.":
+        "Revisa los ajustes y los pagos de tu cuenta de {provider}, o elige otro modelo.",
+    "The response was generated but could not be saved.":
+        "La respuesta está lista, pero no se pudo guardar.",
+    "{provider} stream failed.": "Se cortó la respuesta de {provider}.",
+    "This tool could not complete its request.": "Esta herramienta no pudo completar su solicitud.",
+    "Document search is unavailable because the server's database needs an update. Please contact your administrator.":
+        "La búsqueda en documentos no está disponible porque hay que actualizar la base de datos del servidor. Contacta a tu administrador.",
+    "Document search needs a valid scope and a phrase of 2–500 characters, with a limit of 1–20 and a valid page offset.":
+        "La búsqueda en documentos necesita un alcance válido y una frase de 2 a 500 caracteres.",
+    "Document search took too long. Try a more specific phrase or a smaller search scope.":
+        "La búsqueda en documentos tardó demasiado. Prueba con una frase más específica o en menos documentos.",
+    "Document search is temporarily unavailable. Please try again shortly.":
+        "La búsqueda en documentos no está disponible por ahora. Inténtalo de nuevo en unos minutos.",
+    "Document search could not be completed. Try again.":
+        "No se pudo completar la búsqueda en documentos. Inténtalo de nuevo.",
+    "Web search is unavailable: the chosen search service has no API key set up.":
+        "La búsqueda web no está disponible: falta la clave de API del servicio elegido.",
+    "Web search is unavailable: the search service refused the request. Check its API key, plan and rate limit.":
+        "La búsqueda web no está disponible: el servicio rechazó la solicitud. Revisa su clave de API, su plan y su límite de uso.",
+    "Web search is unavailable for this model.":
+        "La búsqueda web no está disponible con este modelo.",
+    "This page could not be read.": "No se pudo leer esta página.",
+    "The web search did not complete.": "La búsqueda web no terminó.",
+    "Google Drive needs an OAuth client. Create one in Google Cloud Console (APIs & Services → Credentials → Create credentials → OAuth client ID → Web application) with authorized redirect URI {redirectUri}, enable the Google Drive API (drive.googleapis.com), then set GOOGLE_DRIVE_OAUTH_CLIENT_ID and GOOGLE_DRIVE_OAUTH_CLIENT_SECRET (or the GOOGLE_MCP_OAUTH_* equivalents) in backend/.env and restart. To let users add Drive files, also enable the Google Picker API and set GOOGLE_DRIVE_PICKER_API_KEY and GOOGLE_DRIVE_PICKER_APP_ID. The redirect URI is derived from API_PUBLIC_URL, so fix that first if it is not the address browsers use to reach Mike.":
+        "Google Drive necesita un cliente OAuth. Crea uno en Google Cloud Console (APIs y servicios → Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web) con el URI de redireccionamiento autorizado {redirectUri}, activa la API de Google Drive (drive.googleapis.com), define GOOGLE_DRIVE_OAUTH_CLIENT_ID y GOOGLE_DRIVE_OAUTH_CLIENT_SECRET (o sus equivalentes GOOGLE_MCP_OAUTH_*) en backend/.env y reinicia. Para que se puedan agregar archivos de Drive, activa también la API de Google Picker y define GOOGLE_DRIVE_PICKER_API_KEY y GOOGLE_DRIVE_PICKER_APP_ID. El URI de redireccionamiento sale de API_PUBLIC_URL: si no es la dirección con que los navegadores llegan a Mike, corrige eso primero.",
+    "{name} needs an OAuth client. Create one in Google Cloud Console (APIs & Services → Credentials → Create credentials → OAuth client ID → Web application) with authorized redirect URI {redirectUri}, enable the {api}, then set GOOGLE_WORKSPACE_OAUTH_CLIENT_ID and GOOGLE_WORKSPACE_OAUTH_CLIENT_SECRET (or the Google Drive client variables) in backend/.env and restart. The redirect URI is derived from API_PUBLIC_URL, so fix that first if it is not the address browsers use to reach Mike.":
+        "{name} necesita un cliente OAuth. Crea uno en Google Cloud Console (APIs y servicios → Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web) con el URI de redireccionamiento autorizado {redirectUri}, activa la {api}, define GOOGLE_WORKSPACE_OAUTH_CLIENT_ID y GOOGLE_WORKSPACE_OAUTH_CLIENT_SECRET (o las variables del cliente de Google Drive) en backend/.env y reinicia. El URI de redireccionamiento sale de API_PUBLIC_URL: si no es la dirección con que los navegadores llegan a Mike, corrige eso primero.",
+    "Google MCP requires administrator setup because Google does not support dynamic client registration.":
+        "El MCP de Google necesita que un administrador lo configure, porque Google no admite el registro dinámico de clientes.",
+    "Slack MCP requires administrator setup because Slack does not support dynamic client registration.":
+        "El MCP de Slack necesita que un administrador lo configure, porque Slack no admite el registro dinámico de clientes.",
+    "Google's MCP endpoints are versioned — check the server URL (for example the Drive MCP endpoint is https://drivemcp.googleapis.com/mcp/v1, not /mcp).":
+        "Las direcciones MCP de Google llevan la versión. Revisa la dirección del servidor (por ejemplo, la de Drive es https://drivemcp.googleapis.com/mcp/v1, no /mcp).",
+    "Slack's hosted MCP endpoint is https://mcp.slack.com/mcp — other slack.com URLs answer with redirects or HTML error pages.":
+        "La dirección MCP de Slack es https://mcp.slack.com/mcp. Las otras direcciones de slack.com responden con redirecciones o páginas de error.",
 };
