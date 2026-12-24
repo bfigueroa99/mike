@@ -78,6 +78,7 @@ import {
 } from "@mike/client";
 import { isReported, reportError } from "@/app/lib/errorReporting";
 import { t } from "@/app/lib/i18n";
+import { SERVER_MESSAGES } from "@/app/lib/serverMessages";
 
 export {
     UserVisibleError,
@@ -329,9 +330,12 @@ const FIXED_MESSAGES: ReadonlyMap<string, string> = new Map(
     ],
 );
 
-/** A fixed sentence in the interface's language; anything else unchanged. */
+/**
+ * A fixed sentence, or one the server writes for the person
+ * (serverMessages.ts), in the interface's language; anything else unchanged.
+ */
 export function interfaceMessage(message: string): string {
-    return FIXED_MESSAGES.get(message) ?? message;
+    return FIXED_MESSAGES.get(message) ?? SERVER_MESSAGES.get(message) ?? message;
 }
 
 function inInterfaceLanguage(
