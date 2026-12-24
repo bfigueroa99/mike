@@ -526,3 +526,18 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #42
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-G2 (los primeros pasos y el soporte). El «or» entre el formulario y el botón de Google nace en `packages/ui` y va en UI-ES-K; el título del aviso («Couldn't log in») va en UI-ES-I. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 32 · UI-ES-G2 · 2026-12-24 · fusionado (#43)
+- Qué: los primeros pasos de una cuenta nueva (los datos, las invitaciones, el ejercicio profesional y los modelos) y el formulario de soporte quedan en español, con los nombres de los roles que muestra la invitación.
+- Por qué: es la segunda mitad de UI-ES-G. Quien crea una cuenta ya no pasa del registro en español a unos pasos en inglés.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol d84007ed43) (775 s); el conteo, backend 7088 → 7088 y frontend 5343 → 5347. La línea base salió VERDE (788 s).
+  - Mutación dirigida: sin la guarda de aceptar dos veces una invitación, cae la prueba nueva («answers an invitation once…»); antes de escribirla, nada lo notaba.
+  - e2e: `auth-flows` 4 de 4. Capturas a 1280 y 390 de los cuatro pasos y del soporte, sin textos cortados.
+  - El formulario de soporte llama a `/api/support` y el backend contesta 404: no existe esa ruta. Ya era así antes de este cambio.
+- Rinde: producto — los primeros pasos y el soporte se leen en español.
+- Revisión: subagente (opus). Arreglado: las filas de botones que se salían en un teléfono angosto y pruebas que no miraban el rol con que se entra.
+- Skills: revision-adversaria (subagente revisor); de turno, idempotency-and-side-effects: preguntar qué pasa si aceptar una invitación corre dos veces mostró que su guarda no tenía prueba. Saltadas: query-discipline (no hay consultas en el cambio) y prompt-caching-strategy (nada llega al modelo).
+- PR: #43
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Dueño: UI-ES-G2 — el formulario de soporte nunca se envía: `/api/support` no existe en el backend. Hay que decidir si se crea la ruta (y a qué correo llega) o si la página deja solo el enlace de correo; ese correo hoy es support@mikeoss.com, el del proyecto original.
+- Siguiente: UI-ES-H, que se parte en dos: H1 (la salida de miembros, el trabajo archivado y los datos de privacidad) y H2 (el resto).
