@@ -299,7 +299,7 @@ describe("ChatAccessModal", () => {
 
         await waitFor(() =>
             expect(screen.getByTestId("access-error")).toHaveTextContent(
-                "Chat not found",
+                "No se encontró el chat",
             ),
         );
         expect(screen.getByTestId("member-count")).toHaveTextContent(

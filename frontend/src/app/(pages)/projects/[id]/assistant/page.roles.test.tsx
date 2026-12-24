@@ -183,7 +183,7 @@ describe("project assistant chat deletion gating", () => {
         // The server's own 4xx wording is shown, not a generic fallback.
         expect(
             screen.getByText(
-                "You do not have permission to delete this chat",
+                "No tienes permiso para eliminar este chat",
             ),
         ).toBeInTheDocument();
         expect(setProjectChats).not.toHaveBeenCalled();

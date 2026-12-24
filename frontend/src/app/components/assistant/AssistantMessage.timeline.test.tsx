@@ -260,6 +260,27 @@ describe("AssistantMessage timeline", () => {
         ).toBeInTheDocument();
     });
 
+    it("shows in Spanish the server's sentence for a failed response", () => {
+        render(
+            <AssistantMessage
+                events={[
+                    {
+                        type: "error",
+                        message:
+                            "The Anthropic plan doesn't include claude-x. Select another model, or upgrade the Anthropic plan.",
+                        safe_to_display: true,
+                    } as AssistantEvent,
+                ]}
+            />,
+        );
+
+        expect(
+            screen.getByText(
+                "El plan de Anthropic no incluye claude-x. Elige otro modelo o mejora el plan.",
+            ),
+        ).toBeInTheDocument();
+    });
+
     describe("subagents", () => {
         const delegation = (
             overrides: Partial<Extract<AssistantEvent, { type: "delegation" }>> = {},

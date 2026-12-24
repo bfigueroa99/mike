@@ -301,7 +301,7 @@ describe("project chat page — refused mutations are surfaced", () => {
         expect(await screen.findByText("No se eliminó el chat")).toBeInTheDocument();
         // The server's own 4xx wording, not a generic fallback.
         expect(
-            screen.getByText("You do not have permission to delete this chat"),
+            screen.getByText("No tienes permiso para eliminar este chat"),
         ).toBeInTheDocument();
         expect(push).not.toHaveBeenCalled();
     });

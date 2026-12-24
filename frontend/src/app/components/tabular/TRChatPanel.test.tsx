@@ -715,6 +715,32 @@ describe("TRChatPanel server-owned turns", () => {
         vi.restoreAllMocks();
     });
 
+    it("says in the interface's language why the server failed an answer", async () => {
+        vi.mocked(getTabularChats).mockResolvedValue([]);
+        vi.mocked(streamTabularChat).mockResolvedValue(new Response(
+            `data: ${JSON.stringify({
+                type: "error",
+                message: "The request timed out because it stopped responding. Please try again.",
+                safe_to_display: true,
+            })}\n\ndata: [DONE]\n\n`,
+            { status: 200, headers: { "Content-Type": "text/event-stream" } },
+        ));
+        const user = userEvent.setup();
+        const { container } = render(
+            <TRChatPanel reviewId="review-1" onCitationClick={vi.fn()} />,
+        );
+        stubViewportScroll(container);
+
+        await user.click(
+            screen.getByRole("button", { name: "Send test message" }),
+        );
+
+        expect(await screen.findByText(
+            "La respuesta se detuvo porque dejó de avanzar. Inténtalo de nuevo.",
+            { selector: "p.mt-2" },
+        )).toBeInTheDocument();
+    });
+
     it("reads a stored stopped answer in the interface's language", async () => {
         vi.mocked(getTabularChats).mockResolvedValue([{
             id: "chat-1",

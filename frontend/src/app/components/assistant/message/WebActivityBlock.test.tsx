@@ -76,7 +76,7 @@ describe("web activity blocks", () => {
         );
 
         expect(screen.getByText("No se pudo buscar «directors duties» en la web")).toBeInTheDocument();
-        expect(screen.getByText(/has no API key set up/)).toBeInTheDocument();
+        expect(screen.getByText(/falta la clave de API del servicio elegido/)).toBeInTheDocument();
     });
 
     it("shows why a page could not be read, without linking it", () => {
@@ -92,7 +92,7 @@ describe("web activity blocks", () => {
             />,
         );
 
-        expect(screen.getByText("This page could not be read.")).toBeInTheDocument();
+        expect(screen.getByText("No se pudo leer esta página.")).toBeInTheDocument();
         expect(screen.queryByRole("link")).not.toBeInTheDocument();
     });
 });

@@ -14,7 +14,7 @@ import type {
     PanelDocument,
 } from "../shared/types";
 import { ConnectorSkeuoIcon } from "@/app/components/shared/AppSidebarSkeuoIcons";
-import { notifyError } from "@/app/lib/userFacingError";
+import { interfaceMessage, notifyError } from "@/app/lib/userFacingError";
 import { useWorkspacePreferences } from "@/app/hooks/useWorkspacePreferences";
 import { EditCard } from "./EditCard";
 import { PreResponseWrapper } from "./PreResponseWrapper";
@@ -194,10 +194,12 @@ function AssistantMessageImpl({
     const errorEvent = (events ?? []).find(
         (event) => event.type === "error",
     ) as Extract<AssistantEvent, { type: "error" }> | undefined;
-    const effectiveErrorMessage =
+    const failure =
         errorMessage ??
         (errorEvent ? eventErrorMessage(errorEvent) : null) ??
         null;
+    // The server's sentence is stored and streamed in English.
+    const effectiveErrorMessage = failure ? interfaceMessage(failure) : failure;
     const hasError = isError || !!effectiveErrorMessage;
     const status: StatusState = hasError
         ? "error"
@@ -509,7 +511,7 @@ function AssistantMessageImpl({
                     </span>
                     {isError && event.error && (
                         <p className="mt-0.5 text-xs text-red-600">
-                            {event.error}
+                            {interfaceMessage(event.error)}
                         </p>
                     )}
                 </EventBlock>
@@ -715,7 +717,7 @@ function AssistantMessageImpl({
                     ? t("for “{query}”", { query: event.query })
                     : undefined
                 : event.error
-                  ? event.error
+                  ? interfaceMessage(event.error)
                   : event.query
                     ? t.plural(count, { one: "{count} result for “{query}”", other: "{count} results for “{query}”" }, { query: event.query })
                     : t.plural(count, { one: "{count} result", other: "{count} results" });
@@ -742,7 +744,7 @@ function AssistantMessageImpl({
         if (event.type === "courtlistener_get_cases") {
             const caseCount = event.case_count ?? event.cluster_ids.length;
             const displayLabel = t.plural(caseCount, { one: "{count} case", other: "{count} cases" });
-            const detail = event.error ? event.error : undefined;
+            const detail = event.error ? interfaceMessage(event.error) : undefined;
             const items: CourtListenerBlockItem[] =
                 event.cases?.map((caseItem) => ({
                     caseName: caseItem.case_name,
@@ -802,7 +804,7 @@ function AssistantMessageImpl({
                 const detail = event.isStreaming || event.interrupted
                     ? undefined
                     : event.error
-                      ? event.error
+                      ? interfaceMessage(event.error)
                       : `(${t.plural(matches, { one: "{count} match", other: "{count} matches" })})`;
                 const items: CourtListenerBlockItem[] = searches.map(
                     (search) => ({
@@ -853,7 +855,7 @@ function AssistantMessageImpl({
                     ? t("for “{query}” in {case}", { query: event.query, case: caseLabel })
                     : caseLabel
                 : event.error
-                  ? event.error
+                  ? interfaceMessage(event.error)
                   : event.query
                     ? t.plural(
                           matches,
@@ -893,7 +895,7 @@ function AssistantMessageImpl({
             const detail = event.isStreaming || event.interrupted
                 ? undefined
                 : event.error
-                  ? event.error
+                  ? interfaceMessage(event.error)
                   : count > 0
                     ? `(${t.plural(count, { one: "{count} opinion", other: "{count} opinions" })})`
                     : undefined;
@@ -924,7 +926,7 @@ function AssistantMessageImpl({
             const detail = event.isStreaming || event.interrupted
                 ? undefined
                 : event.error
-                  ? event.error
+                  ? interfaceMessage(event.error)
                   : `(${t.plural(matches, { one: "{count} match", other: "{count} matches" })})`;
             // Adjacent `case_citation` events are emitted between the start
             // and final verify_citations events (one per matched citation) —
