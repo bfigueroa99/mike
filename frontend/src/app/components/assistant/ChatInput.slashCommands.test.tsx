@@ -331,7 +331,7 @@ describe("composer workspace identity", () => {
         expect(screen.queryByText("Excerpt")).toBeNull();
         expect(screen.queryByRole("button", { name: "Quitar private.pdf" })).toBeNull();
         await user.type(screen.getByRole("combobox"), "New question{Enter}");
-        expect(JSON.stringify(props.onSubmit.mock.calls)).not.toContain("Private");
+        expect(JSON.stringify(props.onSubmit.mock.calls)).not.toContain("Privado");
         expect(JSON.stringify(props.onSubmit.mock.calls)).not.toContain("doc-a");
     });
 

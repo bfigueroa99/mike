@@ -312,7 +312,7 @@ describe("project document deletion", () => {
         fireEvent.click(await screen.findByRole("menuitem", { name: "Eliminar archivo" }));
         expect(state.deleteDocument).not.toHaveBeenCalled();
         expect(state.discardDraft).not.toHaveBeenCalled();
-        fireEvent.click(within(await screen.findByRole("dialog", { name: "¿Eliminar el archivo?" })).getByRole("button", { name: "Cancel" }));
+        fireEvent.click(within(await screen.findByRole("dialog", { name: "¿Eliminar el archivo?" })).getByRole("button", { name: "Cancelar" }));
         expect(screen.getByTestId("draft-viewer")).toBeVisible();
         expect(state.discardDraft).not.toHaveBeenCalled();
         fireEvent.contextMenu(screen.getByRole("tab", { name: /Draft.docx/ }));
@@ -697,7 +697,7 @@ describe("explorer uploads", () => {
         );
         expect(dialog).not.toHaveTextContent("ECONNREFUSED");
         fireEvent.click(
-            within(dialog).getByRole("button", { name: "Dismiss warning" }),
+            within(dialog).getByRole("button", { name: "Cerrar el aviso" }),
         );
         await waitFor(() =>
             expect(screen.queryByText("Algunos archivos no se subieron")).toBeNull(),

@@ -45,7 +45,7 @@ describe("WarningPopup", () => {
         );
         fireEvent.click(screen.getByRole("button", { name: "Add key" }));
         expect(onAdd).toHaveBeenCalledOnce();
-        fireEvent.click(screen.getByRole("button", { name: "Dismiss warning" }));
+        fireEvent.click(screen.getByRole("button", { name: "Cerrar el aviso" }));
         expect(onClose).toHaveBeenCalledOnce();
     });
 

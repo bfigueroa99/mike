@@ -3557,4 +3557,108 @@ export const ES: Catalog = {
         "uso, uso de la api, tokens, solicitudes, costo, costos, gasto, gastos, precio, precio de lista, estimación, cuánto, consumo, medición, estadísticas, por miembro, por modelo, por proveedor, diario",
 
     // Confirmations
+
+    // Sharing and the common windows
+    "this project": "este proyecto",
+    "this workflow": "este flujo de trabajo",
+    "this review": "esta revisión",
+    "this playbook": "este manual",
+    "this chat": "este chat",
+    Denied: "Bloqueado",
+    "Role for {name}": "Rol de {name}",
+    "About “{label}”": "Acerca de «{label}»",
+    "Matches for “{label}”": "Coincidencias de «{label}»",
+    "No matching organization members.": "Ningún miembro de la organización coincide.",
+    "Loading organization members…": "Cargando los miembros de la organización…",
+    member: "miembro",
+    "the organisation": "la organización",
+    "Everyone in {organization} can already open and run {item}. Add members who should edit or own it; they are added as Editors, and you can change a person's role in the list below.":
+        "Todas las personas de {organization} ya pueden abrir y ejecutar {item}. Agrega a los miembros que deban editarlo o ser propietarios: entran como editores, y puedes cambiar el rol de cada persona en la lista de abajo.",
+    "Share {item} with members of {organization}. They are added as Editors; change a person's role in the list below. It cannot be shared outside the organisation.":
+        "Comparte {item} con miembros de {organization}. Entran como editores; cambia el rol de cada persona en la lista de abajo. No se puede compartir fuera de la organización.",
+    "Add {organization} members as owners with rights to manage access, settings and delete {item}. Everyone in {organization} can already open and edit it.":
+        "Agrega como propietarios a miembros de {organization}: podrán administrar el acceso y los ajustes, y eliminar {item}. Todas las personas de {organization} ya lo pueden abrir y editar.",
+    "Deny {organization} members from accessing {item}, although it is open to everyone else.":
+        "Impide que ciertos miembros de {organization} entren a {item}, aunque el resto sí puede.",
+    "You don't have permission to share {item}": "No tienes permiso para compartir {item}",
+    "{label} list": "Lista de «{label}»",
+    "People with access": "Personas con acceso",
+    "No additional Owners added.": "No se agregaron otros propietarios.",
+    "Nobody has been given more than view access.": "Nadie tiene más que acceso de lectura.",
+    "Not shared with anyone yet.": "Todavía no se comparte con nadie.",
+    "Deny list ({count})": "Personas bloqueadas ({count})",
+    "Deny list": "Personas bloqueadas",
+    "About the Deny list": "Acerca de las personas bloqueadas",
+    "Deny list entries": "Lista de personas bloqueadas",
+    "No members denied.": "No hay miembros bloqueados.",
+    "Share Access": "Compartir el acceso",
+    "About access roles": "Acerca de los roles de acceso",
+    "Roles and rights": "Roles y permisos",
+    "Role for the new recipient: {role}": "Rol de la persona que agregas: {role}",
+    "Access is inherited from the project and must be changed from the project's Access panel.":
+        "El acceso se hereda del proyecto y se cambia en el panel de acceso del proyecto.",
+    "No one has access yet.": "Nadie tiene acceso todavía.",
+    "The list of people with access couldn't be loaded, so it may be incomplete. Retry from the notification, or reopen this dialog.":
+        "No se pudo cargar la lista de personas con acceso, así que puede estar incompleta. Reintenta desde la notificación o vuelve a abrir esta ventana.",
+    "Could not load access details.": "No se pudo cargar quién tiene acceso.",
+    "{email} already has access.": "{email} ya tiene acceso.",
+    "{email} created this and is already an owner.": "{email} creó esto y ya es propietario.",
+    "You cannot share this with yourself.": "No puedes compartir esto contigo.",
+    "Could not remove access.": "No se pudo quitar el acceso.",
+    "Everyone in {organization} can open and edit this project.":
+        "Todas las personas de {organization} pueden abrir y editar este proyecto.",
+    "Only the people you share this project with can open it.":
+        "Solo pueden abrirlo las personas con quienes compartes este proyecto.",
+    "Everyone in {organization} can open and edit this workflow.":
+        "Todas las personas de {organization} pueden abrir y editar este flujo de trabajo.",
+    "Only the people you share this workflow with can open it.":
+        "Solo pueden abrirlo las personas con quienes compartes este flujo de trabajo.",
+    "Everyone in {organization} can view and run this playbook.":
+        "Todas las personas de {organization} pueden ver y ejecutar este manual.",
+    "Only the people you share this playbook with can open it.":
+        "Solo pueden abrirlo las personas con quienes compartes este manual.",
+    "Organisational Access": "Acceso de la organización",
+    "{names} could not be added to this project. Try again.":
+        "No se pudo agregar a este proyecto: {names}. Inténtalo de nuevo.",
+    "Uploading…": "Subiendo…",
+    "Could not load organization members.":
+        "No se pudieron cargar los miembros de la organización.",
+    "Could not load the project's members.": "No se pudieron cargar los miembros del proyecto.",
+    "You are already the owner.": "Ya eres el propietario.",
+    "That image could not be prepared. Choose another.":
+        "No se pudo preparar esa imagen. Elige otra.",
+    "That file could not be read as an image. Choose another.":
+        "Ese archivo no se pudo leer como imagen. Elige otro.",
+    Position: "Posición",
+    "Photo position. Drag, or use the arrow keys, to move the image.":
+        "Posición de la foto. Arrastra o usa las flechas para mover la imagen.",
+    "Logo position. Drag, or use the arrow keys, to move the image.":
+        "Posición del logotipo. Arrastra o usa las flechas para mover la imagen.",
+    Zoom: "Zoom",
+    "Drag to position your photo and zoom to frame your face.":
+        "Arrastra para ubicar la foto y usa el zoom para encuadrar tu cara.",
+    "Zoom out to keep the whole image, or in on the part that reads best small.":
+        "Aleja para que quepa la imagen completa, o acerca la parte que mejor se lee en chico.",
+    Preview: "Vista previa",
+    "In the sidebar": "En la barra lateral",
+    "PNG, JPEG or WebP, up to 10 MB.": "PNG, JPEG o WebP, de hasta 10 MB.",
+    "Select...": "Selecciona...",
+    "No models are enabled in {organization} yet. Ask one of its owners or admins to add an API key.":
+        "Todavía no hay modelos activados en {organization}. Pide a uno de sus propietarios o administradores que agregue una clave de API.",
+    "You haven't enabled any models yet. Add an API key in settings to get started.":
+        "Todavía no activas ningún modelo. Agrega una clave de API en Ajustes para empezar.",
+    "API key required": "Falta una clave de API",
+    "Go to settings": "Ir a Ajustes",
+    "Confirm action": "Confirmar la acción",
+    "Close confirmation": "Cerrar la confirmación",
+    "No models available": "No hay modelos disponibles",
+    "Open Organization Settings": "Abrir los ajustes de la organización",
+    "Open API Keys": "Abrir Claves de API",
+    Editor: "Editor",
+    Viewer: "Lector",
+    "Everything an editor can do, plus settings, access management and deleting the item.":
+        "Todo lo que puede un editor, y además los ajustes, administrar el acceso y eliminar.",
+    "Edit content, upload documents, use chats and reviews, and organize documents and folders.":
+        "Editar el contenido, subir documentos, usar los chats y las revisiones, y ordenar documentos y carpetas.",
+    "Read-only.": "Solo lectura.",
 };

@@ -63,7 +63,7 @@ it("reports a save failure in a warning popup that returns if a retry fails agai
     expect(popup).toHaveTextContent("Cambios sin guardar");
     expect(popup).toHaveTextContent("Your changes could not be saved.");
 
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss warning" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar el aviso" }));
     expect(screen.queryByRole("alert")).toBeNull();
     // The failure is still reported beside the title.
     expect(screen.getByRole("status")).toHaveTextContent("Sin guardar");

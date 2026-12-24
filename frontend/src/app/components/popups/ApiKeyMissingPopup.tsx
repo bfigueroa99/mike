@@ -7,6 +7,7 @@ import {
     providerKeysHref,
     useWorkspaceSettingsScope,
 } from "@/app/hooks/useWorkspaceSettingsScope";
+import { t } from "@/app/lib/i18n";
 
 interface Props {
     open: boolean;
@@ -34,8 +35,8 @@ export function ApiKeyMissingPopup({
     const body =
         message ??
         (scope.kind === "managed"
-            ? `No models are enabled in ${scope.orgName} yet. Ask one of its owners or admins to add an API key.`
-            : "You haven't enabled any models yet. Add an API key in settings to get started.");
+            ? t("No models are enabled in {organization} yet. Ask one of its owners or admins to add an API key.", { organization: scope.orgName })
+            : t("You haven't enabled any models yet. Add an API key in settings to get started."));
 
     const handleGoToSettings = (href: string) => {
         onClose();
@@ -46,7 +47,7 @@ export function ApiKeyMissingPopup({
         <WarningPopup
             open={open}
             onClose={onClose}
-            title={title ?? "API key required"}
+            title={title ?? t("API key required")}
             message={body}
             icon={
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-600" />
@@ -54,7 +55,7 @@ export function ApiKeyMissingPopup({
             primaryAction={
                 keysHref
                     ? {
-                          label: "Go to settings",
+                          label: t("Go to settings"),
                           onClick: () => handleGoToSettings(keysHref),
                       }
                     : undefined

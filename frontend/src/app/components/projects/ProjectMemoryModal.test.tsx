@@ -173,7 +173,7 @@ describe("ProjectMemoryModal", () => {
       "No se pudo actualizar la memoria",
     );
 
-    await user.click(screen.getByRole("button", { name: "Dismiss warning" }));
+    await user.click(screen.getByRole("button", { name: "Cerrar el aviso" }));
     expect(screen.queryByRole("alert")).toBeNull();
 
     unmount();

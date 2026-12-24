@@ -124,8 +124,8 @@ describe("WorkflowDetailPage access mutations", () => {
         vi.mocked(getWorkflow).mockResolvedValue(tabular);
         vi.mocked(updateWorkflow).mockResolvedValue(tabular);
         render(<WorkflowDetailPage id="workflow-1" workflowType="tabular" />);
-        await user.click(await screen.findByRole("checkbox", { name: "Select Column 1" }));
-        if (count === 2) await user.click(screen.getByRole("checkbox", { name: "Select Column 2" }));
+        await user.click(await screen.findByRole("checkbox", { name: "Seleccionar Column 1" }));
+        if (count === 2) await user.click(screen.getByRole("checkbox", { name: "Seleccionar Column 2" }));
         await user.click(screen.getByRole("button", { name: "Acciones" }));
         const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
         expect(items).toEqual(count === 1 ? ["Ver", "Eliminar"] : ["Eliminar 2 columnas"]);
@@ -182,7 +182,7 @@ describe("WorkflowDetailPage access mutations", () => {
             }),
         );
         return screen.findByRole("button", {
-            name: "Role for counsel@firm.test",
+            name: "Rol de counsel@firm.test",
         });
     }
 
@@ -194,7 +194,7 @@ describe("WorkflowDetailPage access mutations", () => {
 
         const rolePill = await openAccess(user);
         await user.click(rolePill);
-        await user.click(screen.getByRole("menuitem", { name: "Owner" }));
+        await user.click(screen.getByRole("menuitem", { name: "Propietario" }));
 
         await waitFor(() =>
             expect(shareWorkflow).toHaveBeenCalledWith("workflow-1", {
@@ -203,7 +203,7 @@ describe("WorkflowDetailPage access mutations", () => {
             }),
         );
         expect(
-            screen.queryByText("Could not change that role."),
+            screen.queryByText("No se pudo cambiar ese rol."),
         ).not.toBeInTheDocument();
     });
 
@@ -218,7 +218,7 @@ describe("WorkflowDetailPage access mutations", () => {
 
         const rolePill = await openAccess(user);
         await user.click(rolePill);
-        await user.click(screen.getByRole("menuitem", { name: "Owner" }));
+        await user.click(screen.getByRole("menuitem", { name: "Propietario" }));
 
         expect(
             await screen.findByText(
@@ -227,7 +227,7 @@ describe("WorkflowDetailPage access mutations", () => {
         ).toBeVisible();
         // Still not reported as a failed change.
         expect(
-            screen.queryByText("Could not change that role."),
+            screen.queryByText("No se pudo cambiar ese rol."),
         ).not.toBeInTheDocument();
     });
 
@@ -240,16 +240,16 @@ describe("WorkflowDetailPage access mutations", () => {
         await openAccess(user);
         await user.click(
             screen.getByRole("button", {
-                name: "Actions for counsel@firm.test",
+                name: "Acciones de counsel@firm.test",
             }),
         );
-        await user.click(screen.getByRole("menuitem", { name: "Remove" }));
+        await user.click(screen.getByRole("menuitem", { name: "Quitar" }));
 
         await waitFor(() =>
             expect(listWorkflowShares).toHaveBeenCalledWith("workflow-1"),
         );
         expect(
-            screen.queryByText("Could not remove access."),
+            screen.queryByText("No se pudo quitar el acceso."),
         ).not.toBeInTheDocument();
     });
 
@@ -264,7 +264,7 @@ describe("WorkflowDetailPage access mutations", () => {
 
         const rolePill = await openAccess(user);
         await user.click(rolePill);
-        await user.click(screen.getByRole("menuitem", { name: "Owner" }));
+        await user.click(screen.getByRole("menuitem", { name: "Propietario" }));
 
         expect(
             await screen.findByText("Only owners can share this workflow."),

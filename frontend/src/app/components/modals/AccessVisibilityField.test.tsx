@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { AccessVisibilityField } from "./AccessVisibilityField";
 
-const field = () => screen.getByRole("group", { name: "Organisational Access" });
-const option = (name: "Private" | "Public") =>
+const field = () => screen.getByRole("group", { name: "Acceso de la organización" });
+const option = (name: "Privado" | "Público") =>
     within(field()).getByRole("button", { name });
 
 describe("AccessVisibilityField", () => {
@@ -20,7 +20,7 @@ describe("AccessVisibilityField", () => {
             within(field())
                 .getAllByRole("button")
                 .map((button) => button.textContent),
-        ).toEqual(["Private", "Public"]);
+        ).toEqual(["Privado", "Público"]);
         // A choice between two, not a switch.
         expect(screen.queryByRole("switch")).not.toBeInTheDocument();
     });
@@ -34,10 +34,10 @@ describe("AccessVisibilityField", () => {
                 resourceNoun="project"
             />,
         );
-        expect(option("Private")).toHaveAttribute("aria-pressed", "true");
-        expect(option("Public")).toHaveAttribute("aria-pressed", "false");
+        expect(option("Privado")).toHaveAttribute("aria-pressed", "true");
+        expect(option("Público")).toHaveAttribute("aria-pressed", "false");
         expect(field()).toHaveAccessibleDescription(
-            "Only the people you share this project with can open it.",
+            "Solo pueden abrirlo las personas con quienes compartes este proyecto.",
         );
     });
 
@@ -50,10 +50,10 @@ describe("AccessVisibilityField", () => {
                 resourceNoun="workflow"
             />,
         );
-        expect(option("Public")).toHaveAttribute("aria-pressed", "true");
-        expect(option("Private")).toHaveAttribute("aria-pressed", "false");
+        expect(option("Público")).toHaveAttribute("aria-pressed", "true");
+        expect(option("Privado")).toHaveAttribute("aria-pressed", "false");
         expect(field()).toHaveAccessibleDescription(
-            "Everyone in Elite Law LLP can open and edit this workflow.",
+            "Todas las personas de Elite Law LLP pueden abrir y editar este flujo de trabajo.",
         );
     });
 
@@ -72,7 +72,7 @@ describe("AccessVisibilityField", () => {
         const row = description.parentElement!;
         // One row holding the toggle and then the text...
         expect(row).toHaveClass("flex", "items-center");
-        expect(row.firstElementChild).toContainElement(option("Private"));
+        expect(row.firstElementChild).toContainElement(option("Privado"));
         expect(row.lastElementChild).toBe(description);
         // ...which wraps onto its own line only when there is no room.
         expect(row).toHaveClass("flex-wrap");
@@ -89,9 +89,9 @@ describe("AccessVisibilityField", () => {
                 resourceNoun="project"
             />,
         );
-        fireEvent.click(option("Public"));
+        fireEvent.click(option("Público"));
         expect(onChange).toHaveBeenLastCalledWith("organization");
-        fireEvent.click(option("Private"));
+        fireEvent.click(option("Privado"));
         expect(onChange).toHaveBeenLastCalledWith("private");
     });
 
@@ -105,7 +105,7 @@ describe("AccessVisibilityField", () => {
         );
         expect(
             screen.getByText(
-                "Everyone in the organisation can open and edit this project.",
+                "Todas las personas de la organización pueden abrir y editar este proyecto.",
             ),
         ).toBeInTheDocument();
     });
@@ -120,9 +120,9 @@ describe("AccessVisibilityField", () => {
                 disabled
             />,
         );
-        expect(option("Private")).toBeDisabled();
-        expect(option("Public")).toBeDisabled();
-        fireEvent.click(option("Private"));
+        expect(option("Privado")).toBeDisabled();
+        expect(option("Público")).toBeDisabled();
+        fireEvent.click(option("Privado"));
         expect(onChange).not.toHaveBeenCalled();
     });
 });

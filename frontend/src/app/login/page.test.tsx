@@ -373,7 +373,7 @@ it("shows the session warning as a popup that can be dismissed", async () => {
         "We could not check your session. Please try again.",
     );
     await userEvent.click(
-        screen.getByRole("button", { name: "Dismiss warning" }),
+        screen.getByRole("button", { name: "Cerrar el aviso" }),
     );
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
@@ -398,7 +398,7 @@ it("shows a sign-in failure in the popup ahead of the session warning", async ()
     expect(screen.getAllByRole("alert")).toHaveLength(1);
 
     // Dismissing it brings back the warning it was covering.
-    await user.click(screen.getByRole("button", { name: "Dismiss warning" }));
+    await user.click(screen.getByRole("button", { name: "Cerrar el aviso" }));
     expect(screen.getByRole("alert")).toHaveTextContent(
         "We could not check your session",
     );

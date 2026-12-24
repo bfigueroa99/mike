@@ -30,6 +30,7 @@ import {
     settleBulkRequests,
     type BulkRequestOutcome,
 } from "@/app/lib/bulkRequests";
+import { t } from "@/app/lib/i18n";
 
 interface Props {
     open: boolean;
@@ -256,7 +257,7 @@ function AddDocumentsModalForWorkspace({
                 failed.length === 1
                     ? `add ${names} to this project`
                     : `add ${failed.length} of ${toAssign.length} files to this project`,
-            fallback: `${names} could not be added to this project. Try again.`,
+            fallback: t("{names} could not be added to this project. Try again.", { names }),
             // A second Confirm, or a Retry that fails again, replaces this
             // notice: an older one's Retry would resend its own stale sets.
             dedupeKey: `add-documents-assign:${targetProjectId}`,
@@ -375,7 +376,7 @@ function AddDocumentsModalForWorkspace({
                     ? failedUploadMessage(err.outcomes)
                     : userFacingApiError(
                           err,
-                          "Documents could not be uploaded. Please try again.",
+                          t("Documents could not be uploaded. Please try again."),
                       ),
             );
         } finally {
@@ -434,7 +435,7 @@ function AddDocumentsModalForWorkspace({
             keepMounted={keepMounted}
             breadcrumbs={breadcrumb}
             secondaryAction={{
-                label: uploading ? "Uploading…" : "Upload",
+                label: uploading ? t("Uploading…") : t("Upload"),
                 icon: uploading ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
@@ -444,7 +445,7 @@ function AddDocumentsModalForWorkspace({
                 disabled: uploading,
             }}
             primaryAction={{
-                label: uploading ? "Saving…" : "Confirm",
+                label: uploading ? t("Saving…") : t("Confirm"),
                 onClick: handleConfirm,
                 disabled: selectedDocuments.length === 0 || uploading,
             }}
@@ -462,10 +463,10 @@ function AddDocumentsModalForWorkspace({
                 <NoticeCardUI
                     role="alert"
                     className="mb-2"
-                    title="Some files were not added"
+                    title={t("Some files were not added")}
                     message={uploadWarning}
                     onDismiss={() => setUploadWarning(null)}
-                    dismissLabel="Dismiss warning"
+                    dismissLabel={t("Dismiss warning")}
                 />
             )}
 

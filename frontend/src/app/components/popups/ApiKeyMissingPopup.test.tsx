@@ -27,7 +27,7 @@ describe("ApiKeyMissingPopup", () => {
     it("opens the caller's own keys in Personal", () => {
         const onClose = vi.fn();
         render(<ApiKeyMissingPopup open onClose={onClose} />);
-        fireEvent.click(screen.getByRole("button", { name: "Go to settings" }));
+        fireEvent.click(screen.getByRole("button", { name: "Ir a Ajustes" }));
         expect(onClose).toHaveBeenCalledOnce();
         expect(push).toHaveBeenCalledWith("/settings/byok");
     });
@@ -35,7 +35,7 @@ describe("ApiKeyMissingPopup", () => {
     it("opens the organization's own settings for its owners and admins", () => {
         state.scope = { kind: "organization", orgId: "org-1", orgName: "Acme LLP" };
         render(<ApiKeyMissingPopup open onClose={() => {}} />);
-        fireEvent.click(screen.getByRole("button", { name: "Go to settings" }));
+        fireEvent.click(screen.getByRole("button", { name: "Ir a Ajustes" }));
         expect(push).toHaveBeenCalledWith(
             "/organizations/org-1/settings/providers",
         );
@@ -46,9 +46,9 @@ describe("ApiKeyMissingPopup", () => {
         render(<ApiKeyMissingPopup open onClose={() => {}} />);
         expect(
             screen.getByText(
-                "No models are enabled in Acme LLP yet. Ask one of its owners or admins to add an API key.",
+                "Todavía no hay modelos activados en Acme LLP. Pide a uno de sus propietarios o administradores que agregue una clave de API.",
             ),
         ).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Go to settings" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Ir a Ajustes" })).toBeNull();
     });
 });

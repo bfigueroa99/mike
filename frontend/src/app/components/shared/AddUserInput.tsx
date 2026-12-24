@@ -117,7 +117,9 @@ export function AddUserInput({
                 className={cn(
                     `flex min-h-10 items-center rounded-xl ${LIQUID_GLASS_SUBTLE_CLASS} transition-colors focus-within:ring-2 focus-within:ring-blue-500/40 focus-within:ring-offset-2`,
                     attachedSubmit
-                        ? "gap-0 overflow-hidden pl-3"
+                        ? // On a phone the address takes the first line, and the
+                          // role with its button the second.
+                          "gap-0 overflow-hidden pl-3 max-sm:flex-wrap max-sm:justify-end"
                         : "gap-2 px-3 py-1.5",
                     className,
                 )}
@@ -139,7 +141,8 @@ export function AddUserInput({
                     placeholder={placeholder}
                     className={cn(
                         "min-w-0 flex-1 bg-transparent text-sm text-gray-700 outline-none placeholder:text-gray-400",
-                        attachedSubmit && "h-10 py-2",
+                        attachedSubmit &&
+                            "h-10 py-2 max-sm:basis-[calc(100%-1.375rem)]",
                     )}
                     autoFocus={autoFocus}
                 />

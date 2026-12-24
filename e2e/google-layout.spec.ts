@@ -50,7 +50,7 @@ for (const width of [390, 1280]) {
       expect(bounds.right).toBeLessThanOrEqual(width);
       expect(bounds.overflow).toBeLessThanOrEqual(1);
       await page.screenshot({ path: testInfo.outputPath(`${name}-setup.png`), animations: "disabled" });
-      await warning.getByRole("button", { name: "Dismiss warning" }).click();
+      await warning.getByRole("button", { name: "Cerrar el aviso" }).click();
       await expect(add).toBeEnabled();
     }
     expect(oauthStarts).toBe(3);

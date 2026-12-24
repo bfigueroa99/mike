@@ -629,7 +629,7 @@ describe("ChatView header actions", () => {
         fireEvent.click(await screen.findByText("Cambiar nombre"));
         const input = await screen.findByRole("textbox", { name: "Título del chat" });
         fireEvent.change(input, { target: { value: "Renamed chat" } });
-        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+        fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
         expect(prompt).not.toHaveBeenCalled();
         await waitFor(() =>
             expect(renameChat).toHaveBeenCalledWith("chat-1", "Renamed chat"),
@@ -650,7 +650,7 @@ describe("ChatView header actions", () => {
             fireEvent.click(await screen.findByText("Cambiar nombre"));
             const input = await screen.findByRole("textbox", { name: "Título del chat" });
             expect(input).toHaveValue("Chat sin título");
-            fireEvent.click(screen.getByRole("button", { name: "Save" }));
+            fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
             await waitFor(() =>
                 expect(renameChat).toHaveBeenCalledWith("chat-1", "Untitled chat"),
             );
@@ -894,7 +894,7 @@ describe("rejected API key", () => {
             /Se rechazó la clave de API de Anthropic \(Claude\)/,
         );
         expect(
-            within(alert).getByRole("button", { name: "Go to settings" }),
+            within(alert).getByRole("button", { name: "Ir a Ajustes" }),
         ).toBeInTheDocument();
     });
 
@@ -942,7 +942,7 @@ describe("rejected API key", () => {
         const { onDismiss } = renderWithRejectedKey("claude-opus-4-7");
 
         fireEvent.click(
-            screen.getByRole("button", { name: "Dismiss warning" }),
+            screen.getByRole("button", { name: "Cerrar el aviso" }),
         );
         expect(onDismiss).toHaveBeenCalledTimes(1);
     });
@@ -1032,7 +1032,7 @@ describe("assistant document tab actions", () => {
         fireEvent.click(await screen.findByRole("menuitem", { name: "Eliminar archivo" }));
         expect(screen.getByRole("dialog", { name: "¿Eliminar el archivo?" })).toBeVisible();
         expect(deleteDocument).not.toHaveBeenCalled();
-        fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+        fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
         expect(screen.getByRole("tab", { name: "Budget.xlsx" })).toBeVisible();
         expect(deleteDocument).not.toHaveBeenCalled();
     });
@@ -1068,7 +1068,7 @@ describe("assistant document tab actions", () => {
         ).toBeVisible();
         expect(screen.getByRole("tab", { name: "Budget.xlsx" })).toBeVisible();
         fireEvent.click(
-            screen.getByRole("button", { name: "Dismiss warning" }),
+            screen.getByRole("button", { name: "Cerrar el aviso" }),
         );
         fireEvent.contextMenu(screen.getByRole("tab", { name: "Budget.xlsx" }));
         fireEvent.click(await screen.findByRole("menuitem", { name: "Eliminar archivo" }));

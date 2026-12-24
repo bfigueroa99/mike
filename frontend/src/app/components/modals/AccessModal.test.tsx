@@ -114,10 +114,10 @@ describe("AccessModal — per-recipient roles", () => {
     it("presents the roster as Name, Email and Role columns", async () => {
         renderRoleAware();
 
-        expect(screen.getByRole("dialog", { name: "Access" })).toBeVisible();
-        expect(screen.getByText("Share Access")).toBeInTheDocument();
+        expect(screen.getByRole("dialog", { name: "Acceso" })).toBeVisible();
+        expect(screen.getByText("Compartir el acceso")).toBeInTheDocument();
         expect(
-            screen.getByRole("button", { name: "About access roles" }),
+            screen.getByRole("button", { name: "Acerca de los roles de acceso" }),
         ).toBeInTheDocument();
         const roleTooltip = screen.getByRole("tooltip", { hidden: true });
         expect(roleTooltip).toHaveClass(
@@ -125,23 +125,23 @@ describe("AccessModal — per-recipient roles", () => {
             "peer-focus-visible:visible",
         );
         expect(
-            within(roleTooltip).getByText("Roles and rights"),
+            within(roleTooltip).getByText("Roles y permisos"),
         ).toBeInTheDocument();
-        expect(within(roleTooltip).getByText("Owner")).toBeInTheDocument();
+        expect(within(roleTooltip).getByText("Propietario")).toBeInTheDocument();
         expect(within(roleTooltip).getByText("Editor")).toBeInTheDocument();
-        expect(within(roleTooltip).getByText("Viewer")).toBeInTheDocument();
-        expect(within(roleTooltip).getByText("Read-only.")).toBeInTheDocument();
+        expect(within(roleTooltip).getByText("Lector")).toBeInTheDocument();
+        expect(within(roleTooltip).getByText("Solo lectura.")).toBeInTheDocument();
         expect(
             screen.getByRole("button", {
-                name: /Role for the new recipient/,
+                name: /Rol de la persona que agregas/,
             }),
         ).not.toHaveAttribute("title");
-        expect(await screen.findByText("Name")).toBeInTheDocument();
-        expect(screen.getByText("Email")).toHaveClass(
+        expect(await screen.findByText("Nombre")).toBeInTheDocument();
+        expect(screen.getByText("Correo")).toHaveClass(
             "justify-self-start",
             "text-left",
         );
-        expect(screen.getByText("Role")).toHaveClass(
+        expect(screen.getByText("Rol")).toHaveClass(
             "justify-self-start",
             "text-left",
         );
@@ -154,15 +154,15 @@ describe("AccessModal — per-recipient roles", () => {
         expect(creatorRow?.tagName).toBe("DIV");
         expect(creatorRow?.parentElement?.tagName).toBe("DIV");
         expect(creatorRow).toHaveClass(
-            "sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_5rem_1.5rem]",
+            "sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem_1.5rem]",
         );
         expect(creatorRow).not.toHaveClass(
-            "grid-cols-[minmax(0,1fr)_minmax(10rem,16rem)_5rem_1.5rem]",
+            "grid-cols-[minmax(0,1fr)_minmax(10rem,16rem)_6rem_1.5rem]",
         );
         expect(
             within(creatorRow!).getByText("creator@firm.example"),
         ).toHaveClass("justify-self-start", "text-left");
-        const ownerPill = within(creatorRow!).getByText("Owner");
+        const ownerPill = within(creatorRow!).getByText("Propietario");
         expect(ownerPill).toHaveClass(
             "h-6",
             "bg-blue-100",
@@ -173,7 +173,7 @@ describe("AccessModal — per-recipient roles", () => {
         expect(ownerPill).toHaveClass("justify-self-start", "text-left");
         expect(ownerPill.parentElement).not.toHaveClass("justify-self-end");
 
-        expect(screen.getAllByText("Read-only.")).toHaveLength(1);
+        expect(screen.getAllByText("Solo lectura.")).toHaveLength(1);
     });
 
     it("groups the email, role picker and Add action in that order", async () => {
@@ -181,9 +181,9 @@ describe("AccessModal — per-recipient roles", () => {
         renderRoleAware();
 
         const roleToggle = await screen.findByRole("button", {
-            name: /Role for the new recipient/,
+            name: /Rol de la persona que agregas/,
         });
-        const emailInput = screen.getByPlaceholderText("Add by email...");
+        const emailInput = screen.getByPlaceholderText("Agregar por correo...");
         const inputGroup = emailInput.closest(
             '[data-slot="add-user-input-group"]',
         );
@@ -211,14 +211,14 @@ describe("AccessModal — per-recipient roles", () => {
         expect(addButton).not.toHaveClass("border-l");
         expect(addButton).toBeDisabled();
         const roleInfo = screen.getByRole("button", {
-            name: "About access roles",
+            name: "Acerca de los roles de acceso",
         });
         expect(roleInfo).toHaveAttribute(
             "aria-describedby",
             "access-role-rights",
         );
         expect(
-            screen.getByText(/Edit content, upload documents/).closest(
+            screen.getByText(/Editar el contenido, subir documentos/).closest(
                 '[role="tooltip"]',
             ),
         ).toHaveClass("invisible");
@@ -244,18 +244,18 @@ describe("AccessModal — per-recipient roles", () => {
         renderRoleAware();
 
         const roleToggle = await screen.findByRole("button", {
-            name: /Role for the new recipient/,
+            name: /Rol de la persona que agregas/,
         });
         expect(roleToggle).toHaveClass("bg-transparent", "text-violet-700");
         expect(roleToggle).not.toHaveClass("bg-violet-100");
 
         await user.click(roleToggle);
-        await user.click(screen.getByRole("menuitem", { name: "Owner" }));
+        await user.click(screen.getByRole("menuitem", { name: "Propietario" }));
         expect(roleToggle).toHaveClass("bg-transparent", "text-blue-700");
         expect(roleToggle).not.toHaveClass("bg-blue-100");
 
         await user.click(roleToggle);
-        await user.click(screen.getByRole("menuitem", { name: "Viewer" }));
+        await user.click(screen.getByRole("menuitem", { name: "Lector" }));
         expect(roleToggle).toHaveClass("bg-transparent", "text-gray-600");
         expect(roleToggle).not.toHaveClass("bg-gray-100");
     });
@@ -264,7 +264,7 @@ describe("AccessModal — per-recipient roles", () => {
         const user = userEvent.setup();
         renderRoleAware();
         const rolePill = await screen.findByRole("button", {
-            name: "Role for counsel@outside.example",
+            name: "Rol de counsel@outside.example",
         });
         expect(rolePill).toHaveClass(
             "h-6",
@@ -281,20 +281,20 @@ describe("AccessModal — per-recipient roles", () => {
             "w-32",
             "gap-1",
         );
-        const viewerOption = screen.getByRole("menuitem", { name: "Viewer" });
+        const viewerOption = screen.getByRole("menuitem", { name: "Lector" });
         expect(viewerOption).toHaveAttribute("data-selected", "true");
         expect(viewerOption).toHaveClass(
             "text-gray-600",
             "hover:!bg-gray-500/10",
             "data-[selected=true]:!bg-gray-500/10",
         );
-        expect(screen.getByRole("menuitem", { name: "Owner" })).toHaveClass(
+        expect(screen.getByRole("menuitem", { name: "Propietario" })).toHaveClass(
             "text-blue-700",
             "hover:!bg-blue-500/15",
         );
         expect(
             screen.getAllByRole("menuitem").map((item) => item.textContent),
-        ).toEqual(["Owner", "Editor", "Viewer"]);
+        ).toEqual(["Propietario", "Editor", "Lector"]);
     });
 
     it("re-roles a recipient through the grants API", async () => {
@@ -302,10 +302,10 @@ describe("AccessModal — per-recipient roles", () => {
         const { onGrant } = renderRoleAware();
         await user.click(
             await screen.findByRole("button", {
-                name: "Role for counsel@outside.example",
+                name: "Rol de counsel@outside.example",
             }),
         );
-        await user.click(screen.getByRole("menuitem", { name: "Owner" }));
+        await user.click(screen.getByRole("menuitem", { name: "Propietario" }));
         await waitFor(() =>
             expect(onGrant).toHaveBeenCalledWith(
                 "counsel@outside.example",
@@ -324,12 +324,12 @@ describe("AccessModal — per-recipient roles", () => {
         });
         await user.click(
             await screen.findByRole("button", {
-                name: /Role for the new recipient/,
+                name: /Rol de la persona que agregas/,
             }),
         );
-        await user.click(screen.getByRole("menuitem", { name: "Viewer" }));
+        await user.click(screen.getByRole("menuitem", { name: "Lector" }));
         await user.click(
-            screen.getByPlaceholderText("Add by email..."),
+            screen.getByPlaceholderText("Agregar por correo..."),
         );
         // paste, not per-key typing: one input event cannot be cut off
         // mid-word by a slow re-render on a loaded machine.
@@ -366,10 +366,10 @@ describe("AccessModal — per-recipient roles", () => {
                 ),
         });
         await screen.findByRole("button", {
-            name: /Role for the new recipient/,
+            name: /Rol de la persona que agregas/,
         });
         await user.click(
-            screen.getByPlaceholderText("Add by email..."),
+            screen.getByPlaceholderText("Agregar por correo..."),
         );
         // paste, not per-key typing: one input event cannot be cut off
         // mid-word by a slow re-render on a loaded machine.
@@ -397,10 +397,10 @@ describe("AccessModal — per-recipient roles", () => {
                 ),
         });
         await screen.findByRole("button", {
-            name: /Role for the new recipient/,
+            name: /Rol de la persona que agregas/,
         });
         await user.click(
-            screen.getByPlaceholderText("Add by email..."),
+            screen.getByPlaceholderText("Agregar por correo..."),
         );
         // paste, not per-key typing: one input event cannot be cut off
         // mid-word by a slow re-render on a loaded machine.
@@ -408,7 +408,7 @@ describe("AccessModal — per-recipient roles", () => {
         await user.click(screen.getByRole("button", { name: "Agregar" }));
 
         expect(
-            await screen.findByText("Could not add this user. Try again."),
+            await screen.findByText("No se pudo agregar a esta persona. Inténtalo de nuevo."),
         ).toBeInTheDocument();
         expect(screen.queryByText(/grants_pkey/)).not.toBeInTheDocument();
     });
@@ -427,10 +427,10 @@ describe("AccessModal — per-recipient roles", () => {
         });
         await user.click(
             await screen.findByRole("button", {
-                name: "Role for counsel@outside.example",
+                name: "Rol de counsel@outside.example",
             }),
         );
-        await user.click(screen.getByRole("menuitem", { name: "Owner" }));
+        await user.click(screen.getByRole("menuitem", { name: "Propietario" }));
         expect(
             await screen.findByText(
                 "Only a project owner can change who has access.",
@@ -441,9 +441,9 @@ describe("AccessModal — per-recipient roles", () => {
     it("revokes a grant", async () => {
         const user = userEvent.setup();
         const { onRevoke } = renderRoleAware();
-        await screen.findByLabelText("Role for counsel@outside.example");
+        await screen.findByLabelText("Rol de counsel@outside.example");
         const actionsButton = screen.getByRole("button", {
-            name: "Actions for counsel@outside.example",
+            name: "Acciones de counsel@outside.example",
         });
         expect(actionsButton).toHaveClass("h-6", "w-6");
         expect(actionsButton).not.toHaveClass("w-0", "opacity-0");
@@ -452,7 +452,7 @@ describe("AccessModal — per-recipient roles", () => {
         ).toContain("_1.5rem");
         await user.click(actionsButton);
         await user.click(
-            screen.getByRole("menuitem", { name: "Remove" }),
+            screen.getByRole("menuitem", { name: "Quitar" }),
         );
         await waitFor(() =>
             expect(onRevoke).toHaveBeenCalledWith("counsel@outside.example"),
@@ -461,12 +461,12 @@ describe("AccessModal — per-recipient roles", () => {
 
     it("shows roles read-only to somebody who cannot manage access", async () => {
         renderRoleAware({ canManage: false });
-        expect(await screen.findByText("Viewer")).toBeInTheDocument();
+        expect(await screen.findByText("Lector")).toBeInTheDocument();
         expect(
-            screen.queryByLabelText("Role for counsel@outside.example"),
+            screen.queryByLabelText("Rol de counsel@outside.example"),
         ).not.toBeInTheDocument();
         expect(
-            screen.queryByPlaceholderText("Add by email..."),
+            screen.queryByPlaceholderText("Agregar por correo..."),
         ).not.toBeInTheDocument();
     });
 
@@ -474,19 +474,19 @@ describe("AccessModal — per-recipient roles", () => {
         const user = userEvent.setup();
         renderRoleAware({ orgId: "org-1" });
         expect(
-            screen.getByRole("dialog", { name: "People" }),
+            screen.getByRole("dialog", { name: "Personas" }),
         ).toBeVisible();
 
         // Public or private is set with the item's details, not here.
         const peoplePicker = await screen.findByRole("searchbox", {
-            name: "People",
+            name: "Personas",
         });
         expect(screen.queryByRole("switch")).not.toBeInTheDocument();
         const peopleDescription = screen.getByText(
-            "Share this project with members of Elite Law LLP. They are added as Editors; change a person's role in the list below. It cannot be shared outside the organisation.",
+            "Comparte este proyecto con miembros de Elite Law LLP. Entran como editores; cambia el rol de cada persona en la lista de abajo. No se puede compartir fuera de la organización.",
         );
         expect(
-            screen.getByRole("button", { name: "About People" }),
+            screen.getByRole("button", { name: "Acerca de «Personas»" }),
         ).toHaveAttribute(
             "aria-describedby",
             "organization-people-picker-description",
@@ -505,21 +505,21 @@ describe("AccessModal — per-recipient roles", () => {
         await user.click(peoplePicker);
         await user.type(peoplePicker, "firm.example");
         const matches = await screen.findByRole("listbox", {
-            name: "People matches",
+            name: "Coincidencias de «Personas»",
         });
         expect(within(matches).getByText("Jane Lee")).toBeInTheDocument();
         expect(within(matches).getByText("Org Owner")).toBeInTheDocument();
 
         // No wall to build on an item nobody was let into.
         expect(
-            screen.queryByRole("button", { name: /^Deny list/ }),
+            screen.queryByRole("button", { name: /^Personas bloqueadas/ }),
         ).not.toBeInTheDocument();
 
-        const people = screen.getByRole("list", { name: "People with access" });
+        const people = screen.getByRole("list", { name: "Personas con acceso" });
         expect(within(people).getByText("Creator")).toBeInTheDocument();
         expect(
             within(people).queryByRole("button", {
-                name: "Actions for creator@firm.example",
+                name: "Acciones de creator@firm.example",
             }),
         ).not.toBeInTheDocument();
     });
@@ -548,36 +548,36 @@ describe("AccessModal — per-recipient roles", () => {
         // Everybody can already open and edit it, so what is offered is
         // adding owners — not a general people picker.
         const owners = await screen.findByRole("searchbox", {
-            name: "Project owners",
+            name: "Propietarios del proyecto",
         });
         expect(
-            screen.queryByRole("searchbox", { name: "People" }),
+            screen.queryByRole("searchbox", { name: "Personas" }),
         ).not.toBeInTheDocument();
         expect(
             await screen.findByText(
-                "Add Elite Law LLP members as owners with rights to manage access, settings and delete the project. Everyone in Elite Law LLP can already open and edit it.",
+                "Agrega como propietarios a miembros de Elite Law LLP: podrán administrar el acceso y los ajustes, y eliminar este proyecto. Todas las personas de Elite Law LLP ya lo pueden abrir y editar.",
             ),
         ).toBeInTheDocument();
         await user.type(owners, "jane");
         expect(
             within(
                 await screen.findByRole("listbox", {
-                    name: "Project owners matches",
+                    name: "Coincidencias de «Propietarios del proyecto»",
                 }),
             ).getByText("Jane Lee"),
         ).toBeInTheDocument();
         await user.clear(owners);
 
-        const denyToggle = screen.getByRole("button", { name: "Deny list" });
+        const denyToggle = screen.getByRole("button", { name: "Personas bloqueadas" });
         expect(denyToggle).toHaveAttribute("aria-expanded", "false");
         expect(denyToggle.closest("section")).toHaveClass("mt-auto");
         await user.click(denyToggle);
         expect(
-            screen.getByRole("searchbox", { name: "Deny list" }),
+            screen.getByRole("searchbox", { name: "Personas bloqueadas" }),
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                "Deny Elite Law LLP members from accessing this project, although it is open to everyone else.",
+                "Impide que ciertos miembros de Elite Law LLP entren a este proyecto, aunque el resto sí puede.",
             ),
         ).toBeInTheDocument();
     });
@@ -588,7 +588,7 @@ describe("AccessModal — per-recipient roles", () => {
             await screen.findByText("Creator")
         ).closest<HTMLElement>('[role="listitem"]');
         expect(creatorRow).not.toBeNull();
-        expect(within(creatorRow!).getByText("Owner")).toBeInTheDocument();
+        expect(within(creatorRow!).getByText("Propietario")).toBeInTheDocument();
     });
 
     it("gives the signed-in manager no way to remove or re-role themselves", async () => {
@@ -637,30 +637,30 @@ describe("AccessModal — per-recipient roles", () => {
             />,
         );
 
-        const ownRow = (await screen.findByText("You")).closest<HTMLElement>(
+        const ownRow = (await screen.findByText("Tú")).closest<HTMLElement>(
             '[role="listitem"]',
         );
         expect(ownRow).not.toBeNull();
         expect(
             within(ownRow!).queryByRole("button", {
-                name: "Actions for me@firm.example",
+                name: "Acciones de me@firm.example",
             }),
         ).not.toBeInTheDocument();
         expect(
             within(ownRow!).queryByRole("button", {
-                name: "Role for me@firm.example",
+                name: "Rol de me@firm.example",
             }),
         ).not.toBeInTheDocument();
-        expect(within(ownRow!).getByText("Owner")).toBeInTheDocument();
+        expect(within(ownRow!).getByText("Propietario")).toBeInTheDocument();
 
         expect(
             screen.getByRole("button", {
-                name: "Actions for counsel@outside.example",
+                name: "Acciones de counsel@outside.example",
             }),
         ).toBeInTheDocument();
         expect(
             screen.getByRole("button", {
-                name: "Role for counsel@outside.example",
+                name: "Rol de counsel@outside.example",
             }),
         ).toBeInTheDocument();
     });
@@ -696,31 +696,31 @@ describe("OrganizationAccessEditor — row actions", () => {
         );
 
         const ownerList = screen.getByRole("list", {
-            name: "People with access",
+            name: "Personas con acceso",
         });
         await user.click(
             within(ownerList).getByRole("button", {
-                name: "Actions for owner@firm.example",
+                name: "Acciones de owner@firm.example",
             }),
         );
-        await user.click(screen.getByRole("menuitem", { name: "Remove" }));
+        await user.click(screen.getByRole("menuitem", { name: "Quitar" }));
         expect(onRemove).toHaveBeenCalledWith(
             expect.objectContaining({ email: "owner@firm.example" }),
         );
 
         // The deny list opens itself because it has an entry, and says so.
         expect(
-            screen.getByRole("button", { name: "Deny list (1)" }),
+            screen.getByRole("button", { name: "Personas bloqueadas (1)" }),
         ).toHaveAttribute("aria-expanded", "true");
         const denyList = screen.getByRole("list", {
-            name: "Deny list entries",
+            name: "Lista de personas bloqueadas",
         });
         await user.click(
             within(denyList).getByRole("button", {
-                name: "Actions for denied@firm.example",
+                name: "Acciones de denied@firm.example",
             }),
         );
-        await user.click(screen.getByRole("menuitem", { name: "Remove" }));
+        await user.click(screen.getByRole("menuitem", { name: "Quitar" }));
         expect(onRemove).toHaveBeenCalledWith(
             expect.objectContaining({ email: "denied@firm.example" }),
         );
@@ -753,9 +753,9 @@ describe("AccessModal — canonical roster", () => {
         expect(
             await screen.findByText(/counsel@outside\.example/),
         ).toBeInTheDocument();
-        expect(screen.getByText("Viewer")).toBeInTheDocument();
+        expect(screen.getByText("Lector")).toBeInTheDocument();
         expect(
-            screen.queryByLabelText("Role for counsel@outside.example"),
+            screen.queryByLabelText("Rol de counsel@outside.example"),
         ).not.toBeInTheDocument();
     });
 });

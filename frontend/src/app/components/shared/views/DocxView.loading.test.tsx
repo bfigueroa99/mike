@@ -292,7 +292,7 @@ it("warns that a refused document can't be opened and downloads its original byt
         click.mockRestore();
         createUrl.mockRestore();
     }
-    fireEvent.click(within(warning).getByRole("button", { name: "Dismiss warning" }));
+    fireEvent.click(within(warning).getByRole("button", { name: "Cerrar el aviso" }));
     expect(screen.queryByText("No se pudo abrir este documento")).toBeNull();
     // The panel still says why it is empty.
     expect(screen.getByText(/No se pudo mostrar este documento/)).toBeVisible();

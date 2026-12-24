@@ -442,7 +442,7 @@ describe("deleting", () => {
     await user.click(screen.getByRole("button", { name: "Eliminar" }));
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", {
-        name: "Cancel",
+        name: "Cancelar",
       }),
     );
 
@@ -512,7 +512,7 @@ describe("the organization's logo", () => {
     );
     expect(mocks.refreshOrganizations).toHaveBeenCalledTimes(1);
     await waitFor(() =>
-      expect(screen.queryByRole("dialog", { name: "Logo" })).not.toBeInTheDocument(),
+      expect(screen.queryByRole("dialog", { name: "Logotipo" })).not.toBeInTheDocument(),
     );
   });
 
@@ -523,7 +523,7 @@ describe("the organization's logo", () => {
     await pick(user);
     await user.click(screen.getByRole("button", { name: "Cancel framing" }));
 
-    expect(screen.queryByRole("dialog", { name: "Logo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Logotipo" })).not.toBeInTheDocument();
     expect(mocks.saveOrgLogo).not.toHaveBeenCalled();
     expect(mocks.setOrg).not.toHaveBeenCalled();
   });
@@ -577,7 +577,7 @@ describe("the organization's logo", () => {
     expect(
       screen.getByText("Elige una imagen PNG, JPEG o WebP."),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("dialog", { name: "Logo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Logotipo" })).not.toBeInTheDocument();
     expect(mocks.saveOrgLogo).not.toHaveBeenCalled();
   });
 
@@ -592,7 +592,7 @@ describe("the organization's logo", () => {
     expect(
       await screen.findByText("Elige una imagen de menos de 10 MB."),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("dialog", { name: "Logo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Logotipo" })).not.toBeInTheDocument();
   });
 
   it("keeps the dialog up when the save is refused, in the server's words, and without them when unexpected", async () => {

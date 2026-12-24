@@ -139,8 +139,8 @@ describe("WorkflowList pack toolbar", () => {
       created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z",
     }));
     render(<WorkflowList />);
-    await user.click(screen.getByRole("checkbox", { name: "Select Workflow 1" }));
-    if (count === 2) await user.click(screen.getByRole("checkbox", { name: "Select Workflow 2" }));
+    await user.click(screen.getByRole("checkbox", { name: "Seleccionar Workflow 1" }));
+    if (count === 2) await user.click(screen.getByRole("checkbox", { name: "Seleccionar Workflow 2" }));
     await user.click(screen.getByRole("button", { name: "Acciones" }));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
     expect(items).toEqual(count === 1 ? ["Ver", "Editar", "Eliminar"] : ["Eliminar 2 flujos de trabajo"]);

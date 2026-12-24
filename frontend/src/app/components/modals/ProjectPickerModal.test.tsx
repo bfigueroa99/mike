@@ -24,8 +24,8 @@ function Picker() {
 it("selects from the row or native checkbox and supports keyboard deselection", async () => {
     const user = userEvent.setup();
     render(<Picker />);
-    const first = screen.getByRole("checkbox", { name: "Select First matter" });
-    const second = screen.getByRole("checkbox", { name: "Select Second matter" });
+    const first = screen.getByRole("checkbox", { name: "Seleccionar First matter" });
+    const second = screen.getByRole("checkbox", { name: "Seleccionar Second matter" });
     await user.click(screen.getByText("First matter"));
     expect(first).toBeChecked();
     expect(second).not.toBeChecked();
@@ -36,4 +36,25 @@ it("selects from the row or native checkbox and supports keyboard deselection", 
     await user.keyboard(" ");
     expect(second).not.toBeChecked();
     expect(second.closest("button")).toBeNull();
+});
+
+it("tells an empty list from a search that found nothing", async () => {
+    const user = userEvent.setup();
+    const picker = (projects: Project[]) => (
+        <ProjectPickerModal
+            open
+            onClose={() => {}}
+            projects={projects}
+            loading={false}
+            selectedId={null}
+            onSelect={() => {}}
+            breadcrumbs={["IDE", "Open project"]}
+        />
+    );
+    const { rerender } = render(picker([]));
+    expect(screen.getByText("Aún no hay proyectos")).toBeInTheDocument();
+
+    rerender(picker([{ id: "first", name: "First matter" }] as Project[]));
+    await user.type(screen.getByPlaceholderText("Buscar proyectos…"), "zzz");
+    expect(screen.getByText("No se encontraron coincidencias")).toBeInTheDocument();
 });

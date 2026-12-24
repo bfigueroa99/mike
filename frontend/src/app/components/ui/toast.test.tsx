@@ -110,7 +110,7 @@ describe("AppToasts", () => {
             showToast({ tone: "error", title: "Upload failed." });
         });
 
-        fireEvent.click(screen.getByRole("button", { name: "Dismiss warning" }));
+        fireEvent.click(screen.getByRole("button", { name: "Cerrar el aviso" }));
         expect(screen.queryByRole("alert")).toBeNull();
     });
 

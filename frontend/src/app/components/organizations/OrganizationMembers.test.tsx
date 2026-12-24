@@ -542,7 +542,7 @@ describe("OrganizationMembers", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("No se completó la acción en la organización")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Dismiss warning" }),
+      screen.getByRole("button", { name: "Cerrar el aviso" }),
     ).toBeInTheDocument();
   });
 

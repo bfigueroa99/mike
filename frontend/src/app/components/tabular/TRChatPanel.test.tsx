@@ -359,7 +359,7 @@ describe("TRChatPanel header", () => {
             /Se rechazó la clave de API de Anthropic \(Claude\)/,
         );
         expect(
-            within(alert).getByRole("button", { name: "Go to settings" }),
+            within(alert).getByRole("button", { name: "Ir a Ajustes" }),
         ).toBeInTheDocument();
     });
 

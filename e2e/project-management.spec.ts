@@ -292,10 +292,10 @@ test("file upload type validation — .txt file is rejected", async ({ page }) =
     await page.getByRole("menuitem", { name: "Documentos guardados" }).click();
 
     const fileChooserPromise = page.waitForEvent("filechooser");
-    /* The Upload button label is "Upload" (not "Uploading…") when idle */
+    /* The Upload button label is "Subir" (not "Subiendo…") when idle */
     await page
         .getByRole("dialog", { name: "Agregar documentos" })
-        .getByRole("button", { name: "Upload" })
+        .getByRole("button", { name: "Subir" })
         .click();
     const fileChooser = await fileChooserPromise;
 

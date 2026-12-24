@@ -9,12 +9,14 @@ import {
     type UserLookupResult,
 } from "@/app/lib/mikeApi";
 import type { ContentVisibility } from "@/app/components/shared/types";
+import { t } from "@/app/lib/i18n";
 import { isOrgOwner, type ProjectRole } from "@/app/lib/permissions";
 import {
     OrganizationAccessEditor,
     AccessEditor,
     type OrganizationAccessAssignment,
     type AccessRow,
+    type ResourceNoun,
 } from "./AccessEditor";
 
 export interface PendingDirectGrant {
@@ -46,7 +48,7 @@ export function CreateAccessStep({
     onOrgOverridesChange,
     inheritedFromProject = false,
     inheritedProjectId = null,
-    ownerLabel = "Project owners",
+    ownerLabel = t("Project owners"),
     resourceNoun,
     visibility = "private",
 }: {
@@ -64,7 +66,7 @@ export function CreateAccessStep({
     inheritedProjectId?: string | null;
     ownerLabel?: string;
     /** What the item is called where the step describes sharing it. */
-    resourceNoun?: string;
+    resourceNoun?: ResourceNoun;
     /**
      * For an organization's item: public or private, as chosen on the
      * details step. Decides whether individuals can be added here.
@@ -93,7 +95,7 @@ export function CreateAccessStep({
                     setMemberState({
                         orgId,
                         members: [],
-                        error: "Could not load organization members.",
+                        error: t("Could not load organization members."),
                     });
                 }
             });
@@ -149,7 +151,7 @@ export function CreateAccessStep({
                     setProjectPeopleState({
                         projectId: inheritedProjectId,
                         rows: [],
-                        error: "Could not load the project's members.",
+                        error: t("Could not load the project's members."),
                     });
                 }
             });
@@ -245,9 +247,9 @@ export function CreateAccessStep({
 
     function validateDirectEmail(email: string) {
         if (currentEmail && email === currentEmail)
-            return "You are already the owner.";
+            return t("You are already the owner.");
         if (directGrants.some((grant) => grant.email === email))
-            return `${email} already has access.`;
+            return t("{email} already has access.", { email });
         return null;
     }
 

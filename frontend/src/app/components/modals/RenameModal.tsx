@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Modal } from "./Modal";
 import { FieldLabel, FormTextInput } from "../ui/form-field";
+import { t } from "@/app/lib/i18n";
 
 interface RenameModalProps {
     open: boolean;
@@ -25,7 +26,7 @@ function RenameModalForm({
     open,
     breadcrumbs,
     initialValue,
-    label = "Name",
+    label = t("Name"),
     saving = false,
     onClose,
     onSave,
@@ -41,9 +42,9 @@ function RenameModalForm({
             size="sm"
             className="h-auto"
             breadcrumbs={breadcrumbs}
-            cancelAction={{ label: "Cancel", onClick: onClose, disabled: saving }}
+            cancelAction={{ label: t("Cancel"), onClick: onClose, disabled: saving }}
             primaryAction={{
-                label: saving ? "Saving..." : "Save",
+                label: saving ? t("Saving...") : t("Save"),
                 type: "submit",
                 form: formId,
                 disabled: !trimmed || saving,

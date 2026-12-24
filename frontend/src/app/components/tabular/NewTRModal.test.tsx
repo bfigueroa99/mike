@@ -142,15 +142,15 @@ describe("NewTRModal", () => {
             expect(listOrgMembers).toHaveBeenCalledWith("org-1"),
         );
         expect(
-            screen.queryByPlaceholderText("Add by email..."),
+            screen.queryByPlaceholderText("Agregar por correo..."),
         ).not.toBeInTheDocument();
         expect(
             document.getElementById("organization-people-picker-description"),
         ).toHaveTextContent(
-            "Share this review with members of Hughes LLP.",
+            "Comparte esta revisión con miembros de Hughes LLP.",
         );
 
-        const picker = screen.getByRole("searchbox", { name: "People" });
+        const picker = screen.getByRole("searchbox", { name: "Personas" });
         await waitFor(() => expect(picker).toBeEnabled());
         fireEvent.focus(picker);
         fireEvent.change(picker, { target: { value: "daniel" } });
@@ -217,7 +217,7 @@ describe("NewTRModal", () => {
 
         expect(screen.queryByText("Document directory")).not.toBeInTheDocument();
         expect(screen.getByRole("dialog", { name: "Acceso" })).toBeVisible();
-        expect(screen.getByText("Share Access")).toBeInTheDocument();
+        expect(screen.getByText("Compartir el acceso")).toBeInTheDocument();
         const skip = screen.getByRole("button", { name: "Omitir" });
         const accessNext = screen.getByRole("button", { name: "Siguiente" });
         expect(skip.parentElement).toBe(accessNext.parentElement);
@@ -425,14 +425,14 @@ describe("NewTRModal", () => {
             expect.stringContaining("owner@firm.test"),
             expect.stringContaining("editor@firm.test"),
         ]);
-        const note = screen.getByText(/Access is inherited from the project/);
+        const note = screen.getByText(/El acceso se hereda del proyecto/);
         expect(
-            note.compareDocumentPosition(screen.getByText("Name")) &
+            note.compareDocumentPosition(screen.getByText("Nombre")) &
                 Node.DOCUMENT_POSITION_FOLLOWING,
         ).toBeTruthy();
-        expect(screen.queryByText("Share Access")).not.toBeInTheDocument();
+        expect(screen.queryByText("Compartir el acceso")).not.toBeInTheDocument();
         expect(
-            screen.queryByRole("button", { name: /Remove/ }),
+            screen.queryByRole("button", { name: /Quitar/ }),
         ).not.toBeInTheDocument();
     });
 
