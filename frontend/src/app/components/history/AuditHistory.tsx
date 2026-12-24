@@ -342,7 +342,7 @@ export function AuditHistory({
       const anchor = document.createElement("a");
       anchor.href = url;
       anchor.download =
-        filename ?? (orgId ? "organization-audit.csv" : "my-activity.csv");
+        filename ?? (orgId ? t("organization-audit.csv") : t("my-activity.csv"));
       anchor.click();
       URL.revokeObjectURL(url);
       if (!eventIds) setExportOpen(false);

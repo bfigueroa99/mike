@@ -35,7 +35,7 @@ vi.mock("../../../lib/documentVersions", async (importOriginal) => ({
     },
 }));
 vi.mock("../../../lib/audit", () => ({ recordAudit: vi.fn() }));
-vi.mock("../../../lib/auditExport", () => ({ AUDIT_CSV_FILENAME: "audit.csv", buildAuditCsv: vi.fn() }));
+vi.mock("../../../lib/auditExport", () => ({ auditCsvFilename: vi.fn(), buildAuditCsv: vi.fn() }));
 vi.mock("../buildJsonExport", () => ({
     buildUserAccountExport: vi.fn(), buildUserChatsExport: vi.fn(),
     buildUserTabularReviewsExport: vi.fn(), userExportFilename: vi.fn(),
@@ -89,8 +89,9 @@ describe("queued document ZIP filenames", () => {
             { filename: "Agreement.pdf" },
             { filename: "Agreement.pdf", version_number: 3, source: "assistant_edit" },
             { filename: "Agreement.pdf", version_number: 3, source: "assistant_edit" },
-            { filename: null },
-            { filename: null },
+            // attachActiveVersionPaths reads a nameless version with this name.
+            { filename: "Untitled document" },
+            { filename: "Untitled document" },
         ];
         const ids = entries.map((entry, index) => {
             const id = `document-${index}`;
@@ -102,8 +103,8 @@ describe("queued document ZIP filenames", () => {
             await buildExport(db as never, selectedJob);
             await expectArchive([
                 "Agreement (2).pdf", "Agreement.pdf", "Agreement (3).pdf",
-                "Agreement [Edited V3].pdf", "Agreement [Edited V3] (2).pdf",
-                "Untitled document", "Untitled document (2)",
+                "Agreement [Editado V3].pdf", "Agreement [Editado V3] (2).pdf",
+                "Documento sin título", "Documento sin título (2)",
             ], ids, attempt);
         }
         expect(upload.mock.calls[0]![0]).toBe(upload.mock.calls[1]![0]);

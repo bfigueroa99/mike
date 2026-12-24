@@ -42,7 +42,7 @@ describe("required document export reads", () => {
   });
 
   it("publishes both selected files when their reads succeed", async () => {
-    await expect(handleExportBuild(db as never, job)).resolves.toMatchObject({ filename: "documents.zip" });
+    await expect(handleExportBuild(db as never, job)).resolves.toMatchObject({ filename: "documentos.zip" });
     expect(upload).toHaveBeenCalledOnce();
     const zip = await JSZip.loadAsync(upload.mock.calls[0]![1]);
     expect(Object.keys(zip.files)).toEqual(["d1.docx", "d2.docx"]);

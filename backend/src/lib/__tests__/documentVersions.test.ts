@@ -1,5 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import {
+    downloadFilenameForVersion,
     contentSha256,
     loadActiveVersion,
     attachActiveVersionPaths,
@@ -81,6 +82,27 @@ const FULL_VERSION = {
 // ---------------------------------------------------------------------------
 // loadActiveVersion
 // ---------------------------------------------------------------------------
+
+describe("downloadFilenameForVersion", () => {
+    afterEach(() => vi.unstubAllEnvs());
+
+    it.each([
+        ["Contrato.docx", 3, true, "Contrato [Editado V3].docx"],
+        ["Contrato.docx", 3, false, "Contrato.docx"],
+        ["Untitled document", 1, false, "Documento sin título"],
+        ["Untitled document.docx", 2, true, "Documento sin título [Editado V2].docx"],
+        [null, 1, false, "Documento sin título.docx"],
+        ["Untitled document (Acme).docx", 1, false, "Untitled document (Acme).docx"],
+    ])("downloads %s, version %s (edited: %s), as %s", (stored, version, edited, name) => {
+        expect(downloadFilenameForVersion(stored, version, edited)).toBe(name);
+    });
+
+    it("names it in English for a deployment in English", () => {
+        vi.stubEnv("UI_LANGUAGE", "en");
+        expect(downloadFilenameForVersion("Contrato.docx", 3, true)).toBe("Contrato [Edited V3].docx");
+        expect(downloadFilenameForVersion(null, 1)).toBe("Untitled document.docx");
+    });
+});
 
 describe("loadActiveVersion", () => {
     it("resolves the document's current version by default", async () => {

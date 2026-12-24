@@ -17,6 +17,7 @@ import { setOperation } from "../../lib/observability/sentry";
 import { buildContentDisposition, createFileReadStream } from "../../lib/storage";
 import { sendDocumentDisplay } from "../../lib/documentDisplay";
 import { contentTypeForDocumentType } from "../../lib/documentTypes";
+import { documentsZipFilename } from "../../lib/documentVersions";
 import { uniqueArchiveFilename } from "../../lib/zipExport";
 import {
     getDocument,
@@ -207,7 +208,7 @@ documentsRouter.post("/download-zip", requireAuth, asyncRoute(async (req, res) =
     });
 
     res.setHeader("Content-Type", "application/zip");
-    res.setHeader("Content-Disposition", 'attachment; filename="documents.zip"');
+    res.setHeader("Content-Disposition", `attachment; filename="${documentsZipFilename()}"`);
     const archiveStream = zip.generateNodeStream({
         type: "nodebuffer",
         streamFiles: true,

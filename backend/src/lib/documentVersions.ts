@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { selectAllByKey, selectInBatches } from "./batchedQuery";
 import type { Db } from "./supabase";
+import { inUiLanguage } from "./uiLanguage";
 
 type Supa = Db;
 
@@ -124,12 +125,22 @@ export function downloadFilenameForVersion(
     versionNumber: number | null,
     edited = false,
 ): string {
-    const resolved = filename?.trim() || "Untitled document.docx";
+    const name = filename?.trim() || "Untitled document.docx";
+    // The name a document without one is read with; a person sees it translated.
+    const resolved = /^Untitled document(\.docx)?$/.test(name)
+        ? name.replace("Untitled document", inUiLanguage({ en: "Untitled document", es: "Documento sin título" }))
+        : name;
     if (!edited || !versionNumber || versionNumber < 1) return resolved;
     const dot = resolved.lastIndexOf(".");
     const stem = dot > 0 ? resolved.slice(0, dot) : resolved;
     const ext = dot > 0 ? resolved.slice(dot) : "";
-    return `${stem} [Edited V${versionNumber}]${ext}`;
+    const label = inUiLanguage({ en: "Edited", es: "Editado" });
+    return `${stem} [${label} V${versionNumber}]${ext}`;
+}
+
+/** The name of a ZIP of the documents a person selected. */
+export function documentsZipFilename(): string {
+    return inUiLanguage({ en: "documents.zip", es: "documentos.zip" });
 }
 
 /**

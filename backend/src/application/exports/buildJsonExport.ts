@@ -9,6 +9,7 @@ import {
 import { mapWithConcurrency } from "../../lib/concurrency";
 import { selectAllByKey, selectInBatches, sortRows, uniqueIds } from "../../lib/batchedQuery";
 import { type Db } from "../../lib/supabase";
+import { inUiLanguage } from "../../lib/uiLanguage";
 import {
     resolvePlaybookRoles,
     type PlaybookAccessRow,
@@ -25,7 +26,11 @@ export function userExportFilename(
     orgId: string | null = null,
 ) {
     const workspace = orgId ? `-org-${orgId.slice(0, 8)}` : "";
-    return `mike-${kind}-export-${userId.slice(0, 8)}${workspace}-${nowStamp()}.json`;
+    const name = inUiLanguage({
+        en: `mike-${kind}-export`,
+        es: `mike-${{ account: "cuenta", chats: "chats", "tabular-reviews": "revisiones-tabulares" }[kind]}`,
+    });
+    return `${name}-${userId.slice(0, 8)}${workspace}-${nowStamp()}.json`;
 }
 
 type Row = Record<string, unknown>;

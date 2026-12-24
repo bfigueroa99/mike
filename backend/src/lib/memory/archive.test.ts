@@ -84,7 +84,7 @@ describe("buildMemoryArchive", () => {
     );
     const projectFile = names.find((name) => name.includes("--p1/"));
 
-    expect(await zip.file("app/memory.md")?.async("string")).toBe("# App memory");
+    expect(await zip.file("personal/memoria.md")?.async("string")).toBe("# App memory");
     expect(getMemoryCurrent).toHaveBeenCalledWith(db, "user", "u1", null);
     expect(projectFile).toBeTruthy();
     expect(projectFile).not.toContain("..");
@@ -93,7 +93,7 @@ describe("buildMemoryArchive", () => {
     // Revoked since, and another workspace's.
     expect(names.some((name) => name.includes("--p2/"))).toBe(false);
     expect(names.some((name) => name.includes("--p3/"))).toBe(false);
-    expect(names.some((name) => name.startsWith("organizations/"))).toBe(false);
+    expect(names.some((name) => name.startsWith("organizaciones/"))).toBe(false);
     expect(getMemoryCurrent).not.toHaveBeenCalledWith(db, "project", "p2");
   });
 
@@ -105,10 +105,10 @@ describe("buildMemoryArchive", () => {
       memory_files: ids.map((id) => ({ project_id: id, content: `# ${id}` })),
     });
     const { zip, names } = await files(await buildMemoryArchive(db as never, "u1", "u1@example.test"));
-    expect(names.filter((name) => name.startsWith("projects/"))).toHaveLength(60);
+    expect(names.filter((name) => name.startsWith("proyectos/"))).toHaveLength(60);
     // Only the caller's own memory goes through the per-file loader.
     expect(getMemoryCurrent).toHaveBeenCalledTimes(1);
-    expect(await zip.file("projects/q7--q7/memory.md")?.async("string")).toBe("# q7");
+    expect(await zip.file("proyectos/q7--q7/memoria.md")?.async("string")).toBe("# q7");
     expect(db.from.mock.calls.filter(([table]) => table === "memory_files")).toHaveLength(2);
   });
 
@@ -118,14 +118,14 @@ describe("buildMemoryArchive", () => {
       await buildMemoryArchive(db as never, "u1", "u1@example.test", "org-1"),
     );
 
-    const workspaceFile = names.find((name) => name.startsWith("organizations/"));
-    expect(workspaceFile).toMatch(/^organizations\/[^/]+--org-1\/memory\.md$/);
+    const workspaceFile = names.find((name) => name.startsWith("organizaciones/"));
+    expect(workspaceFile).toMatch(/^organizaciones\/[^/]+--org-1\/memoria\.md$/);
     expect(workspaceFile).not.toContain("..");
     expect(await zip.file(workspaceFile!)?.async("string")).toBe(
       "# Learned at org-1",
     );
     expect(names.some((name) => name.includes("--p3/"))).toBe(true);
-    expect(names).not.toContain("app/memory.md");
+    expect(names).not.toContain("personal/memoria.md");
     expect(names.some((name) => name.includes("--p1/"))).toBe(false);
   });
 });
