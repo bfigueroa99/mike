@@ -68,7 +68,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: `(pages)/workflows` y `components/workflows` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); el contenido de un workflow del catálogo no se traduce, su marco sí.
 - [x] **UI-ES-E2** Playbooks — #38
   - Terminada cuando: `(pages)/playbooks` y `components/playbooks` están en español con la regla común de `docs/interface-language.md` («The rule every step meets»); el contenido de un playbook del catálogo no se traduce, su marco sí.
-- [ ] **UI-ES-F1** Ajustes: el marco, la cuenta y los datos
+- [x] **UI-ES-F1** Ajustes: el marco, la cuenta y los datos — #39
   - Terminada cuando: el marco de `(pages)/settings` (`layout`, `SettingsShell`), su búsqueda (`lib/settingsSearch.ts`, `SettingsSearch`, `e2e/settings-search.spec.ts`) y las páginas de cuenta, apariencia, funciones (con la búsqueda web, `WebSearchSection`) y privacidad están en español con la regla común de `docs/interface-language.md` («The rule every step meets»). Sale de partir UI-ES-F (loop 28).
 - [ ] **UI-ES-F2** Ajustes: la personalización y la seguridad
   - Terminada cuando: `(pages)/settings/personalisation` y `(pages)/settings/security` y las secciones que muestran (estilo de respuesta, instrucciones, contraseña, verificación en dos pasos) están en español con la regla común de `docs/interface-language.md` («The rule every step meets»), y lo que se guarda sigue igual.
