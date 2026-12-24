@@ -121,6 +121,24 @@ describe("WorkflowDetailPage access mutations", () => {
         });
     }
 
+    it("calls what is shared a workflow", async () => {
+        const user = userEvent.setup();
+        vi.mocked(getWorkflow).mockResolvedValue({
+            ...workflow,
+            org_id: "org-1",
+            organization_name: "Elite Law LLP",
+        });
+        render(<WorkflowDetailPage id="workflow-1" workflowType="assistant" />);
+        await user.click(
+            await screen.findByRole("button", {
+                name: "Abrir el acceso al flujo de trabajo",
+            }),
+        );
+        await waitFor(() =>
+            expect(screen.getByRole("dialog")).toHaveTextContent(/this workflow/),
+        );
+    });
+
     it("does not report a role change as failed when only the re-read fails", async () => {
         const user = userEvent.setup();
         vi.mocked(listWorkflowShares).mockRejectedValue(

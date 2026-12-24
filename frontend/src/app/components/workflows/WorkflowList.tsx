@@ -260,7 +260,7 @@ export function WorkflowList({
         addon.title.toLowerCase().includes(query) ||
         addon.description?.toLowerCase().includes(query) ||
         addon.pack_title?.toLowerCase().includes(query) ||
-        addon.practice?.toLowerCase().includes(query),
+        practiceLabel(addon.practice)?.toLowerCase().includes(query),
     );
   }, [addons, previewEmptyStates, query]);
   const activePack = useMemo(() => {

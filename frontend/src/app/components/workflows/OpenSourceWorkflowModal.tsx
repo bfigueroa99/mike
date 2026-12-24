@@ -262,7 +262,7 @@ export function OpenSourceWorkflowModal({
                                 </div>
                                 <div>
                                     <FieldLabel htmlFor="open-source-contributor-role">
-                                        {t("Role")}
+                                        {t("Job title")}
                                     </FieldLabel>
                                     <FormTextInput
                                         id="open-source-contributor-role"

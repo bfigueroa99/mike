@@ -44,6 +44,35 @@ describe("WorkflowPickerContent row labels", () => {
         expect(screen.queryByText("Custom")).not.toBeInTheDocument();
     });
 
+    it("finds a workflow by its practice as it reads on screen", () => {
+        const tax = {
+            ...workflow,
+            metadata: { ...workflow.metadata, practice: "Tax" },
+        };
+        const { rerender } = render(
+            <WorkflowPickerContent
+                {...commonProps}
+                workflows={[tax]}
+                search="tributario"
+                selected={null}
+            />,
+        );
+        expect(
+            screen.getByRole("button", { name: /Review agreement/ }),
+        ).toBeInTheDocument();
+        rerender(
+            <WorkflowPickerContent
+                {...commonProps}
+                workflows={[tax]}
+                search="laboral"
+                selected={null}
+            />,
+        );
+        expect(
+            screen.queryByRole("button", { name: /Review agreement/ }),
+        ).not.toBeInTheDocument();
+    });
+
     it("hides practice while the workflow details panel is shown", () => {
         Element.prototype.scrollIntoView = vi.fn();
         render(<WorkflowPickerContent {...commonProps} selected={workflow} />);

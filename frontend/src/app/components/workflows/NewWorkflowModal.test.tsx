@@ -126,6 +126,70 @@ describe("NewWorkflowModal editing", () => {
         );
     });
 
+    it("stores the English name of the country and language chosen in Spanish", async () => {
+        const user = userEvent.setup({ delay: null });
+        render(
+            <NewWorkflowModal
+                open
+                editWorkflow={workflow}
+                onClose={vi.fn()}
+                onCreated={vi.fn()}
+                onUpdated={vi.fn()}
+            />,
+        );
+        const choose = async (field: string, option: string) => {
+            await user.click(screen.getByLabelText(field));
+            await user.click(
+                await screen.findByRole("menuitem", { name: option }),
+            );
+        };
+
+        await choose("Jurisdicción", "Alemania");
+        await choose("Idioma", "Francés");
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+        await waitFor(() =>
+            expect(updateWorkflow).toHaveBeenCalledWith(
+                "workflow-1",
+                expect.objectContaining({
+                    metadata: expect.objectContaining({
+                        language: "French",
+                        jurisdictions: ["Germany"],
+                    }),
+                }),
+            ),
+        );
+    });
+
+    it("stores what was typed under Other, not the option's name", async () => {
+        const user = userEvent.setup({ delay: null });
+        render(
+            <NewWorkflowModal
+                open
+                editWorkflow={workflow}
+                onClose={vi.fn()}
+                onCreated={vi.fn()}
+                onUpdated={vi.fn()}
+            />,
+        );
+        await user.click(screen.getByLabelText("Idioma"));
+        await user.click(await screen.findByRole("menuitem", { name: "Otro" }));
+        await user.type(
+            screen.getByPlaceholderText("Escribe el idioma…"),
+            "Mapudungun",
+        );
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+        await waitFor(() =>
+            expect(updateWorkflow).toHaveBeenCalledWith(
+                "workflow-1",
+                expect.objectContaining({
+                    metadata: expect.objectContaining({ language: "Mapudungun" }),
+                }),
+            ),
+        );
+    });
+
     it("disables Save until details change", () => {
         render(
             <NewWorkflowModal

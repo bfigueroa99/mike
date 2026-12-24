@@ -50,7 +50,7 @@ const DEFAULT_LANGUAGE = "English";
 const DEFAULT_PRACTICE = "";
 const DEFAULT_JURISDICTION = "";
 const PERSONAL_WORKSPACE = "__personal__";
-const LANGUAGE_OPTIONS = [
+export const LANGUAGE_OPTIONS = [
     "English",
     "Chinese",
     "Spanish",

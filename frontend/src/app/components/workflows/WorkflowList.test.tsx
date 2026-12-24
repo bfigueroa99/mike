@@ -466,6 +466,93 @@ describe("WorkflowList pack toolbar", () => {
     );
   });
 
+  it("names stored values in Spanish and still filters by the stored one", async () => {
+    const user = userEvent.setup();
+    activeTab.current = "all";
+    getWorkflowFilterOptions.mockResolvedValue({
+      practices: ["Litigation"],
+      jurisdictions: ["United States"],
+      languages: ["French"],
+    });
+    workflowRows.current = [
+      {
+        id: "workflow-1",
+        user_id: "user-1",
+        access_scope: "private",
+        metadata: {
+          title: "Office leases",
+          type: "assistant",
+          contributors: [],
+          language: "English",
+          practice: "Tax",
+          jurisdictions: ["Germany"],
+        },
+        is_system: false,
+      },
+    ];
+    render(<WorkflowList />);
+
+    expect(screen.getByText("Inglés")).toBeInTheDocument();
+    expect(screen.getByText("Tributario")).toBeInTheDocument();
+    expect(screen.getByText("Alemania")).toBeInTheDocument();
+
+    for (const [filter, option, sent] of [
+      ["Filtrar por área de práctica", "Litigios", { practiceFilter: "Litigation" }],
+      ["Filtrar por jurisdicción", "Estados Unidos", { jurisdictionFilter: "United States" }],
+      ["Filtrar por idioma", "Francés", { languageFilter: "French" }],
+    ] as const) {
+      await user.click(screen.getByRole("button", { name: filter }));
+      await user.click(await screen.findByRole("menuitem", { name: option }));
+      expect(usePaginatedWorkflowsSpy.mock.calls.at(-1)?.[0]).toEqual(
+        expect.objectContaining(sent),
+      );
+    }
+  });
+
+  it("counts the default workflows among the ones about to be deleted", async () => {
+    const user = userEvent.setup();
+    activeTab.current = "all";
+    workflowRows.current = [1, 2, 3].map((index) => ({
+      id: `workflow-${index}`,
+      user_id: "user-1",
+      is_owner: true,
+      is_default: index === 1,
+      metadata: { title: `Workflow ${index}`, type: "assistant" },
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-01T00:00:00Z",
+    }));
+    render(<WorkflowList />);
+
+    for (const index of [1, 2, 3])
+      await user.click(
+        screen.getByRole("checkbox", { name: new RegExp(`Workflow ${index}`) }),
+      );
+    await user.click(screen.getByRole("button", { name: "Acciones" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Eliminar 3 flujos de trabajo" }));
+    expect(
+      screen.getByText(/^Los flujos de trabajo seleccionados se eliminarán para siempre\. 1 es predeterminado/),
+    ).toBeInTheDocument();
+  });
+
+  it("finds an add-on by its practice as it reads on screen", async () => {
+    const user = userEvent.setup();
+    listWorkflowAddons.mockResolvedValue([
+      { ...packAddons[0], pack_key: null, pack_title: null, title: "Hearing plan", practice: "Litigation" },
+      { ...packAddons[1], pack_key: null, pack_title: null, title: "VAT check", practice: "Tax" },
+    ]);
+    render(<WorkflowList initialTab="addons" />);
+    await screen.findByText("Hearing plan");
+
+    await user.click(screen.getByRole("button", { name: /Buscar/ }));
+    await user.type(
+      await screen.findByPlaceholderText("Buscar complementos…"),
+      "litigios",
+    );
+
+    expect(screen.getByText("Hearing plan")).toBeInTheDocument();
+    expect(screen.queryByText("VAT check")).not.toBeInTheDocument();
+  });
+
   it("refetches when the new-workflow modal is dismissed after a partial create", async () => {
     const user = userEvent.setup();
     activeTab.current = "all";

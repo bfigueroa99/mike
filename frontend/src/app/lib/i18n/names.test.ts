@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { COUNTRY_OPTIONS } from "@/app/onboarding/options";
+import { LANGUAGE_OPTIONS } from "@/app/components/workflows/NewWorkflowModal";
 import { countryLabel, languageLabel, sortByLabel } from "./names";
 
 afterEach(() => {
@@ -34,6 +35,24 @@ describe("country and language names", () => {
         expect(unchanged.filter((country) => !names.has(country))).toEqual([
             "Hong Kong",
         ]);
+    });
+
+    it("knows every language the picker offers", () => {
+        // Unchanged is right only for those spelled the same in Spanish: any
+        // other here has no code, or a name the browser does not use.
+        const unchanged = LANGUAGE_OPTIONS.filter(
+            (language) => languageLabel(language) === language,
+        );
+        expect(unchanged).toEqual([
+            "Urdu",
+            "Hindi",
+            "Tamil",
+            "Telugu",
+            "Filipino",
+            "Lao",
+            "Other",
+        ]);
+        expect(languageLabel("Bengali")).toBe("Bengalí");
     });
 
     it("shows a state or a typed place as it is", () => {

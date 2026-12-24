@@ -23,6 +23,9 @@ const COUNTRY_ALIASES: Readonly<Record<string, string>> = {
     Türkiye: "TR",
 };
 
+/** The same for languages: the browser now says "Bangla". */
+const LANGUAGE_ALIASES: Readonly<Record<string, string>> = { Bengali: "bn" };
+
 const LANGUAGE_CODES =
     "af ar bn cs da de el en es fa fi fil fr he hi id it ja km ko lo ms my nl no pl pt ro ru sv sw ta te th tr uk ur vi zh".split(
         " ",
@@ -73,7 +76,7 @@ export function countryLabel(country: string): string {
 /** How a stored language reads on screen; one the person typed, as typed. */
 export function languageLabel(language: string): string {
     if (t.locale.startsWith("en")) return language;
-    languages ??= namesByEnglish("language", LANGUAGE_CODES);
+    languages ??= namesByEnglish("language", LANGUAGE_CODES, LANGUAGE_ALIASES);
     return languages.get(language) ?? language;
 }
 

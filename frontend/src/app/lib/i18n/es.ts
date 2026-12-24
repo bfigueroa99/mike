@@ -1636,6 +1636,7 @@ export const ES: Catalog = {
     "Workflow owners": "Propietarios del flujo de trabajo",
     "Add workflow name": "Nombre del flujo de trabajo",
     Language: "Idioma",
+    "Job title": "Cargo",
     "Enter language…": "Escribe el idioma…",
     "Practice area": "Área de práctica",
     "Select practice area": "Seleccionar área de práctica",
