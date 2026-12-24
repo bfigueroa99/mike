@@ -434,3 +434,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #35
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-E1 (los flujos de trabajo). Los demás textos de `lib/chatTurnFailure.ts` entran en UI-ES-I. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
+
+## Loop 25 · UI-ES-E1 · 2026-12-24 · fusionado (#36)
+- Qué: los flujos de trabajo quedan en español: la lista con sus filtros, crear y editar uno, el selector del chat, los complementos, compartirlo y proponerlo como código abierto. Las áreas de práctica, las jurisdicciones y los idiomas se muestran en español y se guardan como antes, en inglés. El contenido de un flujo del catálogo no se traduce.
+- Por qué: UI-ES-E1, la primera tarea abierta: la interfaz en español que pidió el dueño.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 9927c50764) (543 s); el conteo, backend 7088 → 7088 y frontend 5293 → 5307. La línea base salió VERDE (648 s).
+  - Mutación dirigida: el revisor aplicó 13 y sobrevivieron 11. Con las pruebas nuevas, quitar la búsqueda por el área en español y el nombre en español del bengalí las pone en rojo; las otras no se repitieron una por una.
+  - E2E con la pila local: `workflows-settings`, 5 de 7. Las dos que fallan piden el flujo «Proofread» del catálogo, que esta pila no trae.
+  - Capturas a 1280 y 390 de la lista y de los complementos, y a 1280 de crear uno y del selector: no se corta nada.
+- Rinde: producto — guardar y reutilizar una instrucción de trabajo se hace en español.
+- Revisión: subagente (opus). Arreglado: buscar un complemento por su área en español no lo hallaba, el bengalí salía en inglés, el cargo de quien propone un flujo se leía «Rol», y faltaban pruebas de que lo guardado y lo enviado siguen en inglés.
+- Skills: revision-adversaria (subagente revisor); de turno, typescript-patterns: los nombres traducidos reciben listas de solo lectura. Saltadas: eval-harness (no hay evaluaciones de modelos) y postgres-patterns (no toca la base).
+- PR: #36
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: lo que diga el turno; en el backlog sigue UI-ES-E2 (los manuales). Para el dueño: un flujo nuevo parte con el idioma «Inglés», y convendría que partiera en español. Las fuentes chilenas no responden porque la red de esta sesión no permite sus hosts.
