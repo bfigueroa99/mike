@@ -337,9 +337,9 @@ describe("AppSidebar workspace switcher", () => {
     render(<AppSidebar isOpen onToggle={vi.fn()} />);
 
     await openAccountMenu(user);
-    // Named Organization Settings for its owners and admins.
+    // Named for the settings, not the organization, for its owners and admins.
     await user.click(
-      screen.getByRole("menuitem", { name: "Organization Settings" }),
+      screen.getByRole("menuitem", { name: "Ajustes de la organización" }),
     );
 
     expect(state.push).toHaveBeenCalledWith(
@@ -355,7 +355,7 @@ describe("AppSidebar workspace switcher", () => {
 
     await openAccountMenu(user);
     expect(
-      screen.getByRole("menuitem", { name: "Organization" }),
+      screen.getByRole("menuitem", { name: "Organización" }),
     ).toBeVisible();
   });
 

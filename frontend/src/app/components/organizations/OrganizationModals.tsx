@@ -24,13 +24,15 @@ import {
 } from "@/app/lib/permissions";
 import { userFacingApiError } from "@/app/lib/userFacingError";
 import { settleBulkRequests } from "@/app/lib/bulkRequests";
+import { t } from "@/app/lib/i18n";
 
 function friendlyError(error: unknown, fallback: string) {
   return userFacingApiError(error, fallback);
 }
 
-const OWNER_ONLY_INVITATION =
-  "Only an organization owner can change an admin invitation";
+const OWNER_ONLY_INVITATION = t(
+  "Only an organization owner can change an admin invitation",
+);
 
 /**
  * A refresh runs *after* its mutation has already succeeded, so a failing
@@ -55,8 +57,9 @@ async function refreshQuietly(
 }
 
 /** Appended to a success notice whose follow-up refresh did not land. */
-const STALE_LIST_NOTICE =
-  "The list below may be out of date — reload to see the current one.";
+const STALE_LIST_NOTICE = t(
+  "The list below may be out of date — reload to see the current one.",
+);
 
 export function CreateOrganizationModal({
   open,
@@ -103,13 +106,13 @@ export function CreateOrganizationModal({
       if (invitations.failed.length > 0) {
         setCreatedOrg(org);
         setError(
-          "Organization created, but some invitations could not be sent. You can add them later.",
+          t("Organization created, but some invitations could not be sent. You can add them later."),
         );
         return;
       }
       onCreated(org);
     } catch (err) {
-      setError(friendlyError(err, "Could not create the organization."));
+      setError(friendlyError(err, t("Could not create the organization.")));
     } finally {
       setCreating(false);
     }
@@ -126,13 +129,13 @@ export function CreateOrganizationModal({
           if (creating) return;
           onClose();
         }}
-        breadcrumbs={["Organizations", "New organization"]}
+        breadcrumbs={[t("Organizations"), t("New organization")]}
         primaryAction={{
           label: createdOrg
-            ? "Open organization"
+            ? t("Open organization")
             : creating
-              ? "Creating..."
-              : "Create",
+              ? t("Creating...")
+              : t("Create"),
           icon: creating ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : undefined,
@@ -143,13 +146,13 @@ export function CreateOrganizationModal({
         <div className="space-y-5 py-1">
           <div>
             <FieldLabel htmlFor="new-organization-name">
-              Organization name
+              {t("Organization name")}
             </FieldLabel>
             <FormTextInput
               id="new-organization-name"
               autoFocus
               value={name}
-              placeholder="e.g. Elite Law LLP"
+              placeholder={t("e.g. Elite Law LLP")}
               disabled={creating || createdOrg !== null}
               onChange={(event) => {
                 setName(event.target.value);
@@ -163,20 +166,20 @@ export function CreateOrganizationModal({
               }}
             />
             <p className="mt-2 text-xs text-gray-400">
-              You will become the first administrator.
+              {t("You will become its first owner.")}
             </p>
           </div>
 
           <div>
-            <FieldLabel as="p">Invite members</FieldLabel>
+            <FieldLabel as="p">{t("Invite members")}</FieldLabel>
             <AddUserInput
               requireExistingUser={false}
               busy={creating || createdOrg !== null}
-              placeholder="Add member by email…"
-              submitLabel="Add member"
+              placeholder={t("Add member by email…")}
+              submitLabel={t("Add member")}
               validateEmail={(email) =>
                 memberEmails.includes(email)
-                  ? "This email has already been added."
+                  ? t("This email has already been added.")
                   : null
               }
               onAdd={(user) => {
@@ -195,7 +198,7 @@ export function CreateOrganizationModal({
                     <span className="min-w-0 flex-1 truncate">{email}</span>
                     <button
                       type="button"
-                      aria-label={`Remove ${email}`}
+                      aria-label={t("Remove {name}", { name: email })}
                       disabled={creating || createdOrg !== null}
                       onClick={() =>
                         setMemberEmails((current) =>
@@ -211,8 +214,7 @@ export function CreateOrganizationModal({
               </div>
             ) : null}
             <p className="mt-2 text-xs text-gray-400">
-              Members receive an invitation. You can also add people later from
-              the organization page.
+              {t("Members receive an invitation. You can also add people later from the organization page.")}
             </p>
           </div>
         </div>
@@ -221,8 +223,8 @@ export function CreateOrganizationModal({
         open={open && error !== null}
         title={
           createdOrg
-            ? "Some invitations were not sent"
-            : "Organization not created"
+            ? t("Some invitations were not sent")
+            : t("Organization not created")
         }
         message={error}
         onClose={() => setError(null)}
@@ -271,15 +273,16 @@ export function InviteOrganizationMemberModal({
     try {
       await createOrgInvitation(org.id, email, role);
     } catch (err) {
-      setError(friendlyError(err, "Could not send the invitation."));
+      setError(friendlyError(err, t("Could not send the invitation.")));
       return false;
     }
-    setNotice(`Invitation sent to ${email}.`);
+    const sent = t("Invitation sent to {email}.", { email });
+    setNotice(sent);
     // The invitation really was sent, so the notice stands — but if the list
     // behind this modal could not be re-read, say that rather than let the
     // unchanged list quietly contradict the notice.
     if (!(await refreshQuietly(onChanged)))
-      setNotice(`Invitation sent to ${email}. ${STALE_LIST_NOTICE}`);
+      setNotice(`${sent} ${STALE_LIST_NOTICE}`);
     return true;
   }
 
@@ -295,15 +298,26 @@ export function InviteOrganizationMemberModal({
     try {
       if (action === "resend") {
         await resendOrgInvitation(org.id, invitation.id);
-        successNotice = `Invitation resent to ${invitation.email}.`;
+        successNotice = t("Invitation resent to {email}.", {
+          email: invitation.email,
+        });
       } else {
         await cancelOrgInvitation(org.id, invitation.id);
-        successNotice = `Invitation to ${invitation.email} cancelled.`;
+        successNotice = t("Invitation to {email} cancelled.", {
+          email: invitation.email,
+        });
       }
       setNotice(successNotice);
       changed = true;
     } catch (err) {
-      setError(friendlyError(err, `Could not ${action} the invitation.`));
+      setError(
+        friendlyError(
+          err,
+          action === "resend"
+            ? t("Could not resend the invitation.")
+            : t("Could not cancel the invitation."),
+        ),
+      );
     } finally {
       setBusyId(null);
     }
@@ -316,7 +330,7 @@ export function InviteOrganizationMemberModal({
       <Modal
         open={open}
         onClose={onClose}
-        breadcrumbs={["Organizations", org.name, "Add member"]}
+        breadcrumbs={[t("Organizations"), org.name, t("Add member")]}
         size="md"
         footerStatus={
           notice ? (
@@ -329,7 +343,7 @@ export function InviteOrganizationMemberModal({
           <div>
             {invitableRoles.length > 1 ? (
               <>
-                <FieldLabel htmlFor="organization-invite-role">Role</FieldLabel>
+                <FieldLabel htmlFor="organization-invite-role">{t("Role")}</FieldLabel>
                 <ModalSelect
                   id="organization-invite-role"
                   value={role}
@@ -342,7 +356,7 @@ export function InviteOrganizationMemberModal({
               </>
             ) : (
               <>
-                <FieldLabel as="p">Role</FieldLabel>
+                <FieldLabel as="p">{t("Role")}</FieldLabel>
                 <p className="text-sm text-gray-700">
                   {ORG_ROLE_LABELS[role]}
                 </p>
@@ -352,17 +366,17 @@ export function InviteOrganizationMemberModal({
               {ORG_ROLE_DESCRIPTIONS[role]}
               {invitableRoles.length > 1
                 ? null
-                : " Only an organization owner can invite admins."}
+                : ` ${t("Only an organization owner can invite admins.")}`}
             </p>
           </div>
 
           <div>
-            <FieldLabel as="p">Email address</FieldLabel>
+            <FieldLabel as="p">{t("Email address")}</FieldLabel>
             <AddUserInput
               autoFocus
               requireExistingUser={false}
-              placeholder="Invite by email…"
-              submitLabel="Send invitation"
+              placeholder={t("Invite by email…")}
+              submitLabel={t("Send invitation")}
               onAdd={(user) => invite(user.email)}
             />
           </div>
@@ -370,7 +384,7 @@ export function InviteOrganizationMemberModal({
           {pending.length > 0 ? (
             <div className="min-h-0 border-t border-white/60 pt-4">
               <p className="mb-2 text-xs font-medium text-gray-600">
-                Pending invitations
+                {t("Pending invitations")}
               </p>
               <div className="max-h-48 space-y-1 overflow-y-auto">
                 {pending.map((invitation) => {
@@ -392,13 +406,15 @@ export function InviteOrganizationMemberModal({
                         <p className="text-[10px] text-gray-400">
                           {ORG_ROLE_LABELS[invitation.role]} ·{" "}
                           {invitation.status === "expired"
-                            ? "Expired"
-                            : "Pending"}
+                            ? t("Expired")
+                            : t("Pending")}
                         </p>
                       </div>
                       <button
                         type="button"
-                        aria-label={`Resend invitation to ${invitation.email}`}
+                        aria-label={t("Resend invitation to {email}", {
+                          email: invitation.email,
+                        })}
                         title={canManage ? undefined : OWNER_ONLY_INVITATION}
                         disabled={!canManage || busyId === invitation.id}
                         onClick={() =>
@@ -410,7 +426,9 @@ export function InviteOrganizationMemberModal({
                       </button>
                       <button
                         type="button"
-                        aria-label={`Cancel invitation to ${invitation.email}`}
+                        aria-label={t("Cancel invitation to {email}", {
+                          email: invitation.email,
+                        })}
                         title={canManage ? undefined : OWNER_ONLY_INVITATION}
                         disabled={!canManage || busyId === invitation.id}
                         onClick={() =>
@@ -430,7 +448,7 @@ export function InviteOrganizationMemberModal({
       </Modal>
       <WarningPopup
         open={open && error !== null}
-        title="Invitation action failed"
+        title={t("Invitation action failed")}
         message={error}
         onClose={() => setError(null)}
       />

@@ -130,7 +130,7 @@ function orgSettings(
 const renderTab = () =>
   render(<OrganizationProviderKeys orgId="org-1" orgName="Acme LLP" />);
 const savedSection = () =>
-  screen.getByRole("region", { name: "Organization Providers" });
+  screen.getByRole("region", { name: "Proveedores de la organización" });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -145,17 +145,17 @@ describe("an owner or admin", () => {
 
     expect(
       await within(savedSection()).findByRole("switch", {
-        name: "OpenAI provider",
+        name: "Proveedor OpenAI",
       }),
     ).toBeChecked();
     const available = screen.getByRole("region", {
-      name: "Available Providers",
+      name: "Proveedores disponibles",
     });
     expect(
-      within(available).getByRole("button", { name: "Add Anthropic (Claude)" }),
+      within(available).getByRole("button", { name: "Agregar Anthropic (Claude)" }),
     ).toBeInTheDocument();
     expect(
-      within(available).queryByRole("button", { name: "Add OpenAI" }),
+      within(available).queryByRole("button", { name: "Agregar OpenAI" }),
     ).not.toBeInTheDocument();
     expect(mocks.getOrgApiKeys).toHaveBeenCalledExactlyOnceWith("org-1");
   });
@@ -165,7 +165,7 @@ describe("an owner or admin", () => {
     mocks.saveOrgApiKey.mockResolvedValue(orgSettings({ openai: {} }));
     renderTab();
 
-    await user.click(await screen.findByRole("button", { name: "Add OpenAI" }));
+    await user.click(await screen.findByRole("button", { name: "Agregar OpenAI" }));
     // The caller has a key of their own for every provider; the dialog is
     // about the organization's, which has none.
     await user.type(screen.getByLabelText("Clave de API de OpenAI"), " sk-org ");
@@ -182,7 +182,7 @@ describe("an owner or admin", () => {
     expect(mocks.updateApiKey).not.toHaveBeenCalled();
     expect(
       await within(savedSection()).findByRole("switch", {
-        name: "OpenAI provider",
+        name: "Proveedor OpenAI",
       }),
     ).toBeChecked();
     // The model pickers are told the workspace's keys changed.
@@ -197,7 +197,7 @@ describe("an owner or admin", () => {
     renderTab();
 
     await user.click(
-      await screen.findByRole("button", { name: "Add Amazon Bedrock" }),
+      await screen.findByRole("button", { name: "Agregar Amazon Bedrock" }),
     );
     // Not prefilled from the caller's personal region.
     expect(screen.getByLabelText("Región de AWS")).toHaveValue("");
@@ -240,7 +240,7 @@ describe("an owner or admin", () => {
     renderTab();
 
     await user.click(
-      await screen.findByRole("button", { name: "Add OpenRouter" }),
+      await screen.findByRole("button", { name: "Agregar OpenRouter" }),
     );
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -348,7 +348,7 @@ describe("an owner or admin", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
     expect(
-      await screen.findByRole("button", { name: "Add OpenAI" }),
+      await screen.findByRole("button", { name: "Agregar OpenAI" }),
     ).toBeInTheDocument();
   });
 
@@ -360,7 +360,7 @@ describe("an owner or admin", () => {
     );
     renderTab();
 
-    const toggle = await screen.findByRole("switch", { name: "OpenAI provider" });
+    const toggle = await screen.findByRole("switch", { name: "Proveedor OpenAI" });
     await user.click(toggle);
 
     expect(mocks.setOrgApiKeyEnabled).toHaveBeenCalledExactlyOnceWith(
@@ -371,7 +371,7 @@ describe("an owner or admin", () => {
     // Off, it keeps its key and its place under the organization's providers.
     expect(
       await within(savedSection()).findByRole("switch", {
-        name: "OpenAI provider",
+        name: "Proveedor OpenAI",
       }),
     ).not.toBeChecked();
     expect(mocks.refreshOrgApiKeys).toHaveBeenCalledTimes(1);
@@ -381,7 +381,7 @@ describe("an owner or admin", () => {
     renderTab();
 
     await within(savedSection()).findByRole("heading", {
-      name: "Organization Providers",
+      name: "Proveedores de la organización",
     });
     expect(
       screen.queryByRole("switch", { name: "Allow members' own keys" }),
@@ -403,7 +403,7 @@ describe("an owner or admin", () => {
     renderTab();
 
     await user.click(
-      await screen.findByRole("switch", { name: "OpenAI provider" }),
+      await screen.findByRole("switch", { name: "Proveedor OpenAI" }),
     );
     await user.click(await screen.findByRole("button", { name: "Verify MFA" }));
 
@@ -417,7 +417,7 @@ describe("an owner or admin", () => {
     );
     await waitFor(() =>
       expect(
-        screen.getByRole("switch", { name: "OpenAI provider" }),
+        screen.getByRole("switch", { name: "Proveedor OpenAI" }),
       ).not.toBeChecked(),
     );
   });
@@ -429,17 +429,17 @@ describe("an owner or admin", () => {
     renderTab();
 
     await user.click(
-      await screen.findByRole("switch", { name: "OpenAI provider" }),
+      await screen.findByRole("switch", { name: "Proveedor OpenAI" }),
     );
 
     expect(
       await screen.findByText(
-        "The provider could not be updated. Please try again.",
+        "No se pudo actualizar el proveedor. Inténtalo de nuevo.",
       ),
     ).toBeInTheDocument();
     // Nothing internal reaches the page.
     expect(screen.queryByText(/boom/)).not.toBeInTheDocument();
-    expect(screen.getByRole("switch", { name: "OpenAI provider" })).toBeChecked();
+    expect(screen.getByRole("switch", { name: "Proveedor OpenAI" })).toBeChecked();
     expect(mocks.refreshOrgApiKeys).not.toHaveBeenCalled();
   });
 });
@@ -458,15 +458,15 @@ describe("a member who cannot manage the organization", () => {
     expect(await within(saved).findByText("OpenAI")).toBeInTheDocument();
     expect(within(saved).getByText("Anthropic (Claude)")).toBeInTheDocument();
     // Status as plain text, not a control.
-    expect(within(saved).getByText("On")).toBeInTheDocument();
-    expect(within(saved).getByText("Off")).toBeInTheDocument();
+    expect(within(saved).getByText("Activada")).toBeInTheDocument();
+    expect(within(saved).getByText("Desactivada")).toBeInTheDocument();
 
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /^(Add|Manage) / }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("region", { name: "Available Providers" }),
+      screen.queryByRole("region", { name: "Proveedores disponibles" }),
     ).not.toBeInTheDocument();
   });
 
@@ -476,7 +476,7 @@ describe("a member who cannot manage the organization", () => {
 
     expect(
       await screen.findByText(
-        "This organization has not set up a model provider yet.",
+        "Esta organización todavía no ha configurado un proveedor de modelos.",
       ),
     ).toBeInTheDocument();
   });
@@ -491,12 +491,12 @@ describe("loading and failure", () => {
     // each one's control is depends on the caller's role, so none is drawn —
     // and nothing claims a provider is on or off.
     const available = screen.getByRole("region", {
-      name: "Available Providers",
+      name: "Proveedores disponibles",
     });
     expect(within(available).getByText("OpenAI")).toBeInTheDocument();
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
-    expect(screen.queryByText(/^(On|Off)$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^(Activad[oa]|Desactivad[oa])$/)).not.toBeInTheDocument();
   });
 
   it("offers a retry when the keys cannot be loaded", async () => {
@@ -508,15 +508,15 @@ describe("loading and failure", () => {
 
     expect(
       await screen.findByText(
-        "The organization's model providers could not be loaded.",
+        "No se pudieron cargar los proveedores de modelos de la organización.",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/network down/)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
 
     expect(
-      await screen.findByRole("switch", { name: "OpenAI provider" }),
+      await screen.findByRole("switch", { name: "Proveedor OpenAI" }),
     ).toBeInTheDocument();
   });
 });
@@ -535,10 +535,10 @@ describe("a backend that does not offer the Vercel AI Gateway (the desktop app)"
     });
     renderTab();
 
-    await within(savedSection()).findByRole("switch", { name: "OpenAI provider" });
+    await within(savedSection()).findByRole("switch", { name: "Proveedor OpenAI" });
     expect(
-      within(screen.getByRole("region", { name: "Available Providers" })).getByRole("button", {
-        name: "Add Amazon Bedrock",
+      within(screen.getByRole("region", { name: "Proveedores disponibles" })).getByRole("button", {
+        name: "Agregar Amazon Bedrock",
       }),
     ).toBeInTheDocument();
     expect(vercelCard()).not.toBeInTheDocument();
@@ -550,7 +550,7 @@ describe("a backend that does not offer the Vercel AI Gateway (the desktop app)"
     mocks.getOrgApiKeys.mockReturnValue(new Promise(() => {}));
     renderTab();
 
-    const available = screen.getByRole("region", { name: "Available Providers" });
+    const available = screen.getByRole("region", { name: "Proveedores disponibles" });
     expect(within(available).getByText("OpenAI")).toBeInTheDocument();
     expect(within(available).queryByText("Vercel AI Gateway")).not.toBeInTheDocument();
   });
@@ -559,7 +559,7 @@ describe("a backend that does not offer the Vercel AI Gateway (the desktop app)"
     renderTab();
 
     expect(
-      await screen.findByRole("button", { name: "Add Vercel AI Gateway" }),
+      await screen.findByRole("button", { name: "Agregar Vercel AI Gateway" }),
     ).toBeInTheDocument();
   });
 });

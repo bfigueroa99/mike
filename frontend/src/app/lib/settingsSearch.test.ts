@@ -111,7 +111,7 @@ describe("searchSettings", () => {
         expect(ids(searchSettings(query))[0]).toBe(id);
     });
 
-    it("skips the small words of organization settings, which are in English", () => {
+    it("skips the small words of an English query", () => {
         const entries = [
             { ...SETTINGS_SEARCH_ENTRIES[0], id: "members", title: "Members", tab: "People", description: "Add and remove the people here.", keywords: ["add member"] },
         ];

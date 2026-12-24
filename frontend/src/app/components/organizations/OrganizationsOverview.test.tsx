@@ -140,15 +140,15 @@ describe("OrganizationsOverview", () => {
     render(<OrganizationsOverview />);
 
     expect(await screen.findByText("Elite Law LLP")).toBeInTheDocument();
-    expect(within(card("Elite Law LLP")).getByText("Administrador · 3 members")).toBeInTheDocument();
+    expect(within(card("Elite Law LLP")).getByText("Administrador · 3 miembros")).toBeInTheDocument();
     expect(
-      within(card("Community Legal")).getByText("Miembro · 8 members"),
+      within(card("Community Legal")).getByText("Miembro · 8 miembros"),
     ).toBeInTheDocument();
     // Cards, not a table: no tabs, no column sorts, no rows.
-    for (const name of ["Managing", "Joined", "Invites"])
+    for (const name of ["Administro", "Aceptadas", "Invitaciones"])
       expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Sort by organization name" }),
+      screen.queryByRole("button", { name: /ordenar/i }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
@@ -156,7 +156,7 @@ describe("OrganizationsOverview", () => {
   it("says one member, not one members", async () => {
     mocks.listOrgs.mockResolvedValue([{ ...ORG, member_count: 1 }]);
     render(<OrganizationsOverview />);
-    expect(await screen.findByText("Administrador · 1 member")).toBeInTheDocument();
+    expect(await screen.findByText("Administrador · 1 miembro")).toBeInTheDocument();
   });
 
   it("puts the workspace the person is in first, then the rest by name", async () => {
@@ -186,13 +186,13 @@ describe("OrganizationsOverview", () => {
     await screen.findByText("Elite Law LLP");
 
     const manage = within(card("Elite Law LLP")).getByRole("button", {
-      name: "Manage Elite Law LLP",
+      name: "Administrar Elite Law LLP",
     });
-    expect(manage).toHaveTextContent("Manage");
+    expect(manage).toHaveTextContent("Administrar");
     expect(manage.className).toMatch(/bg-blue-/);
     // The card itself is not a second way in.
     expect(
-      screen.getAllByRole("button", { name: "Manage Elite Law LLP" }),
+      screen.getAllByRole("button", { name: "Administrar Elite Law LLP" }),
     ).toHaveLength(1);
 
     await user.click(manage);
@@ -213,7 +213,7 @@ describe("OrganizationsOverview", () => {
 
       // Only the current workspace's card opens anything.
       expect(
-        screen.queryByRole("button", { name: "Manage Beta Chambers" }),
+        screen.queryByRole("button", { name: "Administrar Beta Chambers" }),
       ).not.toBeInTheDocument();
       await user.click(screen.getByText("Beta Chambers"));
       expect(mocks.push).not.toHaveBeenCalled();
@@ -225,7 +225,7 @@ describe("OrganizationsOverview", () => {
       await screen.findByText("Beta Chambers");
 
       const switchButton = screen.getByRole("button", {
-        name: "Switch to Beta Chambers",
+        name: "Cambiar a Beta Chambers",
       });
       expect(switchButton.className).toMatch(/bg-gray-950/);
       await user.click(switchButton);
@@ -235,7 +235,7 @@ describe("OrganizationsOverview", () => {
       expect(mocks.push).not.toHaveBeenCalled();
       // The current workspace has nothing to switch to.
       expect(
-        screen.queryByRole("button", { name: "Switch to Elite Law LLP" }),
+        screen.queryByRole("button", { name: "Cambiar a Elite Law LLP" }),
       ).not.toBeInTheDocument();
     });
 
@@ -245,13 +245,13 @@ describe("OrganizationsOverview", () => {
       await screen.findByText("Beta Chambers");
 
       expect(
-        screen.queryByRole("button", { name: /^Manage / }),
+        screen.queryByRole("button", { name: /^Administrar / }),
       ).not.toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Switch to Elite Law LLP" }),
+        screen.getByRole("button", { name: "Cambiar a Elite Law LLP" }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Switch to Beta Chambers" }),
+        screen.getByRole("button", { name: "Cambiar a Beta Chambers" }),
       ).toBeInTheDocument();
     });
   });
@@ -260,9 +260,9 @@ describe("OrganizationsOverview", () => {
     render(<OrganizationsOverview />);
     await screen.findByText("Elite Law LLP");
 
-    const button = screen.getByRole("button", { name: "New organization" });
+    const button = screen.getByRole("button", { name: "Nueva organización" });
     // The compact pill beside the section heading: short label, plus icon.
-    expect(button).toHaveTextContent("New");
+    expect(button).toHaveTextContent("Nueva organización");
     expect(button).toHaveClass("h-7", "liquid-glass-subtle");
     expect(button.querySelector("svg")).not.toBeNull();
   });
@@ -277,18 +277,18 @@ describe("OrganizationsOverview", () => {
     render(<OrganizationsOverview />);
     await screen.findByText("Elite Law LLP");
 
-    await user.click(screen.getByRole("button", { name: "New organization" }));
+    await user.click(screen.getByRole("button", { name: "Nueva organización" }));
     expect(
-      await screen.findByText(/You can also add people later/),
+      await screen.findByText(/También puedes agregar personas más tarde/),
     ).toBeInTheDocument();
     await settleModalFocus();
-    await user.type(screen.getByLabelText("Organization name"), "New Chambers");
+    await user.type(screen.getByLabelText("Nombre de la organización"), "New Chambers");
     await user.type(
-      screen.getByPlaceholderText("Add member by email…"),
+      screen.getByPlaceholderText("Agregar un miembro por correo…"),
       "jane@firm.example",
     );
     await user.click(screen.getByRole("button", { name: "Agregar" }));
-    await user.click(screen.getByRole("button", { name: "Create" }));
+    await user.click(screen.getByRole("button", { name: "Crear" }));
 
     await waitFor(() =>
       expect(mocks.createOrg).toHaveBeenCalledWith("New Chambers"),
@@ -314,11 +314,11 @@ describe("OrganizationsOverview", () => {
     render(<OrganizationsOverview />);
 
     expect(
-      await screen.findByText(/No organizations yet\. Create one/),
+      await screen.findByText(/Todavía no hay organizaciones\. Crea una/),
     ).toBeInTheDocument();
     // An empty inbox needs no section of its own.
     expect(
-      screen.queryByRole("heading", { name: "Invitations" }),
+      screen.queryByRole("heading", { name: "Invitaciones" }),
     ).not.toBeInTheDocument();
   });
 
@@ -329,17 +329,17 @@ describe("OrganizationsOverview", () => {
     render(<OrganizationsOverview />);
 
     expect(
-      await screen.findByRole("heading", { name: "Invitations" }),
+      await screen.findByRole("heading", { name: "Invitaciones" }),
     ).toBeInTheDocument();
     const invitation = screen.getByRole("region", {
       name: "Invitación de Inviting Chambers",
     });
     expect(
-      within(invitation).getByText("Invited you as Miembro"),
+      within(invitation).getByText("Te invitó como Miembro"),
     ).toBeInTheDocument();
 
     await user.click(
-      screen.getByRole("button", { name: "Accept Inviting Chambers" }),
+      screen.getByRole("button", { name: "Aceptar la invitación de Inviting Chambers" }),
     );
     await waitFor(() =>
       expect(mocks.acceptOrgInvitation).toHaveBeenCalledWith("invite-1"),
@@ -348,7 +348,7 @@ describe("OrganizationsOverview", () => {
     // one is a new workspace to switch to.
     await waitFor(() =>
       expect(
-        screen.queryByRole("heading", { name: "Invitations" }),
+        screen.queryByRole("heading", { name: "Invitaciones" }),
       ).not.toBeInTheDocument(),
     );
     expect(mocks.refreshOrganizations).toHaveBeenCalled();
@@ -361,7 +361,7 @@ describe("OrganizationsOverview", () => {
     render(<OrganizationsOverview />);
 
     await user.click(
-      await screen.findByRole("button", { name: "Decline Inviting Chambers" }),
+      await screen.findByRole("button", { name: "Rechazar la invitación de Inviting Chambers" }),
     );
     await waitFor(() =>
       expect(mocks.declineOrgInvitation).toHaveBeenCalledWith("invite-1"),
@@ -369,10 +369,10 @@ describe("OrganizationsOverview", () => {
     expect(mocks.acceptOrgInvitation).not.toHaveBeenCalled();
   });
 
-  it.each(["Accept", "Decline"])("clears the settings count after %s of the last invitation", async (action) => {
+  it.each(["Aceptar", "Rechazar"])("clears the settings count after %s of the last", async (action) => {
     const user = userEvent.setup();
     mocks.listMyOrgInvitations.mockResolvedValue([INVITATION]);
-    const answer = action === "Accept" ? mocks.acceptOrgInvitation : mocks.declineOrgInvitation;
+    const answer = action === "Aceptar" ? mocks.acceptOrgInvitation : mocks.declineOrgInvitation;
     answer.mockImplementation(async () => {
       mocks.listMyOrgInvitations.mockResolvedValue([]);
     });
@@ -389,10 +389,10 @@ describe("OrganizationsOverview", () => {
       name: "Organizaciones 1 invitación pendiente",
     })).toBeVisible();
     await user.click(await screen.findByRole("button", {
-      name: `${action} Inviting Chambers`,
+      name: `${action} la invitación de Inviting Chambers`,
     }));
     expect(await screen.findByRole("link", { name: "Organizaciones" })).toBeVisible();
-    expect(screen.queryByRole("heading", { name: "Invitations" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Invitaciones" })).not.toBeInTheDocument();
   });
 
   it("reports a failed invitations fetch instead of claiming there are none", async () => {
@@ -407,15 +407,15 @@ describe("OrganizationsOverview", () => {
 
     // A failed read is not an empty inbox: the section appears to say so.
     expect(
-      screen.getByRole("heading", { name: "Invitations" }),
+      screen.getByRole("heading", { name: "Invitaciones" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Could not load your invitations."),
+      screen.getByText("No se pudieron cargar tus invitaciones."),
     ).toBeInTheDocument();
     // The organizations half is untouched by the invitations half failing.
     expect(card("Elite Law LLP")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
     expect(await screen.findByText("Inviting Chambers")).toBeInTheDocument();
   });
 
@@ -435,23 +435,23 @@ describe("OrganizationsOverview", () => {
       ),
     ).toBeInTheDocument();
     // Not "you have none": that would be a different thing to be told.
-    expect(screen.queryByText(/No organizations yet/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Todavía no hay organizaciones/)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
     expect(await screen.findByText("Elite Law LLP")).toBeInTheDocument();
   });
 
   it("keeps a failing reload from being reported as a failed answer", async () => {
     // The re-read is bookkeeping that runs after the server has already
     // accepted, so it sits outside the try: a failure there must not become
-    // "Could not answer that invitation" about an invitation that was taken.
+    // "Invitación de Could not answer that" about an invitation that was taken.
     const user = userEvent.setup();
     mocks.listMyOrgInvitations.mockResolvedValueOnce([INVITATION]);
     mocks.acceptOrgInvitation.mockResolvedValue(undefined);
     render(<OrganizationsOverview />);
 
     const accept = await screen.findByRole("button", {
-      name: "Accept Inviting Chambers",
+      name: "Aceptar la invitación de Inviting Chambers",
     });
     mocks.listOrgs.mockRejectedValue(new Error("network"));
     mocks.listMyOrgInvitations.mockRejectedValue(new Error("network"));
@@ -461,7 +461,7 @@ describe("OrganizationsOverview", () => {
       expect(mocks.acceptOrgInvitation).toHaveBeenCalledWith("invite-1"),
     );
     expect(
-      screen.queryByText("Could not answer that invitation."),
+      screen.queryByText("No se pudo responder esa invitación."),
     ).not.toBeInTheDocument();
   });
 
@@ -472,11 +472,11 @@ describe("OrganizationsOverview", () => {
     render(<OrganizationsOverview />);
 
     await user.click(
-      await screen.findByRole("button", { name: "Accept Inviting Chambers" }),
+      await screen.findByRole("button", { name: "Aceptar la invitación de Inviting Chambers" }),
     );
 
     expect(
-      await screen.findByText("Could not answer that invitation."),
+      await screen.findByText("No se pudo responder esa invitación."),
     ).toBeInTheDocument();
     expect(screen.queryByText(/boom/)).not.toBeInTheDocument();
   });
@@ -489,18 +489,18 @@ describe("OrganizationsOverview", () => {
     render(<OrganizationsOverview />);
     await screen.findByText("Elite Law LLP");
 
-    await user.click(screen.getByRole("button", { name: "New organization" }));
+    await user.click(screen.getByRole("button", { name: "Nueva organización" }));
     await settleModalFocus();
-    await user.type(screen.getByLabelText("Organization name"), "New Chambers");
+    await user.type(screen.getByLabelText("Nombre de la organización"), "New Chambers");
     await user.type(
-      screen.getByPlaceholderText("Add member by email…"),
+      screen.getByPlaceholderText("Agregar un miembro por correo…"),
       "jane@firm.example",
     );
     await user.click(screen.getByRole("button", { name: "Agregar" }));
-    await user.click(screen.getByRole("button", { name: "Create" }));
+    await user.click(screen.getByRole("button", { name: "Crear" }));
 
     expect(
-      await screen.findByText("Some invitations were not sent"),
+      await screen.findByText("Algunas invitaciones no se enviaron"),
     ).toBeInTheDocument();
     expect(mocks.push).not.toHaveBeenCalled();
 
@@ -517,15 +517,15 @@ describe("OrganizationsOverview", () => {
     render(<OrganizationsOverview />);
     await screen.findByText("Elite Law LLP");
 
-    await user.click(screen.getByRole("button", { name: "New organization" }));
+    await user.click(screen.getByRole("button", { name: "Nueva organización" }));
     await settleModalFocus();
-    await user.type(screen.getByLabelText("Organization name"), "New Chambers");
-    await user.click(screen.getByRole("button", { name: "Create" }));
+    await user.type(screen.getByLabelText("Nombre de la organización"), "New Chambers");
+    await user.click(screen.getByRole("button", { name: "Crear" }));
     await waitFor(() => expect(mocks.createOrg).toHaveBeenCalled());
 
     await user.keyboard("{Escape}");
     expect(
-      screen.getByRole("dialog", { name: "New organization" }),
+      screen.getByRole("dialog", { name: "Nueva organización" }),
     ).toBeInTheDocument();
   });
 
@@ -536,11 +536,11 @@ describe("OrganizationsOverview", () => {
 
     expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
     expect(
-      screen.queryByRole("button", { name: /^(Switch to|Manage) / }),
+      screen.queryByRole("button", { name: /^(Cambiar a|Administrar) / }),
     ).not.toBeInTheDocument();
     // Starting a new one does not depend on the list.
     expect(
-      screen.getByRole("button", { name: "New organization" }),
+      screen.getByRole("button", { name: "Nueva organización" }),
     ).toBeEnabled();
   });
 });

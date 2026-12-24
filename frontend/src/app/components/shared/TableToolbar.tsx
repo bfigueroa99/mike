@@ -75,12 +75,13 @@ export function TableToolbar<T extends string>({
                     // title, 12px in. Below, its row's 6px under the pills
                     // and 4px more, 10px to what follows. The same on a
                     // sheet: the header above owns the gap between them.
-                    "mx-3 mb-1 flex h-10 items-center",
+                    // On a phone, pills that do not fit take a second line.
+                    "mx-3 mb-1 flex min-h-10 items-center",
                     className,
                 )}
             >
                 {(leading || hasItems) && (
-                    <div className="-my-2 flex min-w-0 flex-1 items-center gap-1.5 py-2">
+                    <div className="-my-2 flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1 py-2">
                         {leading}
                         {items.map((item) => (
                             <TabPillButtonUI

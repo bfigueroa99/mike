@@ -75,6 +75,7 @@ import { OrganizationDepartedMembers } from "./OrganizationDepartedMembers";
 import { InviteOrganizationMemberModal } from "./OrganizationModals";
 import { useIdSet } from "@/app/hooks/useIdSet";
 import { organizationAreaName } from "@/app/lib/organizationAreaName";
+import { t } from "@/app/lib/i18n";
 
 /** The roster's fixed order: who decides, who runs it, everybody else. */
 const ROLE_ORDER: Record<OrgRole, number> = { owner: 0, admin: 1, member: 2 };
@@ -109,21 +110,21 @@ const ROLE_FILTER_OPTIONS: TableFilterOption<OrgRole>[] = [
 type RosterTab = "all" | OrgRole | "departed";
 
 const ROSTER_TABS: { id: RosterTab; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "owner", label: "Owners" },
-  { id: "admin", label: "Admins" },
-  { id: "member", label: "Members" },
+  { id: "all", label: t("All") },
+  { id: "owner", label: t("Owners") },
+  { id: "admin", label: t("Admins") },
+  { id: "member", label: t("Members") },
 ];
 const OWNER_TABS: { id: RosterTab; label: string }[] = [
   ...ROSTER_TABS,
-  { id: "departed", label: "Departed" },
+  { id: "departed", label: t("Departed") },
 ];
 
 function formatDate(value?: string | null) {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(t.locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -232,7 +233,7 @@ export function OrganizationMembers({
     } catch (error) {
       console.error("Failed to load organization", error);
       setLoadError(
-        userFacingApiError(error, "Could not load this organization."),
+        userFacingApiError(error, t("Could not load this organization.")),
       );
     } finally {
       setLoading(false);
@@ -279,7 +280,7 @@ export function OrganizationMembers({
     setActionError(
       userFacingApiError(
         failure.reason,
-        "This organization's people could not be refreshed. Reload to see the current list.",
+        t("This organization's people could not be refreshed. Reload to see the current list."),
       ),
     );
   }, [refreshInvitations, refreshMembers]);
@@ -361,7 +362,7 @@ export function OrganizationMembers({
         void refreshOrganizations();
       }
     } catch (error) {
-      setActionError(userFacingApiError(error, "Could not change that role."));
+      setActionError(userFacingApiError(error, t("Could not change that role.")));
     } finally {
       setBusyMemberId(null);
     }
@@ -375,7 +376,7 @@ export function OrganizationMembers({
     if (!member) return;
     if (!result.removedUserIds.includes(member.user_id)) {
       setActionError(
-        userFacingApiError(result.error, "Could not remove that member."),
+        userFacingApiError(result.error, t("Could not remove that member.")),
       );
       return;
     }
@@ -398,7 +399,7 @@ export function OrganizationMembers({
       selectedMemberIdSet.has(member.id),
     );
     if (selectedMembers.some((member) => member.user_id === user?.id)) {
-      setActionError("Use Leave organization to remove yourself.");
+      setActionError(t("Use Leave organization to remove yourself."));
       return;
     }
     if (
@@ -407,7 +408,7 @@ export function OrganizationMembers({
       )
     ) {
       setActionError(
-        "Only an organization owner can remove admins and other owners.",
+        t("Only an organization owner can remove admins and other owners."),
       );
       return;
     }
@@ -431,7 +432,7 @@ export function OrganizationMembers({
       setActionError(
         userFacingApiError(
           result.error,
-          "Could not remove all selected members.",
+          t("Could not remove all selected members."),
         ),
       );
     }
@@ -459,10 +460,10 @@ export function OrganizationMembers({
       >
         <Trash2 className="h-3.5 w-3.5" />
         {appliesToSelection
-          ? "Remove all selected"
+          ? t("Remove all selected")
           : member?.user_id === user?.id
-            ? "Leave organization"
-            : "Remove member"}
+            ? t("Leave organization")
+            : t("Remove member")}
       </DropdownItem>
     );
   }
@@ -480,9 +481,9 @@ export function OrganizationMembers({
           {
             label: areaName,
             onClick: () => router.push(`/organizations/${orgId}/settings`),
-            title: `Back to ${areaName}`,
+            title: t("Back to {area}", { area: areaName }),
           },
-          { label: "Members", cursor: "text" },
+          { label: t("Members"), cursor: "text" },
         ]}
         actions={[
           {
@@ -495,13 +496,13 @@ export function OrganizationMembers({
               setSelectedMemberIds([]);
             },
             placeholder:
-              tab === "departed" ? "Search departed members…" : "Search members…",
+              tab === "departed" ? t("Search departed members…") : t("Search members…"),
           },
           {
             type: "new",
             title: isAdmin
-              ? "Add member"
-              : "Only organization admins can add members",
+              ? t("Add member")
+              : t("Only organization admins can add members"),
             disabled: !isAdmin,
             onClick: () => {
               setInviteOpen(true);
@@ -590,15 +591,15 @@ export function OrganizationMembers({
         open={pendingSelfRoleChange !== null}
         title={
           pendingSelfRoleChange?.role === "admin"
-            ? "Step down to admin?"
-            : "Give up owner access?"
+            ? t("Step down to admin?")
+            : t("Give up owner access?")
         }
         message={
           pendingSelfRoleChange?.role === "admin"
-            ? "You will stay an admin, but can no longer delete this organization or appoint and remove its admins and owners."
-            : "You will lose owner access to this organization and can no longer manage its people, settings or invitations."
+            ? t("You will stay an admin, but can no longer delete this organization or appoint and remove its admins and owners.")
+            : t("You will lose owner access to this organization and can no longer manage its people, settings or invitations.")
         }
-        confirmLabel="Continue"
+        confirmLabel={t("Continue")}
         confirmStatus={busyMemberId ? "loading" : "idle"}
         onCancel={() => {
           if (busyMemberId) return;
@@ -630,7 +631,7 @@ export function OrganizationMembers({
       ) : null}
       <WarningPopup
         open={actionError !== null}
-        title="Organization action failed"
+        title={t("Organization action failed")}
         message={actionError}
         onClose={() => setActionError(null)}
       />
@@ -777,13 +778,13 @@ function PeopleTable({
                 }}
                 onChange={toggleAllVisible}
                 className={TABLE_CHECKBOX_CLASS}
-                aria-label="Select all people"
+                aria-label={t("Select all people")}
               />
             )}
             {/* How many people the open tab and the search come to, drawn
                 or not. Plain text beside the column's name. */}
             <span className="mr-1">
-              Name
+              {t("Name")}
               {!loading && !error ? (
                 <>
                   {" "}
@@ -795,35 +796,35 @@ function PeopleTable({
             </span>
             {!loading ? (
               <TableSortFilter
-                label="Sort by name"
+                label={t("Sort by name")}
                 value={sort?.key === "name" ? sort.direction : null}
-                allLabel="Default order"
+                allLabel={t("Default order")}
                 align="right"
                 onChange={(direction) => setSortFor("name", direction)}
               />
             ) : null}
           </TableStickyCell>
           <TableHeaderCell className="ml-auto w-64">
-            <span className="mr-1">Email</span>
+            <span className="mr-1">{t("Email")}</span>
             {!loading ? (
               <TableSortFilter
-                label="Sort by email"
+                label={t("Sort by email")}
                 value={sort?.key === "email" ? sort.direction : null}
-                allLabel="Default order"
+                allLabel={t("Default order")}
                 onChange={(direction) => setSortFor("email", direction)}
               />
             ) : null}
           </TableHeaderCell>
           <TableHeaderCell className="w-32">
-            <span className="mr-1">Role</span>
+            <span className="mr-1">{t("Role")}</span>
           </TableHeaderCell>
           <TableHeaderCell className="w-36">
-            <span className="mr-1">Added</span>
+            <span className="mr-1">{t("Added")}</span>
             {!loading ? (
               <TableSortFilter
-                label="Sort by date added"
+                label={t("Sort by date added")}
                 value={sort?.key === "added" ? sort.direction : null}
-                allLabel="Default order"
+                allLabel={t("Default order")}
                 onChange={(direction) => setSortFor("added", direction)}
               />
             ) : null}
@@ -840,22 +841,20 @@ function PeopleTable({
         <TableEmptyState>
           <EmptyState
             icon={<OrganizationSkeuoIcon />}
-            title="People"
-            description="This organization has no members."
+            title={t("People")}
+            description={t("This organization has no members.")}
           />
         </TableEmptyState>
       ) : visibleMembers.length === 0 ? (
         <TableEmptyState>
           <p className="text-sm text-gray-400">
             {search.trim()
-              ? "No people match this search."
-              : `This organization has no ${
-                  roleFilter === "owner"
-                    ? "owners"
-                    : roleFilter === "admin"
-                      ? "admins"
-                      : "ordinary members"
-                }.`}
+              ? t("No people match this search.")
+              : roleFilter === "owner"
+                ? t("This organization has no owners.")
+                : roleFilter === "admin"
+                  ? t("This organization has no admins.")
+                  : t("This organization has no ordinary members.")}
           </p>
         </TableEmptyState>
       ) : (
@@ -883,7 +882,7 @@ function PeopleTable({
                 <TablePrimaryCell
                   selected={isSelected}
                   onSelectionChange={() => toggleMember(member.id)}
-                  checkboxTitle={`Select ${label}`}
+                  checkboxTitle={t("Select {name}", { name: label })}
                 >
                   <UserAvatar photo={member.profile_photo} name={member.display_name} email={member.email} size="sm" className="mr-2" />
                   <span className="min-w-0 flex-1 text-xs text-gray-800 [overflow-wrap:anywhere]">
@@ -891,7 +890,7 @@ function PeopleTable({
                   </span>
                   {member.user_id === currentUserId ? (
                     <span className="ml-1 text-[10px] text-gray-400">
-                      (You)
+                      {t("(You)")}
                     </span>
                   ) : null}
                 </TablePrimaryCell>
@@ -913,13 +912,13 @@ function PeopleTable({
                 <TableCell className="flex w-10 justify-end overflow-visible">
                   {canRemove ? (
                     <HeaderActionsMenu
-                      title={`Actions for ${label}`}
+                      title={t("Actions for {name}", { name: label })}
                       items={[
                         {
                           label:
                             member.user_id === currentUserId
-                              ? "Leave organization"
-                              : "Remove member",
+                              ? t("Leave organization")
+                              : t("Remove member"),
                           icon: Trash2,
                           variant: "danger",
                           onSelect: () => onRemove(member),
@@ -977,7 +976,7 @@ function OrganizationRoleTab({
       <DropdownTrigger asChild>
         <button
           type="button"
-          aria-label={`Change role for ${label}`}
+          aria-label={t("Change role for {name}", { name: label })}
           disabled={disabled}
           className={`${className} transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 disabled:cursor-wait disabled:opacity-50`}
         >
@@ -1046,7 +1045,7 @@ function ErrorState({
     <TableEmptyState>
       <EmptyState
         icon={<OrganizationSkeuoIcon />}
-        title="Organization"
+        title={t("Organization")}
         description={error}
         tone="error"
         action={
@@ -1056,7 +1055,7 @@ function ErrorState({
             className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700 hover:text-gray-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
           >
             <Loader2 className="h-3.5 w-3.5" />
-            Try again
+            {t("Try again")}
           </button>
         }
       />

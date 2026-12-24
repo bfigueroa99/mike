@@ -140,7 +140,7 @@ beforeEach(() => {
   });
 });
 
-const nameField = () => screen.getByLabelText("Organization name");
+const nameField = () => screen.getByLabelText("Nombre de la organización");
 
 describe("who sees what", () => {
   it("shows an owner the name field, their role, the way out and the delete", () => {
@@ -148,12 +148,12 @@ describe("who sees what", () => {
 
     expect(nameField()).toHaveValue("Elite Law LLP");
     expect(
-      within(screen.getByRole("region", { name: "Your Membership" })).getByText(
+      within(screen.getByRole("region", { name: "Tu membresía" })).getByText(
         "Propietario",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Leave" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Salir" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Eliminar" })).toBeEnabled();
   });
 
   it("lets an admin rename the organization but not delete it", () => {
@@ -162,10 +162,10 @@ describe("who sees what", () => {
 
     expect(nameField()).toHaveValue("Elite Law LLP");
     expect(
-      screen.queryByRole("button", { name: "Delete" }),
+      screen.queryByRole("button", { name: "Eliminar" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("region", { name: /Delete Organization|Eliminar (la )?organización/i }),
+      screen.queryByRole("region", { name: "Eliminar la organización" }),
     ).not.toBeInTheDocument();
   });
 
@@ -176,14 +176,14 @@ describe("who sees what", () => {
     expect(screen.getByText("Elite Law LLP")).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Delete" }),
+      screen.queryByRole("button", { name: "Eliminar" }),
     ).not.toBeInTheDocument();
     expect(
-      within(screen.getByRole("region", { name: "Your Membership" })).getByText(
+      within(screen.getByRole("region", { name: "Tu membresía" })).getByText(
         "Miembro",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Leave" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Salir" })).toBeEnabled();
   });
 
   it("offers nothing to press until the organization has loaded", () => {
@@ -191,9 +191,9 @@ describe("who sees what", () => {
     render(<OrganizationGeneralSettings />);
 
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Leave" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Salir" })).toBeDisabled();
     expect(
-      screen.queryByRole("button", { name: "Delete" }),
+      screen.queryByRole("button", { name: "Eliminar" }),
     ).not.toBeInTheDocument();
   });
 });
@@ -217,7 +217,7 @@ describe("renaming", () => {
         "Elite Law Group",
       ),
     );
-    expect(await screen.findByText("Saved")).toBeInTheDocument();
+    expect(await screen.findByText("Guardado")).toBeInTheDocument();
     expect(mocks.setOrg).toHaveBeenCalledWith(
       expect.objectContaining({ name: "Elite Law Group", member_count: 4 }),
     );
@@ -277,7 +277,7 @@ describe("leaving", () => {
   it("is a black button, the one action the section offers everyone", () => {
     mocks.org = orgAs("member");
     render(<OrganizationGeneralSettings />);
-    const leave = screen.getByRole("button", { name: "Leave" });
+    const leave = screen.getByRole("button", { name: "Salir" });
     // Same pill as Delete beside it for an owner, set apart by tone.
     expect(leave.className).toMatch(/bg-(black|gray-9\d\d)/);
   });
@@ -288,7 +288,7 @@ describe("leaving", () => {
     mocks.removeOrgMember.mockResolvedValue(undefined);
     render(<OrganizationGeneralSettings />);
 
-    await user.click(screen.getByRole("button", { name: "Leave" }));
+    await user.click(screen.getByRole("button", { name: "Salir" }));
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveAccessibleName("Salir");
     expect(dialog.querySelector("header")).toHaveTextContent("Organización›Miembros›Salir");
@@ -321,7 +321,7 @@ describe("leaving", () => {
     );
     render(<OrganizationGeneralSettings />);
 
-    await user.click(screen.getByRole("button", { name: "Leave" }));
+    await user.click(screen.getByRole("button", { name: "Salir" }));
     const leave = within(await screen.findByRole("dialog")).getByRole(
       "button",
       { name: "Salir" },
@@ -330,7 +330,7 @@ describe("leaving", () => {
     await user.click(leave);
 
     expect(
-      await screen.findByText("Could not leave the organization"),
+      await screen.findByText("No se pudo salir de la organización"),
     ).toBeInTheDocument();
     expect(
       screen.getByText("An organization must keep at least one owner."),
@@ -347,11 +347,11 @@ describe("leaving", () => {
 
 describe("deleting", () => {
   const confirmDelete = async (user: ReturnType<typeof userEvent.setup>) => {
-    await user.click(screen.getByRole("button", { name: "Delete" }));
-    expect(screen.getByText("Delete Elite Law LLP?")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Eliminar" }));
+    expect(screen.getByText("¿Eliminar Elite Law LLP?")).toBeInTheDocument();
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", {
-        name: "Delete",
+        name: "Eliminar",
       }),
     );
   };
@@ -370,26 +370,26 @@ describe("deleting", () => {
       expect(mocks.push).toHaveBeenCalledWith("/settings/organizations"),
     );
     expect(mocks.deleteOrg).toHaveBeenCalledExactlyOnceWith("org-1");
-    expect(screen.queryByText("Delete Elite Law LLP?")).not.toBeInTheDocument();
+    expect(screen.queryByText("¿Eliminar Elite Law LLP?")).not.toBeInTheDocument();
     expect(mocks.refreshOrganizations).toHaveBeenCalledTimes(1);
     // It cannot be fired a second time during the navigation.
-    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Eliminar" })).toBeDisabled();
   });
 
   it("explains the 30-day owner recovery period before confirming deletion", async () => {
     const user = userEvent.setup();
     render(<OrganizationGeneralSettings />);
 
-    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Eliminar" }));
 
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveTextContent(
-      "removes access to the organization for all members",
+      "Todos los miembros perderán el acceso a la organización.",
     );
     expect(dialog).toHaveTextContent(
-      "Its content and memberships are kept for 30 days.",
+      "Su contenido y sus membresías se conservan por 30 días.",
     );
-    expect(dialog).toHaveTextContent("An owner can restore it from Settings → Organizations");
+    expect(dialog).toHaveTextContent("un propietario puede restaurarla desde Ajustes → Organizaciones");
     // Nothing is deleted until it is confirmed.
     expect(mocks.deleteOrg).not.toHaveBeenCalled();
   });
@@ -424,22 +424,22 @@ describe("deleting", () => {
     await confirmDelete(user);
 
     expect(
-      await screen.findByText("Organization not deleted"),
+      await screen.findByText("La organización no se eliminó"),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Only an organization owner can do that."),
     ).toBeInTheDocument();
-    expect(screen.queryByText("Delete Elite Law LLP?")).not.toBeInTheDocument();
+    expect(screen.queryByText("¿Eliminar Elite Law LLP?")).not.toBeInTheDocument();
     expect(mocks.push).not.toHaveBeenCalled();
     // Still theirs to try again.
-    expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Eliminar" })).toBeEnabled();
   });
 
   it("does nothing until the confirmation is answered", async () => {
     const user = userEvent.setup();
     render(<OrganizationGeneralSettings />);
 
-    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Eliminar" }));
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", {
         name: "Cancel",
@@ -447,7 +447,7 @@ describe("deleting", () => {
     );
 
     expect(mocks.deleteOrg).not.toHaveBeenCalled();
-    expect(screen.queryByText("Delete Elite Law LLP?")).not.toBeInTheDocument();
+    expect(screen.queryByText("¿Eliminar Elite Law LLP?")).not.toBeInTheDocument();
   });
 });
 
@@ -457,20 +457,20 @@ describe("the organization's logo", () => {
     type: "image/png",
   });
   const pick = (user: ReturnType<typeof userEvent.setup>) =>
-    user.upload(screen.getByLabelText("Logo image"), picked);
+    user.upload(screen.getByLabelText("Imagen del logotipo"), picked);
 
   it("is the owners' and admins' to set, and not shown to a member", () => {
     mocks.org = orgAs("member");
     const { unmount } = render(<OrganizationGeneralSettings />);
-    expect(screen.queryByText("Logo")).not.toBeInTheDocument();
+    expect(screen.queryByText("Logotipo")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Upload logo" }),
+      screen.queryByRole("button", { name: "Subir un logotipo" }),
     ).not.toBeInTheDocument();
     unmount();
 
     mocks.org = orgAs("admin");
     render(<OrganizationGeneralSettings />);
-    const upload = screen.getByRole("button", { name: "Upload logo" });
+    const upload = screen.getByRole("button", { name: "Subir un logotipo" });
     expect(upload).toBeEnabled();
     // The row's one action to take: blue, like the cards' Add and Manage.
     expect(upload.className).toMatch(/bg-blue-/);
@@ -533,12 +533,12 @@ describe("the organization's logo", () => {
     mocks.getOrgLogo.mockResolvedValue(LOGO);
     render(<OrganizationGeneralSettings />);
 
-    expect(await screen.findByAltText("Current logo")).toHaveAttribute(
+    expect(await screen.findByAltText("Logotipo actual")).toHaveAttribute(
       "src",
       LOGO,
     );
-    const edit = screen.getByRole("button", { name: "Edit logo" });
-    expect(edit).toHaveTextContent("Edit");
+    const edit = screen.getByRole("button", { name: "Editar el logotipo" });
+    expect(edit).toHaveTextContent("Editar");
     expect(edit).toHaveClass("bg-blue-600/90");
     expect(screen.queryByRole("button", { name: "Remove logo" })).not.toBeInTheDocument();
     fireEvent.click(edit);
@@ -553,7 +553,7 @@ describe("the organization's logo", () => {
     mocks.deleteOrgLogo.mockResolvedValue(undefined);
     render(<OrganizationGeneralSettings />);
 
-    await user.click(screen.getByRole("button", { name: "Edit logo" }));
+    await user.click(screen.getByRole("button", { name: "Editar el logotipo" }));
     await user.click(screen.getByRole("button", { name: "Remove logo" }));
 
     await waitFor(() =>
@@ -569,11 +569,11 @@ describe("the organization's logo", () => {
     render(<OrganizationGeneralSettings />);
     // Not a type the picker offers, but a file can still be dropped on it.
     const svg = new File(["<svg/>"], "logo.svg", { type: "image/svg+xml" });
-    fireEvent.change(screen.getByLabelText("Logo image"), {
+    fireEvent.change(screen.getByLabelText("Imagen del logotipo"), {
       target: { files: [svg] },
     });
 
-    expect(await screen.findByText("Logo not updated")).toBeInTheDocument();
+    expect(await screen.findByText("El logotipo no cambió")).toBeInTheDocument();
     expect(
       screen.getByText("Elige una imagen PNG, JPEG o WebP."),
     ).toBeInTheDocument();
@@ -585,7 +585,7 @@ describe("the organization's logo", () => {
     render(<OrganizationGeneralSettings />);
     const huge = new File([new Uint8Array(4)], "logo.png", { type: "image/png" });
     Object.defineProperty(huge, "size", { value: 10 * 1024 * 1024 + 1 });
-    fireEvent.change(screen.getByLabelText("Logo image"), {
+    fireEvent.change(screen.getByLabelText("Imagen del logotipo"), {
       target: { files: [huge] },
     });
 
@@ -618,7 +618,7 @@ describe("the organization's logo", () => {
     mocks.saveOrgLogo.mockRejectedValueOnce(new Error("ECONNRESET 10.0.0.4"));
     await user.click(screen.getByRole("button", { name: "Save framed logo" }));
     expect(
-      await screen.findByText("The logo could not be saved."),
+      await screen.findByText("No se pudo guardar el logotipo."),
     ).toBeInTheDocument();
     expect(screen.queryByText(/ECONNRESET/)).not.toBeInTheDocument();
     expect(mocks.setOrg).not.toHaveBeenCalled();

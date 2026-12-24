@@ -1,4 +1,5 @@
 import { isOrgAdmin, type OrgRole } from "@/app/lib/permissions";
+import { t } from "@/app/lib/i18n";
 
 /**
  * What an organization's own area is called for the caller: its owners and
@@ -7,6 +8,6 @@ import { isOrgAdmin, type OrgRole } from "@/app/lib/permissions";
  */
 export function organizationAreaName(
     role: OrgRole | null | undefined,
-): "Organization Settings" | "Organization" {
-    return isOrgAdmin(role) ? "Organization Settings" : "Organization";
+): string {
+    return isOrgAdmin(role) ? t("Organization Settings") : t("Organization");
 }

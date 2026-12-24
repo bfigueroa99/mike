@@ -242,7 +242,7 @@ export const ORG_ROLE_LABELS: Record<OrgRole, string> = {
 };
 
 export const ORG_ROLE_DESCRIPTIONS: Record<OrgRole, string> = {
-    owner: "Everything an admin can do, plus deleting the organization and appointing or removing admins and other owners.",
-    admin: "Manages the organization's members, invitations and settings and is an Owner of organization content by default.",
-    member: "Can edit organization content by default.",
+    owner: t("Everything an admin can do, plus deleting the organization and appointing or removing admins and other owners."),
+    admin: t("Manages the organization's members, invitations and settings. Edits its public content, like any member."),
+    member: t("Can edit the organization's public content, and what others share with them."),
 };

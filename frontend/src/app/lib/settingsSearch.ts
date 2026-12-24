@@ -48,7 +48,7 @@ export type SettingsSearchResult = {
 };
 
 /** A comma-separated list as the catalog holds it, one text per list. */
-function words(list: string): string[] {
+export function words(list: string): string[] {
     return list.split(", ");
 }
 
@@ -441,8 +441,8 @@ const ENGLISH_STOP_WORDS =
 // nothing rather than everything.
 const STOP_WORDS = new Set(
     tokens(
-        // Organization settings are searched with this list too, and their
-        // names stay in English until they are translated.
+        // The English ones too: people type the name of a product or a
+        // setting they know in English, with its small words.
         `${ENGLISH_STOP_WORDS}, ${t(
             "a, an, the, and, or, of, to, for, in, on, my, me, i, is, it, do, how, can, where, find, change, set, setting, settings, want, with, up",
         )}`,

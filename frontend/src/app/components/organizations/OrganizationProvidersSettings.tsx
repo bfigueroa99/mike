@@ -10,6 +10,7 @@ import {
   organizationSettingsHref,
   useOrganizationSettings,
 } from "./OrganizationSettingsShell";
+import { t } from "@/app/lib/i18n";
 
 /**
  * The API Keys section of an organization's settings: its owners'
@@ -25,15 +26,15 @@ export function OrganizationProvidersSettings() {
     return (
       <EmptyState
         icon={<OrganizationSkeuoIcon />}
-        title="API Keys"
-        description="Only this organization's owners and admins can manage its keys."
+        title={t("API Keys")}
+        description={t("Only this organization's owners and admins can manage its keys.")}
         action={
           <PillButtonUI
             tone="white"
             size="sm"
             onClick={() => router.push(organizationSettingsHref(orgId, "general"))}
           >
-            Back to General
+            {t("Back to General")}
           </PillButtonUI>
         }
       />
@@ -44,7 +45,7 @@ export function OrganizationProvidersSettings() {
   return (
     <OrganizationProviderKeys
       orgId={orgId}
-      orgName={org?.name ?? "Organization"}
+      orgName={org?.name ?? t("Organization")}
     />
   );
 }

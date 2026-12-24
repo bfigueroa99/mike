@@ -30,6 +30,7 @@ import { isProviderOffered } from "@/app/lib/offeredProviders";
 import { userFacingApiError } from "@/app/lib/userFacingError";
 import type { RouterSlug } from "@mike/client";
 import { PillButtonUI, ToggleSwitchUI } from "@mike/ui";
+import { t } from "@/app/lib/i18n";
 
 // An organization's model providers: the keys its work runs on and the
 // models each may run. A member's own keys never stand in where it has none.
@@ -44,8 +45,10 @@ type PendingMfa =
   | { kind: "toggle"; provider: ApiKeyProvider; enabled: boolean }
   | { kind: "models"; provider: RouterSlug; models: string[] };
 
-const LOAD_ERROR = "The organization's model providers could not be loaded.";
-const UPDATE_ERROR = "The provider could not be updated. Please try again.";
+const LOAD_ERROR = t(
+  "The organization's model providers could not be loaded.",
+);
+const UPDATE_ERROR = t("The provider could not be updated. Please try again.");
 
 export function OrganizationProviderKeys({
   orgId,
@@ -179,20 +182,20 @@ export function OrganizationProviderKeys({
           ) : !canManage ? (
             // Read-only: say what the switch would say, as plain text.
             <span className="text-sm text-gray-500">
-              {isEnabled(field.provider) ? "On" : "Off"}
+              {isEnabled(field.provider) ? t("On") : t("Off")}
             </span>
           ) : saved ? (
-            renderToggle(field, `${field.name} provider`)
+            renderToggle(field, t("{name} provider", { name: field.name }))
           ) : (
             <PillButtonUI
               tone="blue"
               size="sm"
               disabled={blocked}
-              aria-label={`Add ${field.name}`}
+              aria-label={t("Add {name}", { name: field.name })}
               aria-haspopup="dialog"
               onClick={open}
             >
-              Add
+              {t("Add")}
             </PillButtonUI>
           )
         }
@@ -205,7 +208,7 @@ export function OrganizationProviderKeys({
       <div className="space-y-3" role="alert">
         <SettingsDescription>{loadError}</SettingsDescription>
         <PillButtonUI tone="white" size="sm" onClick={() => void load()}>
-          Try again
+          {t("Try again")}
         </PillButtonUI>
       </div>
     );
@@ -233,15 +236,15 @@ export function OrganizationProviderKeys({
           className="space-y-3"
         >
           <SettingsHeading id="org-providers-saved">
-            Organization Providers
+            {t("Organization Providers")}
           </SettingsHeading>
           {loading ? (
             <span className="block h-5 w-56 max-w-full animate-pulse rounded bg-gray-200" />
           ) : savedFields.length === 0 ? (
             <SettingsDescription>
               {canManage
-                ? "No providers yet. Add an API key to one of the providers below."
-                : "This organization has not set up a model provider yet."}
+                ? t("No providers yet. Add an API key to one of the providers below.")
+                : t("This organization has not set up a model provider yet.")}
             </SettingsDescription>
           ) : (
             <div className="grid grid-cols-1 gap-3 @min-[32rem]:grid-cols-2">
@@ -259,11 +262,11 @@ export function OrganizationProviderKeys({
             className="space-y-3"
           >
             <SettingsHeading id="org-providers-available">
-              Available Providers
+              {t("Available Providers")}
             </SettingsHeading>
             {availableFields.length === 0 ? (
               <SettingsDescription>
-                Every provider has a key saved.
+                {t("Every provider has a key saved.")}
               </SettingsDescription>
             ) : (
               <div
@@ -292,12 +295,12 @@ export function OrganizationProviderKeys({
               save: saveModels,
               workspace: orgId,
               description:
-                "Add the models this organization's key may run. Members see them in model selectors.",
+                t("Add the models this organization's key may run. Members see them in model selectors."),
             },
           }}
           enabledToggle={
             selected && hasOrgKey(selected.provider)
-              ? renderToggle(selected, `Use ${selected.name}`)
+              ? renderToggle(selected, t("Use {name}", { name: selected.name }))
               : undefined
           }
           onClose={() => setSelectedProvider(null)}
@@ -327,7 +330,7 @@ export function OrganizationProviderKeys({
       />
       <WarningPopup
         open={actionError !== null}
-        title="Provider update failed"
+        title={t("Provider update failed")}
         message={actionError}
         onClose={() => setActionError(null)}
       />

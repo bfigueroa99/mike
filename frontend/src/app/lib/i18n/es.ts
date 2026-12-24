@@ -3358,5 +3358,203 @@ export const ES: Catalog = {
     "Review departed members": "Revisar los miembros que salieron",
     "Action failed": "No se completó la acción",
 
+    // Organizations: settings, people and invitations
+    "Only organization owners and admins can view the audit log.":
+        "Solo los propietarios y administradores de la organización pueden ver el registro de auditoría.",
+    "Logo not updated": "El logotipo no cambió",
+    "That image cannot be used.": "Esa imagen no se puede usar.",
+    "The logo could not be saved.": "No se pudo guardar el logotipo.",
+    "Logo not removed": "El logotipo no se quitó",
+    "The logo could not be removed.": "No se pudo quitar el logotipo.",
+    "Could not rename the organization.": "No se pudo cambiar el nombre de la organización.",
+    "Could not leave the organization": "No se pudo salir de la organización",
+    "You could not be removed from the organization.": "No se te pudo quitar de la organización.",
+    "Organization not deleted": "La organización no se eliminó",
+    "Could not delete the organization.": "No se pudo eliminar la organización.",
+    "Organization name": "Nombre de la organización",
+    "Current logo": "Logotipo actual",
+    Logo: "Logotipo",
+    "Shown at the top of the sidebar. PNG, JPEG or WebP.":
+        "Se muestra arriba en la barra lateral. PNG, JPEG o WebP.",
+    "Edit logo": "Editar el logotipo",
+    "Upload logo": "Subir un logotipo",
+    "Logo image": "Imagen del logotipo",
+    "Your Membership": "Tu membresía",
+    "Your membership": "Tu membresía",
+    "Your role": "Tu rol",
+    "Leave organization": "Salir de la organización",
+    "You will lose access to everything shared with you in this organization.":
+        "Perderás el acceso a todo lo que se compartió contigo en esta organización.",
+    "Delete Organization": "Eliminar la organización",
+    "Delete organization": "Eliminar la organización",
+    "Delete this organization": "Eliminar esta organización",
+    "Remove access for all members. Owners can restore the organization for 30 days before its content is permanently deleted.":
+        "Quita el acceso a todos los miembros. Los propietarios pueden restaurar la organización durante 30 días, antes de que su contenido se elimine para siempre.",
+    "This removes access to the organization for all members. Its content and memberships are kept for 30 days. An owner can restore it from Settings → Organizations during that period. After 30 days, it is permanently deleted.":
+        "Todos los miembros perderán el acceso a la organización. Su contenido y sus membresías se conservan por 30 días. En ese plazo, un propietario puede restaurarla desde Ajustes → Organizaciones. Pasados los 30 días, se elimina para siempre.",
+    "Organization not updated": "La organización no se actualizó",
+    Admins: "Administradores",
+    Departed: "Salieron",
+    "Could not load this organization.": "No se pudo cargar esta organización.",
+    "This organization's people could not be refreshed. Reload to see the current list.":
+        "No se pudo actualizar la lista de personas de esta organización. Recarga la página para ver la lista actual.",
+    "Could not change that role.": "No se pudo cambiar ese rol.",
+    "Could not remove that member.": "No se pudo quitar a ese miembro.",
+    "Use Leave organization to remove yourself.": "Para salir tú, usa «Salir de la organización».",
+    "Only an organization owner can remove admins and other owners.":
+        "Solo un propietario de la organización puede quitar a administradores y a otros propietarios.",
+    "Could not remove all selected members.":
+        "No se pudo quitar a todos los miembros seleccionados.",
+    "Remove all selected": "Quitar a todos los seleccionados",
+    "Remove member": "Quitar al miembro",
+    "Search departed members…": "Buscar entre los que salieron…",
+    "Search members…": "Buscar miembros…",
+    "Add member": "Agregar miembro",
+    "Only organization admins can add members":
+        "Solo los administradores de la organización pueden agregar miembros",
+    "Step down to admin?": "¿Pasar a ser administrador?",
+    "Give up owner access?": "¿Dejar de ser propietario?",
+    "You will stay an admin, but can no longer delete this organization or appoint and remove its admins and owners.":
+        "Seguirás como administrador, pero ya no podrás eliminar esta organización ni nombrar o quitar a sus administradores y propietarios.",
+    "You will lose owner access to this organization and can no longer manage its people, settings or invitations.":
+        "Dejarás de ser propietario de esta organización y ya no podrás administrar sus personas, ajustes ni invitaciones.",
+    "Organization action failed": "No se completó la acción en la organización",
+    "Select all people": "Seleccionar a todas las personas",
+    "Default order": "Orden predeterminado",
+    "Sort by email": "Ordenar por correo",
+    Added: "Desde",
+    "Sort by date added": "Ordenar por fecha de ingreso",
+    "This organization has no members.": "Esta organización no tiene miembros.",
+    "No people match this search.": "Ninguna persona coincide con esta búsqueda.",
+    "This organization has no owners.": "Esta organización no tiene propietarios.",
+    "This organization has no admins.": "Esta organización no tiene administradores.",
+    "This organization has no ordinary members.": "Nadie tiene el rol Miembro en esta organización.",
+    "(You)": "(Tú)",
+    "Change role for {name}": "Cambiar el rol de {name}",
+    "Organization created, but some invitations could not be sent. You can add them later.":
+        "La organización se creó, pero algunas invitaciones no se pudieron enviar. Puedes agregarlas más tarde.",
+    "New organization": "Nueva organización",
+    "Open organization": "Abrir la organización",
+    "e.g. Elite Law LLP": "p. ej., Estudio Pérez y Asociados",
+    "You will become its first owner.": "Serás el primer propietario.",
+    "Invite members": "Invitar miembros",
+    "Add member by email…": "Agregar un miembro por correo…",
+    "This email has already been added.": "Este correo ya está agregado.",
+    "Members receive an invitation. You can also add people later from the organization page.":
+        "Los miembros reciben una invitación. También puedes agregar personas más tarde, desde la página de la organización.",
+    "Some invitations were not sent": "Algunas invitaciones no se enviaron",
+    "Organization not created": "La organización no se creó",
+    "Could not create the organization.": "No se pudo crear la organización.",
+    "Only an organization owner can invite admins.":
+        "Solo un propietario de la organización puede invitar a administradores.",
+    "Only an organization owner can change an admin invitation":
+        "Solo un propietario de la organización puede cambiar la invitación de un administrador",
+    "The list below may be out of date — reload to see the current one.":
+        "La lista de abajo puede estar desactualizada; recarga la página para ver la actual.",
+    "Invite by email…": "Invitar por correo…",
+    "Send invitation": "Enviar la invitación",
+    "Could not send the invitation.": "No se pudo enviar la invitación.",
+    "Could not resend the invitation.": "No se pudo volver a enviar la invitación.",
+    "Could not cancel the invitation.": "No se pudo cancelar la invitación.",
+    "Invitation sent to {email}.": "Invitación enviada a {email}.",
+    "Invitation resent to {email}.": "Invitación enviada de nuevo a {email}.",
+    "Invitation to {email} cancelled.": "Se canceló la invitación a {email}.",
+    "Resend invitation to {email}": "Volver a enviar la invitación a {email}",
+    "Cancel invitation to {email}": "Cancelar la invitación a {email}",
+    "Pending invitations": "Invitaciones pendientes",
+    Expired: "Vencida",
+    Pending: "Pendiente",
+    "Invitation action failed": "No se completó la acción con la invitación",
+    "Everything an admin can do, plus deleting the organization and appointing or removing admins and other owners.":
+        "Todo lo que puede hacer un administrador y, además, eliminar la organización y nombrar o quitar a administradores y a otros propietarios.",
+    "Manages the organization's members, invitations and settings. Edits its public content, like any member.":
+        "Administra los miembros, las invitaciones y los ajustes de la organización. Edita su contenido público, como cualquier miembro.",
+    "Can edit the organization's public content, and what others share with them.":
+        "Puede editar el contenido público de la organización y lo que le compartan para editar.",
+    "Organization Providers": "Proveedores de la organización",
+    "Organization providers": "Proveedores de la organización",
+    "No providers yet. Add an API key to one of the providers below.":
+        "Todavía no hay proveedores. Agrega una clave de API a uno de los proveedores de abajo.",
+    "This organization has not set up a model provider yet.":
+        "Esta organización todavía no ha configurado un proveedor de modelos.",
+    "Add the models this organization's key may run. Members see them in model selectors.":
+        "Agrega los modelos que se pueden usar con la clave de esta organización. Los miembros los ven al elegir un modelo.",
+    "Only this organization's owners and admins can manage its keys.":
+        "Solo los propietarios y administradores de esta organización pueden administrar sus claves.",
+    "The organization's model providers could not be loaded.":
+        "No se pudieron cargar los proveedores de modelos de la organización.",
+    "These settings are not available.": "Estos ajustes no están disponibles.",
+    "Your organizations": "Tus organizaciones",
+    "Search {area}": "Buscar en {area}",
+    "The organization's name and logo, and your membership.":
+        "El nombre y el logotipo de la organización, y tu membresía.",
+    "Everyone in the organization, their roles, and invitations.":
+        "Todas las personas de la organización, sus roles y las invitaciones.",
+    "Requests and tokens on API keys, by member, with estimates at list price.":
+        "Solicitudes y tokens de las claves de API, por miembro, con el costo estimado a precio de lista.",
+    "Your requests and tokens on API keys here, with estimates at list price.":
+        "Tus solicitudes y tokens de las claves de API aquí, con el costo estimado a precio de lista.",
+    "A record of what members have done in the organization.":
+        "Un registro de lo que han hecho los miembros en la organización.",
+    "The model provider keys everyone's work in the organization runs on.":
+        "Las claves de los proveedores de modelos con que funciona el trabajo de toda la organización.",
+    "Members' data, work left by departed members, and deleting data.":
+        "Los datos de los miembros, el trabajo de quienes salieron y la eliminación de datos.",
+    "Could not load organizations.": "No se pudieron cargar las organizaciones.",
+    "Could not answer that invitation.": "No se pudo responder esa invitación.",
+    "No organizations yet. Create one to share projects and workflows with your team.":
+        "Todavía no hay organizaciones. Crea una para compartir proyectos y flujos de trabajo con tu equipo.",
+    "{count} members": { one: "{count} miembro", other: "{count} miembros" },
+    "An organization": "Una organización",
+    "Invited you as {role}": "Te invitó como {role}",
+    "Switch to {name}": "Cambiar a {name}",
+    "Decline {name}": "Rechazar la invitación de {name}",
+    "Delete {name}?": "¿Eliminar {name}?",
+    Manage: "Administrar",
+    Switch: "Cambiar",
+    Decline: "Rechazar",
+    "Invitation not updated": "La invitación no se actualizó",
+    "Organization name and logo": "Nombre y logotipo de la organización",
+    "The organization's name, and the logo shown in the sidebar.":
+        "El nombre de la organización y el logotipo que se muestra en la barra lateral.",
+    "Your role in the organization, and leaving it.":
+        "Tu rol en la organización y cómo salir de ella.",
+    "Delete the organization; owners can restore it within 30 days.":
+        "Elimina la organización; los propietarios pueden restaurarla dentro de 30 días.",
+    "Everyone in the organization, their roles, and inviting more people.":
+        "Todas las personas de la organización, sus roles y cómo invitar a más.",
+    "People who have left, and the work they left behind.":
+        "Las personas que salieron y el trabajo que dejaron.",
+    "Requests and tokens by day, model, provider, feature and member, with estimates at list price.":
+        "Solicitudes y tokens por día, modelo, proveedor, función y miembro, con el costo estimado a precio de lista.",
+    "Whether members may export their data or delete it in bulk.":
+        "Si los miembros pueden exportar sus datos o eliminarlos todos de una vez.",
+    "What happens to the work of people who leave.":
+        "Qué pasa con el trabajo de las personas que salen.",
+    "Delete all of the organization's chats, reviews, projects, playbooks or memory.":
+        "Elimina todos los chats, revisiones, proyectos, manuales o memoria de la organización.",
+    "activity, history, log, events, compliance, who did what, trail, security":
+        "actividad, historial, registro, eventos, cumplimiento, quién hizo qué, bitácora, seguridad, auditoría",
+    "byok, bring your own keys, api key, api keys, key, keys, token, secret, credentials, provider, providers, model provider, anthropic, claude, openai, gpt, gemini, google, mistral, xai, bedrock, azure, vertex, openrouter, custom endpoint, no models, missing key":
+        "byok, api key, clave, claves, clave de api, claves de api, clave propia, token, secreto, credenciales, proveedor, proveedores, proveedor de modelos, anthropic, claude, openai, gpt, gemini, google, mistral, xai, bedrock, azure, vertex, openrouter, endpoint propio, sin modelos, falta la clave",
+    "delete, erase, purge, wipe, clear, chats, tabular reviews, projects, playbooks, memory, retention":
+        "eliminar, borrar, vaciar, limpiar, chats, revisiones tabulares, proyectos, manuales, memoria, retención",
+    "delete, remove, close, shut down, danger, restore, recover":
+        "eliminar, borrar, cerrar, dar de baja, peligro, restaurar, recuperar",
+    "departed, former, left, retention, reassign, orphaned":
+        "salieron, exmiembros, se fueron, retención, reasignar, sin dueño, trabajo huérfano",
+    "export, download, bulk delete, data, gdpr, privacy, allow export":
+        "exportar, descargar, eliminar en bloque, datos, protección de datos, privacidad, permitir exportar",
+    "former, left, removed, offboarding, reassign, transfer, successor":
+        "exmiembros, salieron, se fueron, desvinculación, reasignar, transferir, sucesor, reemplazante",
+    "name, rename, logo, image, picture, brand, branding, icon, details, upload logo":
+        "nombre, cambiar el nombre, logo, logotipo, imagen, foto, marca, ícono, detalles, subir logotipo",
+    "people, users, team, roster, invite, invitation, add member, role, admin, owner, remove member, permissions":
+        "personas, usuarios, equipo, nómina, invitar, invitación, agregar miembro, rol, administrador, propietario, quitar miembro, permisos",
+    "role, my role, leave, leave organization, quit, exit, membership":
+        "rol, mi rol, salir, salir de la organización, dejar, renunciar, membresía",
+    "usage, api usage, tokens, requests, cost, costs, spend, spending, price, list price, estimate, how much, consumption, metering, statistics, stats, by member, by model, by provider, daily":
+        "uso, uso de la api, tokens, solicitudes, costo, costos, gasto, gastos, precio, precio de lista, estimación, cuánto, consumo, medición, estadísticas, por miembro, por modelo, por proveedor, diario",
+
     // Confirmations
 };

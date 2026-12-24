@@ -24,6 +24,7 @@ import { GlassCardUI, LIQUID_GLASS_SUBTLE_CLASS, PillButtonUI } from "@mike/ui";
 import { DeletedOrganizations } from "./DeletedOrganizations";
 import { CreateOrganizationModal } from "./OrganizationModals";
 import { organizationSettingsHref } from "./OrganizationSettingsShell";
+import { t } from "@/app/lib/i18n";
 
 /** Organizations follow the two-column settings card layout. */
 const CARD_GRID_CLASS = "grid grid-cols-1 gap-3 @min-[32rem]:grid-cols-2";
@@ -72,7 +73,7 @@ export function OrganizationsOverview() {
       // two halves of one screen answered the same kind of failure
       // differently — and the more useful answer was the one discarded.
       setLoadError(
-        userFacingApiError(orgsResult.reason, "Could not load organizations."),
+        userFacingApiError(orgsResult.reason, t("Could not load organizations.")),
       );
       setOrgs([]);
     }
@@ -85,7 +86,7 @@ export function OrganizationsOverview() {
       setInvitationsError(
         userFacingApiError(
           invitationsResult.reason,
-          "Could not load your invitations.",
+          t("Could not load your invitations."),
         ),
       );
     }
@@ -103,7 +104,7 @@ export function OrganizationsOverview() {
       else await declineOrgInvitation(invitation.id);
     } catch (error) {
       setInvitationError(
-        userFacingApiError(error, "Could not answer that invitation."),
+        userFacingApiError(error, t("Could not answer that invitation.")),
       );
     } finally {
       setAnsweringId(null);
@@ -138,18 +139,17 @@ export function OrganizationsOverview() {
       <section aria-labelledby="my-organizations-heading">
         <div className="mb-4 flex items-center justify-between gap-3">
           <SettingsHeading id="my-organizations-heading">
-            Organizations
+            {t("Organizations")}
           </SettingsHeading>
           <PillButtonUI
             tone="white"
             size="xs"
             onClick={() => setCreateOpen(true)}
-            aria-label="New organization"
             aria-haspopup="dialog"
             className={`h-7 ${LIQUID_GLASS_SUBTLE_CLASS}`}
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            New
+            {t("New organization")}
           </PillButtonUI>
         </div>
         {loading ? (
@@ -173,14 +173,13 @@ export function OrganizationsOverview() {
                 <SettingsDescription>{loadError}</SettingsDescription>
               </div>
               <PillButtonUI tone="white" size="sm" onClick={() => void load()}>
-                Try again
+                {t("Try again")}
               </PillButtonUI>
             </div>
           </GlassCardUI>
         ) : listedOrgs.length === 0 ? (
           <SettingsDescription>
-            No organizations yet. Create one to share projects and
-            workflows with your team.
+            {t("No organizations yet. Create one to share projects and workflows with your team.")}
           </SettingsDescription>
         ) : (
           <div className={CARD_GRID_CLASS}>
@@ -192,9 +191,10 @@ export function OrganizationsOverview() {
                   key={org.id}
                   kind="organization"
                   name={org.name}
-                  detail={`${ORG_ROLE_LABELS[org.role]} · ${members} ${
-                    members === 1 ? "member" : "members"
-                  }`}
+                  detail={`${ORG_ROLE_LABELS[org.role]} · ${t.plural(members, {
+                    one: "{count} member",
+                    other: "{count} members",
+                  })}`}
                   icon={<OrganizationSkeuoIcon className="h-6 w-6" />}
                   // Only the workspace the person is in opens its settings;
                   // every other organization is switched to first.
@@ -203,21 +203,21 @@ export function OrganizationsOverview() {
                       <PillButtonUI
                         tone="blue"
                         size="sm"
-                        aria-label={`Manage ${org.name}`}
+                        aria-label={t("Manage {name}", { name: org.name })}
                         onClick={() =>
                           router.push(organizationSettingsHref(org.id))
                         }
                       >
-                        Manage
+                        {t("Manage")}
                       </PillButtonUI>
                     ) : (
                       <PillButtonUI
                         tone="black"
                         size="sm"
-                        aria-label={`Switch to ${org.name}`}
+                        aria-label={t("Switch to {name}", { name: org.name })}
                         onClick={() => setWorkspace(org.id)}
                       >
-                        Switch
+                        {t("Switch")}
                       </PillButtonUI>
                     )
                   }
@@ -234,7 +234,7 @@ export function OrganizationsOverview() {
         <section aria-labelledby="my-invitations-heading">
           <div className="mb-4">
             <SettingsHeading id="my-invitations-heading">
-              Invitations
+              {t("Invitations")}
             </SettingsHeading>
           </div>
           {invitationsError ? (
@@ -251,21 +251,23 @@ export function OrganizationsOverview() {
                   size="sm"
                   onClick={() => void load()}
                 >
-                  Try again
+                  {t("Try again")}
                 </PillButtonUI>
               </div>
             </GlassCardUI>
           ) : (
             <div className="grid grid-cols-1 gap-3">
               {invitations.map((invitation) => {
-                const name = invitation.org_name ?? "An organization";
+                const name = invitation.org_name ?? t("An organization");
                 const answering = answeringId === invitation.id;
                 return (
                   <ConnectorCard
                     key={invitation.id}
                     kind="invitation"
                     name={name}
-                    detail={`Invited you as ${ORG_ROLE_LABELS[invitation.role]}`}
+                    detail={t("Invited you as {role}", {
+                      role: ORG_ROLE_LABELS[invitation.role],
+                    })}
                     icon={<OrganizationSkeuoIcon className="h-6 w-6" />}
                     action={
                       <span className="flex items-center gap-2">
@@ -273,20 +275,20 @@ export function OrganizationsOverview() {
                           tone="white"
                           size="sm"
                           disabled={answering}
-                          aria-label={`Decline ${name}`}
+                          aria-label={t("Decline {name}", { name })}
                           onClick={() => void answer(invitation, false)}
                         >
-                          Decline
+                          {t("Decline")}
                         </PillButtonUI>
                         <PillButtonUI
                           tone="blue"
                           size="sm"
                           disabled={answering}
                           loading={answering}
-                          aria-label={`Accept ${name}`}
+                          aria-label={t("Accept {name}", { name })}
                           onClick={() => void answer(invitation, true)}
                         >
-                          Accept
+                          {t("Accept")}
                         </PillButtonUI>
                       </span>
                     }
@@ -319,7 +321,7 @@ export function OrganizationsOverview() {
       />
       <WarningPopup
         open={invitationError !== null}
-        title="Invitation not updated"
+        title={t("Invitation not updated")}
         message={invitationError}
         onClose={() => setInvitationError(null)}
       />
