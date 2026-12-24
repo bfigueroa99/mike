@@ -607,19 +607,6 @@ y por qué: `docs/loop/LOOP.md` §7.
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-I3. Para la próxima META: una puerta roja no borra el sello de una verde anterior sobre el mismo árbol; `cierre` lo aceptaría. Bastaría borrar `sello.json` al empezar la puerta del cambio.
 
-## Loop 39 · UI-ES-I4A · 2026-12-24 · fusionado (#49)
-- Qué: las frases que el servidor escribe sobre el inicio de sesión, la sesión y el origen de la solicitud se leen en español en la web, por una tabla (`frontend/src/app/lib/serverMessages.ts`) que `interfaceMessage` consulta; el servidor sigue respondiendo en inglés.
-- Por qué: UI-ES-I4 no cabía en una iteración; se partió en cuatro (I4A a I4D) y esta es la primera. Una sesión vencida o un acceso rechazado era donde la persona todavía leía el inglés crudo del servidor.
-- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 85d0348109) (564 s); el conteo, backend 7088 → 7088 y frontend 5378 → 5383. La línea base salió VERDE (749 s). Hubo una puerta VERDE antes (699 s, árbol 79a1c78a71), rehecha tras la revisión.
-  - La prueba nueva lee los seis archivos del backend que cubre y cae con una frase sin entrada o una entrada que ya ninguno escribe. Mutación dirigida: sin la consulta a la tabla en `interfaceMessage`, caen 2 de sus 5 pruebas; cambiar una frase del middleware hace caer otras dos.
-  - Sin capturas ni e2e: no cambia ninguna pantalla, solo las palabras dentro de los avisos que ya había (`userFacingError.test.tsx` ahora espera la frase en español).
-- Rinde: producto — quien no puede entrar o pierde la sesión lee en español qué pasó y qué hacer.
-- Revisión: subagente (opus), con dos mutaciones: una frase guardada en una variable con nombre en minúscula se saltaba sin aviso y la prueba seguía verde. Arreglado: ahora cae. También pidió usar «autenticación multifactor», como el resto del catálogo.
-- Skills: revision-adversaria (subagente revisor); de turno, agent-security-hardening: se comprobó que la frase del servidor sigue siendo dato (búsqueda exacta, lo que no está se muestra igual y como texto de React, nunca HTML). No hubo nada que cambiar. Saltada: accessibility (no cambia el marcado).
-- PR: #49
-- Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
-- Siguiente: UI-ES-I4B, las frases de la cuenta (`modules/user`).
-
 ## Loop 38 · UI-ES-I3 · 2026-12-24 · fusionado (#50)
 - Qué: los controles compartidos (el editor de Markdown, el buscador, los menús de ordenar) y lo que dicen los hooks, los contextos y `lib/` se leen en español.
 - Por qué: era lo último de la web, fuera de las respuestas del servidor, que salía en inglés: una respuesta detenida, una descarga fallida, una sesión que no se pudo comprobar.
@@ -632,3 +619,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #50
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-I4B (la cuenta). La 40 junta la tabla de la 39 con plantillas para las frases que llevan datos.
+
+## Loop 39 · UI-ES-I4A · 2026-12-24 · fusionado (#49)
+- Qué: las frases que el servidor escribe sobre el inicio de sesión, la sesión y el origen de la solicitud se leen en español en la web, por una tabla (`frontend/src/app/lib/serverMessages.ts`) que `interfaceMessage` consulta; el servidor sigue respondiendo en inglés.
+- Por qué: UI-ES-I4 no cabía en una iteración; se partió en cuatro (I4A a I4D) y esta es la primera. Una sesión vencida o un acceso rechazado era donde la persona todavía leía el inglés crudo del servidor.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 85d0348109) (564 s); el conteo, backend 7088 → 7088 y frontend 5378 → 5383. La línea base salió VERDE (749 s). Hubo una puerta VERDE antes (699 s, árbol 79a1c78a71), rehecha tras la revisión.
+  - La prueba nueva lee los seis archivos del backend que cubre y cae con una frase sin entrada o una entrada que ya ninguno escribe. Mutación dirigida: sin la consulta a la tabla en `interfaceMessage`, caen 2 de sus 5 pruebas; cambiar una frase del middleware hace caer otras dos.
+  - Sin capturas ni e2e: no cambia ninguna pantalla, solo las palabras dentro de los avisos que ya había (`userFacingError.test.tsx` ahora espera la frase en español).
+- Rinde: producto — quien no puede entrar o pierde la sesión lee en español qué pasó y qué hacer.
+- Revisión: subagente (opus), con dos mutaciones: una frase guardada en una variable con nombre en minúscula se saltaba sin aviso y la prueba seguía verde. Arreglado: ahora cae. También pidió usar «autenticación multifactor», como el resto del catálogo.
+- Skills: revision-adversaria (subagente revisor); de turno, agent-security-hardening: se comprobó que la frase del servidor sigue siendo dato (búsqueda exacta, lo que no está se muestra igual y como texto de React, nunca HTML). No hubo nada que cambiar. Saltada: accessibility (no cambia el marcado).
+- PR: #49
+- Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: UI-ES-I4B, las frases de la cuenta (`modules/user`).

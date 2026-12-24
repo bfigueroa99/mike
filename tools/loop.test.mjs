@@ -928,6 +928,22 @@ describe('puerta, cierre y fusionada', () => {
     assert.match(r.salida, /docs\/loop\/BITACORA\.md cita backend\/migrations\/20261206_02_no_hay\.sql, que no existe/);
   });
 
+  test('cierre: una entrada después de otra de número mayor no pasa, porque dejaría roja a `dev`', () => {
+    const { a } = repo();
+    assert.equal(loop(a, ['reclamar', '1', 'A1']).codigo, SALIDA.OK);
+    const backlog = readFileSync(join(a, 'docs', 'loop', 'BACKLOG.md'), 'utf8').replace('- [ ] **A1** primera', '- [x] **A1** primera — #7');
+    writeFileSync(join(a, 'docs', 'loop', 'BACKLOG.md'), backlog);
+    const uno = entrada(1, 'A1', { dueno: 'A3 — espera al dueño' });
+    const dos = entrada(2, 'META');
+    const escribir = (...entradas) => writeFileSync(join(a, 'docs', 'loop', 'BITACORA.md'), `# Bitácora\n\n${entradas.map((e) => e.trim()).join('\n\n')}\n`);
+    escribir(dos, uno);
+    const r = loop(a, ['cierre', '1', '--solo-formato']);
+    assert.equal(r.codigo, SALIDA.ROJO, r.salida);
+    assert.match(r.salida, /no van en orden creciente: 2, 1/);
+    escribir(uno, dos);
+    assert.equal(loop(a, ['cierre', '1', '--solo-formato']).codigo, SALIDA.OK);
+  });
+
   test('vecinas ve otra rama que toca tus archivos', () => {
     const { a, clonar } = repo();
     const b = clonar('b');
