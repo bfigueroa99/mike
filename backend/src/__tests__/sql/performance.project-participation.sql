@@ -230,9 +230,10 @@ begin
   select jsonb_agg(to_jsonb(p)) into after_rows from public.get_projects_overview(actor::text,actor||'@example.test','all',25,0,null,'name','asc',null,null) p;
   assert after_rows is not distinct from before_rows,'old 10-position call resolves both defaults';
   assert to_regprocedure('public.get_projects_overview(text,text,text,integer,integer,text,text,text,text,text,text)') is null,'old overload removed without ambiguity';
+  assert to_regprocedure('public.get_projects_overview(text,text,text,integer,integer,text,text,text,text,text,text,boolean)') is null,'overload without the searched practices removed too';
   assert to_regprocedure('public.get_projects_overview(text,text)') is not null,'legacy two-argument overload retained';
-  assert not has_function_privilege('authenticated','public.get_projects_overview(text,text,text,integer,integer,text,text,text,text,text,text,boolean)','EXECUTE'),'new actor-taking overload is server-only';
-  assert has_function_privilege('service_role','public.get_projects_overview(text,text,text,integer,integer,text,text,text,text,text,text,boolean)','EXECUTE'),'backend service keeps execute permission';
+  assert not has_function_privilege('authenticated','public.get_projects_overview(text,text,text,integer,integer,text,text,text,text,text,text,boolean,text[])','EXECUTE'),'new actor-taking overload is server-only';
+  assert has_function_privilege('service_role','public.get_projects_overview(text,text,text,integer,integer,text,text,text,text,text,text,boolean,text[])','EXECUTE'),'backend service keeps execute permission';
 end;
 $$;
 rollback;

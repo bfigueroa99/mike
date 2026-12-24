@@ -221,7 +221,8 @@ existing installation in this order:
    then run `migrate.sh status` and require no pending files. Do not substitute
    `schema.sql` for this upgrade. The new project-directory search requires
    `search_project_directory`, and paginated participation requires the new
-   `get_projects_overview` argument. Starting the new backend before these
+   `get_projects_overview` argument; searching projects by a practice area's
+   translated name requires `20261224_01_project_search_practices.sql`. Starting the new backend before these
    migrations makes those requests fail.
 3. Reload the PostgREST schema cache after the migrations (`notify pgrst,
    'reload schema';` in SQL), run the workflow sync release job described

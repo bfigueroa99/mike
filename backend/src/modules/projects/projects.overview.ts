@@ -37,6 +37,7 @@ export interface ProjectsOverviewRpcArgs {
     p_practice: string | null;
     p_owner_user_id: string | null;
     p_workspace?: string;
+    p_search_practices?: string[];
 }
 
 export function buildProjectsOverviewRpcArgs(params: {
@@ -45,6 +46,8 @@ export function buildProjectsOverviewRpcArgs(params: {
     scope?: ProjectScope;
     pagination?: { limit: number; offset: number };
     searchTerm?: string | null;
+    /** Stored practice areas whose translated name matches the search. */
+    searchPractices?: string[];
     sort?: { key: string; direction: string };
     practice?: string | null;
     ownerUserId?: string | null;
@@ -62,6 +65,9 @@ export function buildProjectsOverviewRpcArgs(params: {
         p_practice: params.practice ?? null,
         p_owner_user_id: params.ownerUserId ?? null,
         ...workspaceRpcArg(params.workspace),
+        ...(params.searchTerm && params.searchPractices?.length
+            ? { p_search_practices: params.searchPractices }
+            : {}),
     };
 }
 
@@ -75,6 +81,7 @@ export interface ProjectIdsOverviewRpcArgs {
     p_limit: number;
     p_offset: number;
     p_workspace?: string;
+    p_search_practices?: string[];
 }
 
 // Lightweight sibling of buildProjectsOverviewRpcArgs for "select all
@@ -87,6 +94,8 @@ export function buildProjectIdsOverviewRpcArgs(params: {
     userEmail: string | undefined;
     scope?: ProjectScope;
     searchTerm?: string | null;
+    /** Stored practice areas whose translated name matches the search. */
+    searchPractices?: string[];
     practice?: string | null;
     ownerUserId?: string | null;
     workspace?: WorkspaceFilter;
@@ -102,5 +111,8 @@ export function buildProjectIdsOverviewRpcArgs(params: {
         p_limit: params.pagination.limit,
         p_offset: params.pagination.offset,
         ...workspaceRpcArg(params.workspace),
+        ...(params.searchTerm && params.searchPractices?.length
+            ? { p_search_practices: params.searchPractices }
+            : {}),
     };
 }

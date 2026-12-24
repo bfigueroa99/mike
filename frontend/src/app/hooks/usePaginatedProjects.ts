@@ -1,3 +1,4 @@
+import { practicesNamed } from "@/app/components/workflows/practices";
 import {
     useCallback,
     useEffect,
@@ -145,6 +146,7 @@ export function usePaginatedProjects(options: {
         void listProjectsPage({
             limit: PAGE_SIZE + 1,
             search: search || undefined,
+            searchPractices: practicesNamed(search),
             workspace,
             scope,
             practice: practiceFilter || undefined,
@@ -208,6 +210,7 @@ export function usePaginatedProjects(options: {
                 limit: PAGE_SIZE + 1,
                 offset,
                 search: search || undefined,
+                searchPractices: practicesNamed(search),
                 workspace,
                 scope,
                 practice: practiceFilter || undefined,
@@ -274,6 +277,7 @@ export function usePaginatedProjects(options: {
         try {
             const rows = await listProjectIds({
                 search: search || undefined,
+                searchPractices: practicesNamed(search),
                 workspace,
                 scope,
                 practice: practiceFilter || undefined,

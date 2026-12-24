@@ -113,3 +113,19 @@ describe("parseProjectScope", () => {
         expect(parseProjectScope("in-project")).toBe("all");
     });
 });
+
+describe("areas a search names in the interface's language", () => {
+    const base = { userId: "user-1", userEmail: undefined, pagination: { limit: 20, offset: 0 } };
+
+    it.each([
+        ["the list", buildProjectsOverviewRpcArgs],
+        ["select all", buildProjectIdsOverviewRpcArgs],
+    ])("go with the search to %s, and never without one", (_name, build) => {
+        expect(build({ ...base, searchTerm: "tributario", searchPractices: ["Tax"] })).toMatchObject({
+            p_search_term: "tributario",
+            p_search_practices: ["Tax"],
+        });
+        expect(build({ ...base, searchTerm: "acme", searchPractices: [] })).not.toHaveProperty("p_search_practices");
+        expect(build({ ...base, searchPractices: ["Tax"] })).not.toHaveProperty("p_search_practices");
+    });
+});

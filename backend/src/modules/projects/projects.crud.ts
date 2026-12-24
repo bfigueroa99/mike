@@ -67,6 +67,7 @@ export type ProjectListFilters = {
   scope: ProjectScope;
   pagination: { limit: number; offset: number };
   searchTerm: string | null;
+  searchPractices?: string[];
   sort: { key: string; direction: string };
   practice: string | null;
   ownerUserId: string | null;
@@ -99,6 +100,7 @@ export async function getProjectsOverview(
           scope: filters.scope,
           pagination: filters.pagination,
           searchTerm: filters.searchTerm,
+          searchPractices: filters.searchPractices,
           sort: filters.sort,
           practice: filters.practice,
           ownerUserId: filters.ownerUserId,
@@ -349,6 +351,7 @@ export async function listProjectIds(
     userEmail?: string;
     scope: ProjectScope;
     searchTerm: string | null;
+    searchPractices?: string[];
     practice: string | null;
     ownerUserId: string | null;
     workspace?: WorkspaceFilter;
@@ -357,8 +360,10 @@ export async function listProjectIds(
   | { ok: true; ids: { id: string; user_id: string }[] }
   | ProjectsDbFailure
 > {
-  const { userId, userEmail, scope, searchTerm, practice, ownerUserId, workspace } =
-    args;
+  const {
+    userId, userEmail, scope, searchTerm, searchPractices, practice, ownerUserId,
+    workspace,
+  } = args;
 
   const ids: { id: string; user_id: string }[] = [];
   let offset = 0;
@@ -368,6 +373,7 @@ export async function listProjectIds(
       userEmail,
       scope,
       searchTerm,
+      searchPractices,
       practice,
       ownerUserId,
       workspace,
