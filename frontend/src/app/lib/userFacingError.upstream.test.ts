@@ -7,6 +7,12 @@ import {
 } from "./mikeApi";
 import { describeError, notifyError } from "./userFacingError";
 
+// mikeApi throws its fixed sentences in English; the notice translates them.
+const SCHEMA_IN_SPANISH =
+    "La base de datos del servidor necesita una actualización antes de poder cargar esto. Contacta a quien administra Mike.";
+const UNAVAILABLE_IN_SPANISH =
+    "No hay comunicación con el servidor por ahora. Inténtalo de nuevo en un rato.";
+
 const reporting = vi.hoisted(() => ({ reportError: vi.fn(), isReported: vi.fn(() => false) }));
 vi.mock("./errorReporting", async (importOriginal) => ({
     ...(await importOriginal<typeof import("./errorReporting")>()),
@@ -20,12 +26,12 @@ afterEach(() => {
 
 describe("notifyError for server-reported 5xx codes", () => {
     it.each([
-        ["schema_out_of_date", SCHEMA_OUT_OF_DATE_MESSAGE],
-        ["upstream_unavailable", UPSTREAM_UNAVAILABLE_MESSAGE],
-    ])("shows mikeApi's sentence for %s and does not report it again", (code, message) => {
+        ["schema_out_of_date", SCHEMA_OUT_OF_DATE_MESSAGE, SCHEMA_IN_SPANISH],
+        ["upstream_unavailable", UPSTREAM_UNAVAILABLE_MESSAGE, UNAVAILABLE_IN_SPANISH],
+    ])("shows mikeApi's sentence for %s and does not report it again", (code, message, shown) => {
         notifyError(new MikeApiError({ status: 503, code, message }));
 
-        expect(getSnapshot().at(-1)?.message).toBe(message);
+        expect(getSnapshot().at(-1)?.message).toBe(shown);
         expect(reporting.reportError).not.toHaveBeenCalled();
     });
 
@@ -48,7 +54,7 @@ describe("notifyError for server-reported 5xx codes", () => {
         notifyError(new MikeApiError({ status: 503, code: "internal_error", message: "secret" }));
 
         expect(getSnapshot().at(-1)?.message).not.toContain("secret");
-        expect(getSnapshot().at(-1)?.message).not.toBe(UPSTREAM_UNAVAILABLE_MESSAGE);
+        expect(getSnapshot().at(-1)?.message).not.toBe(UNAVAILABLE_IN_SPANISH);
     });
 });
 
@@ -57,8 +63,8 @@ describe("describeError for server-reported 5xx codes", () => {
     // describeError, not notifyError; they must read the same sentence the
     // toast would, not the generic 5xx line.
     it.each([
-        ["schema_out_of_date", SCHEMA_OUT_OF_DATE_MESSAGE],
-        ["upstream_unavailable", UPSTREAM_UNAVAILABLE_MESSAGE],
+        ["schema_out_of_date", SCHEMA_IN_SPANISH],
+        ["upstream_unavailable", UNAVAILABLE_IN_SPANISH],
     ])("gives mikeApi's sentence for %s inline too", (code, message) => {
         const described = describeError(
             new MikeApiError({ status: 503, code, message: "x" }),

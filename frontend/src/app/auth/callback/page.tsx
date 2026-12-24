@@ -78,7 +78,7 @@ function AuthCallbackContent() {
                         new UserVisibleError(providerError, {
                             kind: "validation",
                         }),
-                        { action: "confirm your request" },
+                        { action: t("confirm your request") },
                     ),
                 );
                 return;
@@ -111,7 +111,7 @@ function AuthCallbackContent() {
                             new UserVisibleError(LINK_SPENT_MESSAGE, {
                                 kind: "validation",
                             }),
-                            { action: "confirm your request" },
+                            { action: t("confirm your request") },
                         ),
                     );
                     return;

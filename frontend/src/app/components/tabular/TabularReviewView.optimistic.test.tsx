@@ -277,7 +277,7 @@ describe("TRView optimistic reverts", () => {
         expect(await screen.findByTestId("col-0")).toHaveTextContent("Parties");
         expect(screen.getByTestId("col-1")).toHaveTextContent("Length");
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Couldn't save the column",
+            "No fue posible guardar la columna",
         );
     });
 
@@ -386,7 +386,7 @@ describe("TRView optimistic reverts", () => {
         await renderView();
         await user.click(screen.getByTitle("Ejecutar la revisión"));
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Couldn't run this review",
+            "No fue posible ejecutar esta revisión",
         );
 
         // The review moves on before the user presses Retry: a column edit
@@ -484,7 +484,7 @@ describe("TRView optimistic reverts", () => {
         // The toolbar's overflow menu is still open, which hides the rest of
         // the document from role queries — read the toast by its test id.
         expect(await screen.findByTestId("toast")).toHaveTextContent(
-            "Couldn't remove the document",
+            "No fue posible quitar el documento",
         );
         await act(async () => {
             close();

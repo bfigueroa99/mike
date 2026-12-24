@@ -246,7 +246,7 @@ describe("TabularReviewView details gate", () => {
         );
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't load this review's project");
+        expect(alert).toHaveTextContent("No fue posible cargar el proyecto de esta revisión");
     });
 
 
@@ -259,7 +259,7 @@ describe("TabularReviewView details gate", () => {
 
         expect(
             await screen.findByText(
-                "Only an editor can edit tabular review details.",
+                "Solo un editor puede editar los detalles de una revisión tabular.",
             ),
         ).toBeInTheDocument();
         expect(screen.queryByTestId("details-can-edit")).not.toBeInTheDocument();
@@ -346,7 +346,7 @@ describe("TabularReviewView details gate", () => {
         fireEvent.click(screen.getByText("change model"));
 
         expect(
-            await screen.findByText(/Only an editor can change the tabular review model/,
+            await screen.findByText(/Solo un editor puede cambiar el modelo de la revisión tabular/,
             ),
         ).toBeInTheDocument();
         expect(updateTabularReview).not.toHaveBeenCalled();

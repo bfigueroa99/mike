@@ -94,7 +94,7 @@ export default function ProjectAssistantPage({ params }: Props) {
     // who may not delete anything.
     async function handleDeleteChatRow(chat: Chat) {
         if (!can(roleFrom(chat), "container.delete")) {
-            setOwnerOnlyAction("delete this chat");
+            setOwnerOnlyAction(t("delete this chat"));
             return;
         }
         // Await first, remove after: a refusal or an outage used to make the

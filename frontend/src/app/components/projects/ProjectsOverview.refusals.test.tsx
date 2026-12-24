@@ -142,11 +142,11 @@ describe("ProjectsOverview bulk delete", () => {
 
         await waitFor(() =>
             expect(
-                screen.getByText(/only a project owner can delete a project/),
+                screen.getByText(/cada proyecto lo elimina su propietario/),
             ).toBeInTheDocument(),
         );
         expect(
-            screen.getByText("Dana Reyes (dana@firm.test)"),
+            screen.getByText(/Dana Reyes \(dana@firm\.test\)/),
         ).toBeInTheDocument();
         expect(deleteProject).not.toHaveBeenCalled();
     });

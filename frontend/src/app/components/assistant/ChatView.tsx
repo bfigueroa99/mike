@@ -358,7 +358,7 @@ export function AssistantChatColumn({
                 !activeChat?.project_id && activeChatRole !== "owner";
             if (status === "denied" && sharedStandaloneChat) {
                 setActionGate({
-                    action: "open this document",
+                    action: t("open this document"),
                     requiredRole: "editor",
                     title: t("Document not shared"),
                     message:
@@ -727,7 +727,7 @@ export function AssistantChatColumn({
         if (!activeChat) return;
         if (!can(activeChatRole, "access.manage")) {
             setActionGate({
-                action: "share this chat",
+                action: t("share this chat"),
                 requiredRole: "owner",
             });
             return;
@@ -739,7 +739,7 @@ export function AssistantChatColumn({
         if (!activeChat) return;
         if (!can(activeChatRole, "access.manage")) {
             setActionGate({
-                action: "rename this chat",
+                action: t("rename this chat"),
                 requiredRole: "owner",
             });
             return;
@@ -771,7 +771,7 @@ export function AssistantChatColumn({
         if (!activeChat) return;
         if (!can(activeChatRole, "container.delete")) {
             setActionGate({
-                action: "delete this chat",
+                action: t("delete this chat"),
                 requiredRole: "owner",
             });
             return;
@@ -1009,7 +1009,7 @@ export function AssistantChatColumn({
                     id: playbook.id,
                     title: playbook.name || "Untitled playbook",
                 }),
-            (error) => notifyError(error, { action: "attach the playbook" }),
+            (error) => notifyError(error, { action: t("attach the playbook") }),
         );
     }, [paneId, canWrite, chatLoading]);
 

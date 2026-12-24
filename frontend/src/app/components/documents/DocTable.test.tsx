@@ -185,7 +185,7 @@ describe("DocTable remove-from-folder failures", () => {
 
         expect(
             await screen.findByText(
-                "Couldn't remove the document from its folder",
+                "No fue posible sacar el documento de su carpeta",
             ),
         ).toBeInTheDocument();
         expect(tableOperations.refreshCollection).toHaveBeenCalledOnce();
@@ -293,7 +293,7 @@ describe("DocTable remove-from-folder failures", () => {
 
         expect(
             await screen.findByText(
-                "Couldn't move the document out of its folder",
+                "No fue posible sacar el documento de su carpeta",
             ),
         ).toBeInTheDocument();
         await waitFor(() =>

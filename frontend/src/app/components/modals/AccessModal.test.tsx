@@ -350,7 +350,7 @@ describe("AccessModal — per-recipient roles", () => {
         // The grants endpoint writes its 400s to be read by a person — "The
         // project creator already has owner access", "role must be owner,
         // editor or viewer". `handleAdd` caught them and threw
-        // `new Error("Couldn't add the member. Try again.")`, so by the time
+        // `new Error("No fue posible agregar the member. Try again.")`, so by the time
         // AddUserInput's own `userFacingApiError` saw it there was no status
         // left to read, and the user was advised to repeat something that
         // would fail identically.

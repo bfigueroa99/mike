@@ -113,7 +113,7 @@ describe("AuthProvider", () => {
                 ),
             );
             expect(
-                screen.queryAllByText(/Couldn't check your session/),
+                screen.queryAllByText(/No fue posible comprobar tu sesión/),
             ).toHaveLength(toasts);
             clearToasts();
             window.history.pushState({}, "", "/");

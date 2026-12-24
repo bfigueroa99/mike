@@ -63,7 +63,7 @@ describe("AuthCallbackPage", () => {
         render(<AuthCallbackPage />);
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Mike is temporarily unavailable. Try again in a moment.",
+            "Mike no está disponible por ahora. Inténtalo de nuevo en un momento.",
         );
         expect(
             screen.getByRole("link", { name: "Contactar a soporte" }),

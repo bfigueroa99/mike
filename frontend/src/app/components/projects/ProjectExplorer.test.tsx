@@ -302,7 +302,7 @@ describe("ProjectExplorer moves", () => {
         });
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't move this document");
+        expect(alert).toHaveTextContent("No fue posible mover este documento");
         expect(onMoveDoc).toHaveBeenCalledWith("doc-1", "folder-1");
 
         onMoveDoc.mockClear();

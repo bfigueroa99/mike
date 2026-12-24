@@ -107,7 +107,7 @@ export default function VerifyMfaPage() {
                                 t("No verified authenticator is registered for this account. Contact support to regain access."),
                                 { kind: "forbidden" },
                             ),
-                            { action: "verify your identity" },
+                            { action: t("verify your identity") },
                         ),
                     );
                 }
@@ -115,7 +115,7 @@ export default function VerifyMfaPage() {
                 if (cancelled) return;
                 setError(
                     reportFault(caught, {
-                        action: "load your authenticator",
+                        action: t("load your authenticator"),
                         codeMessages: MFA_ERROR_MESSAGES,
                         fallback:
                             t("Unable to load authenticator verification. Try again."),
@@ -145,7 +145,7 @@ export default function VerifyMfaPage() {
             setVerifying(false);
             setError(
                 reportFault(caught, {
-                    action: "verify that code",
+                    action: t("verify that code"),
                     codeMessages: MFA_ERROR_MESSAGES,
                     fallback: t("That code is invalid or expired."),
                     operation: "auth.mfa",
@@ -168,7 +168,7 @@ export default function VerifyMfaPage() {
         } catch (caught) {
             setError(
                 reportFault(caught, {
-                    action: "sign out",
+                    action: t("sign out"),
                     fallback: t("Unable to sign out. Try again."),
                     operation: "auth.session",
                 }),

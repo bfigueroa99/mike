@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
             setSubmitted(true);
         } catch (caught) {
             const described = describeError(caught, {
-                action: "send the reset link",
+                action: t("send the reset link"),
                 fallback:
                     t("Mike couldn't send the reset link. Try again in a moment."),
             });

@@ -179,7 +179,7 @@ describe("WorkflowDetailPage failures", () => {
         });
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't save your changes");
+        expect(alert).toHaveTextContent("No fue posible guardar tus cambios");
         expect(await screen.findByText("No se pudo guardar")).toBeVisible();
 
         // The user keeps typing; Retry must save what is in the editor now.
@@ -232,7 +232,7 @@ describe("WorkflowDetailPage failures", () => {
                 screen
                     .getAllByRole("alert")
                     .some((el) =>
-                        el.textContent?.includes("Couldn't save the columns"),
+                        el.textContent?.includes("No fue posible guardar las columnas"),
                     ),
             ).toBe(true),
         );
@@ -264,7 +264,7 @@ describe("WorkflowDetailPage failures", () => {
         );
 
         const alert = await screen.findByRole("alert", {}, { timeout: 3000 });
-        expect(alert).toHaveTextContent("Couldn't delete this workflow");
+        expect(alert).toHaveTextContent("No fue posible eliminar este flujo de trabajo");
 
         // Retry never deletes from the notice; the confirmation does.
         vi.mocked(deleteWorkflow).mockClear();

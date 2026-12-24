@@ -101,7 +101,7 @@ describe("AppSidebar account dropdown", () => {
     await user.click(screen.getByText("Alice").closest("button")!);
     await user.click(screen.getByRole("menuitem", { name: "Cerrar sesión" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't sign out");
+    expect(await screen.findByRole("alert")).toHaveTextContent("No fue posible cerrar la sesión");
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
     clearToasts();
   });

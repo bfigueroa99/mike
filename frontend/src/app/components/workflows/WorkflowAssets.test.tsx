@@ -259,7 +259,7 @@ describe("WorkflowAssets", () => {
         });
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't upload 1 of 2 files");
+        expect(alert).toHaveTextContent("No fue posible subir 1 de 2 archivos");
         expect(alert).toHaveTextContent(
             "Bad.pdf could not be uploaded. Please try again.",
         );
@@ -297,7 +297,7 @@ describe("WorkflowAssets", () => {
         });
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't upload this file");
+        expect(alert).toHaveTextContent("No fue posible subir este archivo");
         expect(alert).not.toHaveTextContent("Failed to fetch");
     });
     it("reports a file refused as not a PDF, without a Retry that would resend it", async () => {

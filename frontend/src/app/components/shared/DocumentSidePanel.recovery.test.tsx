@@ -86,7 +86,7 @@ describe("DocumentSidePanel failures", () => {
         await user.click(screen.getByRole("button", { name: /^Eliminar$/ }));
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't delete this document");
+        expect(alert).toHaveTextContent("No fue posible eliminar este documento");
         expect(alert).not.toHaveTextContent("API error: 500");
     });
 
@@ -123,7 +123,7 @@ describe("DocumentSidePanel failures", () => {
         );
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Couldn't delete this version",
+            "No fue posible eliminar esta versión",
         );
     });
 
@@ -141,7 +141,7 @@ describe("DocumentSidePanel failures", () => {
         await user.click(screen.getByTitle("Guardar el nombre"));
 
         expect(
-            await screen.findByText("Something went wrong on our side. Try again."),
+            await screen.findByText("Algo falló de nuestro lado. Inténtalo de nuevo."),
         ).toBeVisible();
         expect(screen.queryByText(/API error: 500/)).not.toBeInTheDocument();
     });
@@ -158,7 +158,7 @@ describe("DocumentSidePanel failures", () => {
         await user.click(screen.getByTitle("Guardar el nombre"));
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't rename this version");
+        expect(alert).toHaveTextContent("No fue posible cambiar el nombre de esta versión");
         expect(alert).toHaveTextContent("Deja .docx al final del nombre.");
         expect(onRenameVersion).not.toHaveBeenCalled();
     });

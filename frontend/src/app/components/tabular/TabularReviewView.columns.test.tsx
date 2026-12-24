@@ -128,9 +128,9 @@ describe("TabularReviewView columns", () => {
 
         fireEvent.click((await screen.findAllByText("Agregar columnas"))[0]);
 
-        expect(await screen.findByText("Editors only")).toBeInTheDocument();
+        expect(await screen.findByText("Solo para editores")).toBeInTheDocument();
         expect(
-            screen.getByText("Only an editor can add columns."),
+            screen.getByText("Solo un editor puede agregar columnas."),
         ).toBeInTheDocument();
         expect(screen.queryByPlaceholderText("Nombre de la columna")).not.toBeInTheDocument();
     });
@@ -141,7 +141,7 @@ describe("TabularReviewView columns", () => {
         fireEvent.click((await screen.findAllByText("Agregar columnas"))[0]);
 
         expect(screen.getByPlaceholderText("Nombre de la columna")).toBeInTheDocument();
-        expect(screen.queryByText("Editors only")).not.toBeInTheDocument();
+        expect(screen.queryByText("Solo para editores")).not.toBeInTheDocument();
     });
 
     it.each(["add", "edit"])("drafts with the review's workspace on column %s while membership is loading", async (action) => {

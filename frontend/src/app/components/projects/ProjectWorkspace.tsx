@@ -275,7 +275,7 @@ export function ProjectWorkspaceProvider({
                 setProject(null);
                 setFolders([]);
                 notifyError(error, {
-                    action: "load this project",
+                    action: t("load this project"),
                     dedupeKey: `project-load:${projectId}`,
                     onRetry: () =>
                         setProjectReloadToken((token) => token + 1),
@@ -375,7 +375,7 @@ export function ProjectWorkspaceProvider({
         } catch (error) {
             setGrantsUnavailable(true);
             notifyError(error, {
-                action: "load who has access",
+                action: t("load who has access"),
                 dedupeKey: `project-access:${projectId}`,
                 onRetry: () => refreshGrantsRef.current?.(),
             });
@@ -409,7 +409,7 @@ export function ProjectWorkspaceProvider({
 
     const createChat = useCallback(() => {
         if (!canDo("content.edit")) {
-            denyUnlessLoading({ action: "create a chat", requiredRole: "editor" });
+            denyUnlessLoading({ action: t("create a chat"), requiredRole: "editor" });
             return;
         }
         router.push(`/projects/${projectId}/assistant/chat`);
@@ -421,7 +421,7 @@ export function ProjectWorkspaceProvider({
         // an unexplained failed submit.
         if (!canDo("content.edit")) {
             denyUnlessLoading({
-                action: "create a tabular review",
+                action: t("create a tabular review"),
                 requiredRole: "editor",
             });
             return;
@@ -470,7 +470,7 @@ export function ProjectWorkspaceProvider({
     }) {
         if (!canDo("access.manage")) {
             denyUnlessLoading({
-                action: "edit project details",
+                action: t("edit project details"),
                 requiredRole: "owner",
             });
             return;
@@ -500,7 +500,7 @@ export function ProjectWorkspaceProvider({
 
     function requestProjectDelete() {
         if (!canDo("container.delete")) {
-            denyUnlessLoading("delete this project");
+            denyUnlessLoading(t("delete this project"));
             return;
         }
         setDeleteProjectStatus("idle");
@@ -519,7 +519,7 @@ export function ProjectWorkspaceProvider({
             // project still listed, which reads as "nothing happened".
             setDeleteProjectStatus("idle");
             notifyError(error, {
-                action: "delete this project",
+                action: t("delete this project"),
                 dedupeKey: `project-delete:${projectId}`,
                 // Retry re-opens the confirmation rather than deleting from
                 // the notice: a destructive action is always confirmed.

@@ -136,7 +136,7 @@ export default function SettingsPage() {
       }
       setDeleteConfirm(false);
       notifyError(error, {
-        action: "delete your account",
+        action: t("delete your account"),
         // Retry re-opens the confirmation instead of deleting outright: a
         // button in a notice must never be the only thing between a stray
         // click and an irreversible account deletion.
@@ -182,7 +182,7 @@ export default function SettingsPage() {
       // The backend passes GoTrue's `code` through, so the outcome is decided
       // by that code rather than by matching English in the message.
       const described = describeError(error, {
-        action: "update your email",
+        action: t("update your email"),
         codeMessages: EMAIL_ERROR_MESSAGES,
         fallback: t("Unable to update your email. Try again."),
       });

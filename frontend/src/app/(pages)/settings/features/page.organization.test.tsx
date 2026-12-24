@@ -123,7 +123,7 @@ describe("FeaturesPage in an organization's workspace", () => {
         await waitFor(() =>
             expect(state.notifyError).toHaveBeenCalledWith(
                 refusal,
-                expect.objectContaining({ action: "show quick actions" }),
+                expect.objectContaining({ action: "mostrar las acciones rápidas" }),
             ),
         );
         expect(

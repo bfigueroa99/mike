@@ -44,7 +44,7 @@ describe("AssistantMessage copy", () => {
         await user.click(screen.getByRole("button", { name: "Copiar respuesta" }));
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't copy this answer");
+        expect(alert).toHaveTextContent("No fue posible copiar esta respuesta");
         expect(alert).toHaveTextContent("permiso del portapapeles");
         expect(alert).not.toHaveTextContent("Write permission denied.");
         expect(

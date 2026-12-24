@@ -128,7 +128,7 @@ describe("ModelPreferencesPage in an organization's workspace", () => {
             expect(state.notifyError).toHaveBeenCalledWith(
                 refusal,
                 expect.objectContaining({
-                    action: "change the memory curation model",
+                    action: "cambiar el modelo que cuida la memoria",
                 }),
             ),
         );

@@ -122,7 +122,7 @@ describe("LibraryCollectionPage", () => {
 
         await waitFor(() =>
             expect(
-                screen.getByText("Couldn't load your files"),
+                screen.getByText("No fue posible cargar tus archivos"),
             ).toBeInTheDocument(),
         );
     });
@@ -133,7 +133,7 @@ describe("LibraryCollectionPage", () => {
 
         renderLibrary();
 
-        await waitFor(() => screen.getByText("Couldn't load your files"));
+        await waitFor(() => screen.getByText("No fue posible cargar tus archivos"));
         await user.click(screen.getByRole("button", { name: "Retry" }));
 
         await waitFor(() =>
@@ -150,7 +150,7 @@ describe("LibraryCollectionPage", () => {
 
         await waitFor(() =>
             expect(
-                screen.getByText("Couldn't load the file type filter"),
+                screen.getByText("No fue posible cargar el filtro por tipo de archivo"),
             ).toBeInTheDocument(),
         );
     });

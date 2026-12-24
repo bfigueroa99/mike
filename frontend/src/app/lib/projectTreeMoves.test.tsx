@@ -155,8 +155,8 @@ describe("notifyMoveFailure", () => {
     afterEach(() => clearToasts());
 
     it.each([
-        ["doc", "Couldn't move this document"],
-        ["folder", "Couldn't move this folder"],
+        ["doc", "No fue posible mover este documento"],
+        ["folder", "No fue posible mover esta carpeta"],
     ] as const)("names the %s and retries the move", (kind, title) => {
         render(<ToastViewportUI />);
         const retry = vi.fn();

@@ -71,7 +71,7 @@ describe("SecurityPage", () => {
 
         expect(
             await screen.findByText(
-                "Mike couldn't reach the server. Check your connection and try again.",
+                "Mike no pudo comunicarse con el servidor. Revisa tu conexión e inténtalo de nuevo.",
             ),
         ).toBeInTheDocument();
     });
@@ -96,7 +96,7 @@ describe("SecurityPage", () => {
         render(<SecurityPage />);
 
         expect(
-            await screen.findByText("Something went wrong on our side. Try again."),
+            await screen.findByText("Algo falló de nuestro lado. Inténtalo de nuevo."),
         ).toBeInTheDocument();
         expect(
             screen.getByRole("link", { name: "Contactar a soporte" }),

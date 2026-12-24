@@ -102,14 +102,14 @@ function OrganizationFeatures({ orgId }: { orgId: string }) {
         saveToggle(
           "quick_actions_visible",
           visible,
-          visible ? "show quick actions" : "hide quick actions",
+          visible ? t("show quick actions") : t("hide quick actions"),
         )
       }
       onResponseDetailsVisible={(visible) =>
         saveToggle(
           "response_details_visible",
           visible,
-          visible ? "show response details" : "hide response details",
+          visible ? t("show response details") : t("hide response details"),
         )
       }
       webSearch={<OrganizationWebSearchSection orgId={orgId} save={save} />}

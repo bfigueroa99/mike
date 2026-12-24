@@ -173,7 +173,7 @@ describe("ProjectWorkspace while the project is still loading", () => {
         await waitFor(() => expect(screen.getByTestId("role")).toHaveTextContent("viewer"));
         fireEvent.click(screen.getByText("new chat"));
         expect(routerPush).not.toHaveBeenCalled();
-        expect(screen.getByText("Only an editor can create a chat.")).toBeInTheDocument();
+        expect(screen.getByText("Solo un editor puede crear un chat.")).toBeInTheDocument();
     });
 
     it("opens an empty project chat without creating a database row", async () => {
@@ -258,7 +258,7 @@ describe("ProjectWorkspace while the project is still loading", () => {
 
         fireEvent.click(screen.getByText("delete project"));
         expect(
-            screen.getByText("Only an owner can delete this project."),
+            screen.getByText("Solo un propietario puede eliminar este proyecto."),
         ).toBeInTheDocument();
         expect(
             screen.getByText(/Dana Reyes \(dana@firm.test\)/),

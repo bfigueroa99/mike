@@ -89,7 +89,7 @@ describe("TRView failure reporting", () => {
         );
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't load this review");
+        expect(alert).toHaveTextContent("No fue posible cargar esta revisión");
         expect(
             screen.getByRole("button", { name: "Retry" }),
         ).toBeInTheDocument();
@@ -106,6 +106,6 @@ describe("TRView failure reporting", () => {
         );
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't load your projects");
+        expect(alert).toHaveTextContent("No fue posible cargar tus proyectos");
     });
 });

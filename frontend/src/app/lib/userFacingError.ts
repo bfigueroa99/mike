@@ -29,7 +29,7 @@ export function userFacingApiError(
     // to wait for) get their fixed frontend message (mikeApi.ts).
     if (error instanceof MikeApiError && error.code) {
         const upstream = reportedUpstreamMessage(error.code);
-        if (upstream) return upstream;
+        if (upstream) return interfaceMessage(upstream);
     }
     if (
         error instanceof MikeApiError &&
@@ -37,7 +37,7 @@ export function userFacingApiError(
         error.status < 500 &&
         error.message
     ) {
-        return error.message;
+        return interfaceMessage(error.message);
     }
     return fallback;
 }
@@ -71,11 +71,13 @@ import {
     buildSupportMailto,
     describeError as describeSharedError,
     type DescribeErrorOptions,
+    type UserErrorKind,
     type UserFacingError,
     createErrorNotifier,
     type NotifyErrorOptions as SharedNotifyErrorOptions,
 } from "@mike/client";
 import { isReported, reportError } from "@/app/lib/errorReporting";
+import { t } from "@/app/lib/i18n";
 
 export {
     UserVisibleError,
@@ -261,7 +263,88 @@ export function describeError(
     error: unknown,
     options: DescribeErrorOptions = {},
 ): UserFacingError {
-    return describeSharedError(error, withReportedUpstreamMessage(error, options));
+    return inInterfaceLanguage(
+        describeSharedError(error, withReportedUpstreamMessage(error, options)),
+        options.action,
+    );
+}
+
+/**
+ * The headline for an action that failed. `action` is the translated
+ * imperative ("load your chats"); the Spanish template takes an infinitive.
+ */
+export function failedActionTitle(action: string): string {
+    return t("Couldn't {action}", {
+        // The template ends the sentence itself.
+        action: action.trim().replace(/[.!]$/, ""),
+    });
+}
+
+/** Headlines `@mike/client` writes in English when a call names no action. */
+const KIND_TITLES: Readonly<Record<UserErrorKind, string>> = {
+    offline: t("You're offline"),
+    network: t("Connection problem"),
+    timeout: t("Request timed out"),
+    aborted: t("Cancelled"),
+    unauthenticated: t("Sign in required"),
+    forbidden: t("Permission denied"),
+    not_found: t("Not found"),
+    conflict: t("Conflict"),
+    validation: t("Check your input"),
+    payload_too_large: t("Too large"),
+    rate_limited: t("Slow down"),
+    unavailable: t("Service unavailable"),
+    server: t("Something went wrong"),
+    unknown: t("Something went wrong"),
+};
+
+/**
+ * The fixed sentences a failure can carry: the ones `@mike/client` writes and
+ * the ones mikeApi puts in place of a response it will not show. They stay in
+ * English where they are thrown, because the Word add-in and the error reports
+ * share them, and are translated here, where the web app shows them.
+ */
+const FIXED_MESSAGES: ReadonlyMap<string, string> = new Map(
+    [
+        ["Your device is offline. Check your connection and try again.", t("Your device is offline. Check your connection and try again.")],
+        ["Mike couldn't reach the server. Check your connection and try again.", t("Mike couldn't reach the server. Check your connection and try again.")],
+        ["The server took too long to respond. Try again.", t("The server took too long to respond. Try again.")],
+        ["The request was cancelled.", t("The request was cancelled.")],
+        ["Your session has expired. Sign in again to continue.", t("Your session has expired. Sign in again to continue.")],
+        ["You don't have permission to do this.", t("You don't have permission to do this.")],
+        ["That item no longer exists or was moved.", t("That item no longer exists or was moved.")],
+        ["This was changed somewhere else. Refresh and try again.", t("This was changed somewhere else. Refresh and try again.")],
+        ["Some of the information provided isn't valid.", t("Some of the information provided isn't valid.")],
+        ["That's too large to upload.", t("That's too large to upload.")],
+        ["Too many requests. Wait a moment and try again.", t("Too many requests. Wait a moment and try again.")],
+        ["Mike is temporarily unavailable. Try again in a moment.", t("Mike is temporarily unavailable. Try again in a moment.")],
+        ["Something went wrong on our side. Try again.", t("Something went wrong on our side. Try again.")],
+        ["Something went wrong. Try again, and contact support if it keeps happening.", t("Something went wrong. Try again, and contact support if it keeps happening.")],
+        ["Something went wrong. Please try again.", t("Something went wrong. Please try again.")],
+        ["The request could not be completed. Please try again.", t("The request could not be completed. Please try again.")],
+        ["The server's database needs an update before this can load. Please contact your administrator.", t("The server's database needs an update before this can load. Please contact your administrator.")],
+        ["Authentication could not be completed.", t("Authentication could not be completed.")],
+        ["The server is temporarily unreachable. Please try again shortly.", t("The server is temporarily unreachable. Please try again shortly.")],
+        ["This server isn't set up to reach the Mike API yet. Please contact your administrator.", t("This server isn't set up to reach the Mike API yet. Please contact your administrator.")],
+    ],
+);
+
+/** A fixed sentence in the interface's language; anything else unchanged. */
+export function interfaceMessage(message: string): string {
+    return FIXED_MESSAGES.get(message) ?? message;
+}
+
+function inInterfaceLanguage(
+    described: UserFacingError,
+    action: string | undefined,
+): UserFacingError {
+    return {
+        ...described,
+        title: action?.trim()
+            ? failedActionTitle(action)
+            : KIND_TITLES[described.kind],
+        message: interfaceMessage(described.message),
+    };
 }
 
 /**
@@ -277,6 +360,8 @@ export const notifyError = createErrorNotifier<NotifyErrorOptions>({
     describeOptions: withReportedUpstreamMessage,
     beforeShow: (error, described, options) => {
         reportRealFault(error, described, options.action, options.operation);
+        // The shared notifier shows, and returns, this same object.
+        Object.assign(described, inInterfaceLanguage(described, options.action));
         return false;
     },
     present: (described, options, wantsSupport) => {
@@ -288,7 +373,7 @@ export const notifyError = createErrorNotifier<NotifyErrorOptions>({
                 described.kind === "unauthenticated" && signInHref
                     ? [
                           {
-                              label: "Sign in",
+                              label: t("Sign in"),
                               onClick: () => window.location.assign(signInHref),
                           },
                       ]

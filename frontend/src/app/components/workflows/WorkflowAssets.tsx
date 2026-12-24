@@ -183,10 +183,10 @@ export const WorkflowAssets = forwardRef<
   }
 
   function uploadAction(failedCount: number, total: number) {
-    if (failedCount === 1 && total === 1) return "upload this file";
+    if (failedCount === 1 && total === 1) return t("upload this file");
     return failedCount === total
-      ? `upload ${total} files`
-      : `upload ${failedCount} of ${total} files`;
+      ? t("upload {total} files", { total })
+      : t("upload {failed} of {total} files", { failed: failedCount, total });
   }
 
   async function upload(filesToUpload: File[]) {

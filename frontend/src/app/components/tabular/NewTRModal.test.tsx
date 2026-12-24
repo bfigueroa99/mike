@@ -608,7 +608,7 @@ describe("NewTRModal load failures", () => {
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent(
-            "Couldn't load the workflow templates",
+            "No fue posible cargar las plantillas de flujos de trabajo",
         );
         expect(alert).not.toHaveTextContent("Failed to fetch");
 
@@ -643,7 +643,7 @@ describe("NewTRModal load failures", () => {
         await user.click(await screen.findByText("Acquisition"));
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't load this project's files");
+        expect(alert).toHaveTextContent("No fue posible cargar los archivos de este proyecto");
         expect(alert).not.toHaveTextContent("API error: 500");
     });
 

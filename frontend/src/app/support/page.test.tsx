@@ -46,7 +46,7 @@ describe("SupportPage", () => {
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent(
-            "Mike is temporarily unavailable. Try again in a moment.",
+            "Mike no está disponible por ahora. Inténtalo de nuevo en un momento.",
         );
         expect(
             screen.getByRole("link", { name: "Escribir a soporte por correo" }),
@@ -73,7 +73,7 @@ describe("SupportPage", () => {
         await submitFeedback();
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Mike couldn't reach the server. Check your connection and try again.",
+            "Mike no pudo comunicarse con el servidor. Revisa tu conexión e inténtalo de nuevo.",
         );
     });
 });

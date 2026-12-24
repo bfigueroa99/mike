@@ -84,55 +84,55 @@ import { t } from "@/app/lib/i18n";
  */
 const CONNECTOR_ACTIONS = {
   load: {
-    action: "load your connectors",
+    action: t("load your connectors"),
     failed: t("Couldn't load your connectors"),
   },
   open: {
-    action: "load this connector",
+    action: t("load this connector"),
     failed: t("Couldn't load this connector"),
   },
   create: {
-    action: "add this connector",
+    action: t("add this connector"),
     failed: t("Couldn't add this connector"),
   },
   save: {
-    action: "save this connector",
+    action: t("save this connector"),
     failed: t("Couldn't save this connector"),
   },
   "clear-token": {
-    action: "clear the stored token",
+    action: t("clear the stored token"),
     failed: t("Couldn't clear the stored token"),
   },
   delete: {
-    action: "delete this connector",
+    action: t("delete this connector"),
     failed: t("Couldn't delete this connector"),
   },
   refresh: {
-    action: "refresh this connector",
+    action: t("refresh this connector"),
     failed: t("Couldn't refresh this connector"),
   },
   "connector-enabled": {
-    action: "change this connector",
+    action: t("change this connector"),
     failed: t("Couldn't change this connector"),
   },
   "tool-enabled": {
-    action: "change this tool",
+    action: t("change this tool"),
     failed: t("Couldn't change this tool"),
   },
   "google-add": {
-    action: "add this connector",
+    action: t("add this connector"),
     failed: t("Couldn't add this connector"),
   },
   "native-update": {
-    action: "update this connector",
+    action: t("update this connector"),
     failed: t("Couldn't update this connector"),
   },
   "write-approval": {
-    action: "change write approval for this connector",
+    action: t("change write approval for this connector"),
     failed: t("Couldn't change write approval for this connector"),
   },
   "read-only": {
-    action: "change this connector's read-only setting",
+    action: t("change this connector's read-only setting"),
     failed: t("Couldn't change this connector's read-only setting"),
   },
 } as const;

@@ -10,13 +10,13 @@ describe("PermissionDeniedPopup", () => {
         render(
             <PermissionDeniedPopup
                 open
-                action="delete this project"
+                action="eliminar este proyecto"
                 onClose={vi.fn()}
             />,
         );
-        expect(screen.getByText("Owner-only action")).toBeInTheDocument();
+        expect(screen.getByText("Acción solo para propietarios")).toBeInTheDocument();
         expect(
-            screen.getByText("Only an owner can delete this project."),
+            screen.getByText("Solo un propietario puede eliminar este proyecto."),
         ).toBeInTheDocument();
     });
 
@@ -24,14 +24,20 @@ describe("PermissionDeniedPopup", () => {
         render(
             <PermissionDeniedPopup
                 open
-                action="upload documents"
+                action="subir documentos"
                 requiredRole="editor"
+                contacts={[{ email: "partner@firm.example", display_name: null }]}
                 onClose={vi.fn()}
             />,
         );
-        expect(screen.getByText("Editors only")).toBeInTheDocument();
+        expect(screen.getByText("Solo para editores")).toBeInTheDocument();
         expect(
-            screen.getByText("Only an editor can upload documents."),
+            screen.getByText("Solo un editor puede subir documentos."),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                "Si necesitas acceso de editor, pídeselo a partner@firm.example.",
+            ),
         ).toBeInTheDocument();
     });
 
@@ -43,7 +49,7 @@ describe("PermissionDeniedPopup", () => {
         render(
             <PermissionDeniedPopup
                 open
-                action="change sharing"
+                action="cambiar con quién se comparte"
                 contacts={[
                     {
                         email: null,
@@ -62,7 +68,9 @@ describe("PermissionDeniedPopup", () => {
             />,
         );
         expect(
-            screen.getByText("A Partner (partner@firm.example)"),
+            screen.getByText(
+                "Si necesitas acceso de propietario, pídeselo a A Partner (partner@firm.example).",
+            ),
         ).toBeInTheDocument();
         expect(
             screen.queryByText(/second@firm.example/),
@@ -73,13 +81,15 @@ describe("PermissionDeniedPopup", () => {
         render(
             <PermissionDeniedPopup
                 open
-                action="change sharing"
+                action="cambiar con quién se comparte"
                 contacts={[{ email: "partner@firm.example" }]}
                 onClose={vi.fn()}
             />,
         );
         expect(
-            screen.getByText("partner@firm.example"),
+            screen.getByText(
+                "Si necesitas acceso de propietario, pídeselo a partner@firm.example.",
+            ),
         ).toBeInTheDocument();
     });
 
@@ -87,12 +97,12 @@ describe("PermissionDeniedPopup", () => {
         render(
             <PermissionDeniedPopup
                 open
-                action="change sharing"
+                action="cambiar con quién se comparte"
                 contacts={[{ email: null, display_name: null }]}
                 onClose={vi.fn()}
             />,
         );
-        expect(screen.queryByText(/if you need/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Si necesitas/)).not.toBeInTheDocument();
     });
 
     it("states a rule no role can lift, without an ask-somebody line", () => {
@@ -113,8 +123,8 @@ describe("PermissionDeniedPopup", () => {
                 "Only the person who started this chat can rename it.",
             ),
         ).toBeInTheDocument();
-        expect(screen.queryByText(/Only an admin/)).not.toBeInTheDocument();
-        expect(screen.queryByText(/if you need/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Solo un/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Si necesitas/)).not.toBeInTheDocument();
     });
 
     it("renders nothing when closed", () => {

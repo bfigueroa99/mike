@@ -74,7 +74,7 @@ describe("ChatHistoryProvider failures", () => {
 
         await waitFor(() =>
             expect(screen.getByRole("alert")).toHaveTextContent(
-                "Couldn't load your chats",
+                "No fue posible cargar tus chats",
             ),
         );
     });
@@ -105,7 +105,7 @@ describe("ChatHistoryProvider failures", () => {
 
         await waitFor(() =>
             expect(screen.getByRole("alert")).toHaveTextContent(
-                "Couldn't load more chats",
+                "No fue posible cargar más chats",
             ),
         );
         // The page already on screen is untouched.
@@ -122,7 +122,7 @@ describe("ChatHistoryProvider failures", () => {
 
         await waitFor(() =>
             expect(screen.getByRole("alert")).toHaveTextContent(
-                "Couldn't start a new chat",
+                "No fue posible empezar un chat nuevo",
             ),
         );
     });

@@ -159,7 +159,7 @@ describe("project assistant chat deletion gating", () => {
         fireEvent.click(screen.getByText("delete c1"));
 
         await waitFor(() =>
-            expect(setOwnerOnlyAction).toHaveBeenCalledWith("delete this chat"),
+            expect(setOwnerOnlyAction).toHaveBeenCalledWith("eliminar este chat"),
         );
         expect(deleteChat).not.toHaveBeenCalled();
     });

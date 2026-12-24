@@ -79,7 +79,7 @@ describe("ForgotPasswordPage", () => {
         );
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Mike couldn't reach the server. Check your connection and try again.",
+            "Mike no pudo comunicarse con el servidor. Revisa tu conexión e inténtalo de nuevo.",
         );
         expect(
             screen.queryByRole("heading", { name: "Revisa tu correo" }),
@@ -153,7 +153,7 @@ describe("ForgotPasswordPage", () => {
         );
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Something went wrong on our side. Try again.",
+            "Algo falló de nuestro lado. Inténtalo de nuevo.",
         );
         await user.click(screen.getByRole("button", { name: "Reintentar" }));
 

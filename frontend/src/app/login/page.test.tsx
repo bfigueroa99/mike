@@ -147,7 +147,7 @@ describe("LoginPage", () => {
         [
             "a dropped connection",
             new TypeError("Failed to fetch"),
-            "Mike couldn't reach the server. Check your connection and try again.",
+            "Mike no pudo comunicarse con el servidor. Revisa tu conexión e inténtalo de nuevo.",
         ],
     ])("explains %s instead of a generic line", async (_label, thrown, shown) => {
         login.mockRejectedValue(thrown);
@@ -334,7 +334,7 @@ describe("LoginPage", () => {
         expect(signup).not.toHaveBeenCalled();
         expect(push).not.toHaveBeenCalled();
         expect(screen.getByRole("alert")).toHaveTextContent(
-            "Mike couldn't reach the server",
+            "Mike no pudo comunicarse con el servidor",
         );
         login.mockResolvedValueOnce({ user: { id: "guest-1" } });
         await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
@@ -350,7 +350,7 @@ it("retries a failed session refresh without submitting the empty login form", a
     retrySession.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(null);
     render(<LoginPage />);
     await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Mike couldn't reach the server");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Mike no pudo comunicarse con el servidor");
     await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(retrySession).toHaveBeenCalledTimes(2);
     expect(login).not.toHaveBeenCalled();
@@ -367,7 +367,7 @@ it("shows the session warning as a popup that can be dismissed", async () => {
     authState.error = "We could not check your session. Please try again.";
     render(<LoginPage />);
     expect(screen.getByRole("alert")).toHaveTextContent(
-        "No se pudo comprobar tu sesión",
+        "No fue posible comprobar tu sesión",
     );
     expect(screen.getByRole("alert")).toHaveTextContent(
         "We could not check your session. Please try again.",
@@ -393,7 +393,7 @@ it("shows a sign-in failure in the popup ahead of the session warning", async ()
     await user.click(screen.getByRole("button", { name: "Iniciar sesión" }));
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Couldn't log in");
+    expect(alert).toHaveTextContent("No fue posible iniciar sesión");
     expect(alert).toHaveTextContent("El correo o la contraseña no son correctos.");
     expect(screen.getAllByRole("alert")).toHaveLength(1);
 

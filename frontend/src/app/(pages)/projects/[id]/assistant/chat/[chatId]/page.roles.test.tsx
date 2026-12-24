@@ -231,7 +231,7 @@ describe("project chat page — the project ladder, not the creator", () => {
         fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
 
         await waitFor(() => expect(deleteChat).toHaveBeenCalledWith("c1"));
-        expect(screen.queryByText("Owner-only action")).not.toBeInTheDocument();
+        expect(screen.queryByText("Acción solo para propietarios")).not.toBeInTheDocument();
     });
 
     it("hands a demoted viewer a read-only composer on their own chat", async () => {
@@ -257,7 +257,7 @@ describe("project chat page — the project ladder, not the creator", () => {
         await renderPage();
         expect(screen.queryByRole("button", { name: "Cambiar nombre" })).toBeNull();
         expect(screen.queryByRole("button", { name: "Eliminar" })).toBeNull();
-        expect(screen.queryByText("Owner-only action")).toBeNull();
+        expect(screen.queryByText("Acción solo para propietarios")).toBeNull();
     });
 
     it("re-enables them once the role arrives", async () => {

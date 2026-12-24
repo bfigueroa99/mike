@@ -379,7 +379,7 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
         // tick happened to carry.
         showSaveStatus("error");
         notifyError(error, {
-          action: "save your changes",
+          action: t("save your changes"),
           operation: workflowOperation,
           dedupeKey: `workflow-autosave:${id}`,
           onRetry: () => retryRef.current?.savePrompt(),
@@ -413,7 +413,7 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
       // workflow is still there, which reads as "nothing happened".
       setDeleteStatus("idle");
       notifyError(error, {
-        action: "delete this workflow",
+        action: t("delete this workflow"),
         operation: workflowOperation,
         dedupeKey: `workflow-delete:${id}`,
         // Retry re-opens the confirmation rather than deleting from the
@@ -461,7 +461,7 @@ export function WorkflowDetailPage({ id, workflowType }: Props) {
       setColumns(previous);
       showSaveStatus("error");
       notifyError(error, {
-        action: "save the columns",
+        action: t("save the columns"),
         operation: workflowOperation,
         dedupeKey: `workflow-columns:${id}`,
         onRetry: () => retryRef.current?.saveColumns(),

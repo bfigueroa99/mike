@@ -149,7 +149,7 @@ function MemberDataPolicySection() {
       if (isMfaRequiredError(error)) setPendingMfa({ next, key });
       else
         notifyError(error, {
-          action: "change what members can do with their data",
+          action: t("change what members can do with their data"),
           onRetry: () => void save(next, key),
         });
     } finally {

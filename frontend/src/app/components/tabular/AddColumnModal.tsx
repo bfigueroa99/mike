@@ -182,7 +182,7 @@ export function AddColumnModal({
             // A refused or failed draft (no tabular model chosen, the model's
             // provider down) left the button idle with no word of why.
             notifyError(error, {
-                action: "draft the column prompt",
+                action: t("draft the column prompt"),
                 onRetry: () => void autoGeneratePrompt(index),
             });
         } finally {

@@ -636,7 +636,7 @@ export function TRChatPanel({
                     // Without this the chat menu just stays empty and the
                     // model/reasoning pickers silently fall back to defaults.
                     notifyError(error, {
-                        action: "load your chat history",
+                        action: t("load your chat history"),
                         dedupeKey: `tr-chats:${reviewId}`,
                         onRetry: loadChats,
                     });
@@ -1085,7 +1085,7 @@ export function TRChatPanel({
                 setMessages(snapshot.messages);
             }
             notifyError(error, {
-                action: "delete this chat",
+                action: t("delete this chat"),
                 onRetry: () => {
                     void handleDeleteChat(chatId);
                 },
@@ -1113,7 +1113,7 @@ export function TRChatPanel({
             );
             if (chatId === currentChatId) setCurrentChatTitle(previousTitle);
             notifyError(error, {
-                action: "rename this chat",
+                action: t("rename this chat"),
                 onRetry: () => {
                     void handleRenameChat(chatId, title);
                 },
@@ -1215,7 +1215,7 @@ export function TRChatPanel({
             const active = loaded.find((chat) => chat.id === chatId)?.active_turn;
             await recoverTurn(gen, chatId, active?.id ?? null);
         } catch (error) {
-            notifyError(error, { action: "load your chat history" });
+            notifyError(error, { action: t("load your chat history") });
         }
     }
 
@@ -1967,7 +1967,7 @@ export function TRChatPanel({
                             // raised above; a second one would repeat it.
                             if (data.code !== "invalid_api_key") {
                                 notifyError(failure, {
-                                    action: "get a response",
+                                    action: t("get a response"),
                                     operation: "tabular.chat",
                                     dedupeKey: `tr-chat-error:${cursor.chatId ?? reviewId}`,
                                     onRetry: retry,
@@ -2006,7 +2006,7 @@ export function TRChatPanel({
                     // part of the answer is missing from the transcript, and
                     // the stream itself keeps going.
                     notifyError(err, {
-                        action: "show part of this answer",
+                        action: t("show part of this answer"),
                         dedupeKey: `tr-chat-frame:${gen}`,
                     });
                 }
@@ -2186,7 +2186,7 @@ export function TRChatPanel({
                 // Offer a history check instead.
                 const chatKnown = serverChatId ?? currentChatIdRef.current;
                 notifyError(uncertainDeliveryError(err), {
-                    action: "finish this answer",
+                    action: t("finish this answer"),
                     dedupeKey: `tr-chat-stream:${reviewId}`,
                     actions: [
                         {
@@ -2214,7 +2214,7 @@ export function TRChatPanel({
                       }
                     : args.settings.retry;
             notifyError(err, {
-                action: "finish this answer",
+                action: t("finish this answer"),
                 fallback: `${TURN_INTERRUPTED_MESSAGE} ${t("Anything already shown is kept.")}`,
                 dedupeKey: `tr-chat-stream:${reviewId}`,
                 onRetry: retry,

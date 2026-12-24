@@ -76,7 +76,7 @@ describe("AppSidebar failures", () => {
 
         await waitFor(() =>
             expect(screen.getByRole("alert")).toHaveTextContent(
-                "Couldn't load your recent projects",
+                "No fue posible cargar tus proyectos recientes",
             ),
         );
     });
@@ -110,7 +110,7 @@ describe("AppSidebar failures", () => {
 
         await waitFor(() =>
             expect(screen.getByRole("alert")).toHaveTextContent(
-                "Couldn't sign out",
+                "No fue posible cerrar la sesión",
             ),
         );
         expect(

@@ -549,7 +549,7 @@ describe("TRChatPanel header", () => {
         await user.click(screen.getByRole("menuitem", { name: "Eliminar" }));
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't delete this chat");
+        expect(alert).toHaveTextContent("No fue posible eliminar este chat");
         // The optimistic removal is undone: the thread is open again.
         expect(
             await screen.findByRole("button", { name: "Current draft" }),
@@ -594,7 +594,7 @@ describe("TRChatPanel header", () => {
         });
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Couldn't delete this chat",
+            "No fue posible eliminar este chat",
         );
         // The thread the user is reading stays open...
         expect(
@@ -630,7 +630,7 @@ describe("TRChatPanel header", () => {
         await user.type(input, "Renamed thread{Enter}");
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't rename this chat");
+        expect(alert).toHaveTextContent("No fue posible cambiar el nombre de este chat");
         expect(
             await screen.findByRole("button", { name: "Current draft" }),
         ).toBeVisible();
@@ -645,7 +645,7 @@ describe("TRChatPanel header", () => {
             </>,
         );
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't load your chat history");
+        expect(alert).toHaveTextContent("No fue posible cargar tu historial de chats");
         expect(
             within(alert).getByRole("button", { name: "Retry" }),
         ).toBeVisible();

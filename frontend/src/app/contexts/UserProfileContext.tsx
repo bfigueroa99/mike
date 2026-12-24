@@ -59,6 +59,7 @@ import {
     clearConfiguredModels,
     refreshConfiguredModels,
 } from "@/app/hooks/useConfiguredModels";
+import { t } from "@/app/lib/i18n";
 
 interface UserProfile extends RouterProfileLists {
     profilePhoto?: string | null;
@@ -316,7 +317,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
             // the load has to say that it failed rather than let the user read
             // placeholders as answers.
             notifyError(error, {
-                action: "load your profile",
+                action: t("load your profile"),
                 dedupeKey: "profile-load",
                 onRetry: () => {
                     void retryRef.current?.reloadProfile();
@@ -411,7 +412,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
                 applyProfile(updated, true);
                 return true;
             } catch (error) {
-                reportFailure(error, "save your name", () => {
+                reportFailure(error, t("save your name"), () => {
                     void retryRef.current?.updateDisplayName(displayName);
                 });
                 return false;
@@ -431,7 +432,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
                 // An MFA challenge is a step in the flow, not a failure: the
                 // caller opens the verification popup and re-runs the save.
                 if (isMfaRequiredError(error)) throw error;
-                reportFailure(error, "save your organisation", () => {
+                reportFailure(error, t("save your organisation"), () => {
                     void retryRef.current?.updateOrganisation(organisation);
                 });
                 return false;
@@ -448,7 +449,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
                 applyProfile(updated);
                 return true;
             } catch (error) {
-                reportFailure(error, "save your practice details", () => {
+                reportFailure(error, t("save your practice details"), () => {
                     void retryRef.current?.completeOnboarding(details);
                 });
                 return false;
@@ -467,7 +468,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
             } catch (error) {
                 reportFailure(
                     error,
-                    "save your personalisation settings",
+                    t("save your personalisation settings"),
                     () => {
                         void retryRef.current?.updatePersonalisation(details);
                     },
@@ -485,7 +486,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
             applyProfile(updated);
             return true;
         } catch (error) {
-            reportFailure(error, "refresh your password status", () => {
+            reportFailure(error, t("refresh your password status"), () => {
                 void retryRef.current?.syncPasswordSet();
             });
             return false;
@@ -505,7 +506,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
                 applyProfile(updated, true);
                 return true;
             } catch (error) {
-                reportFailure(error, "save your model preference", () => {
+                reportFailure(error, t("save your model preference"), () => {
                     void retryRef.current?.updateModelPreference(field, value);
                 });
                 return false;
@@ -546,7 +547,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
                 );
                 return true;
             } catch (error) {
-                reportFailure(error, "save your model selection", () => {
+                reportFailure(error, t("save your model selection"), () => {
                     void retryRef.current?.persistChatModelSelection(
                         model,
                         chatId,
@@ -596,7 +597,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
                 );
                 return true;
             } catch (error) {
-                reportFailure(error, "save your reasoning level", () => {
+                reportFailure(error, t("save your reasoning level"), () => {
                     void retryRef.current?.persistChatReasoningSelection(
                         reasoningLevel,
                         chatId,
@@ -620,7 +621,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
                 if (isMfaRequiredError(error)) throw error;
                 reportFailure(
                     error,
-                    "update your login verification setting",
+                    t("update your login verification setting"),
                     () => {
                         void retryRef.current?.updateMfaOnLogin(enabled);
                     },
@@ -641,7 +642,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
                 applyProfile(updated, true);
                 return true;
             } catch (error) {
-                reportFailure(error, "update your quick actions setting", () => {
+                reportFailure(error, t("update your quick actions setting"), () => {
                     void retryRef.current?.updateQuickActionsVisible(visible);
                 });
                 return false;
@@ -660,7 +661,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
                 applyProfile(updated, true);
                 return true;
             } catch (error) {
-                reportFailure(error, "update your response details setting", () => {
+                reportFailure(error, t("update your response details setting"), () => {
                     void retryRef.current?.updateResponseDetailsVisible(visible);
                 });
                 return false;
@@ -679,7 +680,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
                 applyProfile(updated, true);
                 return true;
             } catch (error) {
-                reportFailure(error, `save your ${router} models`, () => {
+                reportFailure(error, t("save your {provider} models", { provider: router }), () => {
                     void retryRef.current?.updateRouterModels(router, models);
                 });
                 return false;

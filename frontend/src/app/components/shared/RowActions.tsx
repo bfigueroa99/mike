@@ -125,7 +125,7 @@ export function RowActionMenuItems({
             await onDelete();
         } catch (error) {
             notifyError(error, {
-                action: "delete this item",
+                action: t("delete this item"),
                 onRetry: () => void runDelete(),
             });
         }

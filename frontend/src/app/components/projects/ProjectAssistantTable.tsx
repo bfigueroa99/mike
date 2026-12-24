@@ -122,7 +122,7 @@ export function ProjectAssistantTable({
      */
     function requestDeleteChat(chat: Chat) {
         if (!can(roleFrom(chat), "container.delete")) {
-            onOwnerOnlyAction("delete this chat");
+            onOwnerOnlyAction(t("delete this chat"));
             return;
         }
         setChatPendingDelete(chat);
@@ -135,7 +135,7 @@ export function ProjectAssistantTable({
 
     function requestRenameChat(chat: Chat) {
         if (!can(roleFrom(chat), "access.manage")) {
-            onOwnerOnlyAction({ action: "rename this chat", requiredRole: "owner" });
+            onOwnerOnlyAction({ action: t("rename this chat"), requiredRole: "owner" });
             return;
         }
         setRenameChatValue(chatTitleForEditing(chat.title));

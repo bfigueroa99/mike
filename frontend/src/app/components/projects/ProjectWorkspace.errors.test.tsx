@@ -144,7 +144,7 @@ describe("ProjectWorkspaceProvider failures", () => {
         );
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't delete this project");
+        expect(alert).toHaveTextContent("No fue posible eliminar este proyecto");
 
         // Retry never deletes from the notice: the confirmation is still
         // (or again) the only way to delete.
@@ -175,7 +175,7 @@ describe("ProjectWorkspaceProvider failures", () => {
         );
 
         const alert = await screen.findByRole("alert");
-        expect(alert).toHaveTextContent("Couldn't load who has access");
+        expect(alert).toHaveTextContent("No fue posible cargar quién tiene acceso");
         expect(await screen.findByTestId("access-modal")).toHaveTextContent(
             "Access list unavailable",
         );
@@ -204,7 +204,7 @@ describe("ProjectWorkspaceProvider failures", () => {
         );
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Couldn't load this project",
+            "No fue posible cargar este proyecto",
         );
     });
 });

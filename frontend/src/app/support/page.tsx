@@ -105,7 +105,7 @@ export default function SupportPage() {
             console.error("Error submitting feedback:", err);
             setError(
                 describeError(err, {
-                    action: "send your message",
+                    action: t("send your message"),
                     fallback:
                         t("Mike couldn't send your message. Try again, or email us directly."),
                 }),

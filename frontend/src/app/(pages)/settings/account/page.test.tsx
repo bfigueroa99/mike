@@ -203,7 +203,7 @@ describe("SettingsPage Google email changes", () => {
         // delete account" would leave the user with no way to unblock it.
         expect(await screen.findByText(detail)).toBeInTheDocument();
         expect(
-            screen.getByText("Couldn't delete your account"),
+            screen.getByText("No fue posible eliminar tu cuenta"),
         ).toBeInTheDocument();
         expect(state.signOut).not.toHaveBeenCalled();
         expect(state.push).not.toHaveBeenCalled();
@@ -258,7 +258,7 @@ describe("SettingsPage Google email changes", () => {
 
         expect(
             await screen.findByText(
-                "Mike couldn't reach the server. Check your connection and try again.",
+                "Mike no pudo comunicarse con el servidor. Revisa tu conexión e inténtalo de nuevo.",
             ),
         ).toBeInTheDocument();
     });
@@ -284,9 +284,9 @@ describe("SettingsPage Google email changes", () => {
         await user.click(screen.getByRole("button", { name: "Eliminar" }));
 
         const toast = await screen.findByRole("alert");
-        expect(toast).toHaveTextContent("Couldn't delete your account");
+        expect(toast).toHaveTextContent("No fue posible eliminar tu cuenta");
         expect(toast).toHaveTextContent(
-            "Something went wrong on our side. Try again.",
+            "Algo falló de nuestro lado. Inténtalo de nuevo.",
         );
         expect(alertSpy).not.toHaveBeenCalled();
         expect(state.push).not.toHaveBeenCalled();

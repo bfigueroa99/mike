@@ -105,7 +105,7 @@ export function WFEditColumnModal({ column, onClose, onSave, onDelete }: Props) 
             update({ prompt });
         } catch (error) {
             notifyError(error, {
-                action: "draft the column prompt",
+                action: t("draft the column prompt"),
                 onRetry: () => void autoGeneratePrompt(),
             });
         } finally {

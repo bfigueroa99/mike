@@ -24,6 +24,7 @@ import { useSignInOptions } from "@/app/hooks/useSignInOptions";
 import { FieldLabel } from "@/app/components/ui/form-field";
 import { WarningPopup } from "@/app/components/popups/WarningPopup";
 import {
+    failedActionTitle,
     reportFault,
     supportMailtoFor,
     type UserFacingError,
@@ -54,12 +55,12 @@ const LOGIN_ERROR_MESSAGES = authMessages({
 });
 
 /** The title `notifyError` gives the same warning away from this page. */
-const SESSION_WARNING_TITLE = t("Couldn't check your session");
+const SESSION_WARNING_TITLE = failedActionTitle(t("check your session"));
 
 /** Classify a login failure into text a person can act on. */
 function describeLoginError(error: unknown): UserFacingError {
     const described = reportFault(error, {
-        action: "log in",
+        action: t("log in"),
         codeMessages: LOGIN_ERROR_MESSAGES,
         fallback: t("Unable to log in right now. Try again."),
         operation: "auth.signin",
@@ -182,7 +183,7 @@ export default function LoginPage() {
             // session error look permanent; say so instead.
             setSessionError(
                 reportFault(caught, {
-                    action: "restore your session",
+                    action: t("restore your session"),
                     fallback: t("Unable to restore your session. Try again."),
                     operation: "auth.session",
                 }),
@@ -236,7 +237,7 @@ export default function LoginPage() {
         } catch (error: unknown) {
             setError(
                 reportFault(error, {
-                    action: "open your local workspace",
+                    action: t("open your local workspace"),
                     codeMessages: LOGIN_ERROR_MESSAGES,
                     fallback: t("Unable to continue as guest right now. Please try again."),
                     operation: "auth.signin",

@@ -54,7 +54,7 @@ export function notifyBulkReviewDeleteOutcome({
     ].filter((notice): notice is string => notice !== null);
     if (notices.length === 0) return;
     notifyPartialFailure(notices.join(" "), {
-        action: "delete those reviews",
+        action: t("delete those reviews"),
         onRetry: failedCount > 0 ? retry : undefined,
     });
 }

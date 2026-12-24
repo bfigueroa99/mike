@@ -97,7 +97,7 @@ export function PasswordSettingsSection() {
       // contradicts Mike's policy, so the code decides the text instead.
       setPasswordSetError(
         describeError(error, {
-          action: "set your password",
+          action: t("set your password"),
           codeMessages: PASSWORD_ERROR_MESSAGES,
           fallback: t("Unable to set your password. Try again."),
         }),
@@ -119,7 +119,7 @@ export function PasswordSettingsSection() {
     } catch (error) {
       setPasswordStatus(
         describeError(error, {
-          action: "send the reset email",
+          action: t("send the reset email"),
           codeMessages: PASSWORD_ERROR_MESSAGES,
           fallback:
             t("Unable to send a password-reset email right now. Try again."),
@@ -133,7 +133,7 @@ export function PasswordSettingsSection() {
   /** A failure the form found itself; the text is already user-facing. */
   function localPasswordError(message: string): UserFacingError {
     return describeError(new UserVisibleError(message, { kind: "validation" }), {
-      action: "set your password",
+      action: t("set your password"),
     });
   }
 
