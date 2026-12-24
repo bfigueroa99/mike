@@ -124,6 +124,10 @@ describe("searchSettings", () => {
         expect(ids(searchSettings("expo"))).toContain("privacy-export");
     });
 
+    it("matches a longer form of a word it knows", () => {
+        expect(ids(searchSettings("exportarlos"))[0]).toBe("privacy-export");
+    });
+
     it("does not return every entry for a vague multi-word query", () => {
         const results = searchSettings("conector de google drive");
         expect(results[0].entry.id).toBe("connectors-discover");
