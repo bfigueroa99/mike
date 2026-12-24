@@ -45,7 +45,7 @@ it("hydrates the server loading shell even when auth resolved before this bounda
                 onRecoverableError: recoverableError,
             });
         });
-        expect(container).toHaveTextContent("Espacio de trabajo");
+        expect(container).toHaveTextContent("Workspace");
         expect(recoverableError).not.toHaveBeenCalled();
     } finally {
         await act(async () => root?.unmount());

@@ -273,7 +273,7 @@ describe("AssistantMessage timeline", () => {
             />,
         );
         fireEvent.click(
-            screen.getByRole("button", { name: "Completed in 2 steps" }),
+            screen.getByRole("button", { name: "Terminado en 2 pasos" }),
         );
         expect(screen.getByText("Google Drive: Buscar archivos")).toBeVisible();
         expect(screen.getByText("Mailer: Send email")).toBeVisible();

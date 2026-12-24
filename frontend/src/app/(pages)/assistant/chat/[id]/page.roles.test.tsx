@@ -214,7 +214,7 @@ describe("side chat", () => {
         render(<AssistantChatPage />);
         const ask = () =>
             act(async () => {
-                screen.getByRole("button", { name: "Preguntar en un chat lateral" }).click();
+                screen.getByRole("button", { name: "Ask in side chat" }).click();
             });
         const take = () =>
             act(async () => {

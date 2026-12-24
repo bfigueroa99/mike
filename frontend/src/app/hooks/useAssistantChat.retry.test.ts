@@ -1,7 +1,7 @@
 /**
  * Retry contract for useAssistantChat.
  *
- * An error toast that carries actions never auto-dismisses, so its "Retry"
+ * An error toast that carries actions never auto-dismisses, so its "Reintentar"
  * can fire long after the turn that raised it: the chat may have been given
  * an id mid-stream, the host may have swapped threads underneath it, or a
  * newer turn may already be streaming. These tests pin that a Retry replays
@@ -97,7 +97,7 @@ const requestBody = (call: number) =>
     ) as { chat_id?: string; messages: { role: string; content: string }[] };
 
 const retryAction = (toast?: ToastRecord) =>
-    toast?.actions?.find((action) => action.label === "Retry");
+    toast?.actions?.find((action) => action.label === "Reintentar");
 
 let errorSpy: ReturnType<typeof vi.spyOn>;
 
