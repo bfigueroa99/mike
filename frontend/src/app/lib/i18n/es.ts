@@ -4201,7 +4201,7 @@ export const ES: Catalog = {
         "Elige a otro miembro de esta organización que se haga cargo del trabajo compartido.",
     "Choose valid organization members.": "Elige miembros válidos de la organización.",
     "Role must be admin or member": "El rol debe ser administrador o miembro",
-    "That invitation has expired.": "Esa invitación expiró.",
+    "That invitation has expired.": "Esa invitación venció.",
     "That invitation has already been answered": "Esa invitación ya se respondió",
     "That email already has a pending invitation": "Ese correo ya tiene una invitación pendiente",
     "That person is already a member of this organization":

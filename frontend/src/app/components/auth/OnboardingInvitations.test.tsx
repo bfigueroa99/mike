@@ -75,7 +75,7 @@ it("keeps failed or expired invitations from selecting a workspace and supports 
     mocks.accept.mockRejectedValueOnce(new MikeApiError({ status: 410, message: "That invitation has expired." }));
     const user = userEvent.setup(); renderInvitations();
     await user.click(await screen.findByRole("button", { name: "Aceptar la invitación de Example LLP" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Esa invitación expiró.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Esa invitación venció.");
     expect(window.localStorage.getItem("mike.activeWorkspace.new-user")).toBeNull();
     expect(mocks.changed).not.toHaveBeenCalled();
     expect(screen.queryByText("Aceptada")).not.toBeInTheDocument();
