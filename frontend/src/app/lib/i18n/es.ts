@@ -4888,7 +4888,7 @@ export const ES: Catalog = {
         "Cambia el nombre o la descripción de un archivo o una carpeta de Google Drive. No cambia su contenido ni con quién se comparte.",
     "Replace file contents": "Reemplazar el contenido",
     "Replace ALL contents of a plain-text file or Google Doc. Google Doc formatting is replaced. Does not support PDF, Word, Sheets or Slides.":
-        "Reemplaza TODO el contenido de un archivo de texto o de un Google Doc. El formato del Google Doc se reemplaza. No sirve para PDF, Word, Hojas de cálculo ni Presentaciones.",
+        "Reemplaza TODO el contenido de un archivo de texto o de un Google Doc. El formato del Google Doc se reemplaza. No sirve para PDF, Word, Google Sheets ni Google Slides.",
     "Move file": "Mover archivo",
     "Move a file or folder into a destination folder, removing its current parent. May change inherited access; review the destination.":
         "Mueve un archivo o una carpeta a otra carpeta y lo saca de la actual. Puede cambiar quién tiene acceso: revisa la carpeta de destino.",

@@ -1370,6 +1370,12 @@ describe("Connector write approval settings", () => {
         );
         expect(approval).toHaveAttribute("aria-checked", "true");
 
+        fireEvent.click(
+            dialog.getByRole("button", { name: "Expandir Enviar correo" }),
+        );
+        expect(
+            dialog.getByText("Envía un correo nuevo de texto sin formato. Sin adjuntos."),
+        ).toBeInTheDocument();
         await act(async () => {
             fireEvent.click(
                 dialog.getByRole("switch", { name: "Usar Enviar correo" }),

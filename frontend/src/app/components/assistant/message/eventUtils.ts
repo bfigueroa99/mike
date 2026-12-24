@@ -1,4 +1,5 @@
 import type { AssistantEvent } from "../../shared/types";
+import { GOOGLE_TOOLS } from "@/app/lib/googleTools";
 import { t } from "@/app/lib/i18n";
 
 export function isRenderableEvent(event: AssistantEvent): boolean {
@@ -74,6 +75,8 @@ export function toolCallLabel(name: string): string {
     if (name === "web_search") return t("Searching the web...");
     if (name === "read_webpage") return t("Reading web page...");
     if (name === "delegate") return t("Starting a subagent...");
+    const google = GOOGLE_TOOLS.get(name);
+    if (google) return `${google.title}...`;
     if (name.startsWith("mcp_")) return t("Using connector...");
     return name ? t("Running {name}...", { name }) : t("Working...");
 }

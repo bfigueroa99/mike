@@ -250,9 +250,9 @@ for (const liveConnector of [false, "calendar", "drive"] as const) {
       const card = page.getByRole("article", {
         name: liveConnector
           ? liveConnector === "drive"
-            ? "Rename file on Google Drive"
-            : "Update event on Google Calendar"
-          : "Send email on Gmail",
+            ? "Cambiar nombre o descripción en Google Drive"
+            : "Cambiar evento en Google Calendar"
+          : "Enviar correo en Gmail",
       });
       await expect(card).toBeVisible();
       await expect(
