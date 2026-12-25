@@ -13,6 +13,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import ts from "typescript";
 import { expect, it } from "vitest";
+import { SETTINGS_MODELS } from "@mike/client";
 
 const SRC = resolve(__dirname, "../../..");
 const ROOT = resolve(SRC, "../..");
@@ -137,6 +138,62 @@ const NOT_SHOWN: { file: string; texts?: string[]; why: string }[] = [
         texts: ["Configured", "Local", "Other providers"],
         why: "ids of groups, shown through GROUP_LABELS",
     },
+    // packages/client
+    { file: "packages/client/src/serverMessages.ts", why: "what the server answers, as keys" },
+    { file: "packages/client/src/i18n/storedNames.ts", why: "stored names, as keys" },
+    { file: "packages/client/src/messageExcerpts.ts", why: "sent to the model" },
+    {
+        file: "packages/client/src/modelCatalog.ts",
+        texts: [
+            ...SETTINGS_MODELS.map((model) => model.label),
+            "Amazon", "Azure", "Bedrock", "Foundry", "Gemini", "Meta", "Ollama", "Vercel", "Vertex",
+        ],
+        why: "names of models and providers",
+    },
+    {
+        file: "packages/client/src/modelCatalog.ts",
+        texts: ["Custom", "Direct", "Local", "Other providers"],
+        why: "ids of groups and sources, translated where they are shown",
+    },
+    { file: "packages/client/src/sentryEvent.ts", why: "diagnostics" },
+    { file: "packages/client/src/sentryPrivacy.ts", why: "diagnostics" },
+    {
+        file: "packages/client/src/userError.ts",
+        texts: ["Request ID:", "Error code:", "HTTP status:", "Category:", "Page:", "Client:", "Time:", "Browser:"],
+        why: "for the support team",
+    },
+    // The Word add-in
+    { file: "word-addin/src/taskpane/lib/editMessages.ts", why: "what the layer over Word answers, as keys" },
+    { file: "word-addin/src/taskpane/hooks/useWordDoc.ts", why: "read by the model; wordAddin/editMessages.test.ts holds each to an entry" },
+    { file: "word-addin/src/taskpane/hooks/useWordTrackedEdits.ts", why: "read by the model; wordAddin/editMessages.test.ts holds each to an entry" },
+    { file: "word-addin/src/taskpane/lib/editApplyOutcome.ts", why: "read by the model; wordAddin/editMessages.test.ts holds each to an entry" },
+    { file: "word-addin/src/taskpane/lib/trackedEditCleanup.ts", why: "read by the model; wordAddin/editMessages.test.ts holds each to an entry" },
+    { file: "word-addin/src/taskpane/lib/wordChatEvents.ts", why: "sent to the model" },
+    { file: "word-addin/src/taskpane/lib/wordDocumentIdentity.ts", texts: ["Word document"], why: "sent to the model" },
+    { file: "word-addin/src/taskpane/components/playbooks/PlaybookModal.tsx", texts: ["Untitled playbook"], why: "stored name" },
+    {
+        file: "word-addin/src/taskpane/hooks/useWordAssistantChat.ts",
+        texts: [
+            "The chat session changed; the tool did not run.",
+            "No valid edits in tool input.",
+            "Word did not return an edit result.",
+            "Unknown client tool:",
+            "The Word add-in failed to execute the tool.",
+        ],
+        why: "sent to the model",
+    },
+    { file: "word-addin/src/taskpane/hooks/useWordAssistantChat.ts", texts: ["Assistant"], why: "for the support team" },
+    { file: "word-addin/src/taskpane/lib/localWordChatSaves.ts", texts: ["Assistant"], why: "stored name" },
+    { file: "word-addin/src/taskpane/lib/workflowMetadata.ts", why: "stored values, shown through i18n/names" },
+    { file: "word-addin/src/taskpane/components/assistant/ModelToggle.tsx", texts: ["Local"], why: "a model's source" },
+    { file: "word-addin/src/taskpane/components/assistant/ChatInput.tsx", texts: ["Assistant"], why: "for the support team" },
+    { file: "word-addin/src/taskpane/components/assistant/ChatView.tsx", texts: ["Assistant"], why: "for the support team" },
+    { file: "word-addin/src/taskpane/components/quick-actions/DocumentActions.tsx", texts: ["Quick actions"], why: "for the support team" },
+    { file: "word-addin/src/taskpane/components/workflows/WorkflowPicker.tsx", texts: ["Workflows"], why: "for the support team" },
+    { file: "word-addin/src/taskpane/api/client.ts", texts: ["API error:"], why: "replaced before anybody reads it" },
+    { file: "word-addin/src/taskpane/api/stream.ts", texts: ["Chat stream ended before the completion marker."], why: "replaced before anybody reads it" },
+    { file: "word-addin/src/taskpane/lib/errorReporting.ts", why: "diagnostics" },
+    { file: "word-addin/src/taskpane/lib/networkError.ts", texts: ["— caused by"], why: "diagnostics" },
 ];
 
 // An address reads the same in every language.
@@ -295,19 +352,23 @@ it.each([
     expect(texts(source)).toEqual([]);
 });
 
-// The web app's files by their path in src/; the shared controls' from the root.
+// The web app's files by their path in src/; the others' from the root.
 const named = [
     ...sourceFiles(SRC).map((path) => [relative(SRC, path), path] as const),
-    ...sourceFiles(join(ROOT, "packages/ui/src")).map((path) => [relative(ROOT, path), path] as const),
+    ...["packages/ui/src", "packages/client/src", "word-addin/src"]
+        .flatMap((dir) => sourceFiles(join(ROOT, dir)))
+        .map((path) => [relative(ROOT, path), path] as const),
 ].map(([name, path]) => ({ file: name.split(sep).join("/"), path }));
 const files = named.map(({ file }) => file);
 const found = named.flatMap(({ file, path }) => untranslated(file, readFileSync(path, "utf8")));
 const isListed = ({ file, text }: Finding) =>
     NOT_SHOWN.some((item) => item.file === file && (item.texts?.includes(text) ?? true));
 
-it("shows no text of the web app or the shared controls outside t()", () => {
+it("shows no text of the web app, the packages or the Word add-in outside t()", () => {
     expect(files.length).toBeGreaterThan(400);
     expect(files).toContain("packages/ui/src/ToastUI.tsx");
+    expect(files).toContain("packages/client/src/userError.ts");
+    expect(files).toContain("word-addin/src/taskpane/App.tsx");
     expect(
         found
             .filter((item) => !NAMES.includes(item.text) && !isListed(item))
