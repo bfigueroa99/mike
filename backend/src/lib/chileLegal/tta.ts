@@ -14,7 +14,7 @@
 // rows after `offset` up to `limit`.
 
 import { readDecisionPdf, type DecisionPdfOptions } from "./decisionPdf";
-import { ChileLegalSourceError, asRecord, asText, fetchSourceJson } from "./http";
+import { ChileLegalSourceError, asRecord, asText, fetchSourceJson, foldText } from "./http";
 
 export const TTA_API_BASE = "https://ojv.tta.cl/api/sentencias";
 const SOURCE = "Tribunales Tributarios y Aduaneros";
@@ -161,10 +161,29 @@ async function findTtaCase(rit: string, options: DecisionPdfOptions): Promise<Tt
   return parseRows(payload).rows.find((row) => row.rit === rit) ?? null;
 }
 
+// Descriptions in a case file are free text, and notices, appeals and
+// certificates name the judgment too ("Apelación contra sentencia definitiva",
+// "Sentencia definitiva - notificación"). So a document is taken for the
+// judgment only when its description opens as one and says nothing else is
+// attached to it: a judgment left out is better than another document quoted
+// as one. These read folded text.
+const JUDGMENT =
+  /^(?:\d+[^a-z]+)?(?:resolucion[^a-z]+)?(?:(?:copia(?: autorizada)?|texto)(?: de)?(?: la)? |(?:se )?dicta )?(?:sentencia|fallo)\b(?! interlocutoria)/;
+const FINAL_JUDGMENT = /^[^.;:]*?\bsentencia definitiva\b/;
+const ANOTHER_DOCUMENT = /\b(?:notificacion|notificada|apelacion|apelada|ejecutoriada|ejecutoria|certificado|certificacion|casacion|recurso|reposicion|reemplazo)\b/;
+/** "Sentencia de 2° instancia", "Sentencia definitiva, Corte de Apelaciones": another court's, unless it is only cited. */
+const HIGHER_COURT =
+  /\b(?:segunda|2(?:da|a|[ªº°])?\.?) instancia\b|\bc\. ?a\. (?:de )?|^(?:(?!\b(?:doctrina|criterio|jurisprudencia|segun|conforme)\b).)*\bcorte\b/s;
+/** A judgment described by what it decides: "SE RESUELVE: NO HA LUGAR al reclamo." */
+const RULING =
+  /^(?:vistos|(?:se )?resuelve|resuelvo)?[^a-z]*(?:se )?(?:(?:no )?ha lugar|acoge|rechaza)\b(?=.{0,60}\b(?:reclam|denuncia|accion|demanda))(?!.{0,80}\b(?:apelaci|recurso|reposicion|tramit|admisib))/s;
+
 /**
  * The repository id of the case's decision. A case file lists the decision
  * first, then notices, appeals and certificates; the one described as the
- * final judgment wins when the order differs.
+ * final judgment wins when the order differs. A first document without a
+ * description is read as the decision, and a file where nothing opens as one
+ * gives null, so a notice or an appeal is never presented as the judgment.
  */
 export function pickTtaDecisionDocument(payload: unknown): string | null {
   const data = asRecord(payload)?.data;
@@ -174,19 +193,25 @@ export function pickTtaDecisionDocument(payload: unknown): string | null {
     .filter((record): record is Record<string, unknown> => record !== null)
     .map((record) => ({
       id: asText(record.REPOSITORIOID),
-      description: asText(record.DESCRIPCION_DOCUMENTO) ?? "",
+      description: foldText(asText(record.DESCRIPCION_DOCUMENTO) ?? "").replace(/_/g, " ").replace(/^[^a-z0-9]+/, ""),
     }))
     .filter((document): document is { id: string; description: string } =>
       document.id !== null && REPOSITORY_ID.test(document.id));
-  const judgment = documents.find((document) => /sentencia\s+definitiva/i.test(document.description));
-  return (judgment ?? documents[0])?.id ?? null;
+  const judgments = documents.filter(({ description }) =>
+    JUDGMENT.test(description) && !ANOTHER_DOCUMENT.test(description) && !HIGHER_COURT.test(description));
+  const judgment =
+    judgments.find(({ description }) => FINAL_JUDGMENT.test(description)) ??
+    judgments[0] ??
+    documents.find(({ description }) => RULING.test(description)) ??
+    documents.slice(0, 1).find(({ description }) => description === "");
+  return judgment?.id ?? null;
 }
 
 export function ttaDownloadUrl(repositoryId: string): string {
   return `${TTA_API_BASE}/download/${encodeURIComponent(repositoryId)}`;
 }
 
-/** A decision with its text, by the case's RIT; null when the TTA has no such case or decision. */
+/** A decision with its text, by the case's RIT; null when the TTA has no such case. */
 export async function fetchTtaDecision(
   ritValue: string,
   options: DecisionPdfOptions = {},
@@ -204,7 +229,13 @@ export async function fetchTtaDecision(
     throw new ChileLegalSourceError(SOURCE, "unavailable", "The Tribunales Tributarios y Aduaneros could not list the case's documents right now.");
   }
   const repositoryId = pickTtaDecisionDocument(documents);
-  if (!repositoryId) return null;
+  if (!repositoryId) {
+    throw new ChileLegalSourceError(
+      SOURCE,
+      "not_found",
+      `The case RIT ${rit} is published, but none of its documents is described as the judgment. Say so; do not say that the case does not exist.`,
+    );
+  }
   const url = ttaDownloadUrl(repositoryId);
   const text = await readDecisionPdf(SOURCE, url, options);
   const { caseId: _caseId, ...hit } = found;
