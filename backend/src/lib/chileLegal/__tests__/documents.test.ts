@@ -122,6 +122,7 @@ describe("Chilean sources as documents", () => {
       date: "2024-07-31",
       proceeding: "Inaplicabilidad",
       chamber: "Segunda Sala",
+      reserveChecked: true,
     });
     expect(source.document).toMatchObject({
       document_id: "cltc:14217",

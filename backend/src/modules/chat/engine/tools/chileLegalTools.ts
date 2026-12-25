@@ -405,6 +405,7 @@ async function readDecision(args: Record<string, unknown>, options: ToolOptions)
     decision.date ? `Date: ${decision.date}.` : null,
     decision.proceeding ? `Proceeding: ${decision.proceeding}.` : null,
     decision.chamber ? `Chamber: ${decision.chamber}.` : null,
+    decision.reserveChecked ? null : "The tribunal's record of this decision did not say whether it is reserved. Say so if you cite it.",
     UNTRUSTED_NOTE,
   ].filter(Boolean).join("\n");
   return {

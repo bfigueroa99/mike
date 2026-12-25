@@ -194,6 +194,21 @@ describe("runChileLegalToolCall", () => {
     expect(read.source?.document).toMatchObject({ document_id: "cltc:14217", type: "case" });
     expect(read.content).toContain("Date: 2024-07-31.");
     expect(read.content).toContain("Chamber: Segunda Sala.");
+    expect(read.content).not.toContain("reserved");
+  });
+
+  it("does not give a reserved decision, and says when it could not check", async () => {
+    const reading = (record: () => Response) => runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.readTcDecision,
+      { rol: "14217" },
+      { fetcher: fetcherFor([[/sentenciaByID/, () => json(fixture("tc-decision.json"))], [/ficha\//, record]]) },
+    );
+    const reserved = await reading(() => json(fixture("tc-record.json").replace('"es_reservada": 0', '"es_reservada": "1"')));
+    expect(reserved.source).toBeUndefined();
+    expect(reserved.content).toContain("has no public decision with rol 14217");
+    const unchecked = await reading(() => new Response("", { status: 500 }));
+    expect(unchecked.source?.document.document_id).toBe("cltc:14217");
+    expect(unchecked.content).toContain("did not say whether it is reserved");
   });
 
   it("searches and reads a Tribunal Tributario y Aduanero decision by its RIT", async () => {
