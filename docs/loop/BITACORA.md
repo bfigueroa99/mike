@@ -1174,3 +1174,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #92
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: lo que diga el turno.
+
+## Loop 82 · META · 2026-12-25 · fusionado (#93)
+- Qué: `cierre` pide, desde la entrada 82, que una revisión que hizo corregir algo diga quién miró lo corregido («Lo corregido: …»).
+- Por qué: una corrección salida de la revisión se publicaba sin que la entrada dijera si alguien la miró otra vez.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol feb6749ad2) (613 s); el conteo, backend 7297 → 7297 y frontend 5535 → 5535. La línea base salió VERDE (594 s).
+  - Mutación: no pedir quién miró lo corregido; cayó 1 prueba.
+  - Mutación del revisor, en la expresión que reconoce la frase: no la cazaba ninguna prueba, y ahora cae una.
+- Rinde: loop — lo que se corrige al final queda mirado, o se dice que no.
+- Revisión: subagente (opus): halló que se aceptaba «pendiente» o «nadie» y se rechazaba «nada que corregir»; corregido con su prueba. Lo corregido: lo miró la sesión, con las pruebas del loop.
+- Skills: revision-adversaria (subagente revisor); de turno, testing-with-discernment: su pregunta, si la prueba cae cuando se rompe lo que cuida, se le hizo a la nueva: cubre lo que la regla debe rechazar y lo que debe aceptar, y no cambió nada por ella
+- PR: #93
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-TABLA-ES.
