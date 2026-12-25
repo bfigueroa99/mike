@@ -924,3 +924,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #73
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-L2, que quedó abierta y ya está escrita.
+
+## Loop 63 · UI-ES-L2 · 2026-12-25 · fusionado (#74)
+- Qué: la prueba que cae con un texto en inglés fuera del traductor ahora lee también el complemento de Word y los paquetes compartidos, y al caer dice cómo arreglarlo.
+- Por qué: Word y los paquetes ya están en español, y nada impedía que entrara un texto nuevo en inglés.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 20b229464e) (654 s); el conteo, backend 7115 → 7115 y frontend 5527 → 5527. La línea base salió VERDE (683 s).
+  - Un texto en inglés puesto en un archivo nuevo del complemento la hace caer con su ruta y su línea. Cambiar una frase de `editApplyOutcome.ts` hace caer `editMessages.test.ts`.
+  - La suite de navegador del complemento (222) pasó sobre este código antes del ajuste final de las pruebas; en esta iteración no se repitió.
+  - Sin cubrir: `manifest.xml`, y lo que se arma fuera de la sintaxis que lee la prueba. Los archivos que solo escriben para el modelo, valores guardados o diagnóstico siguen exceptuados enteros, con su motivo.
+- Rinde: evidencia — el inglés que entre a Word cae en la puerta.
+- Revisión: subagente (opus): tres excepciones de archivo entero dejaban pasar un texto nuevo (la ventana de flujo nuevo, el chat y el catálogo de modelos); ahora nombran cada texto. Los ajustes de después los revisó la sesión.
+- Skills: revision-adversaria (subagente revisor); de turno, ux-copy: la prueba solo listaba el texto que hallaba; ahora dice qué hacer con él; saltadas cost-aware-llm-pipeline (nada de lo que se manda al modelo cambia) y validate-data (no hay cifras)
+- PR: #74
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: lo que diga el turno. Propuesta: actualizar Next.js y las otras dependencias con avisos de seguridad, que la directiva no cubre.

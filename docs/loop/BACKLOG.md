@@ -126,5 +126,5 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: las respuestas del servidor que ya se leen en español en la web se leen igual en el complemento, desde una sola tabla.
 - [x] **UI-ES-K7** La app de escritorio — #65
   - Terminada cuando: los menús, las páginas propias y los avisos de arranque de `desktop/src` están en español (`UI_LANGUAGE`), con una prueba que falla si un texto no tiene traducción.
-- [ ] **UI-ES-L2** La prueba contra el inglés, también en Word
+- [x] **UI-ES-L2** La prueba contra el inglés, también en Word — #74
   - Terminada cuando: la prueba de UI-ES-L1 recorre además `packages/client/src` y `word-addin/src`, y `docs/interface-language.md` deja de decir que es un plan.
