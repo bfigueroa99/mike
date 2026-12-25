@@ -74,7 +74,12 @@ export function tcRolNumber(value: string | number): string | null {
 // The heading of a decision is its first lines, before "VISTOS": past it, a
 // rol is most often the case the decision is about, in another court.
 const HEADING_CHARS = 1_500;
-const HEADING_ROL = /\bRol\s*(?:N[°ºo]\.?\s*)?(\d{1,3}(?:\.\d{3})+|\d{1,6})\s*[-–—]\s*((?:19|20)\d{2}|\d{2})(?!\d)/giu;
+// The year is joined to the number by a dash, as the TC writes it ("14.217-2023",
+// "14.217-23 INA"): a dash with spaces or a line break around it is followed
+// by something else, such as the judgment's date or a page number.
+const HEADING_ROL = /\bRol\s*(?:N[°ºo]\.?\s*)?(\d{1,3}(?:\.\d{3})+|\d{1,6})[-–—](\d{4}|\d{2})(?![\d.,])(?=$|\s|[-–—)\]])/giu;
+// The Tribunal Constitucional was created in 1971.
+const FIRST_TC_YEAR = 1971;
 
 /**
  * The year of a decision's rol as its own heading writes it ("Rol
@@ -86,13 +91,18 @@ export function tcRolYear(text: string, rol: string): string | null {
   const start = text.slice(0, HEADING_CHARS);
   const vistos = start.search(/\bVISTOS\b/iu);
   const heading = vistos >= 0 ? start.slice(0, vistos) : start;
+  const current = new Date().getUTCFullYear();
+  const years = new Set<string>();
   for (const match of heading.matchAll(HEADING_ROL)) {
     if (String(Number(match[1].replace(/\./g, ""))) !== rol) continue;
-    const year = match[2];
-    if (year.length === 4) return year;
-    const current = new Date().getUTCFullYear();
-    const full = 2000 + Number(year);
-    return String(full <= current ? full : full - 100);
+    // A two-digit year is this century's, unless that is still to come.
+    const year = match[2].length === 4 ? Number(match[2]) : 2000 + Number(match[2]);
+    years.add(year >= FIRST_TC_YEAR && year <= current ? String(year) : "");
+  }
+  // The same number with two years, or a year that cannot be, gives none.
+  if (years.size === 1) {
+    const [year] = years;
+    if (year) return year;
   }
   return null;
 }
