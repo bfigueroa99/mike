@@ -112,10 +112,25 @@ export function bcnTextQuery(query: string): string | null {
     .join(" AND ");
 }
 
-/** "19.496", "N° 19496" → "19496"; null when there are no digits. */
+/** "19.496", "N° 19496", "430 de 1991" → "19496", "19496", "430"; null when there are no digits. */
 export function normNumber(value: string | number): string | null {
-  const digits = String(value).replace(/[^\d]/g, "");
+  const digits = String(value)
+    .replace(/(\d)[\s,]*(?:\/|\bdel?\b(?:\s+año)?)\s*\d{4}\s*$/iu, "$1")
+    .replace(/[^\d]/g, "");
   return digits && digits.length <= 9 ? String(Number(digits)) : null;
+}
+
+const NAMED_NORM =
+  /^(?:la |el )?(ley|decreto ley|d\.? ?l\.?) (?:n(?:ro|o|um(?:ero)?)?[°º.]* ?)?(\d{1,3}(?:[., ]\d{3})+|\d{1,6})(?![\d.,]*\d)/;
+
+/**
+ * The norm a search opens by naming ("Ley 19.496", "Decreto Ley N° 824 de
+ * 1974"): the titles hold the numbers of the norms it amends, not its own.
+ * Only leyes and decretos ley, whose numbers do not repeat.
+ */
+export function namedNorm(query: string): { number: string; type: ChileNormType } | null {
+  const match = foldText(query).match(NAMED_NORM);
+  return match ? { number: match[2], type: match[1] === "ley" ? "ley" : "decreto_ley" } : null;
 }
 
 const PREFIXES = `PREFIX n: <http://datos.bcn.cl/ontologies/bcn-norms#>
@@ -130,11 +145,14 @@ export function buildNormSearchQuery(args: {
   type?: ChileNormType;
   limit?: number;
 }): string | null {
-  const text = args.query ? bcnTextQuery(args.query) : null;
-  const number = args.number !== undefined ? normNumber(args.number) : null;
+  const opening = args.query && args.number === undefined ? namedNorm(args.query) : null;
+  const named = opening && (args.type ?? opening.type) === opening.type ? opening : null;
+  const text = args.query && !named ? bcnTextQuery(args.query) : null;
+  const number = named || args.number !== undefined ? normNumber(named?.number ?? args.number ?? "") : null;
   if (!text && !number) return null;
   const limit = Math.min(Math.max(Math.trunc(args.limit ?? 10), 1), MAX_LIMIT);
-  const type = args.type ? CHILE_NORM_TYPES[args.type] : null;
+  const typeKey = named?.type ?? args.type;
+  const type = typeKey ? CHILE_NORM_TYPES[typeKey] : null;
   const filters = [
     text ? `?title bif:contains '${text}' OPTION (score ?sc) .` : "BIND(0 AS ?sc)",
     number ? `?s n:hasNumber ?num . FILTER(STR(?num) = "${number}")` : "",
@@ -205,12 +223,26 @@ export function normSummariesFromBindings(bindings: Binding[], query?: string): 
     .map(({ score: _score, ...row }) => row);
 }
 
+/**
+ * Whether a query names a norm by one of its aliases: alone, at the start
+ * ("código civil artículo 1545") or at the end ("artículo 160 del código del
+ * trabajo"). "Constitución" is also the act of forming a company or a
+ * mortgage, so on its own it needs words that are about the Constitution.
+ */
+function namesNorm(folded: string, alias: string): boolean {
+  if (folded === alias) return true;
+  if (alias === "constitucion") {
+    return /^constitucion (?!del?\b(?! chile\b| la republica\b| (?:ano )?\d{4}\b))|(?:\bla|\d) constitucion$/.test(folded);
+  }
+  return folded.startsWith(`${alias} `) || folded.endsWith(` ${alias}`);
+}
+
 /** The well-known norms a query names outright ("código civil", "CPC"). */
 export function wellKnownNormsFor(query: string | undefined): typeof WELL_KNOWN_CHILEAN_NORMS[number][] {
   if (!query) return [];
   const folded = foldText(query).replace(/[^\p{L}\p{N} ]/gu, "").trim();
   return WELL_KNOWN_CHILEAN_NORMS.filter((norm) =>
-    norm.aliases.some((alias) => folded === alias || folded.startsWith(`${alias} `) || folded.endsWith(` ${alias}`)),
+    norm.aliases.some((alias) => namesNorm(folded, alias)),
   );
 }
 
@@ -237,7 +269,11 @@ export async function searchChileanNorms(
   for (const norm of named) {
     const known =
       found.find((row) => row.idNorma === norm.idNorma) ??
-      (await getChileanNormSummary(norm.idNorma, options));
+      (await getChileanNormSummary(norm.idNorma, options).catch((error: unknown) => {
+        // The search itself answered: its results are worth more than an error.
+        if (options.signal?.aborted || found.length === 0) throw error;
+        return null;
+      }));
     if (known) first.push({ ...known, label: norm.name });
   }
   const firstIds = new Set(first.map((row) => row.idNorma));
