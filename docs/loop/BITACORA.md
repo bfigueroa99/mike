@@ -910,3 +910,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #72
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-L2 (la prueba contra el inglés, también en Word).
+
+## Loop 62 · ROJO · 2026-12-24 · fusionado (#73)
+- Qué: las pruebas de la web ya no necesitan que el complemento de Word esté instalado. Si una vuelve a depender de eso, falla en cualquier equipo y dice qué hacer.
+- Por qué: la línea base salió roja: `storedAnswer.test.tsx`, del loop 61, tomaba `react-markdown` y `remark-gfm` de `word-addin/node_modules`. La puerta del 61 no lo vio porque ese checkout tiene el complemento instalado.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 6376abc117) (643 s); el conteo, backend 7115 → 7115 y frontend 5523 → 5527. La línea base salió ROJA (frontend-tests) (720 s), por la falla que esta iteración arregla.
+  - Las pruebas de `src/wordAddin` pasan con el complemento instalado y sin él: 232 en los dos casos.
+  - Mutación: sin `remark-gfm` en `dedupe`, `storedAnswer.test.tsx` cae con el mensaje nuevo, también sin el complemento.
+  - `Frontera:` declarada, porque cambia `frontend/vitest.config.mts`; solo suma una comprobación.
+- Rinde: producto — `dev` vuelve a pasar en un checkout limpio.
+- Revisión: subagente (opus): sin el complemento instalado, el aviso no decía qué hacer; corregido.
+- Skills: revision-adversaria (subagente revisor); de turno, tech-debt: buscó por qué la puerta dejó pasar la falla (dependía del equipo) y de ahí salió la comprobación; saltada postgres-patterns (sin base de datos)
+- PR: #73
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-L2, que quedó abierta y ya está escrita.
