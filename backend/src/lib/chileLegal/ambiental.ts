@@ -189,7 +189,10 @@ export async function fetchEnvironmentalDecision(
     throw new ChileLegalSourceError(SOURCE, "not_found", "Give the decision's id from the search, such as 100310.");
   }
   const params = new URLSearchParams({ id });
-  const payload = await fetchSourceJson(SOURCE, `${ENVIRONMENTAL_API_BASE}/jurisprudencias/get?${params}`, options);
+  const payload = await fetchSourceJson(SOURCE, `${ENVIRONMENTAL_API_BASE}/jurisprudencias/get?${params}`, {
+    ...options,
+    missingRecordIs404: true,
+  });
   const record = parseRecord(payload);
   if (!record || record.id !== id) return null;
   const url = environmentalDecisionUrl(id, record.fileName);

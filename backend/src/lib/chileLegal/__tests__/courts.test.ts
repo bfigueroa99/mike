@@ -162,6 +162,11 @@ describe("Tribunales Tributarios y Aduaneros", () => {
   });
 
   it("answers null for a RIT the TTA does not list, and unavailable when the case file fails", async () => {
+    const noList = fakeFetch([
+      [/jurisprudenciales/, () => json(fixture("tta-search.json"))],
+      [/\/documentos\?/, () => json("{}", 404)],
+    ]);
+    await expect(fetchTtaDecision("GR-08-00084-2013", { fetcher: noList.fetcher })).rejects.toMatchObject({ failure: "unavailable" });
     const missing = fakeFetch([[/jurisprudenciales/, () => json('{"data":null,"totalRow":0}')]]);
     expect(await fetchTtaDecision("GR-01-00001-2020", { fetcher: missing.fetcher })).toBeNull();
     const failing = fakeFetch([

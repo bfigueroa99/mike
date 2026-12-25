@@ -155,7 +155,9 @@ Not included:
 All requests go through `guardedFetch` (the SSRF guard), with a 20-second
 timeout (30 for Ley Chile and for decision PDFs) and an 8 MiB response cap
 (16 MiB for a decision PDF). A source that answers
-429 tells the assistant to stop calling it for that answer.
+429 tells the assistant to stop calling it for that answer. A 404 is reported as
+the source not answering, never as "no such norm or decision": only the
+environmental courts' read by id answers 404 for an id it does not have.
 
 ## Code
 

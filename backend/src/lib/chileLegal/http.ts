@@ -58,7 +58,7 @@ const defaultFetch: ChileLegalFetch = (url, init) =>
 /** The guarded fetch every client uses by default, for callers (the canary) that wrap it. */
 export const guardedChileFetch: ChileLegalFetch = defaultFetch;
 
-function statusError(source: ChileLegalSourceName, status: number): ChileLegalSourceError {
+function statusError(source: ChileLegalSourceName, status: number, missingRecordIs404: boolean): ChileLegalSourceError {
   if (status === 429) {
     return new ChileLegalSourceError(
       source,
@@ -66,8 +66,17 @@ function statusError(source: ChileLegalSourceName, status: number): ChileLegalSo
       `${source} is limiting requests right now. Stop calling its tools for this answer and use what you already have.`,
     );
   }
-  if (status === 404) {
+  if (status === 404 && missingRecordIs404) {
     return new ChileLegalSourceError(source, "not_found", `${source} has no such record.`);
+  }
+  if (status === 404) {
+    // On 2026-12-22 every path of datos.bcn.cl answered 404: read as "no such
+    // record", the assistant would have said that a law does not exist.
+    return new ChileLegalSourceError(
+      source,
+      "unavailable",
+      `${source} could not answer right now (HTTP 404: its address is down or has moved). This does not mean that nothing matches or that what you asked for does not exist: say that the source did not answer, and do not repeat the call for this answer.`,
+    );
   }
   if (status === 401 || status === 403) {
     return new ChileLegalSourceError(
@@ -118,6 +127,8 @@ export type FetchSourceOptions = {
   signal?: AbortSignal;
   /** Sent as a JSON POST body; without it the request is a GET. */
   jsonBody?: unknown;
+  /** The endpoint answers 404 for an id it does not have; anywhere else a 404 is the source failing. */
+  missingRecordIs404?: boolean;
 };
 
 async function fetchSourceBody(
@@ -147,7 +158,7 @@ async function fetchSourceBody(
   }
   if (!response.ok) {
     await response.body?.cancel().catch(() => undefined);
-    throw statusError(source, response.status);
+    throw statusError(source, response.status, options.missingRecordIs404 === true);
   }
   try {
     return await readCapped(source, response, options.maxBytes ?? MAX_RESPONSE_BYTES);

@@ -197,6 +197,33 @@ describe("runChileLegalToolCall", () => {
     expect(read.content).not.toContain("reserved");
   });
 
+  it.each([
+    [CHILE_LEGAL_TOOL_NAMES.searchLegislation, { query: "consumidores" }],
+    [CHILE_LEGAL_TOOL_NAMES.readLegislation, { id_norma: 172986 }],
+    [CHILE_LEGAL_TOOL_NAMES.searchTcDecisions, { query: "honra" }],
+    [CHILE_LEGAL_TOOL_NAMES.readTcDecision, { rol: "14217" }],
+    [CHILE_LEGAL_TOOL_NAMES.searchCourtDecisions, { court: "tributario_aduanero", query: "IVA" }],
+    [CHILE_LEGAL_TOOL_NAMES.searchCourtDecisions, { court: "ambiental", query: "ruido" }],
+    [CHILE_LEGAL_TOOL_NAMES.readCourtDecision, { court: "tributario_aduanero", id: "GR-08-00084-2013" }],
+  ])("%s says that a source answering 404 is down, not that nothing exists (%j)", async (name, args) => {
+    const result = await runChileLegalToolCall(name, args, {
+      fetcher: async () => new Response(fixture("nginx-404.html"), { status: 404 }),
+    });
+    expect(result.event.status).toBe("error");
+    expect(result.content).toContain("HTTP 404");
+    expect(result.content).toContain("does not mean that nothing matches");
+    expect(result.content).not.toContain("no such record");
+  });
+
+  it("says an environmental decision does not exist when its id is answered with 404", async () => {
+    const result = await runChileLegalToolCall(
+      CHILE_LEGAL_TOOL_NAMES.readCourtDecision,
+      { court: "ambiental", id: "999999999" },
+      { fetcher: async () => new Response("", { status: 404 }) },
+    );
+    expect(result.content).toContain("Tribunales Ambientales has no such record.");
+  });
+
   it("does not give a reserved decision, and says when it could not check", async () => {
     const reading = (record: () => Response) => runChileLegalToolCall(
       CHILE_LEGAL_TOOL_NAMES.readTcDecision,

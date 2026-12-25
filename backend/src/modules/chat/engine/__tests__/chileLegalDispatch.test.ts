@@ -89,6 +89,9 @@ describe("Chilean law tool dispatch", () => {
     expect(await getSourceDocument({} as never, { userId: "u1", documentId: "clnorma:172986:art:999" })).toMatchObject({ ok: false, kind: "not_found" });
     mocks.fetch.mockResolvedValue(new Response("", { status: 503 }));
     expect(await getSourceDocument({} as never, { userId: "u1", documentId: "cltc:14217" })).toMatchObject({ ok: false, kind: "error" });
+    // A server that answers 404 to everything has not said the norm is gone.
+    mocks.fetch.mockResolvedValue(new Response("", { status: 404 }));
+    expect(await getSourceDocument({} as never, { userId: "u1", documentId: "clnorma:172986" })).toMatchObject({ ok: false, kind: "error" });
   });
 
   describe("a decision whose lines are broken by its PDF", () => {
