@@ -33,10 +33,13 @@ const noAddInDependencies: Plugin = {
     enforce: "pre",
     async resolveId(source, importer, options) {
         const found = await this.resolve(source, importer, { ...options, skipSelf: true });
-        if (found?.id.includes("/word-addin/node_modules/")) {
+        const missing =
+            !found && /^[@\w]/.test(source) && importer?.includes("/word-addin/src/");
+        if (missing || found?.id.includes("/word-addin/node_modules/")) {
             throw new Error(
-                `${importer} resolves "${source}" from word-addin/node_modules. ` +
-                    "Add it to `dedupe` in frontend/vitest.config.mts.",
+                `${importer} imports "${source}", which does not resolve from this package. ` +
+                    "Make it a dependency of frontend/ and add it to `dedupe` in " +
+                    "frontend/vitest.config.mts.",
             );
         }
         return found;
