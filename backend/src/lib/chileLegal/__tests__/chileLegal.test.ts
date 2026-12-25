@@ -47,7 +47,7 @@ describe("BCN legislation search", () => {
     expect(text).toBe('"drop" AND "graph" AND "http" AND "evil" AND "consumidor"');
     const sparql = buildNormSearchQuery({ query: `a'b"c}{ consumidor`, number: `1'9}4` });
     expect(sparql).toContain(`bif:contains '"consumidor"'`);
-    expect(sparql).toContain('FILTER(STR(?num) = "194")');
+    expect(sparql).toContain('FILTER(STR(?num) = "1")');
     expect(sparql).not.toMatch(/[}{]\s*;/);
   });
 
@@ -77,6 +77,98 @@ describe("BCN legislation search", () => {
     expect(buildNormSearchQuery({ query: "modifica la ley 19.496" })).toContain("bif:contains");
     expect(buildNormSearchQuery({ query: "ley 19496", type: "decreto" })).toContain("bif:contains");
     expect(buildNormSearchQuery({ query: "ley 19496", number: 20 })).toContain('= "20"');
+  });
+
+  it.each([
+    ["DFL N° 1 de 2005", "1", "dfl", "2005"],
+    ["D.F.L. 1 de 2005, del Ministerio de Salud", "1", "dfl", "2005"],
+    ["decreto con fuerza de ley 1/2005", "1", "dfl", "2005"],
+    ["Decreto Supremo N° 430 de 1991", "430", "dto", "1991"],
+    ["D.S. 430 del año 1991", "430", "dto", "1991"],
+    ["decreto 1.234 de 2010", "1234", "dto", "2010"],
+    ["Resolución Exenta N° 74 de 2017", "74", "res", "2017"],
+    ["Resolución Exenta SII N° 74 de 2017", "74", "res", "2017"],
+    ["Res. Ex. N° 74 de 2017", "74", "res", "2017"],
+    ["Resolución N° 74 exenta de 2017", "74", "res", "2017"],
+    ["DFL-1 de 2005", "1", "dfl", "2005"],
+    ["DFL 1 de 1° de septiembre de 2005", "1", "dfl", "2005"],
+    ["Resolución N° 74 del 30 de junio de 2017", "74", "res", "2017"],
+    ["Decreto 430 de fecha 28 de septiembre de 1991", "430", "dto", "1991"],
+    ["DFL N° 1, del Ministerio de Salud, de 2005", "1", "dfl", "2005"],
+    ["Decreto Supremo MOP N° 900 de 1996", "900", "dto", "1996"],
+    ["DFL MOP N° 164 de 1991", "164", "dfl", "1991"],
+    ["DFL 1-2005", "1", "dfl", "2005"],
+    ["Decreto Supremo N° 430, de 28 de septiembre de 1991", "430", "dto", "1991"],
+  ])("searches «%s» by its number, kind and year", (query, number, segment, year) => {
+    const sparql = buildNormSearchQuery({ query });
+    expect(sparql).toContain(`FILTER(STR(?num) = "${number}")`);
+    expect(sparql).toContain(`/recurso/cl/${segment}/`);
+    expect(sparql).toContain(`IN ("${year}", "${Number(year) + 1}")`);
+    expect(sparql).not.toContain("bif:contains");
+  });
+
+  it("narrows by year only the norms whose number repeats", () => {
+    expect(buildNormSearchQuery({ number: "1 de 2005", type: "dfl" })).toContain('IN ("2005", "2006")');
+    expect(buildNormSearchQuery({ number: "430/1991" })).toContain('IN ("1991", "1992")');
+    for (const args of [{ query: "Ley 19.496 de 1997" }, { query: "decreto ley 824 de 1974" }, { number: "19496 de 1997", type: "ley" as const }, { query: "DFL 1" }, { number: 1991 }]) {
+      expect(buildNormSearchQuery(args)).not.toContain("SUBSTR");
+    }
+    // The year of another norm.
+    expect(buildNormSearchQuery({ query: "decreto 430 que modifica el decreto 1 de 1990" })).not.toContain("SUBSTR");
+    expect(buildNormSearchQuery({ query: "DFL 1, texto refundido del Código del Trabajo de 2003" })).not.toContain("SUBSTR");
+    // Words that only start like a kind of norm.
+    expect(buildNormSearchQuery({ query: "decreto supremo que aprueba el reglamento 430" })).toContain("bif:contains");
+  });
+
+  it("reads the kind and the year wherever the search gives them", () => {
+    for (const args of [
+      { query: "DFL N° 1 de 2005", number: "1", type: "dfl" as const },
+      { number: "DFL 1 de 2005" },
+      { number: "1 de 2005, del Ministerio de Salud", type: "dfl" as const },
+      { number: "1-2005", type: "dfl" as const },
+      { number: "1 (2005)", type: "dfl" as const },
+      // Where the two disagree, the number was given on purpose.
+      { query: "DFL 1 de 1990", number: "1 de 2005", type: "dfl" as const },
+    ]) {
+      const sparql = buildNormSearchQuery(args);
+      expect(sparql).toContain('FILTER(STR(?num) = "1")');
+      expect(sparql).toContain("/recurso/cl/dfl/");
+      expect(sparql).toContain('IN ("2005", "2006")');
+      expect(sparql).not.toContain("bif:contains");
+    }
+    for (const number of ["Ley 19.496 de 1997", "Decreto Ley 824 de 1974"]) {
+      expect(buildNormSearchQuery({ number })).not.toContain("SUBSTR");
+    }
+    // The query names another norm, or a kind that is not the one asked for.
+    expect(buildNormSearchQuery({ query: "DFL 1 de 2005", number: 20 })).not.toContain("SUBSTR");
+    expect(buildNormSearchQuery({ query: "DFL 1 de 2005", type: "ley" })).toContain("bif:contains");
+    expect(buildNormSearchQuery({ query: "DFL 1 de 2005", type: "decreto" })).not.toContain("SUBSTR");
+  });
+
+  it("puts the year asked for ahead of the next one", async () => {
+    const row = (code: number, date: string) => ({ code: { value: String(code) }, t: { value: "FIJA TEXTO" }, d: { value: date } });
+    const fetcher = async () => json(JSON.stringify({ results: { bindings: [row(1, "2006-03-01"), row(2, "2005-02-01"), row(3, "2005-11-01")] } }));
+    const found = await searchChileanNorms({ query: "DFL 1 de 2005" }, { fetcher });
+    expect(found.map((norm) => norm.idNorma)).toEqual([3, 2, 1]);
+    // Twelve of that year do not hide one published in the next.
+    const many = async () => json(JSON.stringify({ results: { bindings: [...Array.from({ length: 12 }, (_, i) => row(i + 10, "2005-02-01")), row(1, "2006-04-24")] } }));
+    expect((await searchChileanNorms({ query: "DFL 1 de 2005" }, { fetcher: many })).at(-1)?.idNorma).toBe(1);
+    expect(await searchChileanNorms({ query: "DFL 1 de 2005", limit: 5 }, { fetcher: many })).toHaveLength(5);
+  });
+
+  it("looks again without the year when the year finds nothing", async () => {
+    const asked: string[] = [];
+    const answers = (rows: unknown[][]) => async (url: string) => {
+      asked.push(new URL(url).searchParams.get("query") ?? "");
+      return json(JSON.stringify({ results: { bindings: rows.shift() ?? [] } }));
+    };
+    const row = { code: { value: "99" }, t: { value: "FIJA TEXTO REFUNDIDO" } };
+    await expect(searchChileanNorms({ query: "DFL 1 de 2005" }, { fetcher: answers([[], [row]]) })).resolves.toMatchObject([{ idNorma: 99 }]);
+    expect(asked.map((query) => query.includes("SUBSTR"))).toEqual([true, false]);
+    asked.length = 0;
+    await searchChileanNorms({ query: "DFL 1 de 2005" }, { fetcher: answers([[row]]) });
+    await searchChileanNorms({ query: "Ley 19.496" }, { fetcher: answers([[]]) });
+    expect(asked).toHaveLength(2);
   });
 
   it("narrows by type with a fixed URI prefix", () => {

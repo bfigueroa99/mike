@@ -82,7 +82,6 @@ export const CHILE_LEGAL_CONNECTOR_NAME = "Chilean law";
 
 /** Characters of a norm's or decision's text the model receives in the result. */
 export const CHILE_LEGAL_RESULT_TEXT_CHARS = 60_000;
-const MAX_SEARCH_RESULTS = 10;
 
 export const CHILE_LEGAL_SYSTEM_PROMPT = `CHILEAN LAW RESEARCH:
 Use these tools when a question turns on Chilean legislation or on Chilean case law: constitutional, tax and customs, or environmental.
@@ -305,10 +304,10 @@ async function searchLegislation(args: Record<string, unknown>, options: ToolOpt
   const typeArg = stringArg(args, "type");
   const type = typeArg && (normTypes as string[]).includes(typeArg) ? (typeArg as ChileNormType) : undefined;
   const norms = await searchChileanNorms(
-    { query: stringArg(args, "query"), number: stringArg(args, "number"), type, limit: MAX_SEARCH_RESULTS },
+    { query: stringArg(args, "query"), number: stringArg(args, "number"), type },
     options,
   );
-  const results = norms.slice(0, MAX_SEARCH_RESULTS).map((norm) => ({
+  const results = norms.map((norm) => ({
     id_norma: norm.idNorma,
     ...(norm.label ? { name: norm.label } : {}),
     title: norm.title,
