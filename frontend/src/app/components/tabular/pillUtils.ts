@@ -1,4 +1,5 @@
 import type { ColumnConfig } from "../shared/types";
+import { yesNoClass } from "./cellAnswer";
 
 /** Sequential colors assigned to tags by their position in the tags array. */
 export const TAG_COLORS = [
@@ -28,10 +29,7 @@ const CURRENCY_COLORS: Record<string, string> = {
 
 export function getPillClass(content: string, column?: ColumnConfig): string {
     if (column?.format === "yes_no") {
-        const lower = content.toLowerCase();
-        if (lower === "yes") return "bg-green-100 text-green-700";
-        if (lower === "no") return "bg-red-100 text-red-700";
-        return "bg-gray-100 text-gray-700";
+        return yesNoClass(content);
     }
     if (column?.format === "currency") {
         return (

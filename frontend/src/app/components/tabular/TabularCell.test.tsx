@@ -36,6 +36,18 @@ describe("TabularCell", () => {
         );
     });
 
+    it("shows a fixed answer in the interface's language", () => {
+        render(
+            <TabularCell
+                cell={{ id: "cell-1", status: "done", content: { summary: "[[Yes]]", flag: "green", reasoning: "" } } as TabularCellData}
+                column={{ index: 0, name: "Renewal", prompt: "", format: "yes_no" }}
+                onExpand={vi.fn()}
+            />,
+        );
+        expect(screen.getByText("Sí")).toHaveClass("text-green-700");
+        expect(screen.getAllByText(/Yes|Sí/)).toHaveLength(1);
+    });
+
     it.each([
         ["generating", undefined],
         ["error", undefined],

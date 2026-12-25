@@ -238,6 +238,16 @@ describe("TRSidePanel", () => {
 });
 
 
+it("shows a fixed answer in the interface's language", () => {
+    const column = { index: 0, name: "Renewal", prompt: "Extract", format: "yes_no" } as ColumnConfig;
+    const row = { id: "row-1", label: "Closing", row_type: "document", document_id: "doc-1", source_document_ids: ["doc-1"] } as TabularReviewRow;
+    const cell = { id: "cell-1", row_id: row.id, column_index: 0, status: "done",
+        content: { summary: "[[Yes]]", flag: "grey", reasoning: "" } } as TabularCell;
+    render(<TRSidePanel cell={cell} row={row} rows={[row]} documents={[]} column={column} columns={[column]}
+        onClose={vi.fn()} onNavigate={vi.fn()} />);
+    expect(screen.getByText("Sí")).toBeInTheDocument();
+});
+
 it("preserves the chosen grouped source and collapsed pane through 300 row refreshes", () => {
     const documents = [
         { id: "doc-1", filename: "First.pdf", file_type: "pdf" },
