@@ -72,13 +72,37 @@ export function verbatimExcerpt(
   return text.match(new RegExp(pattern))?.[0] ?? null;
 }
 
-/** Appended to a connector result that carried a citable source. */
+/**
+ * The longest source read_document gives whole. A code runs to over a million
+ * characters, more than a model takes in one request, so handing it over would
+ * end the answer instead of informing it.
+ */
+export const MAX_WHOLE_SOURCE_CHARS = 400_000;
+
+const READ_BY_PARTS =
+  'Find the passage you need with find_in_document, or, for a Chilean norm, read one article with chile_read_legislation and its "article".';
+
+/** What read_document answers for a source too long to give whole, or null when it can be read. */
+export function oversizedSourceResult(handle: string, entry: ReturnType<DocStore["get"]>): string | null {
+  const chars = entry?.external_source ? (entry.inline_text?.length ?? 0) : 0;
+  if (chars <= MAX_WHOLE_SOURCE_CHARS) return null;
+  return JSON.stringify({
+    ok: false,
+    error: `"${handle}" has ${chars} characters, too many to read whole.`,
+    next_required_action: READ_BY_PARTS,
+  });
+}
+
+/** Appended to a connector result that carried a citable source of `chars` characters. */
 export function externalSourceCitationHint(
   handle: string,
   truncated: boolean | undefined,
+  chars = 0,
 ): string {
   let hint = `\n\nThis result is a complete source document, available in this chat as doc_id "${handle}". Cite it with that doc_id, each citation with one quote copied exactly from its text.`;
-  if (truncated) {
+  if (truncated && chars > MAX_WHOLE_SOURCE_CHARS) {
+    hint += ` The result above is only the start of a document of ${chars} characters, too long to read whole. ${READ_BY_PARTS} Do not rely on or quote any part you have not seen.`;
+  } else if (truncated) {
     hint += ` The result above was cut off before the end of the document. Call read_document with doc_id "${handle}" to read the full text before relying on or quoting any part not shown above.`;
   }
   return hint;

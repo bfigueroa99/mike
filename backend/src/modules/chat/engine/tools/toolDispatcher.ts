@@ -41,6 +41,7 @@ import {
 } from "../../../source-documents/sourceDocuments.service";
 import {
   externalSourceCitationHint,
+  oversizedSourceResult,
   registerExternalSource,
 } from "./externalSources";
 import { isChileLegalTool, runChileLegalToolCall } from "./chileLegalTools";
@@ -358,6 +359,11 @@ function workflowVerdictForTurn(
   return verdict;
 }
 
+/** The matches find_in_document gives, and the context around all of them, however much is asked for. */
+const MAX_FIND_RESULTS = 200;
+const MAX_CONTEXT_CHARS = 5_000;
+const MAX_FIND_CHARS = 200_000;
+
 export async function runToolCalls(
   toolCalls: ToolCall[],
   docStore: DocStore,
@@ -399,6 +405,8 @@ export async function runToolCalls(
     documentLocks?: KeyedLock;
     /** A subagent scoped to its docStore's documents: searches stay inside them. */
     documentsScoped?: boolean;
+    /** The calls come from a script: what they return does not go to the model. */
+    byScript?: boolean;
     /**
      * The turn's abort signal. Calls run one after another, so a turn stopped
      * by Stop or a stream deadline starts none of the batch's remaining tools
@@ -607,7 +615,7 @@ export async function runToolCalls(
           document: stampSourceDocument(result.source.document),
         };
         const handle = registerExternalSource(source, docIndex, docStore);
-        content += externalSourceCitationHint(handle, result.truncated);
+        content += externalSourceCitationHint(handle, result.truncated, source.text.length);
         (results.externalSourceHandles ??= new Map()).set(tc.id, handle);
       }
       toolResults.push({ role: "tool", tool_call_id: tc.id, content });
@@ -717,7 +725,7 @@ export async function runToolCalls(
           : null;
       if (source && docIndex) {
         const handle = registerExternalSource(source, docIndex, docStore);
-        content += externalSourceCitationHint(handle, result.truncated);
+        content += externalSourceCitationHint(handle, result.truncated, source.text.length);
         (results.externalSourceHandles ??= new Map()).set(tc.id, handle);
       }
       toolResults.push({
@@ -769,6 +777,11 @@ export async function runToolCalls(
     if (tc.function.name === "read_document") {
       const rawDocId = args.doc_id as string;
       const docId = resolveDocLabel(rawDocId, docStore, docIndex) ?? rawDocId;
+      const oversized = options.byScript ? null : oversizedSourceResult(docId, docStore.get(docId));
+      if (oversized) {
+        toolResults.push({ role: "tool", tool_call_id: tc.id, content: oversized });
+        continue;
+      }
       const readIdentity = await getTurnReadIdentity({
         docLabel: docId,
         docStore,
@@ -948,9 +961,11 @@ export async function runToolCalls(
       }
       const query = (args.query as string) ?? "";
       const maxResults =
-        typeof args.max_results === "number" ? args.max_results : undefined;
+        typeof args.max_results === "number" ? Math.min(args.max_results, MAX_FIND_RESULTS) : undefined;
       const contextChars =
-        typeof args.context_chars === "number" ? args.context_chars : undefined;
+        typeof args.context_chars === "number"
+          ? Math.min(args.context_chars, MAX_CONTEXT_CHARS, Math.floor(MAX_FIND_CHARS / (2 * Math.max(maxResults ?? 20, 1))))
+          : undefined;
       const readIdentity = await getTurnReadIdentity({
         docLabel: docId,
         docStore,
@@ -1012,6 +1027,11 @@ export async function runToolCalls(
       const parts: string[] = [];
       for (const docId of docIds) {
         if (stopped()) break;
+        const oversized = options.byScript ? null : oversizedSourceResult(docId, docStore.get(docId));
+        if (oversized) {
+          parts.push(`--- ${docId} ---\n${oversized}`);
+          continue;
+        }
         const readIdentity = await getTurnReadIdentity({
           docLabel: docId,
           docStore,
