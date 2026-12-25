@@ -16,7 +16,7 @@ vi.mock("../../../../lib/downloadTokens", () => ({
   buildDownloadUrl: () => "/download/test-token",
 }));
 
-import { generateDocx } from "../tools/documentOps";
+import { generateDocx, generatePpt } from "../tools/documentOps";
 
 function fakeDb() {
   return {
@@ -44,6 +44,7 @@ function fakeDb() {
 async function generatedXml(options: {
   sections: unknown[];
   numberSections?: boolean;
+  title?: string;
 }): Promise<{ documentXml: string; numberingXml: string }> {
   let bytes: ArrayBuffer | undefined;
   uploadFileMock.mockImplementationOnce(
@@ -53,7 +54,7 @@ async function generatedXml(options: {
   );
 
   const result = await generateDocx(
-    "Generated document",
+    options.title ?? "Generated document",
     options.sections,
     "test-user",
     fakeDb() as never,
@@ -250,5 +251,68 @@ describe("generateDocx numbering", () => {
     expect(first).not.toContain("- First item");
     expect(second).not.toContain("- Second item");
     expect(numberingXml).toContain('<w:numFmt w:val="bullet"/>');
+  });
+});
+
+describe("the language of a generated document", () => {
+  const SPANISH = "El arrendador entrega la propiedad al arrendatario, que la recibe conforme para su uso y goce.";
+  const ENGLISH = "The landlord shall deliver the premises to the tenant, and the tenant accepts them for its own use.";
+
+  async function file(generate: () => Promise<unknown>, path: string): Promise<string> {
+    let bytes: ArrayBuffer | undefined;
+    uploadFileMock.mockImplementationOnce(async (_key: string, uploaded: ArrayBuffer) => {
+      bytes = uploaded;
+    });
+    expect(await generate()).not.toHaveProperty("error");
+    return (await JSZip.loadAsync(bytes!)).file(path)!.async("string");
+  }
+
+  it.each([[SPANISH, "es-CL"], [ENGLISH, "en-US"], ["Finiquito", "es-CL"], ["The landlord, Viña del Mar S.A., shall deliver the premises to the tenant.", "en-US"], ["Revenue up 12%. Margins improved.", "en-US"], ["Renta: 10 UF. Plazo: un año.", "es-CL"]])("marks «%s» as %s", async (text, language) => {
+    const styles = await file(() => generateDocx("Doc", [{ content: text }], "u", fakeDb() as never), "word/styles.xml");
+    expect(styles).toContain(`<w:lang w:val="${language}"`);
+    const slide = await file(() => generatePpt("Doc", [{ title: "1", bullets: [text] }], "u", fakeDb() as never), "ppt/slides/slide1.xml");
+    expect(slide).toContain(`lang="${language}"`);
+    expect(slide).not.toContain(`lang="${language === "es-CL" ? "en-US" : "es-CL"}"`);
+  });
+
+  it.each([[SPANISH, "Lámina 2"], [ENGLISH, "Slide 2"]])("names an untitled slide in the language of the deck: «%s»", async (text, name) => {
+    const slide = await file(() => generatePpt("Doc", [{ title: "1", bullets: [text] }, { bullets: ["—"] }], "u", fakeDb() as never), "ppt/slides/slide2.xml");
+    expect(slide).toContain(`>${name}<`);
+  });
+
+  it.each([
+    ["Acuerdo de confidencialidad", "Confidencialidad"],
+    ["Contrato de mandato", "Mandato"],
+  ])("keeps the first clause of «%s» when the title names its subject", async (title, heading) => {
+    const { documentXml } = await generatedXml({ title, numberSections: true, sections: [{ heading, content: "1.1 El receptor guarda reserva." }] });
+    expect(paragraphContaining(documentXml, `>${heading.toUpperCase()}<`)).toContain("<w:numPr>");
+    expect(paragraphContaining(documentXml, "El receptor guarda reserva.")).toContain("<w:numPr>");
+  });
+
+  it("numbers a clause on electronic signatures and one with the parties' names", async () => {
+    const { documentXml } = await generatedXml({
+      numberSections: true,
+      sections: [
+        { heading: "Firma electrónica", content: "1.1 Las partes firman en línea." },
+        { heading: "Partes", content: "2.1 Comparece la arrendadora.\nNombre: Ana Soto\nRUT: 12.345.678-5" },
+      ],
+    });
+    for (const text of ["FIRMA ELECTRÓNICA", "Las partes firman en línea.", "Comparece la arrendadora."]) {
+      expect(paragraphContaining(documentXml, text)).toContain("<w:numPr>");
+    }
+  });
+
+  it("does not number the signatures nor repeat the title of a contract in Spanish", async () => {
+    const { documentXml } = await generatedXml({
+      numberSections: true,
+      sections: [
+        { heading: "Contrato de trabajo", content: "Entre las partes:" },
+        { heading: "Duración", content: "El contrato es indefinido." },
+        { heading: "Firmas", content: "Nombre: Pedro Soto\nRUT: 12.345.678-5\nFecha:" },
+      ],
+    });
+    expect(paragraphContaining(documentXml, "Contrato de trabajo")).not.toContain("<w:numPr>");
+    expect(paragraphContaining(documentXml, "DURACIÓN")).toContain("<w:numPr>");
+    expect(paragraphContaining(documentXml, "Firmas")).not.toContain("<w:numPr>");
   });
 });
