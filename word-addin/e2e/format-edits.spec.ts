@@ -28,8 +28,8 @@ test("streams a format block into Word as a formatted tracked change and resolve
   await addin.gotoTaskpane({ documentText: DOCUMENT_TEXT });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Bold the heading");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Bold the heading");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await page.getByRole("button", { name: "Aplicar", exact: true }).click();
 
   // The formatting write happened under TrackAll and no text was replaced.
@@ -49,11 +49,11 @@ test("streams a format block into Word as a formatted tracked change and resolve
   const card = page.locator("[data-edit-status='pending']");
   await expect(card).toHaveCount(1);
   await expect(card.locator("span.font-bold")).toHaveText("GOVERNING LAW.");
-  await expect(card).toContainText("bold");
+  await expect(card).toContainText("negrita");
   await expect(card.locator("span.line-through")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Aceptar", exact: true }).click();
-  await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aceptado.", { exact: true })).toBeVisible();
   expect((await addin.wordCalls()).acceptedChanges).toEqual([
     {
       text: "GOVERNING LAW.",
@@ -79,8 +79,8 @@ test("rejecting a format edit leaves the passage's styling decision to Word", as
   await addin.gotoTaskpane({ documentText: DOCUMENT_TEXT });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Style the heading");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Style the heading");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await page.getByRole("button", { name: "Aplicar", exact: true }).click();
 
   // Both font properties were written; the mock coalesces them into one
@@ -92,10 +92,10 @@ test("rejecting a format edit leaves the passage's styling decision to Word", as
   await expect(card.locator("span.italic.underline")).toHaveText(
     "GOVERNING LAW.",
   );
-  await expect(card).toContainText("italic, underline");
+  await expect(card).toContainText("cursiva, subrayado");
 
   await page.getByRole("button", { name: "Rechazar", exact: true }).click();
-  await expect(page.getByText("Rejected.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Rechazado.", { exact: true })).toBeVisible();
   expect((await addin.wordCalls()).rejectedChanges).toHaveLength(1);
   expect((await addin.wordCalls()).acceptedChanges).toEqual([]);
 });
@@ -111,9 +111,9 @@ test("Edit mode applies a format edit immediately and leaves it pending", async 
   await addin.expectAuthedShell();
 
   await page.getByTestId("edit-apply-toggle").click();
-  await page.getByRole("menuitem", { name: /Edit/ }).click();
-  await page.getByPlaceholder("How can I help?").fill("Bold the heading");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("menuitem", { name: /Editar/ }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Bold the heading");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   await expect
     .poll(async () => (await addin.wordCalls()).trackedChanges)
@@ -146,8 +146,8 @@ test("a heading format applies the paragraph style as a reviewable tracked chang
   await addin.gotoTaskpane({ documentText: DOCUMENT_TEXT });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Make it a heading");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Make it a heading");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await page.getByRole("button", { name: "Aplicar", exact: true }).click();
 
   // The style write is recorded against the paragraph, tracked like any
@@ -162,10 +162,10 @@ test("a heading format applies the paragraph style as a reviewable tracked chang
       },
     ]);
   const card = page.locator("[data-edit-status='pending']");
-  await expect(card).toContainText("heading 1");
+  await expect(card).toContainText("título 1");
 
   await page.getByRole("button", { name: "Aceptar", exact: true }).click();
-  await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aceptado.", { exact: true })).toBeVisible();
   expect((await addin.wordCalls()).acceptedChanges).toEqual([
     {
       text: "GOVERNING LAW.",
@@ -185,11 +185,11 @@ test("a format block naming no recognized formatting settles as incomplete and n
   await addin.gotoTaskpane({ documentText: DOCUMENT_TEXT });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Style the heading");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Style the heading");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   await expect(
-    page.getByText("Incomplete change — not applied."),
+    page.getByText("Cambio incompleto: no se aplicó."),
   ).toBeVisible();
   const calls = await addin.wordCalls();
   expect(calls.trackedChanges).toEqual([]);

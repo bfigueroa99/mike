@@ -40,16 +40,16 @@ test.beforeEach(async ({ addin }) => {
 /** Send a follow-up message and return the document_context it carried. */
 async function nextDocumentContext(addin: Addin, page: Page): Promise<string> {
   await addin.mockChatStream(["ok"]);
-  await page.getByPlaceholder("How can I help?").fill("Thanks");
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Thanks");
   const requestPromise = page.waitForRequest("**/word-chat");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   const body = (await requestPromise).postDataJSON();
   return String(body.document_context ?? "");
 }
 
 async function chooseApplyMode(
   page: Page,
-  mode: "Review" | "Edit",
+  mode: "Revisión" | "Editar",
 ): Promise<void> {
   await page.getByTestId("edit-apply-toggle").click();
   await page.getByRole("menuitem", { name: new RegExp(mode) }).click();
@@ -72,8 +72,8 @@ test("review mode: accepting a full-item deletion removes the paragraph and renu
   await addin.gotoTaskpane(NUMBERED_DOC);
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Remove point 2");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Remove point 2");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await applyReviewProposal(page);
 
   // The whole paragraph is deleted, not just the matched text run.
@@ -85,7 +85,7 @@ test("review mode: accepting a full-item deletion removes the paragraph and renu
   const accept = page.getByRole("button", { name: "Aceptar", exact: true });
   await expect(accept).toHaveCount(1);
   await accept.click();
-  await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aceptado.", { exact: true })).toBeVisible();
 
   // The item is gone and Word's numbering closed the gap — no empty "2.".
   const context = await nextDocumentContext(addin, page);
@@ -103,9 +103,9 @@ test("edit mode: the item is applied immediately as a tracked change", async ({
   await addin.gotoTaskpane(NUMBERED_DOC);
   await addin.expectAuthedShell();
 
-  await chooseApplyMode(page, "Edit");
-  await page.getByPlaceholder("How can I help?").fill("Remove point 2");
-  await page.getByRole("button", { name: "Send" }).click();
+  await chooseApplyMode(page, "Editar");
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Remove point 2");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   await expect
     .poll(async () => (await addin.wordCalls()).trackedChanges)
@@ -131,14 +131,14 @@ test("rejecting the deletion restores the item with its original number", async 
   await addin.gotoTaskpane(NUMBERED_DOC);
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Remove point 2");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Remove point 2");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await applyReviewProposal(page);
 
   const reject = page.getByRole("button", { name: "Rechazar", exact: true });
   await expect(reject).toHaveCount(1);
   await reject.click();
-  await expect(page.getByText("Rejected.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Rechazado.", { exact: true })).toBeVisible();
 
   const context = await nextDocumentContext(addin, page);
   expect(context).toContain("1. Foo goes first.");
@@ -167,8 +167,8 @@ test("a partial deletion inside an item never escalates to the paragraph", async
   });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Trim point 2");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Trim point 2");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await applyReviewProposal(page);
 
   // The safety property: only a whole-paragraph quote may remove a
@@ -177,7 +177,7 @@ test("a partial deletion inside an item never escalates to the paragraph", async
     .poll(async () => (await addin.wordCalls()).trackedChanges)
     .toEqual([{ text: "", location: "Delete", original: "and wanders on." }]);
   await page.getByRole("button", { name: "Aceptar", exact: true }).click();
-  await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aceptado.", { exact: true })).toBeVisible();
 
   const context = await nextDocumentContext(addin, page);
   expect(context).toContain("2. Bar");
@@ -194,8 +194,8 @@ test("an original quoting the renderer's list marker still deletes the paragraph
   await addin.gotoTaskpane(NUMBERED_DOC);
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Remove point 2");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Remove point 2");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await applyReviewProposal(page);
 
   // "2. " is a renderer annotation. The stripped-marker retry adopts the
@@ -226,11 +226,11 @@ test("an over-length item degrades to an honest skip, not a partial delete", asy
   });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Remove point 2");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Remove point 2");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   await expect(
-    page.getByText("Incomplete change — not applied."),
+    page.getByText("Cambio incompleto: no se aplicó."),
   ).toBeVisible();
   expect((await addin.wordCalls()).trackedChanges).toEqual([]);
 });
@@ -254,8 +254,8 @@ test("a whole plain paragraph deletes too, leaving no empty line", async ({
   });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Remove the aside");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Remove the aside");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await applyReviewProposal(page);
 
   await expect
@@ -268,7 +268,7 @@ test("a whole plain paragraph deletes too, leaving no empty line", async ({
       },
     ]);
   await page.getByRole("button", { name: "Aceptar", exact: true }).click();
-  await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aceptado.", { exact: true })).toBeVisible();
 
   const context = await nextDocumentContext(addin, page);
   expect(context).toContain("The agreement begins.\nThe agreement continues.");

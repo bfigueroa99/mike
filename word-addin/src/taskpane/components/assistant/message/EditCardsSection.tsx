@@ -1,6 +1,7 @@
 import React, { type ReactNode } from "react";
 import { EditCardsSectionUI } from "@mike/ui";
 import { EDIT_SECTION_SURFACE } from "./messageStyles";
+import { t } from "@mike/client";
 
 interface EditCardsSectionProps {
   summary: string;
@@ -12,7 +13,7 @@ interface EditCardsSectionProps {
 export function EditCardsSection({
   summary,
   actions,
-  actionsLabel = "Tracked change actions",
+  actionsLabel = t("Tracked change actions"),
   children,
 }: EditCardsSectionProps): React.ReactElement {
   return (

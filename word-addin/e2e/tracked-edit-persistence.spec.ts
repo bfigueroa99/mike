@@ -78,9 +78,9 @@ async function applyPersistedEdit(
   await addin.gotoTaskpane({ documentText: ORIGINAL });
   await addin.expectAuthedShell();
   await page
-    .getByPlaceholder("How can I help?")
+    .getByPlaceholder("¿En qué te ayudo?")
     .fill("Correct the supplier typo");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   await expect(
     page.getByRole("button", { name: "Ver", exact: true }),
@@ -155,7 +155,7 @@ test("rehydrates View from a hidden Word bookmark after the task pane reloads", 
   expect((await addin.wordCalls()).searches).toBe(0);
 
   await page.getByRole("button", { name: "Aceptar", exact: true }).click();
-  await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aceptado.", { exact: true })).toBeVisible();
   await expect
     .poll(async () => (await addin.wordDocument()).bookmarks.length)
     .toBe(0);
@@ -303,7 +303,7 @@ test("keeps review controls when the bookmark holds an unrelated sibling revisio
 
   // Accepting resolves exactly Mike's pair — never the injected revision.
   await accept.click();
-  await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aceptado.", { exact: true })).toBeVisible();
   const calls = await addin.wordCalls();
   expect(calls.acceptedChanges).toEqual([
     { text: REPLACEMENT, location: "After", original: ORIGINAL },
@@ -373,7 +373,7 @@ test("View never deletes the bookmark of an edit resolved outside Mike", async (
   // The card correctly reports that nothing is pending — but View only reads,
   // so the anchor survives for the next reload to prune.
   await expect(
-    page.getByText("Word no longer reports a pending revision for this change."),
+    page.getByText("Word ya no muestra una revisión pendiente de este cambio."),
   ).toBeVisible();
   expect((await addin.wordDocument()).bookmarks.map(({ name }) => name)).toEqual(
     [bookmark.name],

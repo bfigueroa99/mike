@@ -24,6 +24,7 @@ import type {
 import type { WordEditApplyMode } from "../../lib/wordChatSettings";
 import { selectDocumentText } from "../../hooks/useWordDoc";
 import { UserVisibleError, notifyError } from "../../lib/notify";
+import { t } from "@mike/client";
 
 const CHAT_MESSAGE_TOP_GAP = 12;
 const CHAT_MESSAGES_BOTTOM_GAP = 16;
@@ -281,12 +282,12 @@ export function ChatView({
             notifyError(
                 new UserVisibleError(
                     status === "not-found"
-                        ? "Mike couldn't find that passage in this document. It may have changed since the answer was written."
-                        : "Word couldn't scroll to that passage. Try finding it with Word's search.",
+                        ? t("Mike couldn't find that passage in this document. It may have changed since the answer was written.")
+                        : t("Word couldn't scroll to that passage. Try finding it with Word's search."),
                     { kind: status === "not-found" ? "not_found" : "unknown" },
                 ),
                 {
-                    action: "go to that passage",
+                    action: t("go to that passage"),
                     dedupeKey: "citation-locate",
                     page: "Assistant",
                     operation: "word.document_read",
@@ -811,7 +812,7 @@ export function ChatView({
                 >
                     <button
                         type="button"
-                        aria-label="Scroll to bottom"
+                        aria-label={t("Scroll to bottom")}
                         onClick={scrollToBottom}
                         className="cursor-pointer rounded-full bg-white/30 p-2 shadow-[0_5px_16px_rgba(15,23,42,0.13),inset_0_1px_0_rgba(255,255,255,0.75),inset_0_-8px_18px_rgba(255,255,255,0.26)] backdrop-blur-xl transition-all hover:bg-white/45 hover:shadow-[0_7px_20px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.85),inset_0_-8px_18px_rgba(255,255,255,0.32)]"
                     >

@@ -90,7 +90,6 @@ describe("classifyApplyFailure", () => {
         expect(UNVERIFIED_APPLY_MESSAGE).toBe(
             "Mike couldn't confirm whether this change was applied — check the document before retrying.",
         );
-        expect(UNVERIFIED_APPLY_MESSAGE).not.toContain("couldn't apply");
     });
 });
 

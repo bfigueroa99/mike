@@ -46,9 +46,9 @@ test("document_context carries heading, list, and table structure", async ({
   });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Summarize this");
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Summarize this");
   const requestPromise = page.waitForRequest("**/word-chat");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   const body = (await requestPromise).postDataJSON();
 
   expect(body.document_context).toContain("# Definitions");
@@ -76,8 +76,8 @@ test("an edit quoting the renderer's heading marker still applies as a tracked c
   });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Rename the heading");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Rename the heading");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await page.getByRole("button", { name: "Aplicar", exact: true }).click();
 
   // "# Definitions" exists nowhere in the document — the leading "# " is
@@ -93,7 +93,7 @@ test("an edit quoting the renderer's heading marker still applies as a tracked c
     page.getByRole("button", { name: "Aceptar", exact: true }),
   ).toHaveCount(1);
   await expect(
-    page.getByText("Skipped — source text was not found."),
+    page.getByText(/^Omitido/),
   ).toHaveCount(0);
 });
 
@@ -109,8 +109,8 @@ test("a citation quoting a list marker still selects the underlying text", async
   });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Define Affiliate");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Define Affiliate");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   const chip = page.getByRole("link", {
     name: "a. Affiliate means a controlled entity.",

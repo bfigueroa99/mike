@@ -125,7 +125,7 @@ test("Chat History page searches and loads 20 more chats at the bottom", async (
   await expect(list.getByRole("button")).toHaveCount(1);
 
   await newChatButton.click();
-  await expect(page.getByText("Quick actions", { exact: true })).toBeVisible();
+  await expect(page.getByText("Acciones rápidas", { exact: true })).toBeVisible();
   await expect(
     page.getByTestId("floating-header").getByRole("button", {
       name: "Nuevo chat",
@@ -340,9 +340,9 @@ test("persisted cloud failures and cancellations both refresh history", async ({
   await addin.gotoTaskpane({ token: TOKEN });
   await addin.expectAuthedShell();
 
-  const composer = page.getByPlaceholder("How can I help?");
+  const composer = page.getByPlaceholder("¿En qué te ayudo?");
   await composer.fill("Fail after persistence");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   // The backend's terminal error frame is written for the user, so it shows
   // verbatim — without the old "Error: " prefix. `.first()` because the toast
   // that carries the Retry is an alert too.
@@ -363,9 +363,9 @@ test("persisted cloud failures and cancellations both refresh history", async ({
     .toBe(1);
 
   await composer.fill("Cancel this response");
-  await page.getByRole("button", { name: "Send" }).click();
-  await page.getByRole("button", { name: "Stop" }).click();
-  await expect(page.getByRole("button", { name: "Send" })).toBeVisible();
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await page.getByRole("button", { name: "Detener" }).click();
+  await expect(page.getByRole("button", { name: "Enviar" })).toBeVisible();
   await expect
     .poll(() =>
       page.evaluate(

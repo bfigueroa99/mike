@@ -216,8 +216,8 @@ test("a mid-stream chat failure is reported once, tagged as word-chat", async ({
   const nextEvent = sentry.next(
     (candidate) => tagsOf(candidate).component === "word-chat",
   );
-  await page.getByPlaceholder("How can I help?").fill("Summarise this");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Summarise this");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   const event = await nextEvent;
   expect(tagsOf(event)).toMatchObject({ component: "word-chat" });
@@ -259,13 +259,13 @@ test("a failed grouped cleanup after Accept all is reported once, never swallowe
   await addin.gotoTaskpane({ documentText: originals.join(".\n"), untrackSyncFailures: 1 });
   await addin.expectAuthedShell();
   await page.getByTestId("edit-apply-toggle").click();
-  await page.getByRole("menuitem", { name: /Edit/ }).click();
-  await page.getByPlaceholder("How can I help?").fill("Shorten the recitals");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("menuitem", { name: /Editar/ }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Shorten the recitals");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect(page.getByRole("button", { name: "Aceptar", exact: true })).toHaveCount(4);
-  await page.getByRole("button", { name: "Accept all", exact: true }).click();
+  await page.getByRole("button", { name: "Aceptar todo", exact: true }).click();
   // The document decision stands; only the proxy release failed.
-  await expect(page.getByText("Accepted.", { exact: true })).toHaveCount(4);
+  await expect(page.getByText("Aceptado.", { exact: true })).toHaveCount(4);
   const cleanupLevels = () =>
     sentry.events.filter((event) => tagsOf(event).stage === "resolve-cleanup").map((event) => event.level);
   await expect.poll(cleanupLevels).toEqual(["warning"]);

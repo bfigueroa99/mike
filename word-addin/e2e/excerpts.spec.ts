@@ -16,8 +16,8 @@ test.beforeEach(async ({ addin }) => {
 
 /** Sends a first message and highlights the whole answer, as a reader would. */
 async function highlightAnswer(page: Page): Promise<void> {
-  await page.getByPlaceholder("How can I help?").fill("What is the notice?");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("What is the notice?");
+  await page.getByRole("button", { name: "Enviar" }).click();
   const answer = page.getByText(ANSWER);
   await expect(answer).toBeVisible();
   await answer.click({ clickCount: 3 });
@@ -91,7 +91,7 @@ test("quotes a highlighted passage with a note and sends it on its own", async (
 
   // An annotated excerpt is a complete question: no typed text needed.
   const request = nextChatRequest(page);
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   expect(lastUserContent(await request)).toBe(
     `> ${ANSWER}\nNote: Is that enforceable?`,
   );
@@ -141,11 +141,11 @@ test("adds a plain excerpt on Ask and sends it above the typed question", async 
     page.getByRole("button", { name: `Ver el extracto: ${ANSWER}` }),
   ).toHaveText("Extracto");
   // A bare excerpt asks nothing yet.
-  await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Enviar" })).toBeDisabled();
 
-  await page.getByPlaceholder("How can I help?").fill("Is that standard?");
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Is that standard?");
   const request = nextChatRequest(page);
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   expect(lastUserContent(await request)).toBe(
     `> ${ANSWER}\n\nIs that standard?`,
   );

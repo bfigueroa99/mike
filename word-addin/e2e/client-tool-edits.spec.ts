@@ -37,7 +37,7 @@ function toolResultRequest(request: Request): boolean {
 
 async function chooseApplyMode(
   page: Page,
-  mode: "Review" | "Edit",
+  mode: "Revisión" | "Editar",
 ): Promise<void> {
   await page.getByTestId("edit-apply-toggle").click();
   await page.getByRole("menuitem", { name: new RegExp(mode) }).click();
@@ -88,8 +88,8 @@ test("Review mode validates a forwarded call and reports it as proposed", async 
       new URL(request.url()).pathname.endsWith("/word-chat"),
   );
   const toolResultPromise = page.waitForRequest(toolResultRequest);
-  await page.getByPlaceholder("How can I help?").fill("Fix the supplier typo");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Fix the supplier typo");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   // The pane advertises the capability that makes the backend forward calls.
   const chatBody = (await chatRequestPromise).postDataJSON();
@@ -154,11 +154,11 @@ test("Edit mode applies a forwarded call and reports it as applied", async ({
 
   await addin.gotoTaskpane({ documentText: ORIGINAL });
   await addin.expectAuthedShell();
-  await chooseApplyMode(page, "Edit");
+  await chooseApplyMode(page, "Editar");
 
   const toolResultPromise = page.waitForRequest(toolResultRequest);
-  await page.getByPlaceholder("How can I help?").fill("Fix the supplier typo");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Fix the supplier typo");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   const toolResultBody = (await toolResultPromise).postDataJSON();
   expect(toolResultBody.result.edits).toEqual([
@@ -206,8 +206,8 @@ test("reports an ambiguous match without touching the document", async ({
   await addin.expectAuthedShell();
 
   const toolResultPromise = page.waitForRequest(toolResultRequest);
-  await page.getByPlaceholder("How can I help?").fill("Update the fee clause");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Update the fee clause");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   // Validation failures are failures in BOTH modes — this is what enables
   // the retry-with-a-longer-passage loop.
@@ -218,7 +218,7 @@ test("reports an ambiguous match without touching the document", async ({
 
   await expect(
     page.getByText(
-      "Skipped — this text appears 2 times in the document. Tell Mike which one to change.",
+      "Omitido: este texto aparece 2 veces en el documento. Dile a Mike cuál cambiar.",
     ),
   ).toBeVisible();
   expect((await addin.wordCalls()).trackedChanges).toEqual([]);
@@ -242,8 +242,8 @@ test("answers read_active_document with the live document body", async ({
   await addin.expectAuthedShell();
 
   const toolResultPromise = page.waitForRequest(toolResultRequest);
-  await page.getByPlaceholder("How can I help?").fill("Summarize the document");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Summarize the document");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   const toolResultBody = (await toolResultPromise).postDataJSON();
   expect(toolResultBody.tool_call_id).toBe(TOOL_CALL_ID);
@@ -296,7 +296,7 @@ test("accumulates ordinals across sequential apply_word_edits calls", async ({
       "By this agreement teh Supplier shall delivers the goods within 30 day.",
   });
   await addin.expectAuthedShell();
-  await chooseApplyMode(page, "Edit");
+  await chooseApplyMode(page, "Editar");
 
   const posts: { toolCallId: string; statuses: string[] }[] = [];
   page.on("request", (request) => {
@@ -310,8 +310,8 @@ test("accumulates ordinals across sequential apply_word_edits calls", async ({
       statuses: body.result.edits.map((edit) => edit.status),
     });
   });
-  await page.getByPlaceholder("How can I help?").fill("Fix all three typos");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Fix all three typos");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   await expect.poll(() => posts.length).toBe(2);
   expect(posts.find((p) => p.toolCallId === TOOL_CALL_ID)?.statuses).toEqual([
@@ -339,7 +339,7 @@ test("accumulates ordinals across sequential apply_word_edits calls", async ({
       `${ASSISTANT_MESSAGE_ID}:edit-${FIRST_TOOL_BLOCK_INDEX + 1}`,
       `${ASSISTANT_MESSAGE_ID}:edit-${FIRST_TOOL_BLOCK_INDEX + 2}`,
     ]);
-  await expect(page.getByText("3 tracked changes")).toBeVisible();
+  await expect(page.getByText("3 cambios propuestos")).toBeVisible();
 });
 
 test("persists tool edits through the canonical edit rows", async ({
@@ -389,8 +389,8 @@ test("persists tool edits through the canonical edit rows", async ({
 
   await addin.gotoTaskpane({ documentText: ORIGINAL });
   await addin.expectAuthedShell();
-  await page.getByPlaceholder("How can I help?").fill("Fix the supplier typo");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Fix the supplier typo");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect(
     page.getByRole("button", { name: "Aplicar", exact: true }),
   ).toBeVisible();
@@ -436,10 +436,10 @@ test("ignores an <EDITS> block in the prose once a tool call has arrived", async
 
   await addin.gotoTaskpane({ documentText: ORIGINAL });
   await addin.expectAuthedShell();
-  await chooseApplyMode(page, "Edit");
+  await chooseApplyMode(page, "Editar");
   const toolResultPromise = page.waitForRequest(toolResultRequest);
-  await page.getByPlaceholder("How can I help?").fill("Fix the supplier typo");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Fix the supplier typo");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await toolResultPromise;
 
   await expect
@@ -478,8 +478,8 @@ test("posts a tool result exactly once when the call has expired (404)", async (
   });
   await addin.gotoTaskpane({ documentText: ORIGINAL });
   await addin.expectAuthedShell();
-  await page.getByPlaceholder("How can I help?").fill("Fix the typo");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Fix the typo");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   await expect.poll(() => postCount).toBe(1);
   // 404 means the backend moved on; a retry would be pure load. Hold past
@@ -516,8 +516,8 @@ test("retries a failed tool-result post once, then succeeds", async ({
   });
   await addin.gotoTaskpane({ documentText: ORIGINAL });
   await addin.expectAuthedShell();
-  await page.getByPlaceholder("How can I help?").fill("Fix the typo");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Fix the typo");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   await expect.poll(() => postCount, { timeout: 10_000 }).toBe(2);
   await page.waitForTimeout(2_000);
@@ -596,10 +596,10 @@ test("restores tool-applied cards and anchors from the persisted edit rows", asy
 
   await addin.gotoTaskpane({ documentText: ORIGINAL });
   await addin.expectAuthedShell();
-  await chooseApplyMode(page, "Edit");
+  await chooseApplyMode(page, "Editar");
   const toolResultPromise = page.waitForRequest(toolResultRequest);
-  await page.getByPlaceholder("How can I help?").fill("Fix the supplier typo");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Fix the supplier typo");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await toolResultPromise;
   await expect(
     page.getByRole("button", { name: "Ver", exact: true }),
@@ -704,7 +704,7 @@ test("a reloaded failed tool edit still explains itself", async ({
 
   await expect(
     page.getByText(
-      "Skipped — this text appears 2 times in the document. Tell Mike which one to change.",
+      "Omitido: este texto aparece 2 veces en el documento. Dile a Mike cuál cambiar.",
     ),
   ).toBeVisible();
 });
@@ -776,10 +776,10 @@ test("a proposed row whose change is already in the document restores as applied
 
   await addin.gotoTaskpane({ documentText: ORIGINAL });
   await addin.expectAuthedShell();
-  await chooseApplyMode(page, "Edit");
+  await chooseApplyMode(page, "Editar");
   const toolResultPromise = page.waitForRequest(toolResultRequest);
-  await page.getByPlaceholder("How can I help?").fill("Fix the supplier typo");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Fix the supplier typo");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await toolResultPromise;
   await expect
     .poll(async () => (await addin.wordDocument()).bookmarks.length)

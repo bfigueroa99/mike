@@ -6,6 +6,7 @@ import { ArrowRight, Square } from "lucide-react";
 import { COMPOSER_SEND_BUTTON_CLASS } from "@mike/ui";
 
 import { cn } from "../lib/utils";
+import { t } from "@mike/client";
 
 interface ChatInputProps {
     value: string;
@@ -49,7 +50,7 @@ export function ChatInput({
     onSubmit,
     isLoading = false,
     onCancel,
-    placeholder = "How can I help?",
+    placeholder = t("How can I help?"),
     disabled = false,
     leftSlot,
     rightSlot,
@@ -163,7 +164,7 @@ export function ChatInput({
                             isLoading ? onCancel?.() : canSend && onSubmit()
                         }
                         disabled={!isLoading && !canSend}
-                        aria-label={isLoading ? "Stop response" : "Send message"}
+                        aria-label={isLoading ? t("Stop response") : t("Send message")}
                         className={cn(
                             COMPOSER_SEND_BUTTON_CLASS,
                             "h-8 w-8 shrink-0 rounded-[11px]",

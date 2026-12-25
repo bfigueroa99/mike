@@ -7,6 +7,8 @@ import {
   ALREADY_APPLIED_MESSAGE,
   UNVERIFIED_APPLY_MESSAGE,
 } from "../../lib/editApplyOutcome";
+import { t } from "@mike/client";
+import { editMessage } from "../../lib/editMessages";
 
 interface EditCardProps {
   /** Fields can arrive independently while a streamed edit is being parsed. */
@@ -37,57 +39,63 @@ interface EditCardProps {
   busyAction?: EditBusyAction;
 }
 
+const FORMAT_LABELS: Record<string, string> = {
+  bold: t("bold"),
+  italic: t("italic"),
+  underline: t("underline"),
+};
+
 const STATUS_COPY: Record<
   Exclude<EditCardStatus, "pending" | "ready" | "applying-approved">,
   { copy: string; className: string }
 > = {
-  receiving: { copy: "Receiving change…", className: "text-gray-400" },
-  validating: { copy: "Checking the document…", className: "text-gray-400" },
-  applying: { copy: "Applying to the document…", className: "text-gray-500" },
-  restoring: { copy: "Checking the document…", className: "text-gray-400" },
+  receiving: { copy: t("Receiving change…"), className: "text-gray-400" },
+  validating: { copy: t("Checking the document…"), className: "text-gray-400" },
+  applying: { copy: t("Applying to the document…"), className: "text-gray-500" },
+  restoring: { copy: t("Checking the document…"), className: "text-gray-400" },
   "view-only": {
-    copy: "Tracked change found — review it in Word.",
+    copy: t("Tracked change found — review it in Word."),
     className: "text-gray-500",
   },
-  applied: { copy: "Applied to the document.", className: "text-green-700" },
-  accepted: { copy: "Accepted.", className: "text-green-700" },
-  rejected: { copy: "Rejected.", className: "text-gray-500" },
+  applied: { copy: t("Applied to the document."), className: "text-green-700" },
+  accepted: { copy: t("Accepted."), className: "text-green-700" },
+  rejected: { copy: t("Rejected."), className: "text-gray-500" },
   skipped: {
-    copy: "Skipped — this change could not be applied.",
+    copy: t("Skipped — this change could not be applied."),
     className: "text-gray-500",
   },
   ambiguous: {
-    copy: "Skipped — source text appears more than once.",
+    copy: t("Skipped — source text appears more than once."),
     className: "text-gray-500",
   },
   unsearchable: {
-    copy: "Skipped — this passage is too long for Word’s search or spans paragraphs.",
+    copy: t("Skipped — this passage is too long for Word’s search or spans paragraphs."),
     className: "text-gray-500",
   },
   conflicted: {
-    copy: "Skipped — the target text already has tracked changes. Accept & apply resolves them, then applies this change.",
+    copy: t("Skipped — the target text already has tracked changes. Accept & apply resolves them, then applies this change."),
     className: "text-gray-500",
   },
   "already-applied": {
-    copy: ALREADY_APPLIED_MESSAGE,
+    copy: editMessage(ALREADY_APPLIED_MESSAGE),
     className: "text-gray-500",
   },
   // No action is offered here on purpose: retrying an edit that DID land
   // would put a second revision over the first.
   unverified: {
-    copy: UNVERIFIED_APPLY_MESSAGE,
+    copy: editMessage(UNVERIFIED_APPLY_MESSAGE),
     className: "text-amber-700",
   },
   incomplete: {
-    copy: "Incomplete change — not applied.",
+    copy: t("Incomplete change — not applied."),
     className: "text-gray-500",
   },
   unmanaged: {
-    copy: "Applied in Word — review it from Word’s Review tab.",
+    copy: t("Applied in Word — review it from Word’s Review tab."),
     className: "text-amber-700",
   },
-  error: { copy: "Couldn’t apply this change.", className: "text-red-500" },
-  historical: { copy: "Historical change.", className: "text-gray-400" },
+  error: { copy: t("Couldn’t apply this change."), className: "text-red-500" },
+  historical: { copy: t("Historical change."), className: "text-gray-400" },
 };
 
 /**
@@ -128,8 +136,8 @@ export function EditCard({
   const formatLabels = formats
     .map((format) =>
       format.startsWith("heading")
-        ? `heading ${format.slice("heading".length)}`
-        : format,
+        ? t("heading {level}", { level: format.slice("heading".length) })
+        : FORMAT_LABELS[format] ?? format,
     )
     .join(", ");
   const hasEditText =
@@ -142,13 +150,16 @@ export function EditCard({
   // reported how many places the passage matched.
   const ambiguousCopy =
     status === "ambiguous" && matches !== undefined && matches > 1
-      ? `Skipped — this text appears ${matches} times in the document. Tell Mike which one to change.`
+      ? t(
+          "Skipped — this text appears {count} times in the document. Tell Mike which one to change.",
+          { count: matches },
+        )
       : undefined;
   // A replace-all edit names its breadth so "Applied" can't be misread as a
   // single change.
   const multiApplyCopy =
     status === "applied" && appliedMatches !== undefined && appliedMatches > 1
-      ? `Applied to the document in ${appliedMatches} places.`
+      ? t("Applied to the document in {count} places.", { count: appliedMatches })
       : undefined;
   // Most statuses already say something precise. These states may carry a
   // more useful message from Word or the edit-application pipeline.
@@ -161,7 +172,7 @@ export function EditCard({
     status === "unverified" ||
     status === "error" ||
     status === "historical"
-      ? (error ?? statusCopy?.copy)
+      ? (error ? editMessage(error) : statusCopy?.copy)
       : (ambiguousCopy ?? multiApplyCopy ?? statusCopy?.copy);
   const messageClass =
     status === "pending" || status === "ready"

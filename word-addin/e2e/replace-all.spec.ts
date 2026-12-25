@@ -40,7 +40,7 @@ test.beforeEach(async ({ addin }) => {
 
 async function chooseApplyMode(
   page: Page,
-  mode: "Review" | "Edit",
+  mode: "Revisión" | "Editar",
 ): Promise<void> {
   await page.getByTestId("edit-apply-toggle").click();
   await page.getByRole("menuitem", { name: new RegExp(mode) }).click();
@@ -108,9 +108,9 @@ test("review mode: one card applies and accepts every occurrence", async ({
   await addin.expectAuthedShell();
 
   await page
-    .getByPlaceholder("How can I help?")
+    .getByPlaceholder("¿En qué te ayudo?")
     .fill("Replace all Acme Corp with Acme Ltd");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   await applyReviewProposal(page);
 
   // Three occurrences change, but they stay ONE reviewable card.
@@ -123,7 +123,7 @@ test("review mode: one card applies and accepts every occurrence", async ({
   await expect(page.getByText(/<occurrence>/)).toHaveCount(0);
 
   await accept.click();
-  await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aceptado.", { exact: true })).toBeVisible();
   const calls = await addin.wordCalls();
   expect(calls.acceptedChanges).toEqual([WRITE, WRITE, WRITE]);
   expect(calls.rejectedChanges).toEqual([]);
@@ -143,17 +143,17 @@ test("a replace-all pass Word faulted on keeps the card unconfirmed, with no Acc
   await addin.expectAuthedShell();
 
   await page
-    .getByPlaceholder("How can I help?")
+    .getByPlaceholder("¿En qué te ayudo?")
     .fill("Replace all Acme Corp with Acme Ltd");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   await applyReviewProposal(page);
 
   // Word may have applied the faulted pass, so the card must neither say
   // "the rest couldn't be applied" nor offer to resolve only what it holds.
   await expect(
-    page.getByText(/Mike couldn't confirm whether this change was applied/),
+    page.getByText(/Mike no pudo confirmar si este cambio se aplicó/),
   ).toBeVisible();
-  await expect(page.getByText(/the rest couldn’t be applied/)).toHaveCount(0);
+  await expect(page.getByText(/en el resto no se pudo/)).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: /^(Aceptar|Rechazar)$/ }),
   ).toHaveCount(0);
@@ -169,15 +169,15 @@ test("review mode: rejecting the card rejects every occurrence", async ({
   await addin.expectAuthedShell();
 
   await page
-    .getByPlaceholder("How can I help?")
+    .getByPlaceholder("¿En qué te ayudo?")
     .fill("Replace all Acme Corp with Acme Ltd");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   await applyReviewProposal(page);
 
   const reject = page.getByRole("button", { name: "Rechazar", exact: true });
   await expect(reject).toHaveCount(1);
   await reject.click();
-  await expect(page.getByText("Rejected.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Rechazado.", { exact: true })).toBeVisible();
   const calls = await addin.wordCalls();
   expect(calls.rejectedChanges).toEqual([WRITE, WRITE, WRITE]);
   expect(calls.acceptedChanges).toEqual([]);
@@ -190,12 +190,12 @@ test("edit mode: every occurrence is applied immediately as tracked changes", as
   await addin.mockChatStream([REPLACE_ALL_BLOCK]);
   await addin.gotoTaskpane({ documentText: DOC_TEXT });
   await addin.expectAuthedShell();
-  await chooseApplyMode(page, "Edit");
+  await chooseApplyMode(page, "Editar");
 
   await page
-    .getByPlaceholder("How can I help?")
+    .getByPlaceholder("¿En qué te ayudo?")
     .fill("Replace all Acme Corp with Acme Ltd");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   const accept = page.getByRole("button", { name: "Aceptar", exact: true });
   await expect(accept).toHaveCount(1);
@@ -213,9 +213,9 @@ test("a replace-all card survives a task-pane reload and still resolves all occu
   await addin.expectAuthedShell();
 
   await page
-    .getByPlaceholder("How can I help?")
+    .getByPlaceholder("¿En qué te ayudo?")
     .fill("Rename Acme Corp everywhere");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   await applyReviewProposal(page);
   await expect(
     page.getByRole("button", { name: "Aceptar", exact: true }),
@@ -238,7 +238,7 @@ test("a replace-all card survives a task-pane reload and still resolves all occu
   const accept = page.getByRole("button", { name: "Aceptar", exact: true });
   await expect(accept).toHaveCount(1);
   await accept.click();
-  await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aceptado.", { exact: true })).toBeVisible();
   expect((await addin.wordCalls()).acceptedChanges).toEqual([
     WRITE,
     WRITE,
@@ -252,12 +252,12 @@ test("replace-all keeps reverse host order, saves once per pass, and stops at fi
   await addin.mockChatStream([REPLACE_ALL_BLOCK]);
   await addin.gotoTaskpane({ documentText: text });
   await addin.expectAuthedShell();
-  await page.getByPlaceholder("How can I help?").fill("Rename the company everywhere");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Rename the company everywhere");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect(page.getByRole("button", { name: "Aplicar", exact: true })).toBeVisible();
   const savesBefore = (await addin.wordCalls()).settingsSaves;
   await applyReviewProposal(page);
-  await expect(page.getByText(/Applied 50 of 51 occurrences/)).toBeVisible();
+  await expect(page.getByText(/Se aplicó en 50 de 51 apariciones/)).toBeVisible();
   const calls = await addin.wordCalls();
   expect(calls.replacementPositions).toEqual(Array.from({ length: 50 }, (_, i) => `Acme Corp#${50 - i}`));
   expect(calls.trackedChanges).toHaveLength(50);

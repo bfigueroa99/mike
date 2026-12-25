@@ -12,6 +12,7 @@ import {
   modelDisplayName,
   type ModelOption,
   type RouterSelections,
+  t,
 } from "@mike/client";
 import { isModelAvailable } from "../../lib/modelCatalog";
 
@@ -96,14 +97,14 @@ export function ModelToggle({
       models={models}
       selectedLabel={
         keyStatusLoading
-          ? (selected?.label ?? "Select model")
+          ? (selected?.label ?? t("Select model"))
           : (selected?.label ??
-            (models.length > 0 ? "Select model" : "No Models"))
+            (models.length > 0 ? t("Select model") : t("No Models")))
       }
       selectedAvailable={selected !== undefined}
       loading={keyStatusLoading}
       compact={compact}
-      emptyLabel="No Models"
+      emptyLabel={t("No Models")}
       onEmptyClick={onNoModelsClick}
       reasoningLevel={normalizedReasoningLevel}
       onReasoningChange={onReasoningChange}

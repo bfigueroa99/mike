@@ -59,7 +59,7 @@ describe("saveWordMessageOrNotify", () => {
             Error,
             Record<string, unknown>,
         ];
-        expect(options.action).toBe("save this conversation on this device");
+        expect(options.action).toBe("guardar esta conversación en este dispositivo");
         expect(options.dedupeKey).toBe("local-word-chat-save:chat-1");
         // The storage layer's own wording never reaches the screen.
         expect(error.message).toBe(LOCAL_SAVE_FAILED_MESSAGE);

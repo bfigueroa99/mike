@@ -59,8 +59,8 @@ test("Accept & apply supersedes the occupying revisions and lands the edit", asy
   });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Fix the typo");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Fix the typo");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   // The target passage carries a pending revision → conflicted card with
   // the retry action, and nothing has been written to the document.
@@ -118,7 +118,7 @@ test("Accept & apply supersedes the occupying revisions and lands the edit", asy
     page.getByRole("button", { name: "Aceptando..." }),
   ).toBeDisabled();
   await releaseAccept();
-  await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aceptado.", { exact: true })).toBeVisible();
   expect(
     (await addin.wordCalls()).acceptedChanges.filter(
       (change) => change.location !== "Existing",

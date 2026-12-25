@@ -80,8 +80,8 @@ test("keeps edit activity out of the pre-response wrapper", async ({
     documentText: "The Suplier shall deliver the goods.",
   });
   await addin.expectAuthedShell();
-  await page.getByPlaceholder("How can I help?").fill("Fix the supplier typo");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Fix the supplier typo");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   await expect(page.getByText("The Supplier", { exact: true })).toBeVisible();
   await expect(

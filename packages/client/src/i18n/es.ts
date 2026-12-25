@@ -348,4 +348,168 @@ export const SHARED_ES: Catalog = {
     "{count}m": "{count} min",
     "{count}mo": { one: "{count} mes", other: "{count} meses" },
     "{count}y": { one: "{count} año", other: "{count} años" },
+
+    // word-addin: the assistant
+    "Accept all": "Aceptar todo",
+    "Analyzing...": "Analizando...",
+    "Citation {number}": "Cita {number}",
+    Edit: "Editar",
+    "Hi, {name}": "Hola, {name}",
+    "How can I help?": "¿En qué te ayudo?",
+    "Message replaced": "El mensaje fue reemplazado",
+    "Pondering...": "Meditando...",
+    "Quick actions": "Acciones rápidas",
+    "Reasoning...": "Razonando...",
+    "Reject all": "Rechazar todo",
+    Review: "Revisión",
+    "Reviewing...": "Revisando...",
+    "Scroll to bottom": "Ir al final",
+    "Send message": "Enviar mensaje",
+    "Stop response": "Detener la respuesta",
+    "The response could not be completed. Please try again.":
+        "No se pudo completar la respuesta. Inténtalo de nuevo.",
+    "Thinking...": "Pensando...",
+    "This chat has changed": "Este chat cambió",
+    "Thought process": "Razonamiento",
+    "Workflow commands": "Comandos de flujos de trabajo",
+
+    // word-addin: the assistant
+    "A newer message was sent after this one, so Retry no longer applies to it.":
+        "Enviaste otro mensaje después de este, así que ya no se puede reintentar.",
+    "Accepted.": "Aceptado.",
+    "Applied in Word — review it from Word’s Review tab.":
+        "Aplicado en Word. Revísalo en la pestaña Revisar de Word.",
+    "Applied in Word, but Mike couldn’t retain its review controls. Review it from Word’s Review tab.":
+        "El cambio se aplicó en Word, pero Mike perdió sus controles de revisión. Revísalo en la pestaña Revisar de Word.",
+    "Applied to the document in {count} places.": "Aplicado en {count} lugares del documento.",
+    "Applied to the document.": "Aplicado en el documento.",
+    "Applied {count} of {total} occurrences; the rest couldn’t be applied.":
+        "Se aplicó en {count} de {total} apariciones; en el resto no se pudo.",
+    "Apply streamed edits immediately as tracked changes":
+        "Aplicar los cambios de inmediato, con control de cambios",
+    "Applying to the document…": "Aplicando en el documento…",
+    "Checking the document…": "Revisando el documento…",
+    "Choose how edits are applied": "Elegir cómo se aplican los cambios",
+    "Collapse user message": "Contraer tu mensaje",
+    "Couldn’t apply this change.": "No se pudo aplicar este cambio.",
+    "Dismiss error": "Cerrar el error",
+    "Documents could not be uploaded. Try again.":
+        "No se pudieron subir los documentos. Inténtalo de nuevo.",
+    "Expand thought process": "Mostrar el razonamiento",
+    "Expand user message": "Mostrar tu mensaje completo",
+    "Found {count} exact matches; no edit was applied.":
+        "El texto aparece {count} veces; no se aplicó ningún cambio.",
+    "Found {count} exact matches; nothing was accepted.":
+        "El texto aparece {count} veces; no se aceptó nada.",
+    "Historical change.": "Cambio de un chat anterior.",
+    "Incomplete change — not applied.": "Cambio incompleto: no se aplicó.",
+    "Mike couldn't confirm whether this change was applied — check the document before retrying.":
+        "Mike no pudo confirmar si este cambio se aplicó. Revisa el documento antes de intentarlo de nuevo.",
+    "Mike couldn't find that passage in this document. It may have changed since the answer was written.":
+        "Mike no encontró ese pasaje en este documento. Puede haber cambiado desde que se escribió la respuesta.",
+    "Mike couldn't finish that answer. Try again.":
+        "Mike no pudo terminar esa respuesta. Inténtalo de nuevo.",
+    "Mike couldn't read this Word document. Try again.":
+        "Mike no pudo leer este documento de Word. Inténtalo de nuevo.",
+    "Minimise thought process": "Ocultar el razonamiento",
+    "Only PDF, Word, Excel, and PowerPoint files can be uploaded.":
+        "Solo se pueden subir archivos PDF, Word, Excel y PowerPoint.",
+    "Open the original chat to check its answer.": "Abre el chat original para ver su respuesta.",
+    "Receiving change…": "Recibiendo el cambio…",
+    "Rejected.": "Rechazado.",
+    "Remove document {name}": "Quitar el documento {name}",
+    "Remove workflow {title}": "Quitar el flujo de trabajo {title}",
+    "Review proposed changes before applying them to the document":
+        "Revisar los cambios propuestos antes de aplicarlos en el documento",
+    "Select a model before sending your message.": "Elige un modelo antes de enviar tu mensaje.",
+    "Show in the document": "Mostrar en el documento",
+    "Skipped — source text appears more than once.":
+        "Omitido: el texto original aparece más de una vez.",
+    "Skipped — the source text could not be found in the document.":
+        "Omitido: no se encontró el texto original en el documento.",
+    "Skipped — the target text already has tracked changes. Accept & apply resolves them, then applies this change.":
+        "Omitido: ese texto ya tiene cambios registrados. «Aceptar y aplicar» los resuelve y después aplica este cambio.",
+    "Skipped — this change could not be applied.": "Omitido: no se pudo aplicar este cambio.",
+    "Skipped — this passage cannot be safely located in the document.":
+        "Omitido: no se puede ubicar este pasaje con seguridad en el documento.",
+    "Skipped — this passage is too long for Word’s search or spans paragraphs.":
+        "Omitido: este pasaje es demasiado largo para la búsqueda de Word o abarca varios párrafos.",
+    "Skipped — this text appears {count} times in the document. Tell Mike which one to change.":
+        "Omitido: este texto aparece {count} veces en el documento. Dile a Mike cuál cambiar.",
+    "Some of this edit’s tracked changes are no longer available. Review them from Word’s Review tab.":
+        "Algunos cambios registrados de esta edición ya no están disponibles. Revísalos en la pestaña Revisar de Word.",
+    "The answer may still be running. Check chat history and the document before sending the request again.":
+        "La respuesta puede seguir en curso. Revisa el historial de chats y el documento antes de enviar la solicitud otra vez.",
+    "The change is reviewable now, but its View link may not survive reopening the add-in.":
+        "Puedes revisar el cambio ahora, pero su enlace «Ver» puede perderse al volver a abrir el complemento.",
+    "The change is reviewable now, but its View link may not survive reopening the document.":
+        "Puedes revisar el cambio ahora, pero su enlace «Ver» puede perderse al volver a abrir el documento.",
+    "The change was applied, but a leftover marker could not be removed and its saved View link could not be cleared. It is safe to ignore.":
+        "El cambio se aplicó, pero quedó una marca sin quitar y su enlace «Ver» sin borrar. Puedes ignorarlo.",
+    "The change was applied, but a leftover marker could not be removed. It is safe to ignore.":
+        "El cambio se aplicó, pero quedó una marca sin quitar. Puedes ignorarlo.",
+    "The change was applied, but its saved View link could not be cleared and a leftover marker could not be removed. It is safe to ignore.":
+        "El cambio se aplicó, pero quedó su enlace «Ver» sin borrar y una marca sin quitar. Puedes ignorarlo.",
+    "The change was applied, but its saved View link could not be cleared. It is safe to ignore.":
+        "El cambio se aplicó, pero quedó su enlace «Ver» sin borrar. Puedes ignorarlo.",
+    "The passage is no longer in the document.": "El pasaje ya no está en el documento.",
+    "The revisions in this passage changed after Mike applied the edit. Review them directly in Word.":
+        "Los cambios de este pasaje se modificaron después de que Mike aplicó la edición. Revísalos directamente en Word.",
+    "The source text could not be found in the document.":
+        "No se encontró el texto original en el documento.",
+    "{count} tracked changes": {
+        one: "{count} cambio propuesto",
+        other: "{count} cambios propuestos",
+    },
+    "get a response": "obtener una respuesta",
+    "The tracked change is no longer available.": "El cambio registrado ya no está disponible.",
+    "This change was already applied to the document.":
+        "Este cambio ya se había aplicado en el documento.",
+    "This message wasn't saved on this device, and device-only chats have no copy on the server. Try again.":
+        "Este mensaje no se guardó en este dispositivo, y los chats solo de este dispositivo no tienen copia en el servidor. Inténtalo de nuevo.",
+    "This passage cannot be searched in Word.": "No se puede buscar este pasaje en Word.",
+    "Tracked change found — review it in Word.":
+        "Se encontró el cambio registrado. Revísalo en Word.",
+    "Unsupported files were skipped.": "Se omitieron los archivos de un tipo no admitido.",
+    "Upload desktop files": "Subir archivos del computador",
+    "Word couldn't apply this change.": "Word no pudo aplicar este cambio.",
+    "Word couldn't check whether this change can be applied.":
+        "Word no pudo comprobar si este cambio se puede aplicar.",
+    "Word couldn't scroll to that passage. Try finding it with Word's search.":
+        "Word no pudo ir a ese pasaje. Prueba con la búsqueda de Word.",
+    "Word couldn't update the tracked change.": "Word no pudo actualizar el cambio registrado.",
+    "Word couldn't update the tracked changes.":
+        "Word no pudo actualizar los cambios registrados.",
+    "Word couldn’t accept the pending changes.": "Word no pudo aceptar los cambios pendientes.",
+    "Word couldn’t apply this change.": "Word no pudo aplicar este cambio.",
+    "Word couldn’t check whether this change can be applied.":
+        "Word no pudo comprobar si este cambio se puede aplicar.",
+    "Word couldn’t restore the previous change-tracking mode.":
+        "Word no pudo volver al modo anterior del control de cambios.",
+    "Word couldn’t restore this tracked change. Review it from Word’s Review tab.":
+        "Word no pudo recuperar este cambio registrado. Revísalo en la pestaña Revisar de Word.",
+    "Word couldn’t scroll to this change. Find it in Word’s Review tab.":
+        "Word no pudo ir a este cambio. Búscalo en la pestaña Revisar de Word.",
+    "Word couldn’t scroll to this proposed change.": "Word no pudo ir a este cambio propuesto.",
+    "Word couldn’t scroll to this tracked change.": "Word no pudo ir a este cambio registrado.",
+    "Word couldn’t update this change. Review it directly in Word before retrying.":
+        "Word no pudo actualizar este cambio. Revísalo directamente en Word antes de intentarlo de nuevo.",
+    "Word did not report a result for this change.":
+        "Word no informó el resultado de este cambio.",
+    "Word did not return an edit result.": "Word no devolvió el resultado de la edición.",
+    "Word no longer reports a pending revision for this change.":
+        "Word ya no muestra una revisión pendiente de este cambio.",
+    "Word no longer reports a revision for this change. Review it from Word’s Review tab.":
+        "Word ya no muestra una revisión de este cambio. Revísalo en la pestaña Revisar de Word.",
+    "Word refreshed this change. Please try the action again.":
+        "Word actualizó este cambio. Vuelve a intentar la acción.",
+    bold: "negrita",
+    "go to that passage": "ir a ese pasaje",
+    "heading {level}": "título {level}",
+    italic: "cursiva",
+    "load your models": "cargar tus modelos",
+    "load your quick actions": "cargar tus acciones rápidas",
+    "load your workflows": "cargar tus flujos de trabajo",
+    "save this conversation on this device": "guardar esta conversación en este dispositivo",
+    underline: "subrayado",
 };
