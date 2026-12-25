@@ -2,6 +2,8 @@ import { BACKEND_REPORTING_OWNER, CODE_KINDS } from "@mike/client";
 import { t } from "@/app/lib/i18n";
 import { UserVisibleError, describeError } from "@/app/lib/userFacingError";
 
+export { CANCELLED_TURN_TEXT, shownAnswerText } from "@mike/client";
+
 // What a chat surface says, and offers, when a turn fails. The assistant chat
 // (useAssistantChat) and the tabular review chat (TRChatPanel) stream turns
 // through different code, so the wording and the "may I re-send?" rule live
@@ -11,18 +13,6 @@ import { UserVisibleError, describeError } from "@/app/lib/userFacingError";
 export const TURN_FAILED_MESSAGE = t(
     "Mike couldn't finish this answer. Try again.",
 );
-
-/**
- * What a stopped turn holds in place of the rest of its answer. The server
- * stores the same English text, which the model reads back; only the screen
- * translates it (`shownAnswerText`).
- */
-export const CANCELLED_TURN_TEXT = "Cancelled by user.";
-
-/** An answer's text as the person reads it. */
-export function shownAnswerText(text: string): string {
-    return text === CANCELLED_TURN_TEXT ? t("Cancelled by user.") : text;
-}
 
 /** The bubble line for an answer whose stream broke part-way. */
 export const TURN_INTERRUPTED_MESSAGE = t(

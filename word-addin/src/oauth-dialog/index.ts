@@ -3,7 +3,7 @@ import {
   GOOGLE_OAUTH_MESSAGE_TYPE,
   type GoogleOAuthDialogMessage,
 } from "../taskpane/auth/oauthProtocol";
-import { describeError, t } from "@mike/client";
+import { describeError, interfaceMessage, t } from "@mike/client";
 import { initAddinErrorReporting } from "../taskpane/lib/errorReporting";
 
 initAddinErrorReporting("oauth-dialog");
@@ -76,7 +76,7 @@ async function responseError(response: Response): Promise<string> {
     detail?: unknown;
   };
   return typeof body.detail === "string" && body.detail
-    ? body.detail
+    ? interfaceMessage(body.detail)
     : t("Google sign-in failed. Try again.");
 }
 

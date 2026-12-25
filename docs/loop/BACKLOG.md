@@ -122,7 +122,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: el chat, las tarjetas de cambios y los avisos sobre el documento están en español en el complemento, con sus e2e; lo que recibe el modelo no cambia.
 - [x] **UI-ES-K5** Flujos, documentos y acciones rápidas en Word — #70
   - Terminada cuando: los flujos de trabajo, los documentos, las pautas y las acciones rápidas del complemento están en español, con sus e2e; los valores guardados no cambian.
-- [ ] **UI-ES-K6** Lo que responde el servidor, en Word
+- [x] **UI-ES-K6** Lo que responde el servidor, en Word — #72
   - Terminada cuando: las respuestas del servidor que ya se leen en español en la web se leen igual en el complemento, desde una sola tabla.
 - [x] **UI-ES-K7** La app de escritorio — #65
   - Terminada cuando: los menús, las páginas propias y los avisos de arranque de `desktop/src` están en español (`UI_LANGUAGE`), con una prueba que falla si un texto no tiene traducción.

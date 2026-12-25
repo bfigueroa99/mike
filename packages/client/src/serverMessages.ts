@@ -1,10 +1,10 @@
-import { t } from "@/app/lib/i18n";
+import { t } from "./i18n";
 
 /**
  * The sentences the backend writes in a 4xx `detail` for the person to read.
  * The API keeps answering in English (docs/interface-language.md, "What stays
- * in English"); the web app shows them in the interface's language through
- * `interfaceMessage` (userFacingError.ts). A sentence missing here is shown as
+ * in English"); the web app and the Word add-in show them in the interface's
+ * language through `interfaceMessage`. A sentence missing here is shown as
  * the server wrote it.
  *
  * The key is the server's sentence, with `{name}` where the server fills
@@ -521,6 +521,7 @@ export const SERVER_MESSAGES: ReadonlyMap<string, string> = new Map([
     ["{provider} refused the request: \"{reason}\" {remedy}", t("{provider} refused the request: \"{reason}\" {remedy}")],
     ["{provider} refused the request. {remedy}", t("{provider} refused the request. {remedy}")],
     ["Check your {provider} account settings and billing, or select another model.", t("Check your {provider} account settings and billing, or select another model.")],
+    ["The response was generated but could not be saved. Keep this document open and review its tracked changes in Word.", t("The response was generated but could not be saved. Keep this document open and review its tracked changes in Word.")],
     ["The response was generated but could not be saved.", t("The response was generated but could not be saved.")],
     ["{provider} stream failed.", t("{provider} stream failed.")],
     ["This tool could not complete its request.", t("This tool could not complete its request.")],
@@ -624,4 +625,35 @@ export function serverMessage(message: string): string | null {
         });
     }
     return null;
+}
+
+/**
+ * The sentences mikeApi puts in place of a response it will not show. They stay
+ * in English where they are thrown, because the error reports share them, and
+ * are translated here, where they are shown.
+ */
+const FIXED_MESSAGES: ReadonlyMap<string, string> = new Map([
+    ["Something went wrong. Please try again.", t("Something went wrong. Please try again.")],
+    ["The request could not be completed. Please try again.", t("The request could not be completed. Please try again.")],
+    ["Authentication could not be completed.", t("Authentication could not be completed.")],
+]);
+
+/**
+ * A fixed sentence, or one the server writes for the person
+ * (`SERVER_MESSAGES`), in the interface's language; anything else unchanged.
+ */
+export function interfaceMessage(message: string): string {
+    return FIXED_MESSAGES.get(message) ?? serverMessage(message) ?? message;
+}
+
+/**
+ * What a stopped turn holds in place of the rest of its answer. The server
+ * stores the same English text, which the model reads back; only the screen
+ * translates it (`shownAnswerText`).
+ */
+export const CANCELLED_TURN_TEXT = "Cancelled by user.";
+
+/** An answer's text as the person reads it. */
+export function shownAnswerText(text: string): string {
+    return text === CANCELLED_TURN_TEXT ? t("Cancelled by user.") : text;
 }

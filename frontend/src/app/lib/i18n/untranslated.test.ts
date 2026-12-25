@@ -79,7 +79,6 @@ const NAMES = [
 // would pass unseen.
 const NOT_SHOWN: { file: string; texts?: string[]; why: string }[] = [
     // Tables from the English a value arrives in to the Spanish shown for it.
-    { file: "app/lib/serverMessages.ts", why: "what the server answers, as keys" },
     { file: "app/lib/userFacingError.ts", why: "what the server and packages/ answer, as keys" },
     { file: "app/onboarding/options.ts", why: "stored values, shown through lib/i18n/names" },
     { file: "app/lib/untitledChat.ts", why: "stored names, as keys" },
@@ -119,7 +118,6 @@ const NOT_SHOWN: { file: string; texts?: string[]; why: string }[] = [
     // Caught or replaced before anybody reads them.
     { file: "app/api/[...path]/route.ts", texts: ["The API is temporarily unavailable."], why: "a server answer" },
     { file: "app/lib/authApi.ts", texts: ["Authentication could not be completed."], why: "a server answer" },
-    { file: "app/lib/chatTurnFailure.ts", texts: ["Cancelled by user."], why: "a server answer" },
     { file: "app/lib/mikeApi.ts", texts: ["Something went wrong. Please try again.", "The request could not be completed. Please try again."], why: "server answers" },
     { file: "app/(pages)/settings/connectors/page.tsx", texts: ["OAuth authorization was cancelled."], why: "caught by its type" },
     { file: "app/components/settings/useGoogleConnector.ts", texts: ["Authorization cancelled."], why: "caught by its type" },

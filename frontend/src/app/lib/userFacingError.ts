@@ -70,6 +70,7 @@ import {
     UserVisibleError,
     buildSupportMailto,
     describeError as describeSharedError,
+    interfaceMessage,
     type DescribeErrorOptions,
     type UserFacingError,
     createErrorNotifier,
@@ -77,10 +78,10 @@ import {
 } from "@mike/client";
 import { isReported, reportError } from "@/app/lib/errorReporting";
 import { t } from "@/app/lib/i18n";
-import { serverMessage } from "@/app/lib/serverMessages";
 
 export {
     UserVisibleError,
+    interfaceMessage,
     failedActionTitle,
     isAbortError,
     isNetworkError,
@@ -264,27 +265,7 @@ export function describeError(
     error: unknown,
     options: DescribeErrorOptions = {},
 ): UserFacingError {
-    const described = describeSharedError(error, withReportedUpstreamMessage(error, options));
-    return { ...described, message: interfaceMessage(described.message) };
-}
-
-/**
- * The sentences mikeApi puts in place of a response it will not show. They stay
- * in English where they are thrown, because the error reports share them, and
- * are translated here, where the web app shows them.
- */
-const FIXED_MESSAGES: ReadonlyMap<string, string> = new Map([
-    ["Something went wrong. Please try again.", t("Something went wrong. Please try again.")],
-    ["The request could not be completed. Please try again.", t("The request could not be completed. Please try again.")],
-    ["Authentication could not be completed.", t("Authentication could not be completed.")],
-]);
-
-/**
- * A fixed sentence, or one the server writes for the person
- * (serverMessages.ts), in the interface's language; anything else unchanged.
- */
-export function interfaceMessage(message: string): string {
-    return FIXED_MESSAGES.get(message) ?? serverMessage(message) ?? message;
+    return describeSharedError(error, withReportedUpstreamMessage(error, options));
 }
 
 /**

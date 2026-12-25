@@ -42,7 +42,7 @@ import type {
   EditRuntimeState,
   WordAssistantMessage as WordAssistantTurn,
 } from "../../lib/wordChatTypes";
-import { t } from "@mike/client";
+import { interfaceMessage, shownAnswerText, t } from "@mike/client";
 
 interface AssistantMessageProps {
   message: WordAssistantTurn;
@@ -419,7 +419,7 @@ function AssistantMessageImpl({
             return (
               <React.Fragment key={group.key}>
                 {group.text && !holdForEdit && (
-                  <ProseBlock isStreaming={isStreaming && groupIndex === groups.length - 1} text={group.text} citations={message.citations} onClick={handleCitationClick} />
+                  <ProseBlock isStreaming={isStreaming && groupIndex === groups.length - 1} text={shownAnswerText(group.text)} citations={message.citations} onClick={handleCitationClick} />
                 )}
               </React.Fragment>
             );
@@ -493,7 +493,7 @@ function AssistantMessageImpl({
             role="alert"
             className="font-serif text-base leading-7 text-red-600"
           >
-            {error}
+            {interfaceMessage(error)}
           </p>
         )}
       </div>

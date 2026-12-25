@@ -13,6 +13,7 @@
  */
 
 import { t } from "./i18n";
+import { interfaceMessage } from "./serverMessages";
 import {
     GATEWAY_MISCONFIGURED_CODE,
     GATEWAY_MISCONFIGURED_MESSAGE,
@@ -407,7 +408,8 @@ export function describeError(
     return {
         kind,
         title: titleFor(kind, options.action),
-        message,
+        // The server writes its sentences in English (serverMessages.ts).
+        message: interfaceMessage(message),
         retryable,
         supportable: SUPPORTABLE.has(kind),
         status,
