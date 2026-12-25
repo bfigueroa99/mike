@@ -20,11 +20,11 @@ const DATE = new RegExp(`\\b(\\d{1,2}) (${MONTHS.join("|")}) (\\d{4})\\b`, "gi")
 /** One for each language: making a formatter costs far more than using it, and a review has thousands of cells. */
 const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
-function dateFormat(locale: string): Intl.DateTimeFormat {
-    let format = dateFormats.get(locale);
+function dateFormat(): Intl.DateTimeFormat {
+    let format = dateFormats.get(t.locale);
     if (!format) {
-        format = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-        dateFormats.set(locale, format);
+        format = new Intl.DateTimeFormat(t.locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+        dateFormats.set(t.locale, format);
     }
     return format;
 }
@@ -37,7 +37,7 @@ function dateForDisplay(written: string, day: string, month: string, year: strin
     const date = new Date(Date.UTC(Number(year), MONTHS.indexOf(month.toLowerCase()), Number(day)));
     // "31 February" is not a date: it stays as written.
     if (date.getUTCDate() !== Number(day)) return written;
-    return dateFormat(t.locale).format(date);
+    return dateFormat().format(date);
 }
 
 /** A cell's answer as the person reads it. Citations and the document's own words stay as they are. */
