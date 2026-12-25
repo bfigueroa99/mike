@@ -114,23 +114,74 @@ export function bcnTextQuery(query: string): string | null {
 
 /** "19.496", "N° 19496", "430 de 1991" → "19496", "19496", "430"; null when there are no digits. */
 export function normNumber(value: string | number): string | null {
-  const digits = String(value)
-    .replace(/(\d)[\s,]*(?:\/|\bdel?\b(?:\s+año)?)\s*\d{4}\s*$/iu, "$1")
-    .replace(/[^\d]/g, "");
+  const digits = String(value).match(/\d{1,3}(?:[.,\s]\d{3})+(?!\d)|\d+/)?.[0].replace(/[^\d]/g, "");
   return digits && digits.length <= 9 ? String(Number(digits)) : null;
 }
 
+/**
+ * The year written after a number: "430 de 1991", "1/2005", "1 del año 2005",
+ * "430, de 28 de septiembre de 1991", "1, del Ministerio de Salud, de 2005".
+ * The words between them must not name another norm, whose year it would be.
+ */
+function normYear(value: string | number): string | null {
+  return foldText(String(value)).match(
+    /^\D*\d[\d.]*(?:(?!\b(?:que|ley|decreto|dfl|dl|ds|resolucion|codigo|articulo|art)\b).){0,80}?(?:[/(-]|\bdel?(?: ano)?\b)\s*((?:1[89]|20)\d{2})(?!\d)/,
+  )?.[1] ?? null;
+}
+
+/** The kind, the body that issued it ("Decreto Supremo MOP", "Resolución Exenta SII"), the number and what follows. */
 const NAMED_NORM =
-  /^(?:la |el )?(ley|decreto ley|d\.? ?l\.?) (?:n(?:ro|o|um(?:ero)?)?[°º.]* ?)?(\d{1,3}(?:[., ]\d{3})+|\d{1,6})(?![\d.,]*\d)/;
+  /^(?:la |el )?(?:(ley|decreto ley|d\.? ?l\.?)|(decreto con fuerza de ley|d\.? ?f\.? ?l\.?|decreto(?: supremo| exento)?|d\.? ?s\.?|(?:resolucion|res\.?)(?: exenta| ex\.?)?)(?: [a-z]{2,8}(?= n))?)[ -](?:n(?:ro|o|um(?:ero)?)?[°º.]* ?)?(\d{1,3}(?:[., ]\d{3})+|\d{1,6})(?![\d.,]*\d)(.*)$/;
+
+function namedType(name: string): ChileNormType {
+  const letters = name.replace(/[^a-z]/g, "");
+  if (letters === "ley") return "ley";
+  if (letters === "dfl" || letters === "decretoconfuerzadeley") return "dfl";
+  if (letters === "dl" || letters === "decretoley") return "decreto_ley";
+  return letters.startsWith("res") ? "resolucion" : "decreto";
+}
 
 /**
- * The norm a search opens by naming ("Ley 19.496", "Decreto Ley N° 824 de
- * 1974"): the titles hold the numbers of the norms it amends, not its own.
- * Only leyes and decretos ley, whose numbers do not repeat.
+ * The norm a text opens by naming ("Ley 19.496", "DFL N° 1 de 2005"): the
+ * titles hold the numbers of the norms it amends, not its own. The numbers of
+ * leyes and decretos ley do not repeat; the others start again every year and
+ * in every ministry, so their year narrows the search when it is given.
  */
-export function namedNorm(query: string): { number: string; type: ChileNormType } | null {
-  const match = foldText(query).match(NAMED_NORM);
-  return match ? { number: match[2], type: match[1] === "ley" ? "ley" : "decreto_ley" } : null;
+export function namedNorm(text: string): { number: string; type: ChileNormType; year: string | null } | null {
+  const match = foldText(text).match(NAMED_NORM);
+  if (!match) return null;
+  const type = namedType(match[1] ?? match[2]);
+  return { number: match[3], type, year: repeatsEveryYear(type) ? normYear(`${match[3]}${match[4]}`) : null };
+}
+
+function repeatsEveryYear(type: ChileNormType | undefined): boolean {
+  return type !== "ley" && type !== "decreto_ley";
+}
+
+type NormSearch = { query?: string; number?: string | number; type?: ChileNormType };
+
+/**
+ * What a search asks for: the norm it names by number, in `number` or at the
+ * start of the query, with its type and year; otherwise words of the title.
+ */
+function readSearch(args: NormSearch): { text: string | null; number: string | null; type?: ChileNormType; year: string | null } {
+  const given = args.number === undefined ? null : normNumber(args.number);
+  const inNumber = typeof args.number === "string" ? namedNorm(args.number) : null;
+  const inQuery = args.query ? namedNorm(args.query) : null;
+  const opening =
+    inQuery &&
+    (args.type ?? inQuery.type) === inQuery.type &&
+    (args.number === undefined || normNumber(inQuery.number) === given)
+      ? inQuery
+      : null;
+  const type = args.type ?? inNumber?.type ?? opening?.type;
+  const year = args.number === undefined ? null : normYear(args.number);
+  return {
+    text: args.query && !opening ? bcnTextQuery(args.query) : null,
+    number: given ?? (opening ? normNumber(opening.number) : null),
+    type,
+    year: repeatsEveryYear(type) ? (year ?? opening?.year ?? null) : null,
+  };
 }
 
 const PREFIXES = `PREFIX n: <http://datos.bcn.cl/ontologies/bcn-norms#>
@@ -139,24 +190,30 @@ PREFIX skos: <http://www.w3.org/2004/02/skos/core#>`;
 
 const NORM_URI_PREFIX = "http://datos.bcn.cl/recurso/cl/";
 
-export function buildNormSearchQuery(args: {
-  query?: string;
-  number?: string | number;
-  type?: ChileNormType;
-  limit?: number;
-}): string | null {
-  const opening = args.query && args.number === undefined ? namedNorm(args.query) : null;
-  const named = opening && (args.type ?? opening.type) === opening.type ? opening : null;
-  const text = args.query && !named ? bcnTextQuery(args.query) : null;
-  const number = named || args.number !== undefined ? normNumber(named?.number ?? args.number ?? "") : null;
+/** Every ministry has its own DFL 1 of a year: without a limit of its own, such a search lists as many as it can. */
+function searchLimit(limit: number | undefined, year: string | null): number {
+  return Math.min(Math.max(Math.trunc(limit ?? (year ? MAX_LIMIT : 10)), 1), MAX_LIMIT);
+}
+
+export function buildNormSearchQuery(
+  args: NormSearch & {
+    limit?: number;
+    /** Leaves out the year a number was given with. */
+    anyYear?: boolean;
+  },
+): string | null {
+  const search = readSearch(args);
+  const { text, number } = search;
   if (!text && !number) return null;
-  const limit = Math.min(Math.max(Math.trunc(args.limit ?? 10), 1), MAX_LIMIT);
-  const typeKey = named?.type ?? args.type;
-  const type = typeKey ? CHILE_NORM_TYPES[typeKey] : null;
+  const limit = searchLimit(args.limit, search.year);
+  const type = search.type ? CHILE_NORM_TYPES[search.type] : null;
+  const year = args.anyYear ? null : search.year;
   const filters = [
     text ? `?title bif:contains '${text}' OPTION (score ?sc) .` : "BIND(0 AS ?sc)",
     number ? `?s n:hasNumber ?num . FILTER(STR(?num) = "${number}")` : "",
     type ? `FILTER(STRSTARTS(STR(?s), "${NORM_URI_PREFIX}${type.segment}/"))` : "",
+    // A norm is cited by the year it was signed and may be published in the next one.
+    year ? `FILTER(SUBSTR(STR(?date), 1, 4) IN ("${year}", "${Number(year) + 1}"))` : "",
   ].filter(Boolean);
   return `${PREFIXES}
 SELECT ?code (SAMPLE(?s) AS ?uri) (SAMPLE(?title) AS ?t) (SAMPLE(?label) AS ?l) (SAMPLE(?num) AS ?nu) (MAX(?date) AS ?d) (MAX(?sc) AS ?score) WHERE {
@@ -165,7 +222,7 @@ SELECT ?code (SAMPLE(?s) AS ?uri) (SAMPLE(?title) AS ?t) (SAMPLE(?label) AS ?l) 
   OPTIONAL { ?s skos:prefLabel ?label }
   OPTIONAL { ?s n:hasNumber ?num }
   ${filters.join("\n  ")}
-} GROUP BY ?code ORDER BY DESC(?score) DESC(?d) LIMIT ${limit * 2}`;
+} GROUP BY ?code ORDER BY DESC(?score) ${year ? "?d" : "DESC(?d)"} LIMIT ${limit * 2}`;
 }
 
 function normTypeFromUri(uri: string | null): string | null {
@@ -254,13 +311,19 @@ export async function searchChileanNorms(
   if (!sparql) {
     throw new ChileLegalSourceError("BCN", "not_found", "Give words from the norm's title or its number to search Chilean legislation.");
   }
-  const url = `${BCN_SPARQL_ENDPOINT}?${new URLSearchParams({ query: sparql })}`;
-  const payload = await fetchSourceJson("BCN", url, {
-    ...options,
-    accept: "application/sparql-results+json",
-  });
-  const limit = Math.min(Math.max(Math.trunc(args.limit ?? 10), 1), MAX_LIMIT);
-  const found = normSummariesFromBindings(bindingsOf(payload), args.query);
+  const search = async (query: string) => {
+    const url = `${BCN_SPARQL_ENDPOINT}?${new URLSearchParams({ query })}`;
+    const payload = await fetchSourceJson("BCN", url, { ...options, accept: "application/sparql-results+json" });
+    return normSummariesFromBindings(bindingsOf(payload), args.query);
+  };
+  const { year } = readSearch(args);
+  const limit = searchLimit(args.limit, year);
+  let found = await search(sparql);
+  // The year asked for goes ahead of the next one, let in for norms published late.
+  if (year) found.sort((a, b) => Number(b.publishDate?.startsWith(year)) - Number(a.publishDate?.startsWith(year)));
+  // A year remembered wrong, or a norm published much later, must not hide it.
+  const anyYear = found.length === 0 && year ? buildNormSearchQuery({ ...args, anyYear: true }) : null;
+  if (anyYear) found = await search(anyYear);
   // A query that names a code ("código penal", "CPC") gets that code's
   // current consolidated text first, ahead of the laws that amend it. Only
   // when no number or type narrows the search to something else.
