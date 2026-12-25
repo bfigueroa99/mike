@@ -42,5 +42,8 @@ export const chileLegalSourceProvider: SourceProvider = {
   // closed as not found instead of falling through to the upload paths.
   ownsDocumentId: isChileSourceDocumentId,
   quoteVerification: "exact",
+  // Decisions come from PDFs and norms from fixed-width text: nearly every
+  // sentence crosses a line.
+  hardWrappedText: true,
   fetch: fetchDocument,
 };
