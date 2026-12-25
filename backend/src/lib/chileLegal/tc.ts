@@ -71,6 +71,32 @@ export function tcRolNumber(value: string | number): string | null {
   return match ? String(Number(match[1])) : null;
 }
 
+// The heading of a decision is its first lines, before "VISTOS": past it, a
+// rol is most often the case the decision is about, in another court.
+const HEADING_CHARS = 1_500;
+const HEADING_ROL = /\bRol\s*(?:N[°ºo]\.?\s*)?(\d{1,3}(?:\.\d{3})+|\d{1,6})\s*[-–—]\s*((?:19|20)\d{2}|\d{2})(?!\d)/giu;
+
+/**
+ * The year of a decision's rol as its own heading writes it ("Rol
+ * 14.217-2023" → "2023"), or null when the heading does not give it. The
+ * TC files a decision by number alone, and the only date it sends is the
+ * judgment's, often a year after the rol's: that year is never guessed.
+ */
+export function tcRolYear(text: string, rol: string): string | null {
+  const start = text.slice(0, HEADING_CHARS);
+  const vistos = start.search(/\bVISTOS\b/iu);
+  const heading = vistos >= 0 ? start.slice(0, vistos) : start;
+  for (const match of heading.matchAll(HEADING_ROL)) {
+    if (String(Number(match[1].replace(/\./g, ""))) !== rol) continue;
+    const year = match[2];
+    if (year.length === 4) return year;
+    const current = new Date().getUTCFullYear();
+    const full = 2000 + Number(year);
+    return String(full <= current ? full : full - 100);
+  }
+  return null;
+}
+
 function cleanQuery(query: string): string {
   return query.replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, MAX_QUERY_CHARS);
 }
