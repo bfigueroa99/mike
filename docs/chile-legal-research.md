@@ -113,7 +113,8 @@ Only official sources whose terms allow automated access are used:
   give the norm's link instead of quoting from memory. Deployments outside
   Chile should expect searches to work and reads to fail.
 - **Tribunal Constitucional** (`buscador-backend.tcchile.cl`): the anonymous
-  public search the TC's own search page uses. Reserved decisions are skipped.
+  public search the TC's own search page uses. A decision it marks as reserved
+  is neither listed nor read.
 - **Tribunales Tributarios y Aduaneros** (`ojv.tta.cl/api/sentencias`): the
   anonymous API behind the TTA's own case-law search. A search lists cases with
   their RIT and the court's descriptors and summary, a case's documents list its

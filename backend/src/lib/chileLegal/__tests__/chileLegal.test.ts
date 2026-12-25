@@ -392,7 +392,25 @@ describe("Tribunal Constitucional decisions", () => {
       [/ficha\//, () => new Response("", { status: 500 })],
     ]);
     const decision = await fetchTcDecision(14217, { fetcher });
-    expect(decision).toMatchObject({ rol: "14217", date: null, chamber: null });
+    expect(decision).toMatchObject({ rol: "14217", date: null, chamber: null, reserveChecked: false });
+  });
+
+  it.each(["1", 1, true])("does not read a decision marked as reserved (%j), in its record or in itself", async (mark) => {
+    const record = JSON.parse(fixture("tc-record.json"));
+    const decision = JSON.parse(fixture("tc-decision.json"));
+    const read = (recordBody: unknown, decisionBody: unknown) =>
+      fetchTcDecision(14217, { fetcher: fakeFetch([
+        [/sentenciaByID/, () => json(JSON.stringify(decisionBody))],
+        [/ficha\//, () => json(JSON.stringify(recordBody))],
+      ]).fetcher });
+    const results = [{ ...decision.data.results[0], es_reservada: mark }];
+    await expect(read({ data: { ...record.data, es_reservada: mark } }, decision)).resolves.toBeNull();
+    await expect(read(record, { data: { ...decision.data, results } })).resolves.toBeNull();
+    // Its own mark is enough when the record does not answer.
+    await expect(read({ data: null }, { data: { ...decision.data, results } })).resolves.toBeNull();
+    await expect(read(record, decision)).resolves.toMatchObject({ rol: "14217", reserveChecked: true });
+    // A record without the mark has not said that the decision is public.
+    await expect(read({ data: { fecha_sentencia: "2024-07-31" } }, decision)).resolves.toMatchObject({ date: "2024-07-31", reserveChecked: false });
   });
 
   it("returns null for a rol the TC does not have", async () => {

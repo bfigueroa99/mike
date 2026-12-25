@@ -55,6 +55,7 @@ export const CHILE_SOURCE_SHAPES = {
     "data",
     "data.fecha_sentencia",
     "data.nombre",
+    "data.es_reservada",
     "data.detalle",
     "data.detalle[].valor",
     "data.detalle[].parametro",

@@ -54,6 +54,8 @@ export type TcDecision = {
   date: string | null;
   proceeding: string | null;
   chamber: string | null;
+  /** Whether the TC said if the decision is reserved; false when its record did not answer. */
+  reserveChecked: boolean;
 };
 
 /**
@@ -99,6 +101,11 @@ function snippetsOf(value: unknown): string[] {
     });
 }
 
+/** A reserved decision is not public, though the backend may still send its text. */
+function isReserved(record: Record<string, unknown> | null | undefined): boolean {
+  return record?.es_reservada === true || asText(record?.es_reservada) === "1";
+}
+
 function positiveInt(value: unknown, fallback: number): number {
   const number = Number(value);
   return Number.isSafeInteger(number) && number >= 0 ? number : fallback;
@@ -116,8 +123,7 @@ export function parseTcSearch(payload: unknown, page: number): TcSearchResult {
   for (const item of results) {
     const record = asRecord(item);
     const rol = record ? tcRolNumber(asText(record.rol) ?? "") : null;
-    // A reserved decision is not public; the backend marks it and it is skipped.
-    if (!record || !rol || asText(record.es_reservada) === "1") continue;
+    if (!record || !rol || isReserved(record)) continue;
     hits.push({
       rol,
       proceeding: asText(record.competencia),
@@ -152,11 +158,11 @@ function dateOnly(value: string | null): string | null {
   return match ? match[1] : null;
 }
 
-/** The decision's record: its date and chamber. Best effort; null on any failure. */
+/** The decision's record: its date, its chamber and whether it is reserved, null if it does not say. Best effort; null on any failure. */
 async function fetchTcRecord(
   rol: string,
   options: { fetcher?: ChileLegalFetch; signal?: AbortSignal },
-): Promise<{ date: string | null; proceeding: string | null; chamber: string | null } | null> {
+): Promise<{ date: string | null; proceeding: string | null; chamber: string | null; reserved: boolean | null } | null> {
   try {
     const payload = await fetchSourceJson("Tribunal Constitucional", `${TC_RECORD_URL}/${encodeURIComponent(rol)}`, options);
     const data = asRecord(asRecord(payload)?.data);
@@ -168,7 +174,7 @@ async function fetchTcRecord(
       const parameter = asRecord(entry?.parametro);
       if (asText(parameter?.nombre) === "Sala") chamber = asText(entry?.valor);
     }
-    return { date: dateOnly(asText(data.fecha_sentencia)), proceeding: asText(data.nombre), chamber };
+    return { date: dateOnly(asText(data.fecha_sentencia)), proceeding: asText(data.nombre), chamber, reserved: "es_reservada" in data ? isReserved(data) : null };
   } catch (error) {
     if (options.signal?.aborted) throw error;
     return null;
@@ -178,7 +184,9 @@ async function fetchTcRecord(
 /**
  * A decision's full text by its rol. The backend only answers this call when
  * it is given a search term, so a word every decision contains is sent when
- * the caller has none.
+ * the caller has none. Null when the TC has no such decision or marks it as
+ * reserved, in the decision or in its record. When the record does not answer
+ * the text is still given, and `reserveChecked` says the mark was not seen.
  */
 export async function fetchTcDecision(
   rolValue: string | number,
@@ -202,7 +210,7 @@ export async function fetchTcDecision(
     .map(asRecord)
     .find((item) => item && tcRolNumber(asText(item.rol) ?? asText(item.title) ?? "") === rol);
   const text = typeof match?.content === "string" ? match.content.trim() : "";
-  if (!match || !text) return null;
+  if (!match || !text || isReserved(match) || record?.reserved) return null;
   const pages = Number(match.page_count);
   return {
     rol,
@@ -212,5 +220,6 @@ export async function fetchTcDecision(
     date: record?.date ?? null,
     proceeding: asText(match.competencia) ?? record?.proceeding ?? null,
     chamber: record?.chamber ?? null,
+    reserveChecked: typeof record?.reserved === "boolean" || "es_reservada" in match,
   };
 }
