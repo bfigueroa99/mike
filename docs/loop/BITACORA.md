@@ -1214,3 +1214,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #95
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-CIFRA.
+
+## Loop 85 · CL-CIFRA · 2026-12-25 · fusionado (#96)
+- Qué: al numerar un contrato en Word ya no se borra la cifra o la abreviatura con que empieza una cláusula («30 días corridos», «2.5 UF», «Sr. Pedro Soto»).
+- Por qué: la numeración escrita a mano se quitaba con un patrón que también tomaba el texto del contrato.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 60740f59a6) (1798 s); el conteo, backend 7301 → 7346 y frontend 5560 → 5560. La línea base salió VERDE (670 s).
+  - Mutación del revisor: no comprobar que el número siga al de su misma cláusula; no la cazaba ninguna prueba, y ahora cae una.
+  - Mutación: no mirar si lo que sigue es una unidad; cayeron 3 pruebas.
+- Rinde: producto — un contrato no pierde un plazo ni un precio en silencio.
+- Revisión: subagente (opus): en tres vueltas halló más texto que se perdía («2.5 Unidades de Fomento», «I. Municipalidad»), numeraciones corrientes que el primer arreglo dejaba de reemplazar y montos en palabras que perdía el segundo; corregido con sus pruebas. Lo corregido: cada vuelta miró lo anterior; lo de la tercera, dos condiciones más estrictas, lo miró la sesión.
+- Skills: revision-adversaria (subagente revisor); de turno, eval-harness: se probaron 20 cláusulas que las pruebas no habían visto, como pide hacer con un grupo aparte: las 18 que abren con una cifra o una abreviatura quedan enteras y las 2 numeradas pierden solo el número; no cambió nada por ella; saltada accessibility (el cambio no tiene pantalla)
+- PR: #96
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-DOCX-ES.
