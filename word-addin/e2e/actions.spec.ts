@@ -6,8 +6,8 @@ const TOKEN = "test-jwt";
 async function gotoActions(addin: Addin): Promise<void> {
   await addin.gotoTaskpane({ token: TOKEN });
   await addin.expectAuthedShell();
-  await addin.page.getByRole("button", { name: "Open menu" }).click();
-  await addin.page.getByRole("menuitem", { name: "Quick Actions" }).click();
+  await addin.page.getByRole("button", { name: "Abrir el menú" }).click();
+  await addin.page.getByRole("menuitem", { name: "Acciones rápidas" }).click();
   await expect(
     addin.page.getByTestId("quick-actions-full-screen"),
   ).toBeVisible();
@@ -128,7 +128,7 @@ test("creates a named quick action from the top bar", async ({
   await gotoActions(addin);
 
   const header = page.getByTestId("floating-header");
-  await header.getByRole("button", { name: "New quick action" }).click();
+  await header.getByRole("button", { name: "Nueva acción rápida" }).click();
   const modal = page.getByRole("dialog", { name: "New Quick Action" });
   await expect(modal).toBeVisible();
   await modal.getByLabel("Workflow used").click();
@@ -174,8 +174,8 @@ test("inactive actions disappear from the Assistant initial view", async ({
     page.getByRole("button", { name: /Proofread agreement.*Inactive/ }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Assistant" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Asistente" }).click();
   await expect(
     page.getByRole("button", { name: "Proofread agreement" }),
   ).toHaveCount(0);

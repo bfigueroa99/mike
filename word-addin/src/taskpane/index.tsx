@@ -13,6 +13,9 @@ import {
 } from "./lib/errorReporting";
 import { PaneErrorFallback } from "./components/shell/PaneErrorFallback";
 import { OutsideOfficeNotice } from "./components/shell/OutsideOfficeNotice";
+import { t } from "@mike/client";
+
+document.documentElement.lang = t.language;
 
 // Before Office.onReady: an error while Office.js itself boots the pane is
 // still an error we want to hear about.
@@ -24,7 +27,7 @@ initAddinErrorReporting("taskpane");
 // one broken poll can reject on every tick.
 window.addEventListener("unhandledrejection", (event) => {
   notifyError(event.reason, {
-    action: "complete that action",
+    action: t("complete that action"),
     dedupeKey: "unhandled",
   });
 });

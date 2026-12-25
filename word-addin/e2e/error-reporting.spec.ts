@@ -82,8 +82,8 @@ test("an unowned backend 5xx preserves its exception, operation, route, status, 
   await addin.expectAuthedShell();
 
   const nextEvent = sentry.next();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Workflows" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Flujos de trabajo" }).click();
 
   const event = await nextEvent;
   const exception = (event.exception as { values: { value: string; stacktrace: { frames: unknown[] } }[] }).values[0]!;
@@ -132,8 +132,8 @@ test.describe("5xx ownership is explicit, never inferred from a recognized code"
         await addin.expectAuthedShell();
 
         const nextEvent = owned ? null : sentry.next();
-        await page.getByRole("button", { name: "Open menu" }).click();
-        await page.getByRole("menuitem", { name: "Workflows" }).click();
+        await page.getByRole("button", { name: "Abrir el menú" }).click();
+        await page.getByRole("menuitem", { name: "Flujos de trabajo" }).click();
         await expect.poll(() => answered).toBe(true);
 
         if (nextEvent) {
@@ -161,8 +161,8 @@ test("a transport failure is reported as a warning grouped by endpoint", async (
   await addin.expectAuthedShell();
 
   const nextEvent = sentry.next();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Workflows" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Flujos de trabajo" }).click();
 
   const event = await nextEvent;
   expect(event.level).toBe("warning");
@@ -185,11 +185,11 @@ test("a rejected 4xx is shown to the user and NOT reported", async ({
   await addin.mockLogin({ error: "Invalid login credentials", status: 400 });
   await addin.gotoTaskpane();
 
-  await page.getByRole("textbox", { name: "Email" }).fill("lawyer@firm.com");
-  await page.getByRole("textbox", { name: "Password" }).fill("wrong");
-  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByRole("textbox", { name: "Correo" }).fill("lawyer@firm.com");
+  await page.getByRole("textbox", { name: "Contraseña" }).fill("wrong");
+  await page.getByRole("button", { name: "Iniciar sesión" }).click();
   await expect(page.getByRole("alert")).toContainText(
-    "That email and password don't match an account.",
+    "Ese correo y esa contraseña no corresponden a una cuenta.",
   );
 
   // Give a would-be envelope time to leave; none should.

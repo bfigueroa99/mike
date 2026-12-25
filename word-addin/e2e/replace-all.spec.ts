@@ -229,7 +229,7 @@ test("a replace-all card survives a task-pane reload and still resolves all occu
   // Word document (bookmarks, revisions, settings) survives.
   await addin.reloadTaskpane();
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByRole("menu")
     .getByRole("menuitem", { name: /Replace all occurrences/ })
@@ -284,7 +284,7 @@ test("restoring many replace-all cards reads the anchor registry once", async ({
   });
   await addin.gotoTaskpane({ documentText: companies.join(". ") });
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   const before = (await addin.wordCalls()).anchorRegistryReads;
   await page.getByRole("menu").getByRole("menuitem", { name: /Replace all occurrences/ }).click();
   await expect(page.locator("[data-edit-status]")).toHaveCount(6);

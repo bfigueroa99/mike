@@ -59,11 +59,11 @@ test("cloud is default and local mode persists document chats in IndexedDB", asy
   await addin.gotoTaskpane({ token: TOKEN });
   await addin.expectAuthedShell();
 
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Ajustes" }).click();
 
   const cloudSwitch = page.getByRole("switch", {
-    name: "Save chats in the cloud",
+    name: "Guardar los chats en la nube",
   });
   await expect(
     cloudSwitch.locator(
@@ -72,15 +72,15 @@ test("cloud is default and local mode persists document chats in IndexedDB", asy
   ).toHaveClass(/liquid-glass-flat/);
   await expect(
     page
-      .getByRole("button", { name: "Delete" })
+      .getByRole("button", { name: "Eliminar" })
       .locator("xpath=ancestor::div[contains(@class, 'rounded-xl')][1]"),
   ).toHaveClass(/liquid-glass-flat/);
   await expect(cloudSwitch).toBeChecked();
   await cloudSwitch.click();
   await expect(cloudSwitch).not.toBeChecked();
 
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Assistant" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Asistente" }).click();
   await page.getByPlaceholder("How can I help?").fill("Keep this chat local");
 
   const requestPromise = page.waitForRequest("**/word-chat");
@@ -92,7 +92,7 @@ test("cloud is default and local mode persists document chats in IndexedDB", asy
   expect(body.document_id).toBeTruthy();
 
   await expect(page.getByText("A locally stored answer.")).toBeVisible();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   const menu = page.getByRole("menu");
   await expect(
     menu.getByRole("menuitem", { name: /Keep this chat local/ }),
@@ -140,11 +140,11 @@ test("device-only history restores accepted and rejected edit outcomes", async (
     documentText: "The Suplier shall deliver goods to the Buyer.",
   });
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Settings" }).click();
-  await page.getByRole("switch", { name: "Save chats in the cloud" }).click();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Assistant" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Ajustes" }).click();
+  await page.getByRole("switch", { name: "Guardar los chats en la nube" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Asistente" }).click();
 
   await page
     .getByPlaceholder("How can I help?")
@@ -175,7 +175,7 @@ test("device-only history restores accepted and rejected edit outcomes", async (
 
   await addin.reloadTaskpane();
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByRole("menu")
     .getByRole("menuitem", { name: /Correct both drafting issues/ })
@@ -261,11 +261,11 @@ test("stopping a local edit stream preserves the assistant turn for reload", asy
 
   await addin.gotoTaskpane({ token: TOKEN, documentText: original });
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Settings" }).click();
-  await page.getByRole("switch", { name: "Save chats in the cloud" }).click();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Assistant" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Ajustes" }).click();
+  await page.getByRole("switch", { name: "Guardar los chats en la nube" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Asistente" }).click();
 
   await page
     .getByPlaceholder("How can I help?")
@@ -280,7 +280,7 @@ test("stopping a local edit stream preserves the assistant turn for reload", asy
 
   await addin.reloadTaskpane();
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByRole("menu")
     .getByRole("menuitem", { name: /Correct the supplier typo/ })
@@ -362,11 +362,11 @@ test("a clean SSE cancellation finalizes and persists a partial local turn", asy
     documentText: "The Suplier shall deliver the goods.",
   });
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Settings" }).click();
-  await page.getByRole("switch", { name: "Save chats in the cloud" }).click();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Assistant" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Ajustes" }).click();
+  await page.getByRole("switch", { name: "Guardar los chats en la nube" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Asistente" }).click();
 
   await page
     .getByPlaceholder("How can I help?")
@@ -382,7 +382,7 @@ test("a clean SSE cancellation finalizes and persists a partial local turn", asy
 
   await addin.reloadTaskpane();
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByRole("menu")
     .getByRole("menuitem", { name: /Finish this change locally/ })
@@ -422,11 +422,11 @@ test("a device-only save failure after a finished answer is reported as a save f
   });
   await addin.gotoTaskpane({ token: TOKEN });
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Settings" }).click();
-  await page.getByRole("switch", { name: "Save chats in the cloud" }).click();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Assistant" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Ajustes" }).click();
+  await page.getByRole("switch", { name: "Guardar los chats en la nube" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Asistente" }).click();
 
   await page.getByPlaceholder("How can I help?").fill("Answer and save");
   await page.getByRole("button", { name: "Send" }).click();
@@ -519,11 +519,11 @@ async function expectSavedAnswer(page: import("@playwright/test").Page, chatId: 
 async function sendLocally(addin: { gotoTaskpane(opts: object): Promise<void>; expectAuthedShell(): Promise<void> }, page: import("@playwright/test").Page, prompt: string, documentText: string) {
   await addin.gotoTaskpane({ token: TOKEN, documentText });
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Settings" }).click();
-  await page.getByRole("switch", { name: "Save chats in the cloud" }).click();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Assistant" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Ajustes" }).click();
+  await page.getByRole("switch", { name: "Guardar los chats en la nube" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Asistente" }).click();
   await page.getByPlaceholder("How can I help?").fill(prompt);
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByRole("button", { name: "Send" })).toBeVisible();
@@ -552,18 +552,18 @@ test("opening a device-only chat reads only that chat's edits", async ({ addin, 
 
   await addin.reloadTaskpane();
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   const before = await idbReads(page, "word-document-edits");
   await page.getByRole("menu").getByRole("menuitem", { name: /Correct the typo/ }).click();
   await expect(page.getByRole("button", { name: "Aplicar", exact: true })).toBeVisible();
   expect(await idbReads(page, "word-document-edits") - before).toBe(1);
 
   // Deleting device-only chats still removes every chat, message and edit.
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Settings" }).click();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await page.getByRole("button", { name: "Delete chats" }).click();
-  await expect(page.getByRole("button", { name: "Delete chats" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Ajustes" }).click();
+  await page.getByRole("button", { name: "Eliminar", exact: true }).click();
+  await page.getByRole("button", { name: "Eliminar chats" }).click();
+  await expect(page.getByRole("button", { name: "Eliminar chats" })).toHaveCount(0);
   expect(await page.evaluate(() => new Promise<number[]>((resolve) => {
     const open = indexedDB.open("mike-word-addin");
     open.onsuccess = () => {
@@ -605,7 +605,7 @@ test("saving into a long device-only chat does not re-read its messages", async 
   }));
 
   await addin.reloadTaskpane();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page.getByRole("menu").getByRole("menuitem", { name: /Start the thread/ }).click();
   await expect(page.getByText(`Earlier turn ${SEEDED_TURNS - 2}`, { exact: true })).toBeVisible();
   const before = await idbReads(page, "word-chat-messages");
@@ -617,7 +617,7 @@ test("saving into a long device-only chat does not re-read its messages", async 
   expect(await idbReads(page, "word-chat-messages") - before).toBe(0);
 
   await addin.reloadTaskpane();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page.getByRole("menu").getByRole("menuitem", { name: /Start the thread/ }).click();
   // Wait for every user message of the reopened transcript (the first one,
   // the 10 seeded, the latest) before reading the last, so the assertion
@@ -667,7 +667,7 @@ for (const version of [4, 5]) test(`device-only history preserves a version ${ve
 
   // The reload resets the read counters; the history list loads on mount.
   await addin.reloadTaskpane();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   const list = page.getByTestId("chat-history-list-10");
   const expected = ["Newest question", ...Array.from({ length: 19 }, (_, i) => `Older chat ${24 - i}`)];
   await expect(list.getByRole("menuitem")).toHaveCount(10);
@@ -714,7 +714,7 @@ for (const version of [4, 5]) test(`device-only history preserves a version ${ve
   // tests reopening a saved answer, so assert its durable write before reload.
   await expectSavedAnswer(page, chat.id, "Noted.");
   await addin.reloadTaskpane();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page.getByRole("menuitem", { name: /Newest question/ }).click();
   await expect(page.getByText("Answer saved by the older pane.", { exact: true })).toBeVisible();
   await expect(page.getByText("Noted.", { exact: true })).toBeVisible();
@@ -733,11 +733,11 @@ test("an add-in older than the device-only database says to reopen it", async ({
       open.onerror = () => reject(open.error);
     };
   }));
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Settings" }).click();
-  await page.getByRole("switch", { name: "Save chats in the cloud" }).click();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Assistant" }).click();
-  await page.getByRole("button", { name: "Chat history" }).click();
-  await expect(page.getByText(/Close and reopen the add-in to load them/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Ajustes" }).click();
+  await page.getByRole("switch", { name: "Guardar los chats en la nube" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Asistente" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
+  await expect(page.getByText(/Cierra y vuelve a abrir el complemento para cargarlos/).first()).toBeVisible();
 });

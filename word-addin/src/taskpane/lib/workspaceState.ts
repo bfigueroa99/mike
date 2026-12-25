@@ -13,6 +13,7 @@ import {
   workspaceName,
   type WorkspaceOrg,
   type WorkspaceStorage,
+  t,
 } from "@mike/client";
 import { paneStorage } from "./paneStorage";
 import type { WordChatStorageMode } from "./wordChatTypes";
@@ -55,7 +56,7 @@ function organizationLabel(
   workspaceId: string,
   organizations: readonly WorkspaceOrg[] | null,
 ): string {
-  return workspaceName(workspaceId, organizations) || "this organization";
+  return workspaceName(workspaceId, organizations) || t("this organization");
 }
 
 /**
@@ -72,9 +73,9 @@ export function workspaceStorageNotice(
   if (storageMode !== "local" || workspaceId === PERSONAL_WORKSPACE) {
     return null;
   }
-  return (
-    `Chats in ${organizationLabel(workspaceId, organizations)} are saved to ` +
-    "your account. Turn on cloud chat history in Settings to chat here."
+  return t(
+    "Chats in {organization} are saved to your account. Turn on cloud chat history in Settings to chat here.",
+    { organization: organizationLabel(workspaceId, organizations) },
   );
 }
 
@@ -84,16 +85,20 @@ export function historyEmptyLabel(
   workspaceId: string,
   organizations: readonly WorkspaceOrg[] | null,
 ): string {
-  if (search) return "No matches found";
+  if (search) return t("No matches found");
   if (workspaceId === PERSONAL_WORKSPACE) {
-    return "No chats saved for this document";
+    return t("No chats saved for this document");
   }
-  return `No chats in ${organizationLabel(workspaceId, organizations)} for this document`;
+  return t("No chats in {organization} for this document", {
+    organization: organizationLabel(workspaceId, organizations),
+  });
 }
 
 /** The notice shown after the pane fell back from an organization left. */
 export function workspaceGoneMessage(name: string | null | undefined): string {
-  return `You're no longer a member of ${name || "that organization"}. Showing your Personal workspace.`;
+  return t("You're no longer a member of {organization}. Showing your Personal workspace.", {
+    organization: name || t("that organization"),
+  });
 }
 
 const WORKSPACE_GONE_EVENT = "mike:workspace-not-found";

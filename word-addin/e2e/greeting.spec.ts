@@ -26,7 +26,7 @@ async function expectIconBesideGreeting(page: Page): Promise<void> {
 }
 
 async function openSection(page: Page, name: string): Promise<void> {
-  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
   await page.getByRole("menuitem", { name }).click();
 }
 
@@ -38,9 +38,9 @@ test("the greeting lays out after a storage change made in Settings", async ({
   await addin.expectAuthedShell();
   await expectIconBesideGreeting(page);
 
-  await openSection(page, "Settings");
-  await page.getByRole("switch", { name: "Save chats in the cloud" }).click();
-  await openSection(page, "Assistant");
+  await openSection(page, "Ajustes");
+  await page.getByRole("switch", { name: "Guardar los chats en la nube" }).click();
+  await openSection(page, "Asistente");
 
   await expectIconBesideGreeting(page);
 });
@@ -60,10 +60,10 @@ test("the greeting lays out after a workspace switch made in Settings", async ({
   await addin.gotoTaskpane({ token: TOKEN });
   await addin.expectAuthedShell();
 
-  await openSection(page, "Settings");
-  await page.getByRole("button", { name: "Workspace" }).click();
+  await openSection(page, "Ajustes");
+  await page.getByRole("button", { name: "Espacio de trabajo" }).click();
   await page.getByRole("menuitem", { name: "Firm LLP" }).click();
-  await openSection(page, "Assistant");
+  await openSection(page, "Asistente");
 
   await expectIconBesideGreeting(page);
 });

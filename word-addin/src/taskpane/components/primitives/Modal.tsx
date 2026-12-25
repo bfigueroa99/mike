@@ -1,6 +1,7 @@
 import React, { type ReactNode } from "react";
 import { ModalUI, PillButtonUI as PillButton, type PillButtonUITone } from "@mike/ui";
 import { cn } from "../../../shared/lib/utils";
+import { t } from "@mike/client";
 
 interface ModalProps {
   open: boolean;
@@ -28,7 +29,7 @@ export function Modal({
   open,
   onClose,
   title,
-  parentLabel = "Assistant",
+  parentLabel = t("Assistant"),
   children,
   primaryAction,
   secondaryAction,

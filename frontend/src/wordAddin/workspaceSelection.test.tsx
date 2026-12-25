@@ -59,21 +59,21 @@ afterEach(() => {
 describe("workspace wording", () => {
     it("says why an organization has no device-only chats", () => {
         expect(workspaceStorageNotice("local", ORG, [FIRM])).toBe(
-            "Chats in Firm LLP are saved to your account. Turn on cloud chat history in Settings to chat here.",
+            "Los chats de Firm LLP se guardan en tu cuenta. Activa el historial en la nube en Ajustes para chatear aquí.",
         );
-        expect(workspaceStorageNotice("local", ORG, null)).toContain("this organization");
+        expect(workspaceStorageNotice("local", ORG, null)).toContain("esta organización");
         expect(workspaceStorageNotice("cloud", ORG, [FIRM])).toBeNull();
         expect(workspaceStorageNotice("local", "personal", [FIRM])).toBeNull();
     });
 
     it("names the workspace in an empty history", () => {
         expect(historyEmptyLabel("", "personal", [FIRM])).toBe(
-            "No chats saved for this document",
+            "No hay chats guardados para este documento",
         );
         expect(historyEmptyLabel("", ORG, [FIRM])).toBe(
-            "No chats in Firm LLP for this document",
+            "No hay chats de Firm LLP para este documento",
         );
-        expect(historyEmptyLabel("memo", ORG, [FIRM])).toBe("No matches found");
+        expect(historyEmptyLabel("memo", ORG, [FIRM])).toBe("No se encontraron coincidencias");
     });
 
     it("recognises the server's refusal for a workspace the caller has left", () => {
@@ -125,7 +125,7 @@ describe("AddinWorkspaceProvider", () => {
         act(() => announceWorkspaceGone());
 
         await waitFor(() => expect(result.current.workspaceId).toBe("personal"));
-        expect(notifyInfo).toHaveBeenCalledExactlyOnceWith("Organization unavailable", workspaceGoneMessage("Firm LLP"));
+        expect(notifyInfo).toHaveBeenCalledExactlyOnceWith("Organización no disponible", workspaceGoneMessage("Firm LLP"));
     });
 
     it("stays put, without a notice, when the organization is still listed", async () => {
@@ -193,7 +193,7 @@ describe("Word chat history in a workspace", () => {
             usePaginatedChats(10, true, "document-1", USER, "cloud", ORG),
         );
         await waitFor(() =>
-            expect(result.current.error).toBe("You're no longer a member of this workspace."),
+            expect(result.current.error).toBe("Ya no eres miembro de este espacio de trabajo."),
         );
     });
 });

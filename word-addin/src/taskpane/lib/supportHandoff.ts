@@ -13,7 +13,7 @@
  * user is told what actually happened; when both fail the block is put on
  * screen to copy by hand.
  */
-import { SUPPORT_EMAIL, supportDetailLines, type UserFacingError } from "@mike/client";
+import { SUPPORT_EMAIL, supportDetailLines, type UserFacingError, t } from "@mike/client";
 
 export type SupportErrorFields = Pick<
   UserFacingError,
@@ -33,11 +33,11 @@ export interface SupportContext {
 }
 
 /** The draft opened; with the clipboard refused, this title is the notice. */
-export const SUPPORT_DRAFT_TITLE = "Email draft opened";
+export const SUPPORT_DRAFT_TITLE = t("Email draft opened");
 
 /** Under the draft's title when the block was copied as well. */
 export const SUPPORT_CLIPBOARD_TOO_MESSAGE =
-  "The support details are also on your clipboard.";
+  t("The support details are also on your clipboard.");
 
 /**
  * The block the user pastes into the support form. Pure and fully
@@ -48,11 +48,11 @@ export function buildSupportDiagnostics(
   context: SupportContext = {},
 ): string {
   const lines: string[] = [
-    "Mike support details",
-    `What happened: ${error.title}`,
-    `Message shown: ${error.message}`,
+    t("Mike support details"),
+    t("What happened: {title}", { title: error.title }),
+    t("Message shown: {message}", { message: error.message }),
   ];
-  if (context.note) lines.push(`Details: ${context.note}`);
+  if (context.note) lines.push(t("Details: {note}", { note: context.note }));
   // The same lines the support email carries, from the one shared builder.
   lines.push(...supportDetailLines(error, context));
   return lines.join("\n");
@@ -96,13 +96,13 @@ export function supportHandoffResult(args: {
   if (args.copied) {
     return {
       tone: "info",
-      title: "Details copied",
-      message: `Paste them into an email to ${SUPPORT_EMAIL}.`,
+      title: t("Details copied"),
+      message: t("Paste them into an email to {address}.", { address: SUPPORT_EMAIL }),
     };
   }
   return {
     tone: "info",
-    title: `Email ${SUPPORT_EMAIL}`,
+    title: t("Email {address}", { address: SUPPORT_EMAIL }),
     details: args.details,
   };
 }

@@ -22,18 +22,18 @@ test.describe("auth flow", () => {
     // App.tsx shows <Spinner label="Loading…" /> only while the token is being
     // read from storage; once useAuth resolves with no token it must give way
     // to the LoginPage rather than getting stuck on the spinner.
-    await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Log In" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Iniciar sesión" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Iniciar sesión" })).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Continue with Google" }),
+      page.getByRole("button", { name: "Continuar con Google" }),
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Sign up" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Crear cuenta" })).toBeVisible();
     await expect(page.getByText("Mike", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Sign up" })).toHaveCount(0);
-    await expect(page.getByText("Loading…")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Crear cuenta" })).toHaveCount(0);
+    await expect(page.getByText("Cargando…")).toBeHidden();
 
     // No app shell and no legacy token storage.
-    await expect(page.getByRole("button", { name: "Open menu" })).toHaveCount(
+    await expect(page.getByRole("button", { name: "Abrir el menú" })).toHaveCount(
       0,
     );
     expect(await addin.getToken()).toBeNull();
@@ -45,9 +45,9 @@ test.describe("auth flow", () => {
   }) => {
     await addin.gotoTaskpane();
 
-    const signIn = page.getByRole("button", { name: "Log in" });
-    const email = page.getByRole("textbox", { name: "Email" });
-    const password = page.getByRole("textbox", { name: "Password" });
+    const signIn = page.getByRole("button", { name: "Iniciar sesión" });
+    const email = page.getByRole("textbox", { name: "Correo" });
+    const password = page.getByRole("textbox", { name: "Contraseña" });
 
     await expect(signIn).toBeEnabled();
     await signIn.click();
@@ -68,9 +68,9 @@ test.describe("auth flow", () => {
     await page.setViewportSize({ width: 320, height: 620 });
     await addin.gotoTaskpane();
 
-    await expect(page.getByRole("heading", { name: "Log In" })).toBeVisible();
-    const email = page.getByRole("textbox", { name: "Email" });
-    const password = page.getByRole("textbox", { name: "Password" });
+    await expect(page.getByRole("heading", { name: "Iniciar sesión" })).toBeVisible();
+    const email = page.getByRole("textbox", { name: "Correo" });
+    const password = page.getByRole("textbox", { name: "Contraseña" });
     await expect(email).toBeVisible();
     await expect(password).toBeVisible();
     await expect(email).toHaveClass(/bg-gray-100/);
@@ -81,7 +81,7 @@ test.describe("auth flow", () => {
     await expect(password).toHaveClass(/border-transparent/);
     await expect(password).toHaveClass(/shadow-none/);
     await expect(password).not.toHaveAttribute("placeholder");
-    const loginButton = page.getByRole("button", { name: "Log in" });
+    const loginButton = page.getByRole("button", { name: "Iniciar sesión" });
     await expect(loginButton).toHaveClass(/rounded-full/);
     await expect(loginButton).toHaveClass(/bg-gray-950\/88/);
     await expect(loginButton).not.toHaveClass(/backdrop-blur-xl/);
@@ -106,7 +106,7 @@ test.describe("auth flow", () => {
     expect(
       Math.abs((panel?.y ?? 0) + (panel?.height ?? 0) / 2 - 310),
     ).toBeLessThan(2);
-    await expect(page.getByRole("heading", { name: "Log In" })).toHaveCSS(
+    await expect(page.getByRole("heading", { name: "Iniciar sesión" })).toHaveCSS(
       "text-align",
       "left",
     );
@@ -119,22 +119,22 @@ test.describe("auth flow", () => {
     await addin.mockLogin({ error: "Invalid login credentials" });
     await addin.gotoTaskpane();
 
-    await page.getByRole("textbox", { name: "Email" }).fill("wrong@firm.com");
-    await page.getByRole("textbox", { name: "Password" }).fill("badpassword");
-    await page.getByRole("button", { name: "Log in" }).click();
+    await page.getByRole("textbox", { name: "Correo" }).fill("wrong@firm.com");
+    await page.getByRole("textbox", { name: "Contraseña" }).fill("badpassword");
+    await page.getByRole("button", { name: "Iniciar sesión" }).click();
 
     // LoginPage no longer echoes the server. The failure is recognised by its
     // `invalid_credentials` CODE and stated in Mike's own words, so neither
     // GoTrue's wording nor an "(HTTP 400)" suffix reaches the screen.
     const alert = page.getByRole("alert");
     await expect(alert).toBeVisible();
-    await expect(alert).toContainText("That email and password don't match an account.");
+    await expect(alert).toContainText("Ese correo y esa contraseña no corresponden a una cuenta.");
     await expect(alert).not.toContainText("Invalid login credentials");
     await expect(alert).not.toContainText("HTTP 400");
 
     // Failed login leaves the user on the login page with no token exposed.
-    await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Open menu" })).toHaveCount(
+    await expect(page.getByRole("button", { name: "Iniciar sesión" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Abrir el menú" })).toHaveCount(
       0,
     );
     expect(await addin.getToken()).toBeNull();
@@ -147,15 +147,15 @@ test.describe("auth flow", () => {
     await addin.mockLogin({ ok: true, accessToken: "valid-jwt-123" });
     await addin.gotoTaskpane();
 
-    await page.getByRole("textbox", { name: "Email" }).fill("lawyer@firm.com");
+    await page.getByRole("textbox", { name: "Correo" }).fill("lawyer@firm.com");
     await page
-      .getByRole("textbox", { name: "Password" })
+      .getByRole("textbox", { name: "Contraseña" })
       .fill("correct-password");
-    await page.getByRole("button", { name: "Log in" }).click();
+    await page.getByRole("button", { name: "Iniciar sesión" }).click();
 
     // Successful grant swaps the LoginPage for the authenticated floating shell.
     await addin.expectAuthedShell();
-    await expect(page.getByRole("button", { name: "Log in" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Iniciar sesión" })).toHaveCount(0);
 
     // Auth state is represented by the server cookie; bearer tokens never enter
     // OfficeRuntime.storage where add-in JavaScript could read them.
@@ -169,7 +169,7 @@ test.describe("auth flow", () => {
   }) => {
     await addin.gotoTaskpane();
 
-    await page.getByRole("button", { name: "Continue with Google" }).click();
+    await page.getByRole("button", { name: "Continuar con Google" }).click();
     const dialog = await page.evaluate(() => {
       const state = (
         window as typeof window & {
@@ -216,7 +216,7 @@ test.describe("auth flow", () => {
     page,
   }) => {
     await addin.gotoTaskpane();
-    await page.getByRole("button", { name: "Continue with Google" }).click();
+    await page.getByRole("button", { name: "Continuar con Google" }).click();
 
     const requestId = await page.evaluate(() => {
       const state = (
@@ -247,14 +247,14 @@ test.describe("auth flow", () => {
       { requestId },
     );
 
-    await expect(page.getByRole("alert")).toContainText("unexpected origin");
+    await expect(page.getByRole("alert")).toContainText("una dirección inesperada");
     expect(await addin.getToken()).toBeNull();
     expect(await addin.getRefreshToken()).toBeNull();
   });
 
   test("Google OAuth surfaces provider errors", async ({ addin, page }) => {
     await addin.gotoTaskpane();
-    await page.getByRole("button", { name: "Continue with Google" }).click();
+    await page.getByRole("button", { name: "Continuar con Google" }).click();
 
     await page.evaluate(() => {
       const state = (
@@ -287,7 +287,7 @@ test.describe("auth flow", () => {
     page,
   }) => {
     await addin.gotoTaskpane();
-    await page.getByRole("button", { name: "Continue with Google" }).click();
+    await page.getByRole("button", { name: "Continuar con Google" }).click();
 
     await page.evaluate(() => {
       const state = (
@@ -300,7 +300,7 @@ test.describe("auth flow", () => {
       state.sendMessage("not-json");
     });
 
-    await expect(page.getByRole("alert")).toContainText("invalid response");
+    await expect(page.getByRole("alert")).toContainText("algo que no sirve para iniciar sesión");
     expect(await addin.getToken()).toBeNull();
   });
 
@@ -309,7 +309,7 @@ test.describe("auth flow", () => {
     page,
   }) => {
     await addin.gotoTaskpane();
-    await page.getByRole("button", { name: "Continue with Google" }).click();
+    await page.getByRole("button", { name: "Continuar con Google" }).click();
 
     await page.evaluate(() => {
       const state = (
@@ -321,7 +321,7 @@ test.describe("auth flow", () => {
     });
 
     await expect(page.getByRole("alert")).toContainText(
-      "Google sign-in was cancelled",
+      "Se canceló el inicio de sesión con Google",
     );
     expect(await addin.getToken()).toBeNull();
   });
@@ -337,12 +337,12 @@ test.describe("auth flow", () => {
     await addin.expectAuthedShell();
 
     // Sign out lives in the navigation menu, not in Settings.
-    await page.getByRole("button", { name: "Open menu" }).click();
-    await page.getByRole("menuitem", { name: "Sign out" }).click();
+    await page.getByRole("button", { name: "Abrir el menú" }).click();
+    await page.getByRole("menuitem", { name: "Cerrar sesión" }).click();
 
     // Logout invalidates the cookie session and falls back to the LoginPage.
-    await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Open menu" })).toHaveCount(
+    await expect(page.getByRole("button", { name: "Iniciar sesión" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Abrir el menú" })).toHaveCount(
       0,
     );
     expect(await addin.getToken()).toBeNull();
@@ -367,8 +367,8 @@ test.describe("auth flow", () => {
     await addin.gotoTaskpane();
     await addin.expectAuthedShell();
 
-    await page.getByRole("button", { name: "Open menu" }).click();
-    await page.getByRole("menuitem", { name: "Sign out" }).click();
+    await page.getByRole("button", { name: "Abrir el menú" }).click();
+    await page.getByRole("menuitem", { name: "Cerrar sesión" }).click();
 
     // A 5xx body is never echoed, however friendly it looks: 503 reads as a
     // temporary outage.
@@ -379,7 +379,7 @@ test.describe("auth flow", () => {
 
     // The toast's Retry signs out again.
     await page.getByRole("button", { name: "Reintentar" }).click();
-    await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Iniciar sesión" })).toBeVisible();
   });
 
   test("a pre-seeded cookie session survives a task-pane reload", async ({
@@ -392,7 +392,7 @@ test.describe("auth flow", () => {
     // No login interaction needed — the backend session endpoint resolves the
     // current user and App.tsx renders the authenticated shell directly.
     await addin.expectAuthedShell();
-    await expect(page.getByRole("button", { name: "Log in" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Iniciar sesión" })).toHaveCount(0);
     expect(await addin.getToken()).toBeNull();
     expect(await addin.getRefreshToken()).toBeNull();
 
@@ -435,8 +435,8 @@ test.describe("cookie session", () => {
 
     await addin.gotoTaskpane();
     await addin.expectAuthedShell();
-    await page.getByRole("button", { name: "Open menu" }).click();
-    await page.getByRole("menuitem", { name: "Workflows" }).click();
+    await page.getByRole("button", { name: "Abrir el menú" }).click();
+    await page.getByRole("menuitem", { name: "Flujos de trabajo" }).click();
     await expect(page.getByText("No workflows found.")).toBeVisible();
     expect(authorization).toBeUndefined();
     expect(requestOrigin).toBe("http://localhost:3100");
@@ -465,8 +465,8 @@ test.describe("cookie session", () => {
         body: JSON.stringify({ detail: "Invalid or expired session" }),
       }),
     );
-    await page.getByRole("button", { name: "Open menu" }).click();
-    await page.getByRole("menuitem", { name: "Workflows" }).click();
-    await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
+    await page.getByRole("button", { name: "Abrir el menú" }).click();
+    await page.getByRole("menuitem", { name: "Flujos de trabajo" }).click();
+    await expect(page.getByRole("button", { name: "Iniciar sesión" })).toBeVisible();
   });
 });

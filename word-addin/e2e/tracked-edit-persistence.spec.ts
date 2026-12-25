@@ -100,7 +100,7 @@ async function reloadAndOpenPersistedChat(
 ): Promise<void> {
   await addin.reloadTaskpane();
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByRole("menu")
     .getByRole("menuitem", { name: /Persistent tracked edit/ })

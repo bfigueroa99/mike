@@ -44,18 +44,18 @@ test("header dropdown loads 10 chats and fetches 10 more at the bottom", async (
   await addin.expectAuthedShell();
 
   await expect.poll(() => requests).toEqual([{ limit: 11, offset: 0 }]);
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   const dropdown = page.getByRole("menu");
   // The same menu as the web app's chat header: one fixed width.
   await expect(dropdown).toHaveCSS("width", "256px");
-  await expect(dropdown.getByText("Chat History", { exact: true })).toHaveCount(
+  await expect(dropdown.getByText("Historial de chats", { exact: true })).toHaveCount(
     0,
   );
   const search = dropdown.getByPlaceholder("Buscar chats…");
   await expect(search).toBeVisible();
   const list = page.getByTestId("chat-history-list-10");
   await expect(list.getByRole("menuitem")).toHaveCount(10);
-  await expect(list.getByRole("menuitem", { name: /Chat 1.*10m/ })).toBeVisible();
+  await expect(list.getByRole("menuitem", { name: /Chat 1.*10 min/ })).toBeVisible();
   expect(requests).toEqual([{ limit: 11, offset: 0 }]);
 
   await search.fill("Chat 3");
@@ -81,23 +81,23 @@ test("Chat History page searches and loads 20 more chats at the bottom", async (
   await addin.gotoTaskpane({ token: TOKEN });
   await addin.expectAuthedShell();
 
-  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
   const menuItems = page.getByRole("menuitem");
-  await expect(menuItems.nth(0)).toHaveText("Assistant");
-  await expect(menuItems.nth(1)).toHaveText("Chat History");
-  const historyItem = page.getByRole("menuitem", { name: "Chat History" });
+  await expect(menuItems.nth(0)).toHaveText("Asistente");
+  await expect(menuItems.nth(1)).toHaveText("Historial de chats");
+  const historyItem = page.getByRole("menuitem", { name: "Historial de chats" });
   await expect(historyItem.locator("img")).toHaveCount(1);
   await historyItem.click();
 
   await expect(page.getByTestId("chat-history-page-title")).toHaveText(
-    "Chat History",
+    "Historial de chats",
   );
   await expect(page.getByTestId("chat-history-page-title")).toHaveClass(
     /font-serif/,
   );
   const newChatButton = page
     .getByTestId("floating-header")
-    .getByRole("button", { name: "New chat" });
+    .getByRole("button", { name: "Nuevo chat" });
   await expect(newChatButton).toBeVisible();
   const list = page.getByTestId("chat-history-list-20");
   await expect(list.getByRole("button")).toHaveCount(20);
@@ -120,7 +120,7 @@ test("Chat History page searches and loads 20 more chats at the bottom", async (
     ]);
   await expect(list.getByRole("button")).toHaveCount(40);
 
-  await page.getByPlaceholder("Search chat history...").fill("Chat 37");
+  await page.getByPlaceholder("Buscar en el historial de chats…").fill("Chat 37");
   await expect(list.getByRole("button", { name: /Chat 37/ })).toBeVisible();
   await expect(list.getByRole("button")).toHaveCount(1);
 
@@ -128,7 +128,7 @@ test("Chat History page searches and loads 20 more chats at the bottom", async (
   await expect(page.getByText("Quick actions", { exact: true })).toBeVisible();
   await expect(
     page.getByTestId("floating-header").getByRole("button", {
-      name: "New chat",
+      name: "Nuevo chat",
     }),
   ).toHaveCount(0);
 });
@@ -159,7 +159,7 @@ test("history reports a failed request and retries it", async ({
 
   await addin.gotoTaskpane({ token: TOKEN });
   await addin.expectAuthedShell();
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
 
   const dropdown = page.getByRole("menu");
   // The 503 body is not echoed; the classified outage sentence is shown.
@@ -225,7 +225,7 @@ test("a dismissed history load cannot replace a newer chat selection", async ({
   await addin.gotoTaskpane({ token: TOKEN });
   await addin.expectAuthedShell();
 
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByRole("menu")
     .getByRole("menuitem", { name: /Chat 1/ })
@@ -237,7 +237,7 @@ test("a dismissed history load cannot replace a newer chat selection", async ({
   // response is still outstanding.
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toHaveCount(0);
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByRole("menu")
     .getByRole("menuitem", { name: /Chat 2/ })

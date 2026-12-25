@@ -14,6 +14,7 @@ import {
   historyEmptyLabel,
   workspaceStorageNotice,
 } from "../../lib/workspaceState";
+import { t } from "@mike/client";
 
 interface ChatHistoryListProps {
   pageSize: number;
@@ -35,7 +36,7 @@ interface ChatHistoryListViewProps
 }
 
 function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString(undefined, {
+  return new Date(value).toLocaleDateString(t.locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -44,21 +45,21 @@ function formatDate(value: string): string {
 
 /** A stored chat's name, or the stand-in for one that was never titled. */
 export function chatTitle(chat: { title?: string | null }): string {
-  return chat.title?.trim() || "Untitled chat";
+  return chat.title?.trim() || t("Untitled chat");
 }
 
 export function formatRelativeDate(value: string): string {
   const elapsedMs = Math.max(0, Date.now() - new Date(value).getTime());
   const minutes = Math.floor(elapsedMs / 60_000);
-  if (minutes < 1) return "now";
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 1) return t("now");
+  if (minutes < 60) return t("{count}m", { count: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h`;
+  if (hours < 24) return t("{count}h", { count: hours });
   const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d`;
+  if (days < 30) return t("{count}d", { count: days });
   const months = Math.floor(days / 30);
-  if (months < 12) return `${months}m`;
-  return `${Math.floor(months / 12)}y`;
+  if (months < 12) return t.plural(months, { one: "{count}mo", other: "{count}mo" });
+  return t.plural(Math.floor(months / 12), { one: "{count}y", other: "{count}y" });
 }
 
 export function ChatHistoryList({
@@ -161,12 +162,12 @@ function ChatHistoryListView({
             onClick={retry}
             className="rounded-md bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-200"
           >
-            Retry
+            {t("Retry")}
           </button>
         </div>
       ) : loading ? (
         <div className="flex min-h-32 items-center justify-center">
-          <Spinner label="Loading chats…" />
+          <Spinner label={t("Loading chats…")} />
         </div>
       ) : storageNotice ? (
         <p
@@ -209,12 +210,12 @@ function ChatHistoryListView({
           ))}
           {loadingMore && (
             <div className="flex justify-center py-3">
-              <Spinner label="Loading more chats…" />
+              <Spinner label={t("Loading more chats…")} />
             </div>
           )}
           {!hasMore && chats.length > pageSize && (
             <p className="py-3 text-center text-[10px] text-gray-400">
-              All chats loaded
+              {t("All chats loaded")}
             </p>
           )}
         </div>

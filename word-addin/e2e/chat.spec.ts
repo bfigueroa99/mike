@@ -96,10 +96,10 @@ test("uses a floating icon header with no logo, tabs, or visible sign-out button
 
   await expect(page.getByRole("tab")).toHaveCount(0);
   await expect(page.getByText("Mike", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Cerrar sesión" })).toHaveCount(0);
 
   const header = page.getByTestId("floating-header");
-  await expect(header.getByRole("button", { name: "New chat" })).toHaveCount(0);
+  await expect(header.getByRole("button", { name: "Nuevo chat" })).toHaveCount(0);
   const chatInput = page.getByTestId("chat-input");
   const [headerBox, inputBox, headerPadding] = await Promise.all([
     header.boundingBox(),
@@ -122,13 +122,13 @@ test("uses a floating icon header with no logo, tabs, or visible sign-out button
     ),
   ).toBeLessThan(0.5);
 
-  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
   // Radix takes the trigger out of the accessibility tree while its menu is
   // modal, but the button remains visibly rendered as the close control.
-  await expect(page.locator('button[aria-label="Close menu"]')).toBeVisible();
-  const assistantItem = page.getByRole("menuitem", { name: "Assistant" });
+  await expect(page.locator('button[aria-label="Cerrar el menú"]')).toBeVisible();
+  const assistantItem = page.getByRole("menuitem", { name: "Asistente" });
   const quickActionsItem = page.getByRole("menuitem", {
-    name: "Quick Actions",
+    name: "Acciones rápidas",
   });
   await expect(assistantItem).toBeVisible();
   await expect(
@@ -143,9 +143,9 @@ test("uses a floating icon header with no logo, tabs, or visible sign-out button
   await expect(quickActionsItem).not.toHaveAttribute("data-selected");
   await expect(quickActionsItem).not.toHaveAttribute("data-highlighted", "");
   await expect(quickActionsItem).toBeVisible();
-  await expect(page.getByRole("menuitem", { name: "Projects" })).toHaveCount(0);
+  await expect(page.getByRole("menuitem", { name: "Proyectos" })).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Abrir el menú" })).toBeVisible();
   await expect(page.getByTestId("floating-header")).toHaveCSS(
     "position",
     "absolute",
@@ -165,7 +165,7 @@ test("new chat clears the current conversation", async ({ addin, page }) => {
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByText("Existing answer.")).toBeVisible();
 
-  await page.getByRole("button", { name: "New chat" }).click();
+  await page.getByRole("button", { name: "Nuevo chat" }).click();
   await expect(page.getByText("Existing question")).toHaveCount(0);
   await expect(page.getByText("Existing answer.")).toHaveCount(0);
   await expect(page.getByText("Quick actions", { exact: true })).toBeVisible();
@@ -186,13 +186,13 @@ test("section navigation preserves the live conversation and request history", a
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByText("First answer.", { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Quick Actions" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Acciones rápidas" }).click();
   await expect(
     page.getByText("Quick Actions", { exact: true }).first(),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("menuitem", { name: "Assistant" }).click();
+  await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.getByRole("menuitem", { name: "Asistente" }).click();
 
   await expect(page.getByText("First question", { exact: true })).toBeVisible();
   await expect(page.getByText("First answer.", { exact: true })).toBeVisible();
@@ -242,7 +242,7 @@ test("a document read from an old chat cannot resume into a new session", async 
     .poll(() => page.evaluate(() => !!(window as any).__WORD_READ_WAITING__))
     .toBe(true);
 
-  await page.getByRole("button", { name: "New chat" }).click();
+  await page.getByRole("button", { name: "Nuevo chat" }).click();
   await page.evaluate(() => (window as any).__RELEASE_WORD_READ__?.());
 
   await expect(page.getByText("Quick actions", { exact: true })).toBeVisible();
@@ -317,7 +317,7 @@ test("history button loads and opens a previous chat", async ({
   await addin.gotoTaskpane();
   await addin.expectAuthedShell();
 
-  const historyButton = page.getByRole("button", { name: "Chat history" });
+  const historyButton = page.getByRole("button", { name: "Historial de chats" });
   await expect(historyButton.locator("img")).toHaveCount(0);
   await expect(historyButton.locator("svg")).toHaveCount(1);
   await historyButton.click();
@@ -380,7 +380,7 @@ test("shows a scroll-to-bottom control while the transcript is scrolled up", asy
   await addin.gotoTaskpane();
   await addin.expectAuthedShell();
 
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByRole("menu")
     .getByRole("menuitem", { name: /Long document review/ })
@@ -508,7 +508,7 @@ test("history preserves assistant event order and stored errors", async ({
   await addin.gotoTaskpane();
   await addin.expectAuthedShell();
 
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByRole("menu")
     .getByRole("menuitem", { name: /Ordered response/ })
@@ -732,7 +732,7 @@ test("the failed-answer Retry re-sends in its own chat, never in one opened sinc
 
   // Another chat: the toast is still on screen, but the prompt has no chat
   // of its own to go to, so nothing is sent into the new conversation.
-  await page.getByRole("button", { name: "New chat" }).click();
+  await page.getByRole("button", { name: "Nuevo chat" }).click();
   await expect(page.getByText("Prompt from chat A")).toHaveCount(0);
   await retry.click();
   const changed = page.getByTestId("toast").filter({ hasText: "This chat has changed" });

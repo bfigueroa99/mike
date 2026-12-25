@@ -4,6 +4,7 @@ import { getLocalWordChat } from "../lib/localWordChats";
 import { reportFault } from "../lib/notify";
 import type { WordChatStorageMode } from "../lib/wordChatSettings";
 import type { WordChatOpenHandler } from "../lib/wordChatTypes";
+import { t } from "@mike/client";
 
 export interface OpenWordChatState {
   /** Loads a stored chat and hands it to `onSelect` once it has arrived. */
@@ -96,7 +97,7 @@ export function useOpenWordChat(
       if (!requestIsCurrent()) return;
       setOpenError(
         reportFault(reason, {
-          fallback: "Failed to open this chat.",
+          fallback: t("Failed to open this chat."),
           operation: "word_chat.turn",
         }).message,
       );

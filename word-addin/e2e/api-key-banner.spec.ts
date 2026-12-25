@@ -7,7 +7,7 @@
 import { test, expect } from "./support/fixtures";
 
 const STATUS_GLOB = "**/user/api-keys";
-const BANNER_TEXT = "No AI provider key is set up.";
+const BANNER_TEXT = "No hay una clave de proveedor de IA configurada.";
 
 const emptySources = {
   claude: null,
@@ -44,7 +44,7 @@ test.describe("API key banner", () => {
 
     await expect(page.getByText(BANNER_TEXT)).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Set up API keys" })
+      page.getByRole("button", { name: "Configurar claves de API" })
     ).toBeVisible();
   });
 
@@ -70,7 +70,7 @@ test.describe("API key banner", () => {
     await addin.gotoTaskpane();
     await expect(page.getByText(BANNER_TEXT)).toBeVisible();
 
-    await page.getByRole("button", { name: "Dismiss" }).click();
+    await page.getByRole("button", { name: "Cerrar" }).click();
     await expect(page.getByText(BANNER_TEXT)).toBeHidden();
   });
 

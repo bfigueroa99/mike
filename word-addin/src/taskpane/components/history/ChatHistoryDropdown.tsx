@@ -13,6 +13,7 @@ import {
   historyEmptyLabel,
   workspaceStorageNotice,
 } from "../../lib/workspaceState";
+import { t } from "@mike/client";
 
 const PAGE_SIZE = 10;
 
@@ -95,7 +96,7 @@ export function ChatHistoryDropdown({
         setOpen(next);
       }}
       trigger={
-        <LiquidIconButton aria-label="Chat history" title="Chat history">
+        <LiquidIconButton aria-label={t("Chat history")} title={t("Chat history")}>
           <History
             data-testid="chat-history-trigger-icon"
             className="h-4 w-4"
@@ -124,7 +125,7 @@ export function ChatHistoryDropdown({
       onReachEnd={loadMore}
       loadingMore={loadingMore}
       footer={
-        !hasMore && chats.length > PAGE_SIZE ? "All chats loaded" : undefined
+        !hasMore && chats.length > PAGE_SIZE ? t("All chats loaded") : undefined
       }
     />
   );

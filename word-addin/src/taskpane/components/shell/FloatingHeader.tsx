@@ -32,6 +32,7 @@ import settingsIcon from "@icons/settings.svg";
 import signOutIcon from "@icons/sign-out.svg";
 import { ChatHistoryDropdown } from "../history/ChatHistoryDropdown";
 import type { WordChatStorageMode } from "../../lib/wordChatSettings";
+import { t } from "@mike/client";
 
 export type AddinSection =
   | "chat"
@@ -63,19 +64,19 @@ interface FloatingHeaderProps {
 }
 
 const SECTIONS = [
-  { value: "chat" as const, label: "Assistant", icon: chatIcon },
+  { value: "chat" as const, label: t("Assistant"), icon: chatIcon },
   {
     value: "history" as const,
-    label: "Chat History",
+    label: t("Chat History"),
     icon: chatHistoryIcon,
   },
   {
     value: "actions" as const,
-    label: "Quick Actions",
+    label: t("Quick Actions"),
     icon: quickActionsIcon,
   },
-  { value: "workflows" as const, label: "Workflows", icon: workflowIcon },
-  { value: "settings" as const, label: "Settings", icon: settingsIcon },
+  { value: "workflows" as const, label: t("Workflows"), icon: workflowIcon },
+  { value: "settings" as const, label: t("Settings"), icon: settingsIcon },
 ];
 
 export function FloatingHeader({
@@ -131,8 +132,8 @@ export function FloatingHeader({
           <LiquidActionRow className="pointer-events-auto">
             <DropdownTrigger asChild>
               <LiquidIconButton
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
-                title={menuOpen ? "Close menu" : "Menu"}
+                aria-label={menuOpen ? t("Close menu") : t("Open menu")}
+                title={menuOpen ? t("Close menu") : t("Menu")}
               >
                 {menuOpen ? (
                   <X className="h-4 w-4" />
@@ -170,7 +171,7 @@ export function FloatingHeader({
                 draggable={false}
                 className="h-4 w-4 shrink-0 object-contain"
               />
-              <span className="min-w-0 flex-1">Sign out</span>
+              <span className="min-w-0 flex-1">{t("Sign out")}</span>
             </DropdownItem>
           </DropdownContent>
         </Dropdown>
@@ -181,11 +182,11 @@ export function FloatingHeader({
           >
             <LiquidTextButton
               onClick={onWorkflowBack}
-              aria-label="Back to workflows"
-              title="Back to workflows"
+              aria-label={t("Back to workflows")}
+              title={t("Back to workflows")}
             >
               <ChevronLeft className="h-3.5 w-3.5" />
-              Workflows
+              {t("Go back")}
             </LiquidTextButton>
           </LiquidActionRow>
         )}
@@ -197,8 +198,8 @@ export function FloatingHeader({
             <HeaderButtonUI
               iconOnly
               onClick={onNewChat}
-              aria-label="New chat"
-              title="New chat"
+              aria-label={t("New chat")}
+              title={t("New chat")}
             >
               <Plus className="h-4 w-4" />
             </HeaderButtonUI>
@@ -220,8 +221,8 @@ export function FloatingHeader({
             <DropdownTrigger asChild>
               <HeaderButtonUI
                 iconOnly
-                aria-label="Workflow actions"
-                title="Workflow actions"
+                aria-label={t("Workflow actions")}
+                title={t("Workflow actions")}
               >
                 <Ellipsis className="h-4 w-4" />
               </HeaderButtonUI>
@@ -229,7 +230,7 @@ export function FloatingHeader({
             <DropdownContent align="end" sideOffset={8} className="min-w-40">
               <DropdownItem onSelect={() => onOpenWorkflowDetails?.()}>
                 <Pencil className="h-3.5 w-3.5" />
-                <span>Edit details</span>
+                <span>{t("Edit details")}</span>
               </DropdownItem>
               <DropdownItem
                 disabled={!canDeleteWorkflow}
@@ -237,13 +238,13 @@ export function FloatingHeader({
                 className="text-red-600"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                <span>Delete</span>
+                <span>{t("Delete")}</span>
               </DropdownItem>
             </DropdownContent>
           </Dropdown>
           <LiquidTextButton onClick={onUseWorkflow}>
             <Check className="h-3.5 w-3.5" />
-            Use
+            {t("Use")}
           </LiquidTextButton>
         </HeaderButtonsUI>
       ) : section === "history" ? (
@@ -251,8 +252,8 @@ export function FloatingHeader({
           <HeaderButtonUI
             iconOnly
             onClick={onNewChat}
-            aria-label="New chat"
-            title="New chat"
+            aria-label={t("New chat")}
+            title={t("New chat")}
           >
             <Plus className="h-4 w-4" />
           </HeaderButtonUI>
@@ -262,8 +263,8 @@ export function FloatingHeader({
           <HeaderButtonUI
             iconOnly
             onClick={onNewWorkflow}
-            aria-label="New workflow"
-            title="New workflow"
+            aria-label={t("New workflow")}
+            title={t("New workflow")}
           >
             <Plus className="h-4 w-4" />
           </HeaderButtonUI>
@@ -273,8 +274,8 @@ export function FloatingHeader({
           <HeaderButtonUI
             iconOnly
             onClick={onNewQuickAction}
-            aria-label="New quick action"
-            title="New quick action"
+            aria-label={t("New quick action")}
+            title={t("New quick action")}
           >
             <Plus className="h-4 w-4" />
           </HeaderButtonUI>

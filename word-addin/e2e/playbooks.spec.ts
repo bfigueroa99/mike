@@ -165,7 +165,7 @@ test("a stored chat shows the playbook on its user message", async ({
   await addin.gotoTaskpane();
   await addin.expectAuthedShell();
 
-  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("button", { name: "Historial de chats" }).click();
   await page
     .getByRole("menu")
     .getByRole("menuitem", { name: /NDA review chat/ })

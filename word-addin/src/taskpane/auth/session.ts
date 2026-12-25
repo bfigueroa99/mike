@@ -5,6 +5,7 @@ import { reportNetworkFailure } from "../lib/errorReporting";
 import { notifyError, reportFault } from "../lib/notify";
 import { paneStorage } from "../lib/paneStorage";
 import { parseGoogleOAuthDialogMessage } from "./oauthProtocol";
+import { t } from "@mike/client";
 
 const LEGACY_ACCESS_KEY = "mike_token";
 const LEGACY_REFRESH_KEY = "mike_refresh_token";
@@ -168,8 +169,8 @@ export function initialize(): void {
     .catch((error: unknown) => {
       _user = null;
       _error = reportFault(error, {
-        action: "sign in",
-        fallback: "Mike couldn't sign you in. Try again.",
+        action: t("sign in"),
+        fallback: t("Mike couldn't sign you in. Try again."),
         operation: "word.session",
       }).message;
     })
@@ -208,11 +209,11 @@ export async function signIn(email: string, password: string): Promise<void> {
     if (generation !== _sessionGeneration) return;
     _user = null;
     _error = reportFault(error, {
-      action: "sign in",
-      fallback: "Mike couldn't sign you in. Try again.",
+      action: t("sign in"),
+      fallback: t("Mike couldn't sign you in. Try again."),
       operation: "word.session",
       codeMessages: {
-        invalid_credentials: "That email and password don't match an account.",
+        invalid_credentials: t("That email and password don't match an account."),
       },
     }).message;
   } finally {
@@ -259,7 +260,7 @@ export async function signInWithGoogle(): Promise<void> {
         { height: 60, width: 45, displayInIframe: false },
         (result) => {
           if (result.status !== Office.AsyncResultStatus.Succeeded) {
-            fail(result.error?.message ?? "Unable to open Google sign-in.");
+            fail(result.error?.message ?? t("Unable to open Google sign-in."));
             return;
           }
           const dialog = result.value;
@@ -277,13 +278,13 @@ export async function signInWithGoogle(): Promise<void> {
               if (settled || !("message" in event)) return;
               if (event.origin && event.origin !== expectedOrigin) {
                 close();
-                fail("Google sign-in returned from an unexpected origin.");
+                fail(t("Google sign-in returned from an unexpected origin."));
                 return;
               }
               const message = parseGoogleOAuthDialogMessage(event.message);
               if (!message || message.requestId !== requestId) {
                 close();
-                fail("Google sign-in returned an invalid response.");
+                fail(t("Google sign-in returned an invalid response."));
                 return;
               }
               if (message.status === "error") {
@@ -305,8 +306,8 @@ export async function signInWithGoogle(): Promise<void> {
                 .catch((error: unknown) => {
                   if (generation === _sessionGeneration) {
                     _error = reportFault(error, {
-                      action: "complete Google sign-in",
-                      fallback: "Mike couldn't complete Google sign-in.",
+                      action: t("complete Google sign-in"),
+                      fallback: t("Mike couldn't complete Google sign-in."),
                       operation: "word.session",
                     }).message;
                   }
@@ -325,8 +326,10 @@ export async function signInWithGoogle(): Promise<void> {
               if (!("error" in event)) return;
               fail(
                 event.error === 12006
-                  ? "Google sign-in was cancelled."
-                  : `Google sign-in closed unexpectedly (Office error ${event.error}).`,
+                  ? t("Google sign-in was cancelled.")
+                  : t("Google sign-in closed unexpectedly (Office error {code}).", {
+                      code: event.error,
+                    }),
               );
             },
           );
@@ -337,7 +340,7 @@ export async function signInWithGoogle(): Promise<void> {
       // to a URL..."), which means nothing to a user.
       fail(
         reportFault(error, {
-          fallback: "Mike couldn't open Google sign-in. Try again.",
+          fallback: t("Mike couldn't open Google sign-in. Try again."),
           operation: "word.session",
         }).message,
       );
@@ -375,8 +378,8 @@ export async function signOut(): Promise<void> {
     // The pane stays signed in, so the failure is a toast whose Retry signs
     // out again, not the sign-in screen's error state.
     notifyError(error, {
-      action: "sign out",
-      fallback: "Mike couldn't sign you out. Try again.",
+      action: t("sign out"),
+      fallback: t("Mike couldn't sign you out. Try again."),
       dedupeKey: "sign-out",
       operation: "word.session",
       onRetry: signOut,
