@@ -118,20 +118,34 @@ export function normNumber(value: string | number): string | null {
   return digits && digits.length <= 9 ? String(Number(digits)) : null;
 }
 
+const MONTH = "(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|sep?tiembre|octubre|noviembre|diciembre)";
+const DATE = String.raw`\d{1,2}°?(?:\s?[./-]\s?\d{1,2}\s?[./-]\s?| (?:de )?${MONTH},? (?:del? )?)`;
+
+/** A date or a year right after the number: "40 del 30.10.2012", "40, 2012", "1 (D.O. 24.04.2006)", "40, año 2012". */
+const YEAR_NEXT = new RegExp(
+  String.raw`^\D*\d[\d.]*(?!\d)\s*[,(–-]*\s*(?:(?:del?|el|fecha|ano|d\. ?o\.|publicado)\s+)*(?:${DATE}((?:1[89]|20)?\d{2})(?!\d)|((?:1[89]|20)\d{2})(?=\s*(?:$|[).;:]|,(?!\d)|del\b|que\b|sobre\b)))`,
+);
+
+/** The year after some words, which must not name another norm, whose year it would be, nor say when this one was changed. */
+const YEAR_LATER =
+  /^\D*\d[\d.]*(?!\d)(?:(?!\b(?:que|ley|decreto|dfl|dl|ds|resolucion|codigo|articulo|art|circular|multa|vigente desde)\b|\bd\. ?[sfl]\.|\b(?:mod\.|modific|derog|abrog|reemplaz|sustitu|actualiz|rectific|reform|enmend|complement|prorrog|sin efecto)).){0,80}?(?:[/(-]|\bdel?(?: ano)?\b)\s*((?:1[89]|20)\d{2})(?!\d)/;
+
 /**
  * The year written after a number: "430 de 1991", "1/2005", "1 del año 2005",
  * "430, de 28 de septiembre de 1991", "1, del Ministerio de Salud, de 2005".
- * The words between them must not name another norm, whose year it would be.
  */
 function normYear(value: string | number): string | null {
-  return foldText(String(value)).match(
-    /^\D*\d[\d.]*(?:(?!\b(?:que|ley|decreto|dfl|dl|ds|resolucion|codigo|articulo|art)\b).){0,80}?(?:[/(-]|\bdel?(?: ano)?\b)\s*((?:1[89]|20)\d{2})(?!\d)/,
-  )?.[1] ?? null;
+  const text = foldText(String(value));
+  const next = text.match(YEAR_NEXT);
+  const year = next?.[1] ?? next?.[2] ?? text.match(YEAR_LATER)?.[1];
+  if (year?.length !== 2) return year ?? null;
+  // "30.10.12": a norm is not from the future.
+  return `${Number(year) > new Date().getUTCFullYear() % 100 ? "19" : "20"}${year}`;
 }
 
 /** The kind, the body that issued it ("Decreto Supremo MOP", "Resolución Exenta SII"), the number and what follows. */
 const NAMED_NORM =
-  /^(?:la |el )?(?:(ley|decreto ley|d\.? ?l\.?)|(decreto con fuerza de ley|d\.? ?f\.? ?l\.?|decreto(?: supremo| exento)?|d\.? ?s\.?|(?:resolucion|res\.?)(?: exenta| ex\.?)?)(?: [a-z]{2,8}(?= n))?)[ -](?:n(?:ro|o|um(?:ero)?)?[°º.]* ?)?(\d{1,3}(?:[., ]\d{3})+|\d{1,6})(?![\d.,]*\d)(.*)$/;
+  /^(?:la |el )?(?:(ley|decreto ley|d\.? ?l\.?)|(decreto con fuerza de ley|d\.? ?f\.? ?l\.?|decreto(?: supremo| exento| ex\.)?|d\.? ?s\.?|(?:resolucion|res\.?)(?: exenta| ex\.?)?)(?: (?:[a-z]{2,8}|\([a-z]{2,8}\))(?= n))?)[ -](?:n(?:ro|o|um(?:ero)?)?[°º.]* ?)?(\d{1,3}(?:[., ]\d{3})+|\d{1,6})(?![\d.,]*\d)(.*)$/;
 
 function namedType(name: string): ChileNormType {
   const letters = name.replace(/[^a-z]/g, "");

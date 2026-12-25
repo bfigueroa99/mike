@@ -117,6 +117,27 @@ describe("BCN legislation search", () => {
     ["DFL MOP N° 164 de 1991", "164", "dfl", "1991"],
     ["DFL 1-2005", "1", "dfl", "2005"],
     ["Decreto Supremo N° 430, de 28 de septiembre de 1991", "430", "dto", "1991"],
+    ["Decreto N° 40 del 30.10.2012", "40", "dto", "2012"],
+    ["Decreto N° 40, del 30/10/2012", "40", "dto", "2012"],
+    ["Decreto Supremo N° 40 de fecha 30-10-2012, del Ministerio del Medio Ambiente", "40", "dto", "2012"],
+    ["Resolución Exenta N° 74, 2017", "74", "res", "2017"],
+    ["DFL N° 1 (D.O. 24.04.2006)", "1", "dfl", "2006"],
+    ["Decreto N° 40, año 2012", "40", "dto", "2012"],
+    ["DFL N° 1, publicado el 24.04.2006", "1", "dfl", "2006"],
+    ["Resolución N° 74, 2017 que aprueba las bases", "74", "res", "2017"],
+    ["Resolución N° 74, 2017 sobre plazos", "74", "res", "2017"],
+    ["Decreto N° 40, 2012 del Ministerio del Medio Ambiente", "40", "dto", "2012"],
+    ["Decreto N° 40 (2012)", "40", "dto", "2012"],
+    ["Decreto N° 40 2012", "40", "dto", "2012"],
+    ["Decreto N° 40 – 2012", "40", "dto", "2012"],
+    ["Decreto N° 40 del 30 octubre 2012", "40", "dto", "2012"],
+    ["Decreto N° 40 del 30. 10. 2012", "40", "dto", "2012"],
+    ["Decreto N° 40 del 30.10.12", "40", "dto", "2012"],
+    ["Decreto Supremo N° 594 del 15/09/99", "594", "dto", "1999"],
+    ["D.S. (MMA) N° 40, 2012", "40", "dto", "2012"],
+    ["Decreto Ex. N° 40, 2012", "40", "dto", "2012"],
+    ["Decreto N° 40, vigente, de 2012", "40", "dto", "2012"],
+    ["Decreto N° 40, 2012, modificado el 05.05.2015", "40", "dto", "2012"],
   ])("searches «%s» by its number, kind and year", (query, number, segment, year) => {
     const sparql = buildNormSearchQuery({ query });
     expect(sparql).toContain(`FILTER(STR(?num) = "${number}")`);
@@ -134,6 +155,20 @@ describe("BCN legislation search", () => {
     // The year of another norm.
     expect(buildNormSearchQuery({ query: "decreto 430 que modifica el decreto 1 de 1990" })).not.toContain("SUBSTR");
     expect(buildNormSearchQuery({ query: "DFL 1, texto refundido del Código del Trabajo de 2003" })).not.toContain("SUBSTR");
+    for (const other of ["y D.S. N° 5, 2015", "mod. por D.S. N° 5, 2015", "y los decretos N° 5, 2015", "Circular N° 5, 2015", "circular 5 de 2015", "D.S. N° 63 de 2014"]) {
+      expect(buildNormSearchQuery({ query: `Decreto N° 40, ${other}` })).not.toContain("SUBSTR");
+    }
+    // The year in which it was changed.
+    for (const change of ["modificado", "derogado", "abrogado", "reemplazado", "sustituido", "actualizado", "rectificado", "reformado", "enmendado", "complementado", "prorrogado", "dejado sin efecto", "mod.", "vigente desde"]) {
+      for (const date of ["05.05.2015", "5/5/2015", "5 de mayo de 2015"]) {
+        expect(buildNormSearchQuery({ query: `Decreto N° 40, ${change} el ${date}` })).not.toContain("SUBSTR");
+      }
+    }
+    // An amount, an article, or the number itself.
+    for (const query of ["Decreto N° 40, 2000 UTM", "Decreto N° 40, 2000 (UTM)", "Decreto N° 40, 2000,5 UTM", "Decreto N° 40, 2000-3000 UTM", "Decreto N° 40, 2000 y 3000 UTM", "Decreto N° 40, multa de 2000 UTM", "Decreto N° 40, 12 cuotas de 20 UTM", "Decreto N° 40, 30 días 2015", "Decreto N° 40 artículo 12", "Decreto N° 40 título 10", "Resolución Exenta N° 12005", "Decreto N° 40 deroga 95 de 2001"]) {
+      expect(buildNormSearchQuery({ query })).not.toContain("SUBSTR");
+    }
+    expect(buildNormSearchQuery({ number: 12012 })).not.toContain("SUBSTR");
     // Words that only start like a kind of norm.
     expect(buildNormSearchQuery({ query: "decreto supremo que aprueba el reglamento 430" })).toContain("bif:contains");
   });
