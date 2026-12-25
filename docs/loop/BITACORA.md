@@ -1022,3 +1022,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #80
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-RESERVADA.
+
+## Loop 70 · CL-RESERVADA · 2026-12-25 · fusionado (#81)
+- Qué: un fallo que el Tribunal Constitucional marca como reservado ya no se lee por su rol, tal como ya no salía en la búsqueda.
+- Por qué: la ficha trae `es_reservada: "1"` y el texto se entregaba igual, listo para citarlo.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 4d31b5f94c) (686 s); el conteo, backend 7148 → 7153 y frontend 5528 → 5528. La línea base salió VERDE (740 s).
+  - Pruebas nuevas en `chileLegal.test.ts` y `chileLegalTools.test.ts`, rojas sin el arreglo: la marca como `"1"`, `1` y `true`, en la ficha y en el fallo; una ficha que no responde o que no trae el dato deja leer el fallo y el resultado lo dice.
+  - Mutación: no mirar la marca de la ficha; la cazaron 4 pruebas.
+- Rinde: producto — un fallo reservado no llega al asistente ni a una cita.
+- Revisión: subagente (opus): sin defecto que bloquee; pidió decir cuándo la reserva no se pudo comprobar, y se hizo.
+- Skills: revision-adversaria (subagente revisor); de turno, typescript-patterns: un solo dato (sí, no, no lo dice) en vez de dos marcas que podían contradecirse
+- PR: #81
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-404. Entran seis tareas halladas al leer las mismas fuentes: CL-PANEL-ES, CL-DECRETO, CL-ROL-TITULO, CL-LARGO, CL-NUMERAL y CL-FOLIO.
