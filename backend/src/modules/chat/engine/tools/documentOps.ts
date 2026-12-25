@@ -1,4 +1,5 @@
 import { loadVersionTextState, cachedTextForModel } from "../../../../lib/documentTextCache";
+import { manualListMarkers, manualNumbers } from "./manualNumbering";
 import {
   applyTrackedEditsToDocument,
   createDocumentVersion,
@@ -224,31 +225,7 @@ export async function generateDocx(
 
       return { headers, rows };
     };
-    const stripManualNumbering = (
-      value: string,
-    ): { text: string; levelFromPrefix: number | null } => {
-      const match = value.trim().match(/^(\d+(?:\.\d+)*)(?:[.)])?\s+(.+)$/);
-      if (!match) return { text: value.trim(), levelFromPrefix: null };
-      return {
-        text: match[2].trim(),
-        levelFromPrefix: match[1].split(".").length - 1,
-      };
-    };
-    const parseManualListMarker = (
-      value: string,
-    ): { text: string; levelOffset: number | null } => {
-      const trimmed = value.trim();
-      const match = trimmed.match(/^(\(([a-z]+)\)|([a-z]+)[.)])\s+(.+)$/i);
-      if (!match) return { text: trimmed, levelOffset: null };
-      const marker = (match[2] ?? match[3] ?? "").toLowerCase();
-      const isRoman =
-        marker === "i" ||
-        (marker.length > 1 &&
-          /^(?:m{0,4}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3}))$/i.test(
-            marker,
-          ));
-      return { text: match[4].trim(), levelOffset: isRoman ? 3 : 2 };
-    };
+    const stripManualNumbering = manualNumbers();
     const normalizeHeadingText = (value: string) =>
       value
         .trim()
@@ -316,7 +293,7 @@ export async function generateDocx(
       }
       if (section.heading) {
         const stripped = numberSections
-          ? stripManualNumbering(section.heading)
+          ? stripManualNumbering(section.heading, true)
           : { text: section.heading.trim(), levelFromPrefix: null };
         const isUnnumbered = isUnnumberedHeading(stripped.text, sectionIndex);
         const skipHeading = isTitleLikeFirstHeading(
@@ -429,7 +406,9 @@ export async function generateDocx(
           normalizeHeadingText(section.heading).includes("signature")
             ? true
             : looksLikeSignatureBlock(section.content);
-        for (const line of section.content.split("\n")) {
+        const lines = section.content.split("\n");
+        const parseManualListMarker = manualListMarkers(lines);
+        for (const line of lines) {
           const trimmed = line.trim();
           if (!trimmed) continue;
           const bulletMatch = trimmed.match(/^[-•*]\s+(.+)/);
