@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   ALARMA_TOPE_H, aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, frenadasSinAviso, fuentesRotas,
-  lineaCanario, cruzarCanario, MUTADOS, mutadosDesfasados, tocaMutacion, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, comprobacionesNegativas, e2eEnIngles, localizadores, leerCatalogo, negativasCiegas, parseBacklog, parseBitacora, plantilla, primeraOrden,
+  lineaCanario, cruzarCanario, MUTADOS, limiteStryker, mutadosDesfasados, tocaMutacion, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, comprobacionesNegativas, e2eEnIngles, localizadores, leerCatalogo, negativasCiegas, parseBacklog, parseBitacora, plantilla, primeraOrden,
   promptDeRutina, revisarPrompt, revisarTextos, sesion, sondeo, sondeoSinNovedad, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
 } from './loop.mjs';
 
@@ -208,6 +208,15 @@ describe('formatos', () => {
     assert.deepEqual(mutadosDesfasados(config(MUTADOS), MUTADOS), []);
     assert.deepEqual(mutadosDesfasados(config([...MUTADOS, 'src/lib/nuevo.ts']), MUTADOS), ['falta src/lib/nuevo.ts']);
     assert.deepEqual(mutadosDesfasados(config(MUTADOS.slice(1)), MUTADOS), [`sobra ${MUTADOS[0]}`]);
+  });
+
+  test('check ve que la corrida inicial de Stryker se quedó con el límite de fábrica', () => {
+    const config = (c) => JSON.stringify({ testRunner: 'vitest', mutate: MUTADOS, ...c });
+    assert.deepEqual(limiteStryker(config({ dryRunTimeoutMinutes: 15 })), []);
+    assert.equal(limiteStryker(config({})).length, 1, 'sin la clave rigen los 5 minutos de fábrica');
+    assert.equal(limiteStryker(config({ dryRunTimeoutMinutes: 9 })).length, 1);
+    assert.deepEqual(limiteStryker(config({ dryRunTimeoutMinutes: 10 })), []);
+    assert.equal(limiteStryker(config({ dryRunTimeoutMinutes: '15' })).length, 1);
   });
 
   test('un error del servidor se anota tal cual y no pide CANARIO', () => {

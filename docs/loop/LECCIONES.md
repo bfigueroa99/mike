@@ -75,3 +75,8 @@ Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace M
   inglés. La primera versión daba cinco avisos falsos: al correr las e2e se vio que «Close» y «Completed in…» siguen en
   inglés en `packages/ui`, y de ahí salió también un error de `textosSueltos`, que se comía las cadenas de un
   `export function` (afectaba a `negativas`).
+- 2026-12-24 · META (iteración 60): **la corrida inicial de Stryker tiene 15 minutos y `check` cuida el margen**
+  (`limiteStryker`). Falla: la primera puerta del loop 51 salió roja en `mutacion` porque esa corrida toma 4 min 46 s
+  con la máquina libre y su límite de fábrica son 5; con cualquier otra cosa corriendo se pasa, y obliga a otra puerta
+  entera. No relaja nada: el límite solo corta una corrida colgada, y el piso del puntaje y el tope del paso son los de
+  antes.

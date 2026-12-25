@@ -740,6 +740,24 @@ export function mutadosDesfasados(config, mutados) {
   ];
 }
 
+/** Minutos que se le dan como mínimo a la corrida inicial de Stryker (las pruebas del backend que llegan a
+    un módulo mutado, con cobertura y en un solo worker). */
+const LIMITE_STRYKER_MIN = 10;
+
+/** Lo que le falta al límite de la corrida inicial de Stryker. El de fábrica son 5 minutos y la corrida toma 4 min
+    46 s con la máquina libre: con cualquier otra cosa corriendo puede pasarse, y la puerta sale roja sin que el
+    código tenga nada (medido en la primera puerta del loop 51). */
+export function limiteStryker(config) {
+  let minutos;
+  try {
+    minutos = JSON.parse(config).dryRunTimeoutMinutes;
+  } catch {
+    return []; // un JSON roto lo dice mutadosDesfasados, y `check` sale rojo igual
+  }
+  if (typeof minutos === 'number' && minutos >= LIMITE_STRYKER_MIN) return [];
+  return [`dryRunTimeoutMinutes es ${minutos === undefined ? 'el de fábrica (5)' : JSON.stringify(minutos)}: la corrida inicial pide ${LIMITE_STRYKER_MIN} o más`];
+}
+
 /** Los pasos del producto no miran el registro del loop: un diff que solo toca docs/loop/ no los cambia. Solo
     docs/loop/: otros docs sí los leen pruebas del producto (releaseVersion.test.ts lee docs/deployment.md). */
 const SOLO_LOOP = ['docs/loop/**'];
@@ -1487,6 +1505,7 @@ function cmdCheck() {
   const stryker = 'backend/stryker.config.json';
   if (existsSync(join(RAIZ, stryker))) {
     for (const f of mutadosDesfasados(leerLocal(stryker), MUTADOS)) p.push(`el paso mutacion no mira lo que muta ${stryker}: ${f} (MUTADOS en tools/loop.mjs)`);
+    for (const f of limiteStryker(leerLocal(stryker))) p.push(`${stryker}: ${f}`);
   }
   const imagenes = '.github/workflows/docker-images.yml';
   if (existsSync(join(RAIZ, imagenes))) {
