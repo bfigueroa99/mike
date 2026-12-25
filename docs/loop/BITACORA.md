@@ -1112,3 +1112,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #87
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-DECRETO.
+
+## Loop 77 · CL-DECRETO · 2026-12-25 · fusionado (#88)
+- Qué: «DFL N° 1 de 2005», «Decreto Supremo N° 430 de 1991» y «Resolución Exenta N° 74 de 2017» se buscan por clase, número y año, y sin año si con él no hay nada.
+- Por qué: así pide citarlos el contexto chileno del asistente, y se buscaban como palabras del título.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 5410a93b5a) (621 s); el conteo, backend 7219 → 7242 y frontend 5535 → 5535. La línea base salió VERDE (714 s).
+  - Mutación: no repetir la búsqueda sin el año; cayó 1 prueba.
+  - En vivo no se pudo: la BCN no responde desde esta red.
+- Rinde: producto — las normas reglamentarias se encuentran por la forma en que se citan.
+- Revisión: subagente (opus): en dos vueltas halló que el año pedido quedaba detrás del siguiente y que se tomaba por año el de otra norma; corregido con su prueba.
+- Skills: revision-adversaria (subagente revisor); de turno, cazar-bugs: se probaron 25 formas de escribir un decreto en el lector: ninguna lo rompe y no cambió nada por ella; saltada prompt-caching-strategy (este cambio no manda nada a un modelo)
+- PR: #88
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-ROL-TITULO.
