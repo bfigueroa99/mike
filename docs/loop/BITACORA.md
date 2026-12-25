@@ -1253,3 +1253,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #98
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: lo que diga el turno.
+
+## Loop 88 · CL-DECRETO-FECHA · 2026-12-25 · fusionado (#99)
+- Qué: «Decreto N° 40 del 30.10.2012», «Decreto Supremo N° 40, 2012» y «DFL N° 1 (D.O. 24.04.2006)» se buscan con su año; el de una modificación, el de otra norma o un monto no se toma por él.
+- Por qué: sin el año, la búsqueda traía los decretos 40 de cualquier año.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 586a89c75b) (615 s); el conteo, backend 7363 → 7384 y frontend 5560 → 5560. La línea base salió VERDE (628 s).
+  - Mutación: aceptar que el número ceda cifras al año; cayó 1 prueba.
+  - Mutación del revisor: quitar un verbo de modificación; no la cazaba ninguna prueba, y ahora cae una.
+- Rinde: producto — la norma se encuentra aunque se cite con la fecha completa.
+- Revisión: subagente (opus): en dos vueltas halló que se tomaba el año de otra norma y cifras de un artículo o de un monto; corregido con su prueba. Lo corregido: la segunda vuelta; lo de ella, tres condiciones más estrictas, lo miró la sesión con cinco mutaciones, todas cazadas.
+- Skills: revision-adversaria (subagente revisor); de turno, validate-data: se comprobaron 25.500 citas inventadas (cinco clases, cinco números, diez formas de escribir la fecha y cada año de 1925 a 2026) contra el año que llevan: ninguna se lee mal, y no cambió nada por ella
+- PR: #99
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: lo que diga el turno.
