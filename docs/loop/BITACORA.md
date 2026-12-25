@@ -1150,3 +1150,15 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #90
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-NUMERAL.
+
+## Loop 80 · CL-NUMERAL · 2026-12-25 · fusionado (#91)
+- Qué: «19 N° 3», «1545, inciso segundo» o «160 letra a)» leen el artículo entero y piden buscar ahí lo pedido.
+- Por qué: así se cita la Constitución, y la herramienta respondía que la norma no tiene ese artículo.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol ebf995243e) (648 s); el conteo, backend 7245 → 7287 y frontend 5535 → 5535. La línea base salió VERDE (570 s).
+  - Mutación: no sacar el artículo de la cita; cayeron 22 pruebas.
+- Rinde: producto — una cita con numeral llega a su artículo.
+- Revisión: subagente (opus): halló que se tomaba un artículo transitorio o un «bis» por el permanente; corregido con su prueba.
+- Skills: revision-adversaria (subagente revisor); de turno, validate-data: se comprobaron una por una 31 formas de citar parte de un artículo: cada una da su artículo o ninguno, y no cambió nada por ella; saltada cost-aware-llm-pipeline (el cambio es una consulta a Ley Chile y ninguna a un modelo)
+- PR: #91
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-FOLIO.

@@ -241,6 +241,27 @@ export function findArticle(norm: ChileNormText, article: string): ChileNormPart
   return byName.length > 0 ? byName : norm.parts.filter((part) => headingNames(part.text, wanted));
 }
 
+/** Where a citation goes on after the article: "19 N° 3", "1545, inciso 2", "160 letra a)", "7 del Código del Trabajo". */
+const AFTER_ARTICLE =
+  /\s*(?:[,;(]|\s(?=n\.?\s*[º°]|n(?:ros?|os?|um|umeros?)?\b\.?\s*\d|numerale?s?\b|inc(?:isos?)?\b|letras?\b|let\.|literal(?:es)?\b|[a-z]\)|parrafo\b|del?\b|in fine\b|codigo\b|constitucion\b|ley\b)).*$/;
+
+/**
+ * The article a citation names, without the part of it: norms are published
+ * by article, so "19 N° 3" and "N° 3 del artículo 19" are read as the whole
+ * article 19. Null when the text gives nothing more than an article, or when
+ * what follows makes it another one ("2 (bis)").
+ */
+export function citedArticle(article: string): string | null {
+  const folded = foldText(article);
+  // "N° 3 del artículo 19": the article is what comes last.
+  const named = folded.replace(/^(?!art).*\bart(?:iculo|\.)?\s+(?=\d)/, "");
+  const base = named.replace(AFTER_ARTICLE, "").trim();
+  if (base === folded || !/^(?:art(?:iculo|\.)?\s*)?(?:\d|[a-z]{4,})/.test(base)) return null;
+  const rest = named.slice(base.length);
+  if (new RegExp(`^\\W*(?:${LATIN})\\b`).test(rest)) return null;
+  return /\btransitori[oa]s?\b/.test(rest) && !/transitori/.test(base) ? `${base} transitorio` : base;
+}
+
 /** An article's own number, or the ordinal or "único" that stands for one. */
 const NUMBERED_KEY =
   /^(?:\d|(?:primer|segund|tercer|cuart|quint|sext|septim|octav|noven|decim|undecim|duodecim|vigesim|trigesim|cuadragesim|quincuagesim|unic|transitori)[oa]?\b)/;

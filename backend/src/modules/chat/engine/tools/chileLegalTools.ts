@@ -23,6 +23,7 @@ import {
   chileNormSource,
   chileTcSource,
   chileTtaSource,
+  citedArticle,
   fetchChileanNorm,
   fetchEnvironmentalDecision,
   fetchTcDecision,
@@ -145,7 +146,7 @@ export const CHILE_LEGAL_TOOLS = [
           },
           article: {
             type: "string",
-            description: 'The article to read, such as "1545" or "2 bis". Omit to read the whole norm.',
+            description: 'The article to read, such as "1545", "2 bis" or "19 N° 3", which reads the whole article 19. Omit to read the whole norm.',
           },
         },
         required: ["id_norma"],
@@ -377,13 +378,15 @@ async function readLegislation(args: Record<string, unknown>, options: ToolOptio
   if (!idNorma || idNorma <= 0) {
     return failure(name, "Give the norm's id_norma from chile_search_legislation.");
   }
-  const article = stringArg(args, "article") ?? null;
+  const asked = stringArg(args, "article") ?? null;
   const { norm, summary } = await fetchChileanNorm(idNorma, options);
+  const whole = asked && findArticle(norm, asked).length === 0 ? citedArticle(asked) : null;
+  const article = whole ?? asked;
   const source = chileNormSource(norm, summary, article);
   if (!source) {
     return failure(
       name,
-      `Ley Chile's text of this norm has no article "${article}". Check the article number, or read the norm without an article.`,
+      `Ley Chile's text of this norm has no article "${asked}". Check the article number, or read the norm without an article.`,
     );
   }
   const { text, truncated } = capped(source.text);
@@ -391,6 +394,7 @@ async function readLegislation(args: Record<string, unknown>, options: ToolOptio
   const header = [
     `Ley Chile: ${source.document.title} (id_norma ${idNorma}).`,
     norm.versionDate ? `Consolidated text in force from ${norm.versionDate}.` : null,
+    whole ? "This is the whole article: norms are published by article. Find in it the number, letter or paragraph asked for, and quote only that." : null,
     repealedNote(norm, parts),
     articlePlaceNote(parts ?? []),
     `Official page: ${source.document.actions?.[0]?.url ?? ""}`,
