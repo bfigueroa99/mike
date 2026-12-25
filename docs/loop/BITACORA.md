@@ -897,3 +897,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #71
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-K6 (lo que responde el servidor, en Word). Pendiente visto: una puerta ROJA no borra el sello VERDE anterior.
+
+## Loop 61 · UI-ES-K6 · 2026-12-24 · fusionado (#72)
+- Qué: lo que responde el servidor se lee en español también en Word: la tabla de esas frases pasó de la web a `@mike/client`. Cubre además un chat guardado que se abre de nuevo, la ventana de Google y un cambio rechazado.
+- Por qué: la tabla vivía en la web y el complemento mostraba esas frases en inglés.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 78db1de93b) (838 s); el conteo, backend 7115 → 7115 y frontend 5523 → 5527. La línea base salió VERDE (584 s).
+  - Sobre el paso siguiente, que solo suma pruebas y documentación, pasó la suite de navegador del complemento (222) y 5526 de las 5527 pruebas de la web; la que cayó se corrigió en el loop 55.
+  - Mutación: sin la traducción en `AssistantMessage`, las dos pruebas de `storedAnswer.test.tsx` caen.
+- Rinde: producto — un error del servidor se entiende en Word.
+- Revisión: subagente (opus): encontró cuatro respuestas que seguían en inglés (un cambio que falla, la ventana de Google, un chat guardado con error y uno detenido) y una mutación viva; corregidas, con pruebas nuevas.
+- Skills: revision-adversaria (subagente revisor); de turno, agent-security-hardening: nada más que cambiar, un cambio que falla le da al modelo una frase fija y nunca el texto del error
+- PR: #72
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-L2 (la prueba contra el inglés, también en Word).
