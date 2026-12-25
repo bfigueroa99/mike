@@ -1187,3 +1187,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #93
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-TABLA-ES.
+
+## Loop 83 · CL-TABLA-ES · 2026-12-25 · fusionado (#94)
+- Qué: en la planilla, el panel de la celda y el Excel, las respuestas fijas de una revisión tabular se leen en español: «Sí», «No se encontró», «1 de marzo de 2024».
+- Por qué: las instrucciones de la revisión las piden en inglés y se mostraban así.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 8f6ce66703) (584 s); el conteo, backend 7297 → 7297 y frontend 5535 → 5560. La línea base salió VERDE (611 s).
+  - Mutación: traducir también en una instalación en inglés; no la cazaba ninguna prueba, y ahora cae una.
+  - La primera puerta salió ROJA (`negativas`): una prueba buscaba «Yes», que la celda ya no puede mostrar; ahora busca los dos idiomas.
+  - La segunda salió ROJA (`frontend-tests`, 1 de 5560): el formateador guardado no nombraba `t.locale`; ahora lo nombra.
+- Rinde: producto — la planilla se lee entera en español, y lo guardado no cambia.
+- Revisión: subagente (opus): en dos vueltas halló formas que seguían en inglés (en negrita, en una lista, en un período); corregidas con su prueba. Lo corregido: la segunda vuelta; el guion de una lista, que es de ella, lo miró la sesión.
+- Skills: revision-adversaria (subagente revisor); de turno, react-performance: diez mil celdas de fecha tardaban 724 ms porque cada una creaba su formateador; ahora se guarda uno por idioma
+- PR: #94
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-MONTO.
