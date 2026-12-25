@@ -1,6 +1,7 @@
 import { availableParallelism, totalmem } from "node:os";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 // Local worker cap. Vitest's default for `vitest run` is one fork per CPU
@@ -22,8 +23,28 @@ const localMaxWorkers = Math.max(
 const resolvePath = (relative: string) =>
     fileURLToPath(new URL(relative, import.meta.url));
 
+/**
+ * The add-in's sources run here with this package's dependencies. A dependency
+ * found in word-addin/node_modules works only where the add-in is installed
+ * too, and fails in CI and in a fresh checkout, so it fails here as well.
+ */
+const noAddInDependencies: Plugin = {
+    name: "no-add-in-dependencies",
+    enforce: "pre",
+    async resolveId(source, importer, options) {
+        const found = await this.resolve(source, importer, { ...options, skipSelf: true });
+        if (found?.id.includes("/word-addin/node_modules/")) {
+            throw new Error(
+                `${importer} resolves "${source}" from word-addin/node_modules. ` +
+                    "Add it to `dedupe` in frontend/vitest.config.mts.",
+            );
+        }
+        return found;
+    },
+};
+
 export default defineConfig({
-    plugins: [react()],
+    plugins: [noAddInDependencies, react()],
     // Next emits imported images as files. Match that behavior instead of
     // Vite's inline data URLs when testing image preloads.
     build: { assetsInlineLimit: 0 },
@@ -84,6 +105,8 @@ export default defineConfig({
             "clsx",
             "tailwind-merge",
             "lucide-react",
+            "react-markdown",
+            "remark-gfm",
             "@radix-ui/react-dropdown-menu",
             "vitest",
             "@testing-library/react",
