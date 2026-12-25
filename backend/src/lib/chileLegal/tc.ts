@@ -24,6 +24,7 @@ const TC_RECORD_URL = `${TC_API_BASE}/buscadorexterno/ficha`;
 export const TC_SEARCH_PAGE = "https://buscador.tcchile.cl/";
 
 const MAX_QUERY_CHARS = 200;
+const MAX_PAGE = 50;
 const MAX_SNIPPETS = 3;
 const MAX_SNIPPET_CHARS = 700;
 
@@ -134,7 +135,7 @@ export function parseTcSearch(payload: unknown, page: number): TcSearchResult {
   return {
     total: positiveInt(meta?.total ?? data.count, hits.length),
     page,
-    lastPage: positiveInt(meta?.last_page, page),
+    lastPage: Math.min(MAX_PAGE, Math.max(1, positiveInt(meta?.last_page, page))),
     correctedQuery: asText(data.corrected_query),
     hits,
   };
@@ -148,7 +149,7 @@ export async function searchTcDecisions(
   if (query.length < 2) {
     throw new ChileLegalSourceError("Tribunal Constitucional", "not_found", "Give at least one word to search the Tribunal Constitucional's decisions.");
   }
-  const page = Math.min(Math.max(Math.trunc(args.page ?? 1), 1), 50);
+  const page = Math.min(Math.max(Math.trunc(args.page ?? 1), 1), MAX_PAGE);
   const url = `${TC_SEARCH_URL}?${new URLSearchParams({ page: String(page), filter: searchFilter(query) })}`;
   return parseTcSearch(await fetchSourceJson("Tribunal Constitucional", url, options), page);
 }

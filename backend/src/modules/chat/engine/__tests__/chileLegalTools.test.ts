@@ -224,6 +224,46 @@ describe("runChileLegalToolCall", () => {
     expect(result.content).toContain("Tribunales Ambientales has no such record.");
   });
 
+  describe("a page of results with nothing to list", () => {
+    const search = async (name: string, args: Record<string, unknown>, body: unknown) =>
+      JSON.parse((await runChileLegalToolCall(name, args, { fetcher: async () => json(JSON.stringify(body)) })).content);
+    const court = (args: Record<string, unknown>, body: unknown) => search(CHILE_LEGAL_TOOL_NAMES.searchCourtDecisions, args, body);
+
+    it("says which page is the last when the one asked for is past it", async () => {
+      const result = await court({ court: "tributario_aduanero", query: "IVA", page: 9 }, { data: [], totalRow: 12 });
+      expect(result).toMatchObject({ total: 12, page: 9, last_page: 2, results: [] });
+      expect(result.note).toBe("There is no page 9: the search has 12 results and its last page is 2.");
+    });
+
+    it("says there are results when every one on the page is left out", async () => {
+      const payload = JSON.parse(fixture("ambiental-search.json"));
+      const jurisprudencias = payload.jurisprudencias.map((row: object) => ({ ...row, tipo: "CS" }));
+      const result = await court({ court: "ambiental", query: "ruido" }, { totalItems: 40, jurisprudencias });
+      expect(result.note).toBe("The search has 40 results, but none on page 1 of 4 can be read with these tools. Try page 2.");
+      const last = await court({ court: "ambiental", query: "ruido", page: 4 }, { totalItems: 40, jurisprudencias });
+      expect(last.note).toMatch(/page 4 of 4 .* Try an earlier page, or other words\.$/);
+    });
+
+    it("says nothing matched only when nothing did", async () => {
+      expect((await court({ court: "ambiental", query: "ruido" }, { totalItems: 0, jurisprudencias: [] })).note).toBe("No decision matched. Try other words.");
+      expect((await court({ court: "tributario_aduanero", query: "IVA" }, { data: null, totalRow: 0 })).note).toContain("as one phrase");
+      expect((await court({ court: "tributario_aduanero", query: "IVA", page: 9 }, { data: null, totalRow: 0 })).note).toBe("Nothing on page 9. Ask for page 1 to know whether anything matches.");
+      const tc = await search(CHILE_LEGAL_TOOL_NAMES.searchTcDecisions, { query: "honra" }, { data: { results: [] }, meta: { total: 0, last_page: 0 } });
+      expect(tc).toEqual({ ok: true, results: [], note: "No decision matched. Try other words." });
+    });
+
+    it("tells the Tribunal Constitucional's last page among those it can ask for", async () => {
+      const payload = JSON.parse(fixture("tc-search.json"));
+      const found = await runChileLegalToolCall(CHILE_LEGAL_TOOL_NAMES.searchTcDecisions, { query: "honra" }, { fetcher: async () => json(JSON.stringify(payload)) });
+      expect(payload.meta.last_page).toBe(922);
+      expect(found.content).toContain('"last_page": 50');
+      const past = await search(CHILE_LEGAL_TOOL_NAMES.searchTcDecisions, { query: "honra", page: 7 }, { data: { results: [] }, meta: { total: 12, last_page: 3 } });
+      expect(past.note).toContain("There is no page 7");
+      const none = await search(CHILE_LEGAL_TOOL_NAMES.searchTcDecisions, { query: "honra" }, { data: { results: [] }, meta: { total: 1, last_page: 0 } });
+      expect(none).toMatchObject({ page: 1, last_page: 1 });
+    });
+  });
+
   it("does not give a reserved decision, and says when it could not check", async () => {
     const reading = (record: () => Response) => runChileLegalToolCall(
       CHILE_LEGAL_TOOL_NAMES.readTcDecision,

@@ -366,12 +366,34 @@ async function readLegislation(args: Record<string, unknown>, options: ToolOptio
   };
 }
 
+type SearchPage = { total: number; page: number; last_page: number };
+
+/** A page with nothing to list is not a search without results: past the last page, or every entry left out. */
+function emptyPage(name: string, { total, page, last_page }: SearchPage, noMatch: string): ChileLegalToolResult {
+  let note = noMatch;
+  if (total === 0 && page > 1) {
+    note = `Nothing on page ${page}. Ask for page 1 to know whether anything matches.`;
+  } else if (total > 0 && page > last_page) {
+    note = `There is no page ${page}: the search has ${total} results and its last page is ${last_page}.`;
+  } else if (total > 0) {
+    const next = page < last_page ? `Try page ${page + 1}.` : page > 1 ? "Try an earlier page, or other words." : "Try other words.";
+    note = `The search has ${total} results, but none on page ${page} of ${last_page} can be read with these tools. ${next}`;
+  }
+  return {
+    content: JSON.stringify({ ok: true, ...(total === 0 ? {} : { total, page, last_page }), results: [], note }),
+    event: event(name, "ok"),
+  };
+}
+
 async function searchDecisions(args: Record<string, unknown>, options: ToolOptions): Promise<ChileLegalToolResult> {
   const name = CHILE_LEGAL_TOOL_NAMES.searchTcDecisions;
   const result = await searchTcDecisions(
     { query: stringArg(args, "query") ?? "", page: integerArg(args, "page") },
     options,
   );
+  if (result.hits.length === 0) {
+    return emptyPage(name, { total: result.total, page: result.page, last_page: result.lastPage }, "No decision matched. Try other words.");
+  }
   const listing = JSON.stringify(
     {
       total: result.total,
@@ -466,16 +488,9 @@ async function searchCourtDecisions(args: Record<string, unknown>, options: Tool
     };
   }
   if (!(listing.results as unknown[]).length) {
-    return {
-      content: JSON.stringify({
-        ok: true,
-        results: [],
-        note: court === "tributario_aduanero"
-          ? "No decision matched. This search matches its words as one phrase: try a shorter one, or other words."
-          : "No decision matched. Try other words.",
-      }),
-      event: event(name, "ok"),
-    };
+    return emptyPage(name, listing as SearchPage, court === "tributario_aduanero"
+      ? "No decision matched. This search matches its words as one phrase: try a shorter one, or other words."
+      : "No decision matched. Try other words.");
   }
   return {
     content: `${CHILE_COURTS[court]} decisions:\n${fence(JSON.stringify({ ...listing, note: UNTRUSTED_NOTE }, null, 2), options.nonce)}`,
