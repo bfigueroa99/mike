@@ -94,7 +94,9 @@ then carries the source's own passage. The source panel reads the same text agai
 from the official source (`sourceDocuments.chile.ts`). Nothing from the sources
 is stored with the chat. A result carries the first 60,000 characters of the
 text; the whole text is the source, and the assistant is told to read the rest
-with `read_document` before relying on it.
+with `read_document` before relying on it. A source over 400,000 characters, as
+a code is, is not handed over whole: the assistant is told to search it with
+`find_in_document` or to read one article.
 
 Calls appear in the chat as connector calls ("Chilean law: Read legislation").
 Text returned by the sources is fenced as untrusted content, like web pages and
