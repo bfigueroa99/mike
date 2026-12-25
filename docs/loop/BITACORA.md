@@ -952,3 +952,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #75
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-ARTICULO. Propuesta: actualizar Next.js y las otras dependencias con avisos de seguridad, que la directiva no cubre.
+
+## Loop 65 · CL-ARTICULO · 2026-12-25 · fusionado (#76)
+- Qué: el asistente lee el artículo chileno que se le pide. El 183-A del Código del Trabajo ya no aparece como inexistente, y si una norma trae varias leyes con el mismo número de artículo, cada uno dice dónde está.
+- Por qué: la herramienta hallaba el 183-A y respondía que la norma no lo tenía, porque su id no admitía el guion. El DFL 1 de 2000 trae el Código Civil y otras leyes, y sus artículos 1 salían unidos como uno solo.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol a84fe588ca) (623 s); el conteo, backend 7115 → 7131 y frontend 5527 → 5527. La línea base salió VERDE (607 s).
+  - Cada caso tiene una prueba que cae sin el arreglo; las de las fuentes chilenas y sus herramientas, con el fixture real de la ley 20.393, pasan.
+  - Mutación de la revisión: guardar el artículo de más afuera en vez del más cercano pasaba sin que nada cayera; ahora cae una prueba.
+  - No probado contra Ley Chile en vivo: esta red no llega a la fuente.
+- Rinde: producto — una cita legal deja de fallar en silencio.
+- Revisión: subagente (opus): seis entradas que aún daban otro artículo o ninguno («Artículo 1° bis», «5 undecies», «183 A», un artículo citado de otra ley) y el aviso que faltaba cuando el artículo es solo de una ley incluida; corregidas, con prueba.
+- Skills: revision-adversaria (subagente revisor); de turno, performance-and-scaling: nada que cambiar, en una norma de 3.200 partes hallar un artículo toma 3 ms por nombre y 17 ms por encabezado
+- PR: #76
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-NUMERO-LEY.
