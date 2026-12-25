@@ -5,6 +5,7 @@ import {
   ChileLegalSourceError,
   fetchChileanNormText,
   fetchTcDecision,
+  citedArticle,
   findArticle,
   normPlainText,
   parseLeyChileXml,
@@ -34,6 +35,23 @@ function fakeFetch(routes: Array<[RegExp, () => Response]>) {
 
 const json = (body: string, status = 200) =>
   new Response(body, { status, headers: { "content-type": "application/json" } });
+
+describe("citedArticle", () => {
+  it("leaves alone what is only an article", () => {
+    for (const article of ["1545", "2 bis", "183-A", "183 A", "19 ter", "primero transitorio", "décimo noveno", "único", "N° 3", ""]) {
+      expect(citedArticle(article)).toBeNull();
+    }
+    expect(citedArticle("183-A bis, letra c)")).toBe("183-a bis");
+    expect(citedArticle("segundo transitorio, inciso final")).toBe("segundo transitorio");
+  });
+
+  it("does not take a transitory or a bis article for the permanent one", () => {
+    for (const article of ["1 de las disposiciones transitorias", "1, transitorio", "1 (transitorio)"]) {
+      expect(citedArticle(article)).toBe("1 transitorio");
+    }
+    for (const article of ["2 (bis)", "2, bis"]) expect(citedArticle(article)).toBeNull();
+  });
+});
 
 describe("BCN legislation search", () => {
   it("quotes each search word and folds accents into an alternative", () => {

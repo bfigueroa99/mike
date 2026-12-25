@@ -117,6 +117,25 @@ describe("runChileLegalToolCall", () => {
     expect(carried.source?.text).toBe("Otro.");
   });
 
+  it.each([
+    "1545 N° 3", "art. 1545, N° 3", "artículo 1.545 número 3", "1545 Nº3", "1545 No. 3", "1545 inciso segundo", "1545 inc. 2°",
+    "1545 letra a)", "1545 (inciso final)", "1545 del Código Civil", "1545 numeral 3", "1545 in fine",
+    "1545 N.° 3", "1545 N.º 3", "1545 Nros. 2 y 3", "1545 Nos. 2 y 3", "1545 a)", "1545 Código Civil", "N° 3 del artículo 1545", "inciso segundo del art. 1545",
+  ])("reads the whole article when a part of it is asked for: «%s»", async (article) => {
+    const fetcher = fetcherFor([[/leychile\.cl/, () => json(fixture("leychile-norma.xml"))], [/datos\.bcn\.cl/, () => json(NO_BINDINGS)]]);
+    const result = await runChileLegalToolCall(CHILE_LEGAL_TOOL_NAMES.readLegislation, { id_norma: 172986, article }, { fetcher, nonce: NONCE });
+    expect(result.content).toContain("Todo contrato legalmente celebrado");
+    expect(result.content).toContain("This is the whole article");
+    expect(result.source?.document.document_id).toBe("clnorma:172986:art:1545");
+  });
+
+  it("says that the article is missing when a part of it is asked for", async () => {
+    const fetcher = fetcherFor([[/leychile\.cl/, () => json(fixture("leychile-norma.xml"))], [/datos\.bcn\.cl/, () => json(NO_BINDINGS)]]);
+    const result = await runChileLegalToolCall(CHILE_LEGAL_TOOL_NAMES.readLegislation, { id_norma: 172986, article: "999 N° 3" }, { fetcher });
+    expect(result.event.status).toBe("error");
+    expect(JSON.parse(result.content).error).toContain('no article "999 N° 3"');
+  });
+
   it("accepts a norm id written as text, and says when the article does not exist", async () => {
     const fetcher = fetcherFor([
       [/leychile\.cl/, () => json(fixture("leychile-norma.xml"))],

@@ -25,6 +25,7 @@ export {
 } from "./bcn";
 export {
   fetchChileanNormText,
+  citedArticle,
   findArticle,
   leychileXmlUrl,
   normPlainText,
