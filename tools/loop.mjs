@@ -83,6 +83,8 @@ export const CANARIO_DESDE = 2;
 /** Desde esta entrada, `cierre` pide la mutación dirigida en «Verificación» o «Revisión» (docs/loop/LOOP.md §5): hasta la
     70, seis que cambiaron el producto se cerraron sin contar una (33 a 36, 38 y 55), y nada lo notó. */
 export const MUTACION_DESDE = 71;
+/** Desde esta entrada, si la revisión hizo corregir algo, «Revisión» dice quién miró lo corregido (docs/loop/LOOP.md §5). */
+export const CORREGIDO_DESDE = 82;
 /** El canario hace una búsqueda por fuente: si pasa de esto, una fuente colgó la corrida. */
 export const CANARIO_TOPE_S = 300;
 const SEGMENTO_CANARIO = new RegExp(`^(.+?): (${CANARIO_RESULTADOS.join('|')})(?: \\(.*\\))?$`);
@@ -315,6 +317,16 @@ export function faltaMutacion(e) {
   return !/mutaci(?:ón|ones)|mutante|mutation score/i.test(dicho.replace(vacias, ''));
 }
 
+/** Una revisión que hizo corregir algo y no dice quién miró lo corregido, que es código que el revisor no vio. */
+export function faltaLoCorregido(e) {
+  if (e.n < CORREGIDO_DESDE || e.resultado !== 'fusionado') return false;
+  const r = (e.campos['Revisión'] || '').replace(/\*/g, '');
+  const corrigio = /(?<!\bno )\b(?:(?<!\blo )corregid[oa]s?|arreglad[oa]s?|se (?:corrig|arregl)\p{L}+|lo corregí)(?!\p{L})/iu.test(r);
+  // «Lo corregido: pendiente» o «no lo miró nadie» no dicen quién.
+  const quien = /\blo corregido\b(?!\s*[:,—(]?\s*(?:pendiente|nadie|ninguno|no\b|…|\.|$))/imu.test(r);
+  return corrigio && !quien;
+}
+
 /** Lo que le falta a una entrada para que `cierre` la acepte. */
 export function comprobarEntrada(e) {
   const problemas = [];
@@ -340,6 +352,7 @@ export function comprobarEntrada(e) {
     problemas.push('«Verificación» nombra cada orden entre comillas invertidas, con su salida');
   }
   if (faltaMutacion(e)) problemas.push('«Verificación» o «Revisión» dice la mutación dirigida y qué prueba la cazó («Mutación: …»), o «Sin mutación: motivo»');
+  if (faltaLoCorregido(e)) problemas.push('«Revisión» dice quién miró lo corregido («Lo corregido: otra vuelta del subagente, sin hallazgos», «Lo corregido lo revisó la sesión: motivo»)');
   const pr = (e.campos.PR || '').trim();
   if (e.resultado === 'fusionado') {
     if (pr !== `#${e.pr}`) problemas.push(`«PR» tiene que ser #${e.pr}, el de la cabecera`);
@@ -356,7 +369,7 @@ export function plantilla() {
     '- Por qué: el ítem, el hallazgo o el pedido que lo motivó.',
     '- Verificación: cada orden con su salida, p. ej. `node tools/loop.mjs puerta` → puerta: VERDE (s); «Mutación: …» y la prueba que la cazó, o «Sin mutación: motivo»; lo vivo.',
     `- Rinde: ${RINDE.join(' | ')} — y por qué.`,
-    `- Revisión: ${REVISION.join(' | ')} — quién revisó y qué encontró.`,
+    `- Revisión: ${REVISION.join(' | ')} — quién revisó y qué encontró. Si hizo corregir algo, «Lo corregido: …», quién lo miró.`,
     '- Skills: las de la tabla de la skill que se usaron, o «ninguna».',
     '- PR: #P',
     '- Canario: BCN: ok (10); Ley Chile: bloqueada',

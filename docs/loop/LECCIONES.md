@@ -84,3 +84,8 @@ Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace M
   «Revisión». Falla: §5 del protocolo la exige, pero de las 69 entradas anteriores, seis que cambiaron el producto se
   cerraron sin contar una (33 a 36, 38 y 55), y nada lo notó. No es un trámite: varias revisiones hallaron mutaciones que
   ninguna prueba cazaba. Vale «Sin mutación: motivo»; un sondeo no la lleva. Rige desde la 71.
+- 2026-12-25 · META (iteración 82): **`cierre` pide quién miró lo corregido** (`faltaLoCorregido`), en «Revisión». Falla:
+  la revisión mira la primera versión, y su arreglo se fusionaba sin que la entrada dijera si alguien lo miró: más de
+  cincuenta entradas corrigieron algo y casi ninguna lo dice. En la numeración de los contratos (CL-CIFRA), la segunda vuelta halló
+  numeraciones que el arreglo de la primera rompía, y la tercera, texto que perdía el arreglo de la segunda. Vale que lo
+  mire la sesión, si lo dice. Rige desde la 82.
