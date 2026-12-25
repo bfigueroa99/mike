@@ -1,5 +1,6 @@
 import type { AssistantEvent } from "../../shared/types";
 import { GOOGLE_TOOLS } from "@/app/lib/googleTools";
+import { CHILE_LEGAL_TOOLS } from "@/app/lib/chileLegalSources";
 import { t } from "@/app/lib/i18n";
 
 export function isRenderableEvent(event: AssistantEvent): boolean {
@@ -49,6 +50,22 @@ export function connectorToolLabel(
     return words ? words.charAt(0).toUpperCase() + words.slice(1) : toolName;
 }
 
+/**
+ * "Connector: tool" for a finished call. Mike's own connectors are named in
+ * the interface's language; any other keeps the words its server chose.
+ */
+export function connectorCallLabel(event: {
+    connector_name: string;
+    tool_name: string;
+    tool_title?: string | null;
+    openai_tool_name: string;
+}): string {
+    const chilean = CHILE_LEGAL_TOOLS.get(event.openai_tool_name);
+    if (chilean) return `${t("Chilean law")}: ${chilean}`;
+    const title = GOOGLE_TOOLS.get(event.openai_tool_name)?.title ?? event.tool_title;
+    return `${event.connector_name}: ${connectorToolLabel(event.tool_name, title)}`;
+}
+
 export function toolCallLabel(name: string): string {
     if (name === "create_text_card") return t("Preparing text...");
     if (name === "cite_sources") return t("Recording citations...");
@@ -77,6 +94,15 @@ export function toolCallLabel(name: string): string {
     if (name === "delegate") return t("Starting a subagent...");
     const google = GOOGLE_TOOLS.get(name);
     if (google) return `${google.title}...`;
+    const chilean = CHILE_LEGAL_TOOLS.get(name);
+    if (chilean) return `${chilean}...`;
     if (name.startsWith("mcp_")) return t("Using connector...");
     return name ? t("Running {name}...", { name }) : t("Working...");
+}
+
+/** A connector call still running: ours says what it does, another's only that it runs. */
+export function runningConnectorLabel(openaiToolName: string): string {
+    return CHILE_LEGAL_TOOLS.has(openaiToolName)
+        ? toolCallLabel(openaiToolName)
+        : t("Using connector...");
 }
