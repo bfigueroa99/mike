@@ -1,11 +1,13 @@
 # Interface language
 
-This fork shows Mike's interface in Spanish (Chile): the web app, the Word
-add-in, the desktop shell, and the texts the backend writes for a person. The
-steps that translated it are `UI-ES-A` to `UI-ES-L` in
-[`docs/loop/BACKLOG.md`](loop/BACKLOG.md). This note is the contract any new
-text follows: the mechanism, how the translation lives alongside upstream, what
-stays in English, and the rule every change meets.
+This fork is translating Mike's interface into Spanish (Chile). The work is
+split into steps, `UI-ES-A` to `UI-ES-L` in
+[`docs/loop/BACKLOG.md`](loop/BACKLOG.md), which together cover every screen of
+the web app, the Word add-in and the desktop shell. This note is the contract those steps follow:
+the mechanism, how the translation lives alongside upstream, what stays in
+English, and the rule every step meets. The web app, the desktop shell, the
+texts the backend writes for a person, `packages/` and the Word add-in are
+translated.
 
 ## Mechanism
 
@@ -64,15 +66,13 @@ when a small shared helper can do the job.
   sources of `frontend/src`, `packages/` and `word-addin/src`, collects
   every literal passed to `t()` and `t.plural()`, and fails when one has no
   Spanish entry or when an entry is no longer used. `untranslated.test.ts`,
-  beside it, reads the same sources the other way round: it fails on any
+  beside it, reads the sources of the web app and `packages/ui` the other way round: it fails on any
   letter in the places where a text is always shown (JSX text, a label, a title,
   a placeholder) and, anywhere else, on a string that reads like English, and it
   holds the lists of what is right to leave: names that are the same in every
   language, and stored or diagnostic texts nobody reads as they are. It does not
-  see a single lowercase word outside those places. The desktop
-  shell has a test of its own (`desktop/src/i18n.test.js`). Neither reads
-  `word-addin/manifest.xml`, whose description and button tooltip, which Word
-  shows outside the add-in, stay in English.
+  see a single lowercase word outside those places. The add-in and
+  `packages/client` join it in `UI-ES-L2`.
 
 ## Living with upstream
 
@@ -89,7 +89,7 @@ cause are small and visible:
   twice: the new English text has no Spanish entry, and the old entry is
   unused. Translating the new text fixes both, so a changed sentence cannot
   silently fall back to English or leave a stale entry behind.
-- **A new upstream screen** arrives unwrapped.
+- **A new upstream screen** arrives unwrapped. In the web app,
   `untranslated.test.ts` fails the gate on the merge pull request and names each
   new English text, which that pull request wraps and translates:
   the failure is the point, so English cannot slip in unnoticed.
