@@ -1126,6 +1126,19 @@ y por qué: `docs/loop/LOOP.md` §7.
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-ROL-TITULO.
 
+## Loop 78 · CL-ROL-TITULO · 2026-12-25 · fusionado (#89)
+- Qué: un fallo del Tribunal Constitucional se titula «Rol N° 14.217-2023», con el año que trae su propio encabezado, y sin año si no lo trae; una ley o un decreto ley se nombra «Ley N° 19.496».
+- Por qué: el título decía «Rol N° 14217», y la única fecha a la vista era la de la sentencia, de otro año: así se citaba un rol que no existe.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 807b1be2ab) (617 s), tras integrar `dev` con la 77 y la 79; el conteo, backend 7219 → 7264 y frontend 5535 → 5535. La línea base salió VERDE (706 s).
+  - Mutación: tomar el año de cualquier rol del encabezado, sin mirar su número; cayeron 3 pruebas. Nombrar la ley como la trae BCN; cayó 1 prueba.
+  - En vivo, contra el Tribunal Constitucional: el rol 14217 sale «Rol N° 14.217-2023» (sentencia de 2024), el 13500 «Rol N° 13.500-2022» y el 5000, cuyo texto empieza sin encabezado, «Rol N° 5.000»; contra BCN, la norma 61438 sale «Ley N° 19.496».
+- Rinde: producto — el asistente y el panel citan el fallo y la ley como se citan en Chile, sin un año inventado.
+- Revisión: subagente (opus): halló que una fecha o un número de página tras una raya se leía como el año («Rol 14.217 - 31 de julio» daba 1931) y que el mismo número con dos años tomaba el primero; corregido con su prueba. Sus dos mutaciones (sin el corte en VISTOS, sin la regla del siglo) sobrevivían: las cazan ahora las pruebas nuevas.
+- Skills: revision-adversaria (subagente revisor); de turno, tech-debt: el separador de miles quedó en un solo lugar para la ley y el rol; saltada performance-and-scaling (se arma un título: nada carga ni escala)
+- PR: #89
+- Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: CL-NUMERAL. Propuestas del revisor, para que el dueño decida: la búsqueda del Tribunal Constitucional entrega el rol pelado («14217»), y los roles de los Tribunales Ambientales no llevan separador de miles.
+
 ## Loop 79 · CL-LARGO · 2026-12-25 · fusionado (#90)
 - Qué: un texto legal de más de 400.000 caracteres ya no se ofrece ni se entrega entero: el resultado dice cuánto mide y manda a buscar el pasaje o a leer el artículo.
 - Por qué: leer un código entregaba más de un millón de caracteres y agotaba el modelo.

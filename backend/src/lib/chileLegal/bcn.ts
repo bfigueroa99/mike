@@ -73,7 +73,7 @@ export const WELL_KNOWN_CHILEAN_NORMS: ReadonlyArray<{
 
 export type ChileNormSummary = {
   idNorma: number;
-  /** "Ley 19496", "Decreto 430"; null when BCN gives none. */
+  /** "Ley N° 19.496", "Decreto 430"; null when BCN gives none. */
   label: string | null;
   title: string;
   type: string | null;
@@ -247,9 +247,30 @@ function value(binding: Binding, key: string): string | null {
   return asText(binding[key]?.value);
 }
 
+/** "19496" → "19.496", as Chile writes the number of a law or a rol. */
+export function chileThousands(digits: string): string {
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+const CITED_NORM = /^(ley|decreto ley)\s+(?:n[°º]\s*)?(\d{1,3}(?:\.\d{3})+|\d{1,6})$/iu;
+
+/**
+ * "Ley 19496" → "Ley N° 19.496" and "Decreto Ley 3500" → "Decreto Ley N°
+ * 3.500", as they are cited in Chile. Other names are kept as BCN writes
+ * them: a decreto's number repeats across ministries and is cited in more
+ * than one way.
+ */
+export function chileNormLabel(label: string): string {
+  const match = label.trim().match(CITED_NORM);
+  if (!match) return label;
+  const kind = match[1].toLowerCase() === "ley" ? "Ley" : "Decreto Ley";
+  const number = chileThousands(String(Number(match[2].replace(/\./g, ""))));
+  return `${kind} N° ${number}`;
+}
+
 /** A label that only repeats the title says nothing more. */
 function usefulLabel(label: string | null, title: string): string | null {
-  return label && foldText(label) !== foldText(title) ? label : null;
+  return label && foldText(label) !== foldText(title) ? chileNormLabel(label) : null;
 }
 
 export function normSummariesFromBindings(bindings: Binding[], query?: string): ChileNormSummary[] {
