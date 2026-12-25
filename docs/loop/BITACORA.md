@@ -1086,3 +1086,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #85
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-DEROGADO.
+
+## Loop 75 · CL-DEROGADO · 2026-12-25 · fusionado (#86)
+- Qué: al leer un artículo derogado, el asistente recibe el aviso; si varios llevan ese número dice cuál, y al leer la norma entera los nombra.
+- Por qué: Ley Chile lo marca y solo lo decía el panel: el asistente podía citarlo como vigente.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 9b847c972e) (594 s); el conteo, backend 7213 → 7219 y frontend 5528 → 5528. La línea base salió VERDE (598 s).
+  - Mutación: dar todo artículo por vigente al leer la norma entera; cayeron 4 pruebas.
+  - Sobre las respuestas reales grabadas de Ley Chile: un artículo marcado como derogado y uno nombrado; en la Ley 20.393, ninguno y ninguno.
+- Rinde: producto — un artículo derogado ya no se presenta como ley vigente sin aviso.
+- Revisión: subagente (opus): en dos vueltas halló que se confundía el artículo propio con el de una ley contenida en la norma, y el permanente con el transitorio; corregido con su prueba.
+- Skills: revision-adversaria (subagente revisor); de turno, eval-harness: sus dos clases de comprobación, corridas sobre las respuestas grabadas: nombra el único artículo marcado como derogado, y ninguno en una ley que no tiene
+- PR: #86
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-PANEL-ES.
