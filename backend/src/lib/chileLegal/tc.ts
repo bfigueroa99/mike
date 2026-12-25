@@ -107,6 +107,45 @@ export function tcRolYear(text: string, rol: string): string | null {
   return null;
 }
 
+/** The folio stamped on every page, in figures: "0000422". */
+const FOLIO = /^\s*0\d{6}\s*$/;
+/** The same folio in words, on the next line: "CUATROCIENTOS VEINTIDOS". */
+const FOLIO_WORDS =
+  /^\s*(?:(?:UN[OA]?|D[OÓ]S|TR[EÉ]S|CUATRO|CINCO|S[EÉ]IS|SIETE|OCHO|NUEVE|DIEZ|ONCE|DOCE|TRECE|CATORCE|QUINCE|DIECI\p{Lu}+|VEINTE|VEINTI\p{Lu}+|TREINTA|CUARENTA|CINCUENTA|SESENTA|SETENTA|OCHENTA|NOVENTA|Y|CIEN|CIENTO|\p{Lu}+CIENT[OA]S|QUINIENT[OA]S|MIL)(?:\s+|$))+$/u;
+
+/**
+ * The decision without what each page adds: its number at the foot of one and
+ * the folio at the head of the next. It is not part of the decision, and where
+ * a sentence runs on to the next page it would split it: a passage quoted
+ * across the break could never be found in the text.
+ */
+function withoutFolios(text: string): string {
+  const lines = text.split("\n");
+  const kept: string[] = [];
+  const dropBlankEnd = () => {
+    while (kept.length > 0 && kept[kept.length - 1].trim() === "") kept.pop();
+  };
+  let pages = 0;
+  for (let i = 0; i < lines.length; i += 1) {
+    if (!FOLIO.test(lines[i])) {
+      kept.push(lines[i]);
+      continue;
+    }
+    dropBlankEnd();
+    // Only the number that page has: any other figure is the decision's.
+    if (pages > 0 && kept[kept.length - 1]?.trim() === String(pages)) {
+      kept.pop();
+      dropBlankEnd();
+    }
+    pages += 1;
+    if (FOLIO_WORDS.test(lines[i + 1] ?? "")) i += 1;
+    while (i + 1 < lines.length && lines[i + 1].trim() === "") i += 1;
+    // A sentence that goes on from the page before starts in lower case.
+    if (kept.length > 0 && !/^\s*\p{Ll}/u.test(lines[i + 1] ?? "")) kept.push("");
+  }
+  return kept.join("\n").trim();
+}
+
 function cleanQuery(query: string): string {
   return query.replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, MAX_QUERY_CHARS);
 }
@@ -246,7 +285,7 @@ export async function fetchTcDecision(
   const match = results
     .map(asRecord)
     .find((item) => item && tcRolNumber(asText(item.rol) ?? asText(item.title) ?? "") === rol);
-  const text = typeof match?.content === "string" ? match.content.trim() : "";
+  const text = typeof match?.content === "string" ? withoutFolios(match.content.trim()) : "";
   if (!match || !text || isReserved(match) || record?.reserved) return null;
   const pages = Number(match.page_count);
   return {

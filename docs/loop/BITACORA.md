@@ -1162,3 +1162,15 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #91
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-FOLIO.
+
+## Loop 81 · CL-FOLIO · 2026-12-25 · fusionado (#92)
+- Qué: el texto de un fallo del Tribunal Constitucional ya no trae el número de página ni el folio en medio de la frase que pasa de una página a otra.
+- Por qué: la cita copiada de esa frase no calzaba con el texto y se descartaba.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol fc21463e7e) (582 s); el conteo, backend 7287 → 7297 y frontend 5535 → 5535. La línea base salió VERDE (594 s).
+  - Mutación: aceptar folios de seis cifras o sin el cero inicial; cayeron 3 pruebas.
+- Rinde: producto — una cita verdadera que cruza de página queda verificada.
+- Revisión: subagente (opus): halló que se borraban cifras del fallo parecidas a un folio; corregido con su prueba.
+- Skills: revision-adversaria (subagente revisor); de turno, idempotency-and-side-effects: limpiar dos veces el texto del fallo real da lo mismo, así que un id leído otra vez da el mismo texto; no cambió nada por ella; saltada postgres-patterns (el cambio no toca tablas ni consultas)
+- PR: #92
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: lo que diga el turno.

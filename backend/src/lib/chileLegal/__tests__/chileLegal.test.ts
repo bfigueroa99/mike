@@ -508,6 +508,35 @@ describe("Tribunal Constitucional decisions", () => {
     expect(decision?.text).toContain("TRIBUNAL CONSTITUCIONAL");
   });
 
+  it("leaves out the folio of each page, so a sentence that runs over the break is whole", async () => {
+    const { fetcher } = fakeFetch([[/sentenciaByID/, () => json(fixture("tc-decision.json"))], [/ficha\//, () => json(fixture("tc-record.json"))]]);
+    const text = (await fetchTcDecision(14217, { fetcher }))?.text ?? "";
+    expect(text).toMatch(/^2024\n/);
+    expect(text).toContain("suspensión de cargo u oficio público\ndurante el tiempo de la condena");
+    expect(text).toContain("Son injurias graves:\n\n1.° La imputación");
+    expect(text).not.toMatch(/0{3}42\d|CUATROCIENTOS/);
+  });
+
+  it.each([
+    // The folio without its words, before a heading of the decision.
+    ["0000422\nresuelve\n1\n0000423\n\nVISTOS\nQue", "resuelve\n\nVISTOS\nQue"],
+    ["0000422\nresuelve\n1\n0000423\nUNDÉCIMO QUE\nel", "resuelve\n\nUNDÉCIMO QUE\nel"],
+    ["primero\n0001001\nMIL UNO\nsegundo", "primero\nsegundo"],
+    // A page without text, and one without its number.
+    ["0000420\nCUATROCIENTOS VEINTE\na\n1\n0000421\nCUATROCIENTOS VEINTIUNO\n\n2\n0000422\nCUATROCIENTOS VEINTIDÓS\nb", "a\nb"],
+    ["0000421\nel 14 de abril de\n2023\n\n0000422\nCUATROCIENTOS VEINTIDOS\nse dictó", "el 14 de abril de\n2023\nse dictó"],
+    // Figures of the decision itself.
+    ["monto\n1500000\n2500000\nfin", "monto\n1500000\n2500000\nfin"],
+    ["tabla\n2000000\nMIL PESOS\nfin", "tabla\n2000000\nMIL PESOS\nfin"],
+    ["la causa\n014217\nCIENTO", "la causa\n014217\nCIENTO"],
+    ["RUC 0200123\nUNO", "RUC 0200123\nUNO"],
+  ])("tells the folio from the decision in %j", async (content, expected) => {
+    const payload = JSON.parse(fixture("tc-decision.json"));
+    payload.data.results[0].content = content;
+    const { fetcher } = fakeFetch([[/sentenciaByID/, () => json(JSON.stringify(payload))], [/ficha\//, () => json(fixture("tc-record.json"))]]);
+    expect((await fetchTcDecision(14217, { fetcher }))?.text).toBe(expected);
+  });
+
   it("still returns the decision when its record cannot be read", async () => {
     const { fetcher } = fakeFetch([
       [/sentenciaByID/, () => json(fixture("tc-decision.json"))],
