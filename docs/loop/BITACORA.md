@@ -1008,3 +1008,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #79
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-CITA. Propuesta: actualizar Next.js y las otras dependencias con avisos de seguridad, que la directiva no cubre.
+
+## Loop 69 · CL-CITA · 2026-12-25 · fusionado (#80)
+- Qué: la cita de un fallo o de una ley chilena se conserva aunque el pasaje pase de una línea a otra, y lleva el fragmento tal como está en la fuente.
+- Por qué: los textos vienen con las líneas cortadas y la comprobación era letra por letra: de 72 pasajes del fallo real de `tc-decision.json`, escritos en una línea, se conservaban 2.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol a5da75607e) (1759 s); el conteo, backend 7138 → 7148 y frontend 5527 → 5528. La línea base salió VERDE (750 s).
+  - Pruebas nuevas en `chileLegalDispatch.test.ts`, rojas sin el arreglo: todos los pasajes de quince palabras del fallo se citan con el texto de la fuente; una palabra, un número, una tilde, una mayúscula o un signo cambiado sigue descartando la cita.
+  - `CaseView.test.tsx`: el panel resalta un fragmento con salto de línea. La prueba que niega esa tolerancia a la otra fuente exacta (`mcpLegalSources.test.ts`) sigue verde.
+  - Mutación del revisor: dar la tolerancia a toda fuente exacta; la cazaron 2 pruebas.
+- Rinde: producto — el asistente ya no pierde la cita de un fallo que leyó bien.
+- Revisión: subagente (opus): sin defecto; probó espacios duros, CRLF y líneas en blanco, y midió la búsqueda en 3 MB (3 a 7 ms).
+- Skills: revision-adversaria (subagente revisor); de turno, agent-security-hardening: por ella se acotó el espacio que una cita puede cruzar y el largo de la cita que se busca así
+- PR: #80
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-RESERVADA.

@@ -88,7 +88,9 @@ A norm, article or decision the assistant reads becomes a source of that answer
 (`clnorma:<idNorma>`, `clnorma:<idNorma>:art:<article>`, `cltc:<rol>`,
 `cltta:<RIT>`, `clamb:<id>`). It is
 cited with quotes that must occur verbatim in the text read
-(`quote_verification: "exact"`), and the source panel reads the same text again
+(`quote_verification: "exact"`). The sources break their lines at a fixed width,
+so a quote may write a line break as a space (`hardWrappedText`); the citation
+then carries the source's own passage. The source panel reads the same text again
 from the official source (`sourceDocuments.chile.ts`). Nothing from the sources
 is stored with the chat. A result carries the first 60,000 characters of the
 text; the whole text is the source, and the assistant is told to read the rest

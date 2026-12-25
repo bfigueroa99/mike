@@ -31,6 +31,7 @@ describe("CaseView", () => {
     it.each([
         ["This is a fixture provision, not an actual legal authority.", "This is a fixture provision, not an actual legal authority.\n\n<script>literal</script>"],
         ["Le créancier peut exiger l’exécution…", "Le créancier peut exiger l’exécution…\nAutre texte."],
+        ["en el proceso Rol N° 242-2023-Penal,\nseguido ante la Corte", "Que incida en el proceso Rol N° 242-2023-Penal,\nseguido ante la Corte de Apelaciones."],
         ["The court considers this long common prefix and grants relief.", "The court considers this long common prefix and denies relief. The court considers this long common prefix and grants relief."],
     ])("highlights only the exact embedded source quote: %s", (text, body) => {
         const quote = { quote: text, verification: { verified: true }, target: { subdocument_id: "mcp:test:text" } };

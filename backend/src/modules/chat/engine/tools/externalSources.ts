@@ -50,6 +50,28 @@ export function quoteOccursVerbatim(text: string, quote: string): boolean {
   return !!quote.trim() && text.includes(quote);
 }
 
+/** A wrapped quote is a passage, not a document: longer ones only match as written. */
+const MAX_WRAPPED_QUOTE_CHARS = 4_000;
+
+/**
+ * The source's own passage for a quote of an exact provider, or null when the
+ * quote does not occur in it. With `hardWrapped`, runs of whitespace match
+ * each other, and what is returned is the text as the source has it: a quote
+ * that joins two lines is kept, and what gets cited is still verbatim. The
+ * runs are bounded, so a source cannot stretch a short quote into a long one.
+ */
+export function verbatimExcerpt(
+  text: string,
+  quote: string,
+  options: { hardWrapped?: boolean } = {},
+): string | null {
+  if (quoteOccursVerbatim(text, quote)) return quote;
+  const words = quote.split(/\s+/).filter(Boolean);
+  if (!options.hardWrapped || words.length < 2 || quote.length > MAX_WRAPPED_QUOTE_CHARS) return null;
+  const pattern = words.map((word) => word.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")).join("\\s{1,100}");
+  return text.match(new RegExp(pattern))?.[0] ?? null;
+}
+
 /** Appended to a connector result that carried a citable source. */
 export function externalSourceCitationHint(
   handle: string,

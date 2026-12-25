@@ -4,7 +4,7 @@ import {
   sourceProviderFor,
   stampSourceDocument,
 } from "../../source-documents/sourceDocuments.service";
-import { quoteOccursVerbatim } from "./tools/externalSources";
+import { verbatimExcerpt } from "./tools/externalSources";
 import {
   normalizeCaseDocument,
   sourceDocumentType,
@@ -155,7 +155,8 @@ type CasesByClusterId = Map<number, {
  * A citation of a source read from a provider during this request. The
  * source is not an upload: there is no page or version. A provider that
  * verifies quotes exactly accepts a quote only when it occurs verbatim in
- * the canonical text, so a changed legal quotation can never be surfaced as
+ * the canonical text (its line breaks aside, for a provider of hard-wrapped
+ * text, whose own passage is then cited), so a changed legal quotation can never be surfaced as
  * verified; such a citation is returned null when its quote fails. A
  * provider that verifies tolerantly leaves the quote to the end-of-turn
  * verification, like an upload's; until that runs it is marked unverified,
@@ -170,13 +171,15 @@ function createExternalSourceCitation(
   document: SourceDocument,
   text: string,
 ) {
-  const exact = sourceProviderFor(document.document_id)?.quoteVerification !== "fuzzy";
-  if (exact && !quoteOccursVerbatim(text, citation.quote)) {
-    return null;
-  }
+  const provider = sourceProviderFor(document.document_id);
+  const exact = provider?.quoteVerification !== "fuzzy";
+  const quoted = exact
+    ? verbatimExcerpt(text, citation.quote, { hardWrapped: provider?.hardWrappedText })
+    : citation.quote;
+  if (quoted === null) return null;
   const subdocumentId = document.subdocuments?.[0]?.document_id;
   const quote: SourceDocumentQuote = {
-    quote: citation.quote,
+    quote: quoted,
     verification: { verified: exact },
     target: subdocumentId ? { subdocument_id: subdocumentId } : {},
   };
@@ -192,7 +195,7 @@ function createExternalSourceCitation(
     filename: document.title,
     verified: exact,
     page: citation.page,
-    quote: citation.quote,
+    quote: quoted,
   };
 }
 

@@ -13,6 +13,9 @@ vi.mock("../../../../lib/mcp/client", async (original) => ({
 
 import { runToolCalls } from "../tools/toolDispatcher";
 import { createCitation, normalizeCitation, type ParsedCitation } from "../citations";
+import { registerExternalSource, verbatimExcerpt } from "../tools/externalSources";
+import { verifyCitations } from "../verifyCitations";
+import { chileTcSource, fetchTcDecision } from "../../../../lib/chileLegal";
 import { getSourceDocument } from "../../../source-documents/sourceDocuments.service";
 
 const fixtures = join(__dirname, "../../../../lib/chileLegal/__tests__/fixtures");
@@ -86,5 +89,63 @@ describe("Chilean law tool dispatch", () => {
     expect(await getSourceDocument({} as never, { userId: "u1", documentId: "clnorma:172986:art:999" })).toMatchObject({ ok: false, kind: "not_found" });
     mocks.fetch.mockResolvedValue(new Response("", { status: 503 }));
     expect(await getSourceDocument({} as never, { userId: "u1", documentId: "cltc:14217" })).toMatchObject({ ok: false, kind: "error" });
+  });
+
+  describe("a decision whose lines are broken by its PDF", () => {
+    const LINE = "seguido ante la Corte de Apelaciones de Concepción";
+    async function decision() {
+      const file = (url: string) => (url.includes("/ficha/") ? "tc-record.json" : "tc-decision.json");
+      const read = await fetchTcDecision("14217", { fetcher: async (url) => new Response(fixture(file(url))) });
+      const docIndex: DocIndex = {};
+      const docStore: DocStore = new Map();
+      registerExternalSource(chileTcSource(read!), docIndex, docStore);
+      const cite = (quote: string) => createCitation(citation(quote), docIndex, undefined, docStore);
+      return { cite, text: read!.text };
+    }
+
+    it("keeps a quote that joins two lines, as the source has it", async () => {
+      const { cite, text } = await decision();
+      const joined = `Rol N° 242-2023-Penal, ${LINE}`;
+      const wrapped = `Rol N° 242-2023-Penal,\n${LINE}`;
+      expect(text).toContain(wrapped);
+      const cited = cite(joined);
+      expect(cited).toMatchObject({ quote: wrapped, verified: true, document: { quote: { quote: wrapped, verification: { verified: true } } } });
+      // The check at the end of the turn gives the same answer.
+      const [checked, late, changed] = await verifyCitations(
+        [cited, { ...cited, quote: joined }, { ...cited, quote: joined.replace("ante", "en") }], async () => text, vi.fn(),
+      );
+      expect(checked).toMatchObject({ quote: wrapped, verified: true });
+      expect(late).toMatchObject({ quote: wrapped, verified: true });
+      expect(changed).toMatchObject({ verified: false });
+    });
+
+    it("keeps every passage of the text, whatever lines it crosses", async () => {
+      const { cite, text } = await decision();
+      const words = text.split(/\s+/);
+      const passages = Array.from({ length: Math.floor(words.length / 15) }, (_, i) => words.slice(i * 15, i * 15 + 15).join(" "));
+      expect(passages.length).toBeGreaterThan(20);
+      expect(passages.filter((passage) => cite(passage) === null)).toEqual([]);
+    });
+
+    it("does not stretch a quote over a long gap, nor match a whole document", () => {
+      const gap = (size: number) => `la Corte${" ".repeat(size)}de Apelaciones`;
+      const quote = "la Corte de Apelaciones";
+      expect(verbatimExcerpt(gap(100), quote, { hardWrapped: true })).toBe(gap(100));
+      expect(verbatimExcerpt(gap(101), quote, { hardWrapped: true })).toBeNull();
+      const long = "considerando ".repeat(400);
+      expect(verbatimExcerpt(long.replaceAll(" ", "\n"), long, { hardWrapped: true })).toBeNull();
+    });
+
+    it.each([
+      ["a word", "Penal, tramitado ante la Corte de Apelaciones"],
+      ["a number", "Rol N° 243-2023-Penal, seguido ante la Corte"],
+      ["an accent", "la Corte de Apelaciones de Concepcion"],
+      ["punctuation", "Rol N° 242-2023-Penal; seguido ante la Corte"],
+      ["capitals", "Rol N° 242-2023-PENAL, seguido ante la Corte"],
+      ["two words joined", "Rol N° 242-2023-Penal, seguidoante la Corte"],
+      ["regular expression syntax", "Rol .* seguido ante la Corte"],
+    ])("still drops a quote that changes %s", async (_what, quote) => {
+      expect((await decision()).cite(quote)).toBeNull();
+    });
   });
 });

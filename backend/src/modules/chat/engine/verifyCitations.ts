@@ -1,6 +1,6 @@
 import type { QuoteVerification } from "./types";
 import { sourceProviderFor } from "../../source-documents/sourceDocuments.service";
-import { quoteOccursVerbatim } from "./tools/externalSources";
+import { verbatimExcerpt } from "./tools/externalSources";
 import { normalizeWithMap, type NormalizeOptions } from "./tools/documentOps";
 
 // Mirrors the frontend: cross-page quotes join two page segments with this
@@ -420,16 +420,12 @@ export async function verifyDocumentCitationAnnotation(
 
   // A provider that verifies quotes exactly gets no fuzzy correction: a
   // changed legal quotation must never be surfaced as the source's words.
-  const exact =
-    sourceProviderFor(String(record(a.document)?.document_id ?? ""))
-      ?.quoteVerification === "exact";
-  return withVerifiedQuote(
-    a,
-    a.quote,
-    exact
-      ? { verified: quoteOccursVerbatim(source, a.quote), needs_correction: false }
-      : verifierFor(source)(a.quote),
-  );
+  const provider = sourceProviderFor(String(record(a.document)?.document_id ?? ""));
+  if (provider?.quoteVerification === "exact") {
+    const excerpt = verbatimExcerpt(source, a.quote, { hardWrapped: provider.hardWrappedText });
+    return withVerifiedQuote(a, excerpt ?? a.quote, { verified: excerpt !== null, needs_correction: false });
+  }
+  return withVerifiedQuote(a, a.quote, verifierFor(source)(a.quote));
 }
 
 /**

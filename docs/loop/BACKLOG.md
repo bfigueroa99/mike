@@ -21,7 +21,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
 
 ## Tareas
 
-- [ ] **CL-CITA** Conservar la cita de un fallo o de una ley aunque pase de una línea a otra
+- [x] **CL-CITA** Conservar la cita de un fallo o de una ley aunque pase de una línea a otra — #80
   - Terminada cuando: una cita copiada de una fuente chilena que solo difiere del texto en los espacios y saltos de línea queda verificada y lleva el fragmento tal como está en la fuente (hoy se descarta entera: en el fallo real de `tc-decision.json`, solo 2 de 72 pasajes de quince palabras escritos en una línea se conservan, porque el PDF corta las líneas); una palabra, un número, una tilde o un signo cambiado sigue descartándola; el panel resalta ese fragmento; y las otras fuentes con cita exacta no cambian. Cada caso, con una prueba que falla sin el arreglo.
 - [ ] **CL-RESERVADA** No leer por su rol un fallo reservado del Tribunal Constitucional
   - Terminada cuando: `fetchTcDecision` no entrega un fallo que la fuente marca como reservado, sea en la ficha o en el fallo mismo, como ya hace la búsqueda (hoy la ficha trae `es_reservada: "1"` y el texto se entrega y se cita); si la ficha no responde, se dice o se resuelve qué pasa, y está en una prueba; y `shape.ts` cuenta el campo entre lo que el cliente lee.

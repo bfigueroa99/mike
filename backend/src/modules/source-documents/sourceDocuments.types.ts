@@ -43,6 +43,13 @@ export interface SourceProvider {
    * way.
    */
   readonly quoteVerification: "exact" | "fuzzy";
+  /**
+   * For an `exact` provider whose text breaks its lines where the official
+   * page did: a quote may write such a break as a space. It must still match
+   * character for character otherwise, and the citation then carries the
+   * source's own passage, line breaks included.
+   */
+  readonly hardWrappedText?: boolean;
   /** Reads the document again from the provider for display. */
   fetch(args: SourceProviderFetchArgs): Promise<SourceDocumentResult>;
   /**
