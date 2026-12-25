@@ -99,6 +99,24 @@ describe("runChileLegalToolCall", () => {
     expect(result.truncated).toBe(false);
   });
 
+  it("warns the model when the norm carries several laws with that article", async () => {
+    const article = (name: string, text: string, inner = "") =>
+      `<EstructuraFuncional tipoParte="Artículo"><Texto>${text}</Texto><Metadatos><NombreParte>${name}</NombreParte></Metadatos><EstructurasFuncionales>${inner}</EstructurasFuncionales></EstructuraFuncional>`;
+    const xml = `<Norma><EstructurasFuncionales>${article("1", "Déjase sin efecto.")}${article("2", "Fíjase.", article("1", "La ley es una declaración.") + article("7", "Otro."))}</EstructurasFuncionales></Norma>`;
+    const fetcher = fetcherFor([[/leychile\.cl/, () => json(xml)], [/datos\.bcn\.cl/, () => json(NO_BINDINGS)]]);
+    const read = (wanted: string) =>
+      runChileLegalToolCall(CHILE_LEGAL_TOOL_NAMES.readLegislation, { id_norma: 172986, article: wanted }, { fetcher, nonce: NONCE });
+    const several = await read("1");
+    expect(several.content).toContain("quote only the one you mean");
+    expect(several.content).toContain("[Dentro del artículo 2 de esta norma]\nLa ley es una declaración.");
+    const own = (await read("2")).content;
+    expect(own).not.toContain("quote only the one you mean");
+    expect(own).not.toContain("sits inside");
+    const carried = await read("7");
+    expect(carried.content).toContain("This article sits inside artículo 2 of the norm");
+    expect(carried.source?.text).toBe("Otro.");
+  });
+
   it("accepts a norm id written as text, and says when the article does not exist", async () => {
     const fetcher = fetcherFor([
       [/leychile\.cl/, () => json(fixture("leychile-norma.xml"))],

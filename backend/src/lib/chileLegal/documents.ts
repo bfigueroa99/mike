@@ -8,7 +8,7 @@
 // decision, `cltta:<RIT>` for a Tribunal Tributario y Aduanero decision and
 // `clamb:<id>` for a Tribunal Ambiental decision (the search's id: a rol
 // repeats from one environmental court to the next). An article key is the
-// folded article name with spaces written as underscores ("1545", "2_bis").
+// folded article name with spaces written as underscores ("1545", "2_bis", "183_a").
 
 import type { ExternalSource, SourceDocumentMetadata } from "../sourceDocuments";
 import { leychileUrl, getChileanNormSummary, type ChileNormSummary } from "./bcn";
@@ -96,8 +96,27 @@ function normName(norm: ChileNormText, summary: ChileNormSummary | null): string
   return summary?.label ?? norm.commonNames[0] ?? summary?.title ?? norm.title ?? `Norma ${norm.idNorma}`;
 }
 
+/** Whether the parts found for one article number belong to different laws inside the norm. */
+export function isAmbiguousArticle(parts: ChileNormPart[]): boolean {
+  return new Set(parts.map((part) => part.within ?? null)).size > 1;
+}
+
+/**
+ * The article's text. DFL 1 of 2000 carries the Código Civil in its artículo 2
+ * and other laws after it, each with its own artículo 1: when the number is
+ * repeated that way, each one says where it sits, in the person's language
+ * because the source panel shows this text.
+ */
 function articleText(parts: ChileNormPart[]): string {
-  return parts.map((part) => part.text).join("\n\n");
+  if (!isAmbiguousArticle(parts)) return parts.map((part) => part.text).join("\n\n");
+  return parts
+    .map((part) => `[${part.within ? `Dentro del artículo ${part.within} de esta norma` : "Artículo propio de esta norma"}]\n${part.text}`)
+    .join("\n\n");
+}
+
+/** "183 a" → "183-A", as the law writes it; any other key as it is. */
+function articleLabel(key: string): string {
+  return key.replace(/^(\d+) ([a-z]{1,2})\b/, (_match, number: string, letter: string) => `${number}-${letter.toUpperCase()}`);
 }
 
 /**
@@ -116,7 +135,7 @@ export function chileNormSource(
   if (article && !key) return null;
   const name = normName(norm, summary);
   const documentId = chileNormDocumentId(norm.idNorma, key);
-  const title = key ? `${name}, artículo ${key}` : name;
+  const title = key ? `${name}, artículo ${articleLabel(key)}` : name;
   const text = parts ? articleText(parts) : normPlainText(norm);
   const metadata: SourceDocumentMetadata[] = [];
   if (summary?.type) {

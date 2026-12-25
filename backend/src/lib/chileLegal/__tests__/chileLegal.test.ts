@@ -189,6 +189,63 @@ describe("Ley Chile norm text", () => {
     });
   });
 
+  // The part's name is what Ley Chile gives; an empty one leaves only the heading.
+  const article = (name: string, text: string, inner = "") =>
+    `<EstructuraFuncional tipoParte="Artículo"><Texto>${text}</Texto><Metadatos><NombreParte presente="si">${name}</NombreParte></Metadatos><EstructurasFuncionales>${inner}</EstructurasFuncionales></EstructuraFuncional>`;
+  const normOf = (body: string) =>
+    parseLeyChileXml(`<Norma derogado="no derogado"><EstructurasFuncionales>${body}</EstructurasFuncionales></Norma>`, 207436);
+
+  it("finds an article whose number carries a letter, however it is written", () => {
+    const labour = normOf(article("183", "Artículo 183.- Uno.") + article("183-A", "Artículo 183-A.- Es trabajo en régimen de subcontratación."));
+    for (const written of ["183-A", "183 a", "Art. 183–A", "artículo 183-a"]) {
+      expect(findArticle(labour, written).map((part) => part.name)).toEqual(["183-A"]);
+    }
+    expect(findArticle(labour, "183").map((part) => part.name)).toEqual(["183"]);
+  });
+
+  it("does not take a longer number for the one asked when only the heading names it", () => {
+    const unnamed = normOf(article("", "Artículo 1 bis.- Otro.") + article("", "Artículo 183-A.- Otro.") + article("", "Artículo 1.545.- Todo contrato."));
+    expect(findArticle(unnamed, "1")).toEqual([]);
+    expect(findArticle(unnamed, "183")).toEqual([]);
+    expect(findArticle(unnamed, "1 bis")).toHaveLength(1);
+    expect(findArticle(unnamed, "183-A")).toHaveLength(1);
+    expect(findArticle(unnamed, "1545")).toHaveLength(1);
+    const headed = normOf(article("", "Artículo 5°.-A todo evento.") + article("", "ARTÍCULO ÚNICO.- Texto."));
+    expect(findArticle(headed, "5")).toHaveLength(1);
+    expect(findArticle(headed, "único")).toHaveLength(1);
+  });
+
+  it.each([
+    ["Artículo 1° bis.- x", "1 bis", "1"],
+    ["Artículo 1° transitorio.- x", "1 transitorio", "1"],
+    ["Artículo 183 A.- x", "183-A", "183"],
+    ["Artículo 183–A bis.- x", "183-A bis", "183-A"],
+    ["Artículo 5 undecies.- x", "5 undecies", "5"],
+    ["Artículo 152 quáter O bis.- x", "152 quáter O bis", "152 quáter"],
+    ["Artículo 5-El que x", "5", "5 el"],
+    ["Artículo segundo transitorio.- x", "segundo transitorio", "segundo"],
+    ["Artículo décimo tercero.- x", "décimo tercero", "décimo"],
+  ])("reads the heading %s as %s and not as %s", (text, is, isNot) => {
+    const headed = normOf(article("", text));
+    expect(findArticle(headed, is)).toHaveLength(1);
+    expect(findArticle(headed, isNot)).toEqual([]);
+  });
+
+  it("does not answer with an article the norm quotes from another law", () => {
+    expect(findArticle(normOf(article("", "“Artículo 5°.- insertado.")), "5")).toEqual([]);
+  });
+
+  it("says inside which article a law carried by the norm sits", () => {
+    expect(normOf(article("1", "Artículo 1.- Déjase.") + article("2", "Artículo 2.- Fíjase.", article("1", "Art. 1. La ley."))).parts).toEqual([
+      expect.not.objectContaining({ within: expect.anything() }),
+      expect.not.objectContaining({ within: expect.anything() }),
+      expect.objectContaining({ name: "1", within: "2" }),
+    ]);
+    // The nearest one: the article of the carried law, not of the norm.
+    const deep = normOf(article("2", "Dos.", article("5", "Cinco.", article("1", "Uno."))));
+    expect(findArticle(deep, "1")[0].within).toBe("5");
+  });
+
   it("finds only artículos when a título or libro carries the same name", () => {
     // Ley 20.393 leaves its títulos and párrafos unnamed; other norms name a
     // Libro or Título "PRIMERO" or "I", which must not answer for an article.

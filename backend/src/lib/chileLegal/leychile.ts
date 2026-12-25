@@ -27,6 +27,8 @@ export type ChileNormPart = {
   text: string;
   /** Whether Ley Chile marks the part as repealed (derogado). */
   repealed: boolean;
+  /** The article this part sits inside, when the norm carries another law's text. */
+  within?: string;
 };
 
 export type ChileNormText = {
@@ -127,7 +129,7 @@ export function parseLeyChileXml(xml: string, idNorma: number): ChileNormText {
     : [];
 
   const parts: ChileNormPart[] = [];
-  const visit = (node: OrderedNode, kind: string | null, repealed: boolean) => {
+  const visit = (node: OrderedNode, kind: string | null, repealed: boolean, within?: string) => {
     const tag = tagOf(node);
     if (!tag || tag === "Metadatos" || tag === "Identificador") return;
     const attrs = attrsOf(node);
@@ -135,23 +137,26 @@ export function parseLeyChileXml(xml: string, idNorma: number): ChileNormText {
     const nodeRepealed = repealed || isRepealed(attrs);
     const children = childrenOf(node);
     const ownText = find(children, "Texto");
+    const nameNode = find(
+      childrenOf(find(children, "Metadatos") ?? ({} as OrderedNode)),
+      "NombreParte",
+    );
+    const name = nameNode ? cleanText(textOf(nameNode)) || null : null;
     if (ownText) {
-      const nameNode = find(
-        childrenOf(find(children, "Metadatos") ?? ({} as OrderedNode)),
-        "NombreParte",
-      );
       const text = cleanText(textOf(ownText));
       if (text) {
         parts.push({
           kind: nodeKind,
-          name: nameNode ? cleanText(textOf(nameNode)) || null : null,
+          name,
           text,
           repealed: nodeRepealed,
+          ...(within ? { within } : {}),
         });
       }
     }
+    const inside = isArticleKind(nodeKind) && name ? name : within;
     for (const child of children) {
-      if (child !== ownText) visit(child, nodeKind, nodeRepealed);
+      if (child !== ownText) visit(child, nodeKind, nodeRepealed, inside);
     }
   };
   for (const node of top) visit(node, null, false);
@@ -182,17 +187,48 @@ export async function fetchChileanNormText(
   return parseLeyChileXml(xml, idNorma);
 }
 
-/** "1545", "Art. 1.545°", "artículo 2 bis" → "1545", "1545", "2 bis". */
+/** "1545", "Art. 1.545°", "artículo 2 bis", "183-A" → "1545", "1545", "2 bis", "183 a". */
 export function articleKey(value: string): string {
   return foldText(value)
     .replace(/^(art(iculo|\.)?\s*)/, "")
     .replace(/[º°.]/g, "")
-    .replace(/\s+/g, " ")
+    .replace(/[\s\-–—]+/g, " ")
     .trim();
 }
 
-function isArticle(part: ChileNormPart): boolean {
-  return part.kind !== null && foldText(part.kind).startsWith("articulo");
+function isArticleKind(kind: string | null): boolean {
+  return kind !== null && foldText(kind).startsWith("articulo");
+}
+
+const LATIN = "bis|ter|quater|quinquies|sexies|septies|octies|nonies|novies|decies|undecies|duodecies|terdecies";
+const ORDINALS = "primero|segundo|tercero|cuarto|quinto|sexto|septimo|octavo|noveno";
+/** What a heading adds to the number: "bis", the letter of "183-A" or "183 A.-", "transitorio". */
+const HEADING_SUFFIX = new RegExp(
+  `^(?:\\s*[-–—]?\\s*(${LATIN}|transitorio)\\b|\\s*[-–—]?\\s*([a-z]{1,2})(?=\\s*(?:[.:]|$)|\\s+(?:${LATIN})\\b)|[-–—]([a-z])(?=\\s))`,
+);
+
+/** The key of the number a text's own heading gives: "Artículo 1° bis.- …" → "1 bis". */
+function numberedHeading(folded: string): string | null {
+  const start = folded.match(/^articulo\s+(\d{1,3}(?:\.\d{3})+|\d+)\s*[º°]?/);
+  if (!start) return null;
+  const words = [start[1].replace(/\./g, "")];
+  let rest = folded.slice(start[0].length);
+  for (let suffix = rest.match(HEADING_SUFFIX); suffix && words.length < 4; suffix = rest.match(HEADING_SUFFIX)) {
+    words.push(suffix[1] ?? suffix[2] ?? suffix[3]);
+    rest = rest.slice(suffix[0].length);
+  }
+  return words.join(" ");
+}
+
+/** Whether a text opens as the article asked for; a quoted heading is another law's. */
+function headingNames(text: string, wanted: string): boolean {
+  const folded = foldText(text.slice(0, 200));
+  if (/^\d/.test(wanted)) return numberedHeading(folded) === wanted;
+  const rest = folded.match(/^articulo\s+(.*)$/)?.[1] ?? "";
+  return (
+    rest.startsWith(wanted) &&
+    !new RegExp(`^(?:[a-z0-9]|\\s+(?:${ORDINALS}|transitorio)\\b)`).test(rest.slice(wanted.length))
+  );
 }
 
 /** The parts that are the requested article, by name or by the text's own heading. */
@@ -200,12 +236,9 @@ export function findArticle(norm: ChileNormText, article: string): ChileNormPart
   const wanted = articleKey(article);
   if (!wanted) return [];
   const byName = norm.parts.filter(
-    (part) => isArticle(part) && part.name !== null && articleKey(part.name) === wanted,
+    (part) => isArticleKind(part.kind) && part.name !== null && articleKey(part.name) === wanted,
   );
-  if (byName.length > 0) return byName;
-  const escaped = wanted.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
-  const heading = new RegExp(`^art[ií]culo\\s+${escaped}\\s*[º°]?(?![\\p{L}\\p{N}])`, "iu");
-  return norm.parts.filter((part) => heading.test(part.text.replace(/\./g, "")));
+  return byName.length > 0 ? byName : norm.parts.filter((part) => headingNames(part.text, wanted));
 }
 
 /** The norm as plain text, one part per paragraph. */

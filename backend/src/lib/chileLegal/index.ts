@@ -86,6 +86,7 @@ export {
   chileTtaSource,
   fetchChileSource,
   fetchChileanNorm,
+  isAmbiguousArticle,
   isChileSourceDocumentId,
   parseChileSourceId,
   type ChileSourceId,
