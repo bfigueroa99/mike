@@ -221,8 +221,12 @@ migration runs the connector reads as not added.
   whose artículos sit inside párrafos inside títulos inside the "Doble
   Articulado" of its Artículo Primero, with names such as `11 BIS` and
   `17 QUÁTER`. Article lookup finds them by number, by `bis`/`quáter` with or
-  without the accent, and by ordinal (`primero`). It keeps every part's text in
-  document order whatever the nesting, so an unexpected structure degrades to a
+  without the accent, by ordinal (`primero`) and by a number with a letter
+  (`183-A`, also written `183 a`). When a norm carries several laws with the
+  same article number, as DFL 1 of 2000 does with the Código Civil, a line in
+  brackets before each article says inside which article of the norm it sits.
+  The parser keeps every part's text in document order whatever the nesting,
+  so an unexpected structure degrades to a
   whole-norm read rather than failing. One norm is not all of them: a code with
   libros, or a norm with repealed parts, has not been checked against live XML.
 - The TC's, the TTA's and the environmental courts' search backends are not

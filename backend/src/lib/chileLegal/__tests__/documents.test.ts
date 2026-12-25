@@ -56,6 +56,29 @@ describe("Chilean source ids", () => {
 });
 
 describe("Chilean sources as documents", () => {
+  it("reads an article whose number carries a letter, and reads it again by its id", () => {
+    const part = { kind: "Artículo", name: "183-A", text: "Artículo 183-A.- Es trabajo en régimen de subcontratación.", repealed: false };
+    const source = chileNormSource({ ...norm, idNorma: 207436, parts: [part] }, null, "183-A");
+    expect(source?.text).toBe(part.text);
+    expect(source?.document.title).toMatch(/artículo 183-A$/);
+    const id = parseChileSourceId(source!.document.document_id);
+    expect(id).toEqual({ kind: "norm", idNorma: 207436, article: "183 a" });
+    expect(chileNormSource({ ...norm, parts: [part] }, null, "183 a")?.text).toBe(part.text);
+  });
+
+  it("says where each one sits when the norm carries several laws with that article", () => {
+    // DFL 1 of 2000: its own artículo 1, and the Código Civil inside its artículo 2.
+    const part = (text: string, within?: string) => ({ kind: "Artículo", name: "1", text, repealed: false, ...(within ? { within } : {}) });
+    const several = { ...norm, parts: [part("Déjase sin efecto."), part("La ley es una declaración.", "2"), part("Las inscripciones.", "3")] };
+    expect(chileNormSource(several, summary, "1")?.text).toBe(
+      "[Artículo propio de esta norma]\nDéjase sin efecto.\n\n" +
+        "[Dentro del artículo 2 de esta norma]\nLa ley es una declaración.\n\n" +
+        "[Dentro del artículo 3 de esta norma]\nLas inscripciones.",
+    );
+    const one = { ...norm, parts: [part("La ley es una declaración.", "2")] };
+    expect(chileNormSource(one, summary, "1")?.text).toBe("La ley es una declaración.");
+  });
+
   it("builds an article source from its own text, with the norm's record", () => {
     const source = chileNormSource(norm, summary, "1545");
     expect(source?.text).toMatch(/^Art\. 1545\. Todo contrato legalmente celebrado/);

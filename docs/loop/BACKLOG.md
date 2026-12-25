@@ -21,7 +21,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
 
 ## Tareas
 
-- [ ] **CL-ARTICULO** Leer el artículo que se pidió, ni uno menos ni uno de otra ley
+- [x] **CL-ARTICULO** Leer el artículo que se pidió, ni uno menos ni uno de otra ley — #76
   - Terminada cuando: `chileNormSource` devuelve el artículo de una norma cuyo nombre lleva guion («183-A» del Código del Trabajo; hoy `findArticle` lo halla y la herramienta responde que no existe) y su id se vuelve a leer desde el panel; cuando varios artículos de la norma tienen el mismo número porque trae varias leyes adentro (el DFL 1 de 2000 trae el Código Civil en su artículo 2 y otras leyes después), el texto dice a qué parte pertenece cada uno, en vez de unirlos como si fueran uno; y la búsqueda por el encabezado no toma el «1 bis» por el 1 ni pierde «Artículo Único» por la tilde. Cada caso, con una prueba que falla sin el arreglo, y el fixture real de la ley 20.393 sigue pasando.
 - [ ] **CL-NUMERO-LEY** Encontrar una ley por su número aunque venga dentro de la frase
   - Terminada cuando: `searchChileanNorms` con «Ley 19.496» busca el número 19496 (hoy busca «496» en los títulos) y con «ley 19496» halla la ley y no solo las que la nombran; un número con su año («430 de 1991») no se lee como un solo número; «constitución de sociedades» no pone primero la Constitución; y si falla la segunda consulta, la que trae el código nombrado, se entregan los resultados que ya había. Cada caso, con una prueba que falla sin el arreglo.

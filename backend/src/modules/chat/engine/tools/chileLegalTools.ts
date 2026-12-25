@@ -17,6 +17,7 @@ import { AppError } from "../../../../lib/appError";
 import {
   CHILE_NORM_TYPES,
   ChileLegalSourceError,
+  chileArticleIdKey,
   chileEnvironmentalSource,
   chileNormSource,
   chileTcSource,
@@ -25,11 +26,14 @@ import {
   fetchEnvironmentalDecision,
   fetchTcDecision,
   fetchTtaDecision,
+  findArticle,
+  isAmbiguousArticle,
   searchChileanNorms,
   searchEnvironmentalDecisions,
   searchTcDecisions,
   searchTtaDecisions,
   type ChileLegalFetch,
+  type ChileNormPart,
   type ChileNormType,
   type DecisionPdfReader,
 } from "../../../../lib/chileLegal";
@@ -319,6 +323,17 @@ async function searchLegislation(args: Record<string, unknown>, options: ToolOpt
   };
 }
 
+/** Which law an article is from is not always the norm's own: DFL 1 of 2000 carries several. */
+function articlePlaceNote(parts: ChileNormPart[]): string | null {
+  if (isAmbiguousArticle(parts)) {
+    return "This norm carries other laws, and more than one has an article with this number. The line in brackets before each one says where it sits: quote only the one you mean, and name its law.";
+  }
+  const within = parts[0]?.within ? chileArticleIdKey(parts[0].within) : null;
+  return within
+    ? `This article sits inside artículo ${within} of the norm, which may carry another law: name the law it belongs to, not only the norm.`
+    : null;
+}
+
 async function readLegislation(args: Record<string, unknown>, options: ToolOptions): Promise<ChileLegalToolResult> {
   const name = CHILE_LEGAL_TOOL_NAMES.readLegislation;
   const idNorma = integerArg(args, "id_norma");
@@ -339,6 +354,7 @@ async function readLegislation(args: Record<string, unknown>, options: ToolOptio
     `Ley Chile: ${source.document.title} (id_norma ${idNorma}).`,
     norm.versionDate ? `Consolidated text in force from ${norm.versionDate}.` : null,
     norm.repealed ? "Ley Chile marks this norm as repealed (derogada)." : null,
+    articlePlaceNote(article ? findArticle(norm, article) : []),
     `Official page: ${source.document.actions?.[0]?.url ?? ""}`,
     UNTRUSTED_NOTE,
   ].filter(Boolean).join("\n");
