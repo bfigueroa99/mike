@@ -6,10 +6,50 @@
 
 /** Before one of these a number is an amount ("2.5 UF por mes"), unless the unit has its own: "2.1 UF 500 se pagan". */
 const UNIT =
-  /^(?:U\.?F|U\.?T\.?[MA]|IPC|USD?|US\$|EUR|CLP|GBP|MM|M|KM|HA|unidad(?:es)?|mil(?:es)?|mill[oó]n(?:es)?|millions?|thousand|billions?|d[ií]as?|meses|mes|años?|horas?|hrs?|business|days?|months?|years?|hours?|weeks?|semanas?|metros?|hect[aá]reas?|pesos|toneladas?|tons?|kilos?|litros?|d[oó]lares|dollars?|euros?|por ciento|percent)(?![\p{L}\d])(?!\.?\s*\$?\s*\d)/iu;
+  /^(?:U\.?F|U\.?T\.?[MA]|IPC|USD?|US\$|EUR|CLP|GBP|MM|M|KM|HA|unidad(?:es)?|mil(?:es)?|mill[oó]n(?:es)?|millions?|thousand|billions?|d[ií]as?|meses|mes|años?|horas?|hrs?|business|days?|months?|years?|hours?|weeks?|semanas?|metros?|hect[aá]reas?|pesos|puntos?|veces|kil[oó]metros?|times|points?|toneladas?|tons?|kilos?|litros?|d[oó]lares|dollars?|euros?|por ciento|percent)(?![\p{L}\d])(?!\.?\s*\$?\s*\d)/iu;
 /** No amount goes before one of these; before a single number, only before an article ("1 al 5 de cada mes"). */
 const ARTICLE = /^(?:the|el|la|los|las)\s/i;
 const OPENING = /^(?:the|an|each|any|all|if|in|either|neither|no|el|la|los|las|un|una|cada|si|se|en|al|todo|toda)\s/i;
+
+const ORDINAL_UNITS = ["primer", "segund", "tercer", "cuart", "quint", "sext", "septim", "octav", "noven"];
+const ORDINAL_TENS: Record<string, number> = { decim: 10, vigesim: 20, trigesim: 30 };
+const ORDINAL = new RegExp(`^(?:(${Object.keys(ORDINAL_TENS).join("|")})[oa]?\\s?)?(?:(${ORDINAL_UNITS.join("|")})[oa])?$`);
+/** "primero" → 1, "décima segunda" → 12, "vigesimoprimera" → 21; null for any other word. */
+function ordinalValue(written: string): number | null {
+  const words = written.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  if (/^undecim[oa]$/.test(words)) return 11;
+  if (/^duodecim[oa]$/.test(words)) return 12;
+  const match = words.match(ORDINAL);
+  if (!match || (!match[1] && !match[2])) return null;
+  return (match[1] ? ORDINAL_TENS[match[1]] : 0) + (match[2] ? ORDINAL_UNITS.indexOf(match[2]) + 1 : 0);
+}
+
+function readOrdinal(heading: string): { value: number; text: string } | null {
+  const match = heading
+    .trim()
+    .match(/^(?:\d{1,2}[.)]-?\s+)?(?:cl[aá]usula\s+)?(\p{L}+(?:[\s-]\p{L}+)?)\s*(?:[.:)][-–—]?\s*|\s[-–—]\s+)(\S.*)$/isu);
+  const value = match && ordinalValue(match[1].replace("-", " "));
+  return match && value ? { value, text: match[2] } : null;
+}
+
+/**
+ * Reads the main headings of a contract that names its clauses, "PRIMERO:
+ * Objeto", "CLÁUSULA SEGUNDA.- Precio". Each one comes back without the
+ * ordinal, which Word's number replaces; null means that it is not the next
+ * clause (a preamble, an annex that starts again) and stays without a number,
+ * so that Word's count and the ordinals agree. Null when it names none.
+ */
+export function manualOrdinals(headings: string[]): ((heading: string) => string | null) | null {
+  const values = headings.map((heading) => readOrdinal(heading)?.value);
+  if (!values.includes(1) || !values.includes(2)) return null;
+  let last = 0;
+  return (heading) => {
+    const ordinal = readOrdinal(heading);
+    if (ordinal?.value !== last + 1) return null;
+    last += 1;
+    return ordinal.text;
+  };
+}
 
 type Numbered = { text: string; levelFromPrefix: number | null };
 

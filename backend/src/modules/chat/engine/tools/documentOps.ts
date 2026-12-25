@@ -1,7 +1,7 @@
 import { loadVersionTextState, cachedTextForModel } from "../../../../lib/documentTextCache";
 import { inUiLanguage } from "../../../../lib/uiLanguage";
 import { textLanguage } from "../../../../lib/textLanguage";
-import { manualListMarkers, manualNumbers } from "./manualNumbering";
+import { manualListMarkers, manualNumbers, manualOrdinals } from "./manualNumbering";
 import {
   applyTrackedEditsToDocument,
   createDocumentVersion,
@@ -235,6 +235,11 @@ export async function generateDocx(
       return { headers, rows };
     };
     const stripManualNumbering = manualNumbers();
+    const isMainHeading = (section: { heading?: unknown; level?: unknown }) =>
+      typeof section?.heading === "string" && (!Number.isInteger(section.level) || Number(section.level) <= 1);
+    const clauseNames = numberSections
+      ? manualOrdinals((sections as { heading?: string }[]).filter(isMainHeading).map((section) => section.heading!))
+      : null;
     const normalizeHeadingText = (value: string) =>
       value
         .normalize("NFD")
@@ -309,11 +314,15 @@ export async function generateDocx(
         children.push(new Paragraph({ children: [new PageBreak()] }));
       }
       if (section.heading) {
-        const stripped = numberSections
+        const clauseName = clauseNames && isMainHeading(section) ? clauseNames(section.heading) : undefined;
+        const stripped = clauseName
+          ? { text: clauseName, levelFromPrefix: 0 }
+          : numberSections && clauseName !== null
           ? stripManualNumbering(section.heading, true)
           : { text: section.heading.trim(), levelFromPrefix: null };
-        const isUnnumbered = isUnnumberedHeading(stripped.text, sectionIndex);
-        const skipHeading = isTitleLikeFirstHeading(
+        const isUnnumbered =
+          clauseName === null || (!clauseName && isUnnumberedHeading(stripped.text, sectionIndex));
+        const skipHeading = !clauseName && isTitleLikeFirstHeading(
           stripped.text,
           sectionIndex,
         );
@@ -322,7 +331,8 @@ export async function generateDocx(
           : 1;
         const idx = Math.max(
           0,
-          Math.min(stripped.levelFromPrefix ?? requestedLevel - 1, 3),
+          // "1. Reajuste" at level 2 numbers a part of its clause.
+          Math.min(stripped.levelFromPrefix || requestedLevel - 1, 3),
         );
         currentClauseLevel =
           !numberSections || isUnnumbered || skipHeading ? null : idx;
@@ -425,6 +435,9 @@ export async function generateDocx(
             : looksLikeSignatureBlock(section.content);
         const lines = section.content.split("\n");
         const parseManualListMarker = manualListMarkers(lines);
+        // "1.", "2." inside a clause list its parts: at the level of a clause
+        // they would push the number of the next one.
+        let listLevel = (currentClauseLevel ?? 0) + 1;
         for (const line of lines) {
           const trimmed = line.trim();
           if (!trimmed) continue;
@@ -432,6 +445,7 @@ export async function generateDocx(
           const rawText = bulletMatch ? bulletMatch[1].trim() : trimmed;
           const manualList = parseManualListMarker(rawText);
           const numeric = stripManualNumbering(rawText);
+          if (numeric.levelFromPrefix) listLevel = Math.max(listLevel, numeric.levelFromPrefix + 1);
           const inferredLevel =
             currentClauseLevel === null || contentIsSignatureBlock
               ? undefined
@@ -440,7 +454,7 @@ export async function generateDocx(
                 : manualList.levelOffset !== null
                   ? currentClauseLevel + manualList.levelOffset
                   : numeric.levelFromPrefix !== null
-                    ? numeric.levelFromPrefix
+                    ? numeric.levelFromPrefix || listLevel
                     : undefined;
           // Strip typed list markers only when Word numbering will replace
           // them. This preserves intentional text such as "1. Final notice"
