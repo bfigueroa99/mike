@@ -1125,3 +1125,15 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #88
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-ROL-TITULO.
+
+## Loop 79 · CL-LARGO · 2026-12-25 · fusionado (#90)
+- Qué: un texto legal de más de 400.000 caracteres ya no se ofrece ni se entrega entero: el resultado dice cuánto mide y manda a buscar el pasaje o a leer el artículo.
+- Por qué: leer un código entregaba más de un millón de caracteres y agotaba el modelo.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 948bb516e7) (1509 s); el conteo, backend 7242 → 7245 y frontend 5535 → 5535. La línea base salió VERDE (601 s).
+  - Mutación: entregar entero el texto que no cabe; cayó 1 prueba.
+- Rinde: producto — preguntar por un código ya no corta la respuesta.
+- Revisión: subagente (opus): en dos vueltas halló que `fetch_documents` y una búsqueda con mucho contexto seguían entregando todo; corregido con su prueba.
+- Skills: revision-adversaria (subagente revisor); de turno, security-review: se repasó el diff con sus controles de entrada: los topes los pone el servidor, pida lo que pida la llamada, y el mensaje solo lleva el tamaño; no cambió nada por ella
+- PR: #90
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-NUMERAL.
