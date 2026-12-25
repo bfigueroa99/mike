@@ -994,3 +994,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #78
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: lo que diga el turno. Propuesta: actualizar Next.js y las otras dependencias con avisos de seguridad, que la directiva no cubre.
+
+## Loop 68 · SONDEO · 2026-12-25 · fusionado (#79)
+- Qué: tercer sondeo. Entran seis tareas sobre las fuentes chilenas: CL-CITA, CL-RESERVADA, CL-404, CL-TTA-DOC, CL-PAGINA y CL-DEROGADO.
+- Por qué: no quedaba tarea abierta. No hay nada frenado que probar otra vez, y las cinco fuentes no responden desde esta red, lo que solo se anota (§4).
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 1d365a8003) (43 s); el conteo, no corrió ninguna suite (backend, frontend: no-aplica). La línea base salió VERDE (734 s).
+  - La pasada de `cazar-bugs` miró lo que el sondeo anterior dejó sin tocar: tribunales tributarios y ambientales, PDF de fallos, lo que recibe el asistente y la comprobación de las citas. Cada falla se vio en `dev` con una prueba desechable, sobre los fixtures o respuestas escritas a mano, no con una fuente en vivo.
+  - La más extendida: de 72 pasajes de quince palabras del fallo real de `tc-decision.json`, escritos en una línea, solo 2 pasan la comprobación exacta de `quoteOccursVerbatim`; las otras citas se descartan.
+  - El diff solo toca `docs/loop/`.
+- Rinde: evidencia — seis tareas nuevas, que la directiva cubre: lo que el asistente lee y cita de una fuente chilena.
+- Revisión: no aplica — el diff solo agrega tareas; las sostienen las pruebas de arriba.
+- Skills: de turno, cazar-bugs: de ahí salieron las seis fallas
+- PR: #79
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-CITA. Propuesta: actualizar Next.js y las otras dependencias con avisos de seguridad, que la directiva no cubre.
