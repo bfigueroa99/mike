@@ -56,10 +56,15 @@ export type TcDecision = {
   chamber: string | null;
 };
 
-/** "Rol 14.217-2023", "14217" → "14217"; null when it is not a rol. */
+/**
+ * "Rol 14.217-2023", "Rol N° 14.217-23 INA", "14217" → "14217"; null when it
+ * is not a rol. The whole text has to be one: reading only its end would turn
+ * a longer number, or the year of "14217 de 2023", into another decision's rol.
+ */
 export function tcRolNumber(value: string | number): string | null {
-  const text = String(value).trim();
-  const match = text.replace(/\./g, "").match(/(\d{1,6})(?:\s*-\s*\d{2,4})?\s*$/);
+  const match = String(value)
+    .replace(/\./g, "")
+    .match(/^\D*(\d{1,6})(?:\s*(?:[-–—/]|de)\s*(?:19|20)?\d{2})?(?:[\s,\-–—]*[A-Z]{2,5})?\s*$/iu);
   return match ? String(Number(match[1])) : null;
 }
 
@@ -181,7 +186,7 @@ export async function fetchTcDecision(
 ): Promise<TcDecision | null> {
   const rol = tcRolNumber(rolValue);
   if (!rol) {
-    throw new ChileLegalSourceError("Tribunal Constitucional", "not_found", "Give the decision's rol, such as 14217 or 14.217-2023.");
+    throw new ChileLegalSourceError("Tribunal Constitucional", "not_found", "Give the decision's rol, such as 14217 or 14.217-23 INA.");
   }
   const filter = JSON.stringify({ id: Number(rol), search: "sentencia" });
   const url = `${TC_DECISION_URL}?${new URLSearchParams({ filter })}`;
