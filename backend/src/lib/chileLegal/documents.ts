@@ -115,7 +115,7 @@ function articleText(parts: ChileNormPart[]): string {
 }
 
 /** "183 a" → "183-A", as the law writes it; any other key as it is. */
-function articleLabel(key: string): string {
+export function chileArticleLabel(key: string): string {
   return key.replace(/^(\d+) ([a-z]{1,2})\b/, (_match, number: string, letter: string) => `${number}-${letter.toUpperCase()}`);
 }
 
@@ -135,7 +135,7 @@ export function chileNormSource(
   if (article && !key) return null;
   const name = normName(norm, summary);
   const documentId = chileNormDocumentId(norm.idNorma, key);
-  const title = key ? `${name}, artículo ${articleLabel(key)}` : name;
+  const title = key ? `${name}, artículo ${chileArticleLabel(key)}` : name;
   const text = parts ? articleText(parts) : normPlainText(norm);
   const metadata: SourceDocumentMetadata[] = [];
   if (summary?.type) {

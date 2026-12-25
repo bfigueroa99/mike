@@ -29,6 +29,7 @@ export {
   leychileXmlUrl,
   normPlainText,
   parseLeyChileXml,
+  repealedArticles,
   type ChileNormPart,
   type ChileNormText,
 } from "./leychile";
@@ -76,6 +77,7 @@ export {
   CHILE_TC_ID_PREFIX,
   CHILE_TTA_ID_PREFIX,
   chileArticleIdKey,
+  chileArticleLabel,
   chileEnvironmentalDocumentId,
   chileEnvironmentalSource,
   chileNormDocumentId,
