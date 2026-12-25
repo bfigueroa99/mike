@@ -11,10 +11,12 @@ const row = { id: "r1", label: "Lease.pdf" } as TabularReviewRow;
 const columns = [
     { index: 0, name: "Governing law", prompt: "" },
     { index: 1, name: "Term", prompt: "" },
+    { index: 2, name: "Renewal", prompt: "", format: "yes_no" },
 ] as ColumnConfig[];
 const cells = [
     { row_id: "r1", column_index: 0, status: "done", content: { summary: "Chile" } },
     { row_id: "r1", column_index: 1, status: "error" },
+    { row_id: "r1", column_index: 2, status: "done", content: { summary: "[[Yes]]" } },
 ] as TabularCell[];
 
 async function exported(reviewTitle: string) {
@@ -54,8 +56,8 @@ describe("exportTabularReviewToExcel", () => {
         const values = (index: number) =>
             (sheet.getRow(index).values as string[]).slice(1);
         expect(sheet.name).toBe("Revisión");
-        expect(values(1)).toEqual(["Carpeta o documento", "Governing law", "Term"]);
-        expect(values(2)).toEqual(["Lease.pdf", "Chile", "Error"]);
+        expect(values(1)).toEqual(["Carpeta o documento", "Governing law", "Term", "Renewal"]);
+        expect(values(2)).toEqual(["Lease.pdf", "Chile", "Error", "Sí"]);
         expect(filename).toBe("Leases 2026.xlsx");
     });
 

@@ -7,6 +7,7 @@ import { AlertCircle, Expand } from "lucide-react";
 import type { ColumnConfig, TabularCell as TCell } from "../shared/types";
 import { preprocessCitations, type ParsedCitation } from "./citation-utils";
 import { getPillClass } from "./pillUtils";
+import { answerForDisplay } from "./cellAnswer";
 import { SkeletonLine } from "../shared/TablePrimitive";
 import { TRExpandedCellSurface } from "./TRExpandedCellSurface";
 import { CitationPillUI } from "@mike/ui";
@@ -230,7 +231,7 @@ export function TabularCell({
     }
 
     const { processed, citations, pills } = preprocessCellMarkdown(
-        cell.content.summary,
+        answerForDisplay(cell.content.summary, column?.format),
     );
 
     const firstLine = processed.split("\n").find((l) => l.trim()) ?? processed;

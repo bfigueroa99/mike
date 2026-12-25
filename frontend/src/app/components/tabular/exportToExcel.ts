@@ -8,15 +8,19 @@ import type {
     TabularReviewRow,
 } from "../shared/types";
 import { preprocessCitations } from "./citation-utils";
+import { answerForDisplay } from "./cellAnswer";
 import { t } from "@/app/lib/i18n";
 
-function formatCellForExport(cell: TabularCell | undefined): string {
+function formatCellForExport(
+    cell: TabularCell | undefined,
+    format: ColumnConfig["format"],
+): string {
     if (!cell) return "";
     if (cell.status === "pending" || cell.status === "generating") return "";
     if (cell.status === "error") return t("Error");
     const summary = cell.content?.summary;
     if (!summary) return "";
-    const { processed } = preprocessCitations(summary);
+    const { processed } = preprocessCitations(answerForDisplay(summary, format));
     return processed
         .replace(/§\d+§/g, "")
         .replace(/\[\[([^\]]+)\]\]/g, "$1")
@@ -71,6 +75,7 @@ export async function exportTabularReviewToExcel(params: {
             row.push(
                 formatCellForExport(
                     cellMap.get(`${reviewRow.id}:${col.index}`),
+                    col.format,
                 ),
             );
         }

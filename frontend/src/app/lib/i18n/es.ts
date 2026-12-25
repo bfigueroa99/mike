@@ -588,6 +588,8 @@ export const ES: Catalog = {
     Metadata: "Metadatos",
     "Date unavailable": "Fecha no disponible",
     Yes: "Sí",
+    "Not addressed": "No se menciona",
+    "Not found": "No se encontró",
     No: "No",
     Role: "Rol",
     "Requested role change": "Cambio de rol solicitado",

@@ -27,6 +27,7 @@ import type {
 } from "../shared/types";
 import { preprocessCitations, type ParsedCitation } from "./citation-utils";
 import { getPillClass } from "./pillUtils";
+import { answerForDisplay } from "./cellAnswer";
 import { PdfView } from "../shared/views/PdfView";
 import { SpreadsheetView } from "../shared/views/SpreadsheetView";
 import { DocxView } from "../shared/views/DocxView";
@@ -329,7 +330,7 @@ export function TRSidePanel({
     }
 
     const { processed: summaryText, citations: summaryCitations } =
-        preprocessCitations(cell.content?.summary ?? "");
+        preprocessCitations(answerForDisplay(cell.content?.summary ?? "", column.format));
     const { processed: reasoningText, citations: reasoningCitations } =
         preprocessCitations(cell.content?.reasoning ?? "");
 
