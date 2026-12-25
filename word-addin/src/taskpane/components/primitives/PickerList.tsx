@@ -3,6 +3,10 @@ import { Search } from "lucide-react";
 import { Spinner } from "../../../shared/ui/spinner";
 import { t } from "@mike/client";
 
+/** "credito" finds "Crédito". */
+const fold = (text: string): string =>
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
 export interface PickerListItem {
   id: string;
   title: string;
@@ -52,12 +56,10 @@ export function PickerList({
   selectedId,
 }: PickerListProps): React.ReactElement {
   const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const query = fold(search.trim());
     if (!query) return items;
     return items.filter((item) =>
-      (item.searchText ?? [item.title, item.meta ?? ""].join(" "))
-        .toLowerCase()
-        .includes(query),
+      fold(item.searchText ?? [item.title, item.meta ?? ""].join(" ")).includes(query),
     );
   }, [search, items]);
 

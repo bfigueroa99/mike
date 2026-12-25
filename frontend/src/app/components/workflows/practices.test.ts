@@ -42,7 +42,10 @@ describe("practicesNamed", () => {
 
     it("reads the search with or without accents", () => {
         const withAccent = practicesNamed("tecnología");
-        expect(withAccent).toEqual(["Technology and Telecommunications"]);
+        expect(withAccent).toEqual([
+            "Technology and Telecommunications",
+            "Tech Transactions",
+        ]);
         expect(practicesNamed("tecnologia")).toEqual(withAccent);
     });
 

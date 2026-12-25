@@ -12,19 +12,36 @@ import {
   DEFAULT_WORKFLOW_JURISDICTION,
   DEFAULT_WORKFLOW_LANGUAGE,
   DEFAULT_WORKFLOW_PRACTICE,
-  WORKFLOW_JURISDICTION_OPTIONS,
-  WORKFLOW_LANGUAGE_OPTIONS,
-  WORKFLOW_PRACTICE_OPTIONS,
+  JURISDICTION_CHOICES,
+  LANGUAGE_CHOICES,
+  PRACTICE_CHOICES,
+  choicesFor,
+  jurisdictionLabel,
 } from "../../lib/workflowMetadata";
 import { reportFault } from "../../lib/notify";
+import { languageLabel, practiceLabel, t } from "@mike/client";
 
-function valueOrOther(
-  value: string,
-  options: readonly string[],
-): { selected: string; custom: string } {
-  return options.includes(value)
-    ? { selected: value, custom: "" }
-    : { selected: "Other", custom: value };
+/** What the form offers and picks for what the workflow holds. */
+function savedChoices({ metadata }: Workflow) {
+  return {
+    language: choicesFor(
+      metadata.language || DEFAULT_WORKFLOW_LANGUAGE,
+      LANGUAGE_CHOICES,
+      languageLabel,
+    ),
+    practice: choicesFor(
+      metadata.practice || DEFAULT_WORKFLOW_PRACTICE,
+      PRACTICE_CHOICES,
+      practiceLabel,
+    ),
+    jurisdiction: choicesFor(
+      metadata.jurisdictions?.length
+        ? metadata.jurisdictions.join(", ")
+        : DEFAULT_WORKFLOW_JURISDICTION,
+      JURISDICTION_CHOICES,
+      jurisdictionLabel,
+    ),
+  };
 }
 
 interface WorkflowDetailsModalProps {
@@ -70,29 +87,13 @@ export function WorkflowDetailsModal({
     initializedWorkflowIdRef.current = workflow.id;
     setTitle(workflow.metadata.title);
 
-    const nextLanguage = valueOrOther(
-      workflow.metadata.language || DEFAULT_WORKFLOW_LANGUAGE,
-      WORKFLOW_LANGUAGE_OPTIONS,
-    );
-    setLanguage(nextLanguage.selected);
-    setCustomLanguage(nextLanguage.custom);
-
-    const nextPractice = valueOrOther(
-      workflow.metadata.practice || DEFAULT_WORKFLOW_PRACTICE,
-      WORKFLOW_PRACTICE_OPTIONS,
-    );
-    setPractice(nextPractice.selected);
-    setCustomPractice(nextPractice.custom);
-
-    const savedJurisdiction = workflow.metadata.jurisdictions?.length
-      ? workflow.metadata.jurisdictions.join(", ")
-      : DEFAULT_WORKFLOW_JURISDICTION;
-    const nextJurisdiction = valueOrOther(
-      savedJurisdiction,
-      WORKFLOW_JURISDICTION_OPTIONS,
-    );
-    setJurisdiction(nextJurisdiction.selected);
-    setCustomJurisdiction(nextJurisdiction.custom);
+    const saved = savedChoices(workflow);
+    setLanguage(saved.language.selected);
+    setCustomLanguage(saved.language.custom);
+    setPractice(saved.practice.selected);
+    setCustomPractice(saved.practice.custom);
+    setJurisdiction(saved.jurisdiction.selected);
+    setCustomJurisdiction(saved.jurisdiction.custom);
     setError(null);
     setDeleting(false);
     setDeleteError(null);
@@ -103,6 +104,7 @@ export function WorkflowDetailsModal({
   }, [deleteConfirmOpen]);
 
   if (!workflow) return null;
+  const saved = savedChoices(workflow);
 
   const readOnly = workflow.is_system || workflow.allow_edit === false;
   const effectiveLanguage =
@@ -148,7 +150,7 @@ export function WorkflowDetailsModal({
     } catch (reason) {
       setError(
         reportFault(reason, {
-          fallback: "Mike couldn't save this workflow. Try again.",
+          fallback: t("Mike couldn't save this workflow. Try again."),
           operation: "workflows.run",
         }).message,
       );
@@ -169,7 +171,7 @@ export function WorkflowDetailsModal({
     } catch (reason) {
       setDeleteError(
         reportFault(reason, {
-          fallback: "Mike couldn't delete this workflow. Try again.",
+          fallback: t("Mike couldn't delete this workflow. Try again."),
           operation: "workflows.run",
         }).message,
       );
@@ -183,13 +185,13 @@ export function WorkflowDetailsModal({
       <Modal
         open={open}
         onClose={onClose}
-        parentLabel="Workflows"
-        title="View and Edit details"
+        parentLabel={t("Workflows")}
+        title={t("View and Edit details")}
         primaryAction={
           readOnly
             ? undefined
             : {
-                label: saving ? "Saving…" : "Save",
+                label: saving ? t("Saving…") : t("Save"),
                 onClick: () => void handleSave(),
                 disabled: !title.trim() || saving || !hasChanges,
               }
@@ -199,13 +201,13 @@ export function WorkflowDetailsModal({
           <div className="space-y-6">
             <div>
               <ModalFieldLabel htmlFor="workflow-details-title">
-                Title
+                {t("Title")}
               </ModalFieldLabel>
               <ModalTextInput
                 id="workflow-details-title"
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="Add workflow name"
+                placeholder={t("Add workflow name")}
                 variant="minimal"
                 disabled={readOnly}
               />
@@ -214,12 +216,12 @@ export function WorkflowDetailsModal({
 
             <div>
               <ModalFieldLabel htmlFor="workflow-details-language">
-                Language
+                {t("Language")}
               </ModalFieldLabel>
               <ModalSelect
                 id="workflow-details-language"
                 value={language}
-                options={WORKFLOW_LANGUAGE_OPTIONS}
+                options={saved.language.choices}
                 disabled={readOnly}
                 onChange={(value) => {
                   setLanguage(value);
@@ -230,7 +232,7 @@ export function WorkflowDetailsModal({
                 <ModalTextInput
                   value={customLanguage}
                   onChange={(event) => setCustomLanguage(event.target.value)}
-                  placeholder="Enter language…"
+                  placeholder={t("Enter language…")}
                   disabled={readOnly}
                   className="mt-2"
                 />
@@ -239,12 +241,12 @@ export function WorkflowDetailsModal({
 
             <div>
               <ModalFieldLabel htmlFor="workflow-details-practice">
-                Practice area
+                {t("Practice area")}
               </ModalFieldLabel>
               <ModalSelect
                 id="workflow-details-practice"
                 value={practice}
-                options={WORKFLOW_PRACTICE_OPTIONS}
+                options={saved.practice.choices}
                 disabled={readOnly}
                 onChange={(value) => {
                   setPractice(value);
@@ -255,7 +257,7 @@ export function WorkflowDetailsModal({
                 <ModalTextInput
                   value={customPractice}
                   onChange={(event) => setCustomPractice(event.target.value)}
-                  placeholder="Enter practice area…"
+                  placeholder={t("Enter practice area…")}
                   disabled={readOnly}
                   className="mt-2"
                 />
@@ -264,12 +266,12 @@ export function WorkflowDetailsModal({
 
             <div>
               <ModalFieldLabel htmlFor="workflow-details-jurisdiction">
-                Jurisdiction
+                {t("Jurisdiction")}
               </ModalFieldLabel>
               <ModalSelect
                 id="workflow-details-jurisdiction"
                 value={jurisdiction}
-                options={WORKFLOW_JURISDICTION_OPTIONS}
+                options={saved.jurisdiction.choices}
                 disabled={readOnly}
                 onChange={(value) => {
                   setJurisdiction(value);
@@ -282,7 +284,7 @@ export function WorkflowDetailsModal({
                   onChange={(event) =>
                     setCustomJurisdiction(event.target.value)
                   }
-                  placeholder="Enter jurisdiction…"
+                  placeholder={t("Enter jurisdiction…")}
                   disabled={readOnly}
                   className="mt-2"
                 />
@@ -301,16 +303,16 @@ export function WorkflowDetailsModal({
       <Modal
         open={deleteConfirmOpen}
         onClose={() => !deleting && onDeleteConfirmOpenChange(false)}
-        parentLabel="Workflows"
-        title="Delete workflow?"
+        parentLabel={t("Workflows")}
+        title={t("Delete workflow?")}
         primaryAction={{
-          label: deleting ? "Deleting…" : "Delete",
+          label: deleting ? t("Deleting…") : t("Delete"),
           tone: "danger",
           disabled: deleting,
           onClick: () => void handleDelete(),
         }}
         secondaryAction={{
-          label: "Cancel",
+          label: t("Cancel"),
           disabled: deleting,
           onClick: () => onDeleteConfirmOpenChange(false),
         }}
@@ -318,8 +320,8 @@ export function WorkflowDetailsModal({
         <div className="pb-5 text-sm leading-6 text-gray-600">
           <p>
             {workflow.is_default
-              ? "Deleting this default workflow also permanently deletes its corresponding Quick Action. It will not be recreated automatically."
-              : "This workflow will be permanently deleted."}
+              ? t("Deleting this default workflow also permanently deletes its corresponding Quick Action. It will not be recreated automatically.")
+              : t("This workflow will be permanently deleted.")}
           </p>
           {deleteError && (
             <p role="alert" className="mt-3 text-red-500">

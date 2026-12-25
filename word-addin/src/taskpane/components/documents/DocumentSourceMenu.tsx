@@ -9,6 +9,7 @@ import {
 } from "@mike/ui";
 import desktopIcon from "@icons/desktop.svg";
 import cloudIcon from "@icons/cloud.svg";
+import { t } from "@mike/client";
 
 interface DocumentSourceMenuProps {
   attachedCount: number;
@@ -35,8 +36,8 @@ export function DocumentSourceMenu({
         <ComposerButton
           disabled={disabled || uploading}
           active={attachedCount > 0}
-          aria-label="Add documents"
-          title="Add documents"
+          aria-label={t("Add documents")}
+          title={t("Add documents")}
         >
           {uploading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -62,7 +63,7 @@ export function DocumentSourceMenu({
             draggable={false}
             className="h-4 w-4 shrink-0 object-contain"
           />
-          Desktop Files
+          {t("Desktop Files")}
         </DropdownItem>
         <DropdownItem onSelect={onWebFiles}>
           <img
@@ -72,18 +73,18 @@ export function DocumentSourceMenu({
             draggable={false}
             className="h-4 w-4 shrink-0 object-contain"
           />
-          Web files
+          {t("Web files")}
         </DropdownItem>
         <DropdownItem onSelect={onWorkflows}>
           <Waypoints className="h-4 w-4 shrink-0 text-gray-500" />
-          Workflows
+          {t("Workflows")}
         </DropdownItem>
         <DropdownItem onSelect={onPlaybooks}>
           <BookOpen
             aria-hidden="true"
             className="h-4 w-4 shrink-0 text-gray-500"
           />
-          Playbooks
+          {t("Playbooks")}
         </DropdownItem>
       </DropdownContent>
     </Dropdown>

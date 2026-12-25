@@ -5,8 +5,10 @@ import { Modal } from "../primitives/Modal";
 import { PickerList } from "../primitives/PickerList";
 import { reportFault } from "../../lib/notify";
 import { useAddinWorkspace } from "../../lib/addinWorkspace";
+import { nameForDisplay, t } from "@mike/client";
 
 /** What a playbook is called in the picker and on its pill. */
+/** The name the message carries, which the model reads: shown through nameForDisplay. */
 export function playbookTitle(playbook: Pick<Playbook, "name">): string {
   return playbook.name.trim() || "Untitled playbook";
 }
@@ -52,7 +54,7 @@ export function PlaybookModal({
         setPlaybooks([]);
         setError(
           reportFault(reason, {
-            fallback: "Mike couldn't load your playbooks. Try again.",
+            fallback: t("Mike couldn't load your playbooks. Try again."),
             operation: "playbooks.review",
           }).message,
         );
@@ -69,10 +71,10 @@ export function PlaybookModal({
     () =>
       playbooks.map((playbook) => ({
         id: playbook.id,
-        title: playbookTitle(playbook),
+        title: nameForDisplay(playbookTitle(playbook)),
         meta: playbook.content.documentTypes.join(", "),
         searchText: [
-          playbook.name,
+          nameForDisplay(playbookTitle(playbook)),
           playbook.description,
           ...playbook.content.documentTypes,
         ].join(" "),
@@ -85,9 +87,9 @@ export function PlaybookModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Add playbook"
+      title={t("Add playbook")}
       primaryAction={{
-        label: "Use",
+        label: t("Use"),
         disabled: !selected,
         onClick: () => {
           if (!selected) return;
@@ -103,9 +105,9 @@ export function PlaybookModal({
         loading={loading}
         error={error}
         selectedId={selectedId}
-        searchPlaceholder="Search playbooks..."
-        loadingLabel="Loading playbooks…"
-        emptyMessage="No playbooks found"
+        searchPlaceholder={t("Search playbooks...")}
+        loadingLabel={t("Loading playbooks…")}
+        emptyMessage={t("No playbooks found")}
         onSelect={(id) => setSelectedId(id === selectedId ? "" : id)}
       />
     </Modal>

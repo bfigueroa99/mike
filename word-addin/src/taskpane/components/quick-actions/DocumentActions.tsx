@@ -26,6 +26,7 @@ import {
 import { PageTitle } from "../primitives/PageTitle";
 import { reportFault, notifyError } from "../../lib/notify";
 import { useAddinWorkspace } from "../../lib/addinWorkspace";
+import { t } from "@mike/client";
 
 interface DocumentActionsProps {
   createOpen: boolean;
@@ -67,12 +68,12 @@ export function DocumentActions({
         if (cancelled) return;
         setWorkflowsError(
           reportFault(reason, {
-            fallback: "Mike couldn't load your quick actions. Try again.",
+            fallback: t("Mike couldn't load your quick actions. Try again."),
             operation: "quick_actions.run",
           }).message,
         );
         notifyError(reason, {
-          action: "load your quick actions",
+          action: t("load your quick actions"),
           dedupeKey: "quick-actions",
           page: "Quick actions",
           operation: "quick_actions.run",
@@ -142,7 +143,7 @@ export function DocumentActions({
     } catch (reason) {
       setSaveError(
         reportFault(reason, {
-          fallback: "Failed to save quick action",
+          fallback: t("Failed to save quick action"),
           operation: "quick_actions.run",
         }).message,
       );
@@ -170,7 +171,7 @@ export function DocumentActions({
     } catch (reason) {
       setCreateError(
         reportFault(reason, {
-          fallback: "Could not create quick action.",
+          fallback: t("Could not create quick action."),
           operation: "quick_actions.run",
         }).message,
       );
@@ -185,7 +186,7 @@ export function DocumentActions({
       className="flex h-full min-h-0 flex-col overflow-hidden p-3 @sm:p-4"
     >
       <PageTitle data-testid="quick-actions-page-title" className="mb-3 px-1">
-        Quick Actions
+        {t("Quick Actions")}
       </PageTitle>
 
       <label className="flex h-9 shrink-0 items-center gap-2 rounded-xl border border-white/70 bg-white/70 px-3 text-gray-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_7px_rgba(15,23,42,0.05)]">
@@ -193,7 +194,7 @@ export function DocumentActions({
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search quick actions..."
+          placeholder={t("Search quick actions...")}
           className="min-w-0 flex-1 border-0 bg-transparent text-xs text-gray-800 outline-none placeholder:text-gray-400"
         />
       </label>
@@ -201,7 +202,7 @@ export function DocumentActions({
       <div className="mt-2 min-h-0 flex-1 overflow-y-auto rounded-sm pb-3">
         {filteredActions.length === 0 ? (
           <p className="py-8 text-center text-sm text-gray-400">
-            No quick actions found.
+            {t("No quick actions found.")}
           </p>
         ) : (
           <div className="space-y-px">
@@ -222,7 +223,7 @@ export function DocumentActions({
                       : "shrink-0 text-xs text-gray-400"
                   }
                 >
-                  {action.enabled ? "Active" : "Inactive"}
+                  {action.enabled ? t("Active") : t("Inactive")}
                 </span>
               </button>
             ))}
@@ -237,14 +238,14 @@ export function DocumentActions({
           setSelectedAction(null);
           setSaveError(null);
         }}
-        parentLabel="Quick Actions"
+        parentLabel={t("Quick Actions")}
         title={
           selectedAction
             ? quickActionDisplayName(selectedAction)
-            : "Quick action"
+            : t("Quick action")
         }
         primaryAction={{
-          label: saving ? "Saving…" : "Save",
+          label: saving ? t("Saving…") : t("Save"),
           disabled:
             saving || !selectedHasChanges || !selectedAction?.name?.trim(),
           onClick: () =>
@@ -298,10 +299,10 @@ export function DocumentActions({
         onClose={() => {
           if (!creating) onCreateClose();
         }}
-        parentLabel="Quick Actions"
-        title="New Quick Action"
+        parentLabel={t("Quick Actions")}
+        title={t("New Quick Action")}
         primaryAction={{
-          label: creating ? "Creating…" : "Create",
+          label: creating ? t("Creating…") : t("Create"),
           disabled: creating || !workflowId || !name.trim(),
           onClick: () => void createAction(),
         }}
@@ -358,42 +359,42 @@ function QuickActionForm({
   return (
     <div data-modal-scroll="vertical" className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto pb-5">
       <div>
-        <ModalFieldLabel htmlFor="quick-action-name">Name</ModalFieldLabel>
+        <ModalFieldLabel htmlFor="quick-action-name">{t("Name")}</ModalFieldLabel>
         <ModalTextInput
           id="quick-action-name"
           value={name}
           onChange={(event) => onNameChange(event.target.value)}
-          placeholder="Quick action name"
+          placeholder={t("Quick action name")}
           variant="minimal"
           autoFocus
         />
       </div>
       <div>
         <ModalFieldLabel htmlFor="quick-action-workflow">
-          Workflow used
+          {t("Workflow used")}
         </ModalFieldLabel>
         <ModalSelect
           id="quick-action-workflow"
           value={workflowId}
-          placeholder="Select an assistant workflow"
+          placeholder={t("Select an assistant workflow")}
           options={workflowOptions}
           onChange={onWorkflowChange}
         />
       </div>
       <div>
-        <ModalFieldLabel htmlFor="quick-action-prompt">Prompt</ModalFieldLabel>
+        <ModalFieldLabel htmlFor="quick-action-prompt">{t("Prompt")}</ModalFieldLabel>
         <ModalTextArea
           id="quick-action-prompt"
           value={prompt}
           onChange={(event) => onPromptChange(event.target.value)}
           className="h-28 min-h-28"
-          placeholder="Prompt placed in the Assistant composer"
+          placeholder={t("Prompt placed in the Assistant composer")}
         />
       </div>
       {enabled !== undefined && onEnabledChange && (
         <ToggleRow
-          label="Active"
-          caption="Show this action in the Assistant initial view."
+          label={t("Active")}
+          caption={t("Show this action in the Assistant initial view.")}
           checked={enabled}
           onChange={onEnabledChange}
         />

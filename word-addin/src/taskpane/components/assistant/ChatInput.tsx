@@ -17,11 +17,12 @@ import {
   workflowSlashCommandFromTitle,
 } from "@mike/ui";
 import {
-  serializeExcerpts,
   type MessageExcerpt,
+  nameForDisplay,
   NO_MODELS_MESSAGES,
-  routerSelections as routerSelectionsFromProfile,
   type RouterSelections,
+  routerSelections as routerSelectionsFromProfile,
+  serializeExcerpts,
   t,
 } from "@mike/client";
 import { WorkflowModal } from "../workflows/WorkflowModal";
@@ -632,7 +633,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
                     )}
                     {selectedPlaybook && (
                       <PlaybookPillUI
-                        title={selectedPlaybook.title}
+                        title={nameForDisplay(selectedPlaybook.title)}
                         icon={<img src={playbookIcon} alt="" className="h-3.5 w-3.5" />}
                         onOpen={() => {
                           setPlaybookModalInitialId(selectedPlaybook.id);
@@ -651,7 +652,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
                           className="h-2.5 w-2.5"
                         />
                         <span className="max-w-[140px] truncate">
-                          {document.filename}
+                          {nameForDisplay(document.filename)}
                         </span>
                         <button
                           type="button"
@@ -660,7 +661,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
                               current.filter((item) => item.id !== document.id),
                             )
                           }
-                          aria-label={t("Remove document {name}", { name: document.filename })}
+                          aria-label={t("Remove document {name}", { name: nameForDisplay(document.filename) })}
                           className="ml-0.5 rounded-full p-0.5 text-gray-400 transition-colors hover:bg-gray-900/5 hover:text-gray-700"
                         >
                           <X className="h-2.5 w-2.5" />

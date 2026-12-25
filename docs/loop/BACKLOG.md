@@ -120,7 +120,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: el inicio de sesión, la cabecera, los ajustes y el historial del complemento están en español, con sus e2e.
 - [x] **UI-ES-K4** El asistente en Word — #69
   - Terminada cuando: el chat, las tarjetas de cambios y los avisos sobre el documento están en español en el complemento, con sus e2e; lo que recibe el modelo no cambia.
-- [ ] **UI-ES-K5** Flujos, documentos y acciones rápidas en Word
+- [x] **UI-ES-K5** Flujos, documentos y acciones rápidas en Word — #70
   - Terminada cuando: los flujos de trabajo, los documentos, las pautas y las acciones rápidas del complemento están en español, con sus e2e; los valores guardados no cambian.
 - [ ] **UI-ES-K6** Lo que responde el servidor, en Word
   - Terminada cuando: las respuestas del servidor que ya se leen en español en la web se leen igual en el complemento, desde una sola tabla.

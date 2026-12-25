@@ -437,7 +437,7 @@ test.describe("cookie session", () => {
     await addin.expectAuthedShell();
     await page.getByRole("button", { name: "Abrir el menú" }).click();
     await page.getByRole("menuitem", { name: "Flujos de trabajo" }).click();
-    await expect(page.getByText("No workflows found.")).toBeVisible();
+    await expect(page.getByText("No se encontraron flujos de trabajo.")).toBeVisible();
     expect(authorization).toBeUndefined();
     expect(requestOrigin).toBe("http://localhost:3100");
   });

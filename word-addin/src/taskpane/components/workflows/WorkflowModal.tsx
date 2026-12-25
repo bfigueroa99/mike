@@ -5,6 +5,7 @@ import { Modal } from "../primitives/Modal";
 import { WorkflowList } from "./WorkflowList";
 import { reportFault } from "../../lib/notify";
 import { useAddinWorkspace } from "../../lib/addinWorkspace";
+import { t } from "@mike/client";
 
 interface WorkflowModalProps {
   open: boolean;
@@ -45,7 +46,7 @@ export function WorkflowModal({
         setWorkflows([]);
         setError(
           reportFault(reason, {
-            fallback: "Mike couldn't load your workflows. Try again.",
+            fallback: t("Mike couldn't load your workflows. Try again."),
             operation: "workflows.run",
           }).message
         );
@@ -64,9 +65,9 @@ export function WorkflowModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Add workflow"
+      title={t("Add workflow")}
       primaryAction={{
-        label: "Use",
+        label: t("Use"),
         disabled: !selected || !(selected.skill_md ?? "").trim(),
         onClick: () => {
           if (!selected || !(selected.skill_md ?? "").trim()) return;

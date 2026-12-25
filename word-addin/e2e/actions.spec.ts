@@ -20,7 +20,7 @@ test("matches the workflows page layout and lists the initial-view actions", asy
   await gotoActions(addin);
 
   await expect(page.getByTestId("quick-actions-page-title")).toHaveText(
-    "Quick Actions",
+    "Acciones rápidas",
   );
   await expect(page.getByTestId("quick-actions-page-title")).toHaveClass(
     /font-serif/,
@@ -31,7 +31,7 @@ test("matches the workflows page layout and lists the initial-view actions", asy
   await expect(page.getByTestId("quick-actions-page-title")).toHaveClass(
     /font-medium/,
   );
-  await expect(page.getByPlaceholder("Search quick actions...")).toBeVisible();
+  await expect(page.getByPlaceholder("Buscar acciones rápidas...")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Proofread agreement" }),
   ).toBeVisible();
@@ -49,7 +49,7 @@ test("matches the workflows page layout and lists the initial-view actions", asy
 test("filters quick actions", async ({ addin, page }) => {
   await gotoActions(addin);
 
-  await page.getByPlaceholder("Search quick actions...").fill("extract");
+  await page.getByPlaceholder("Buscar acciones rápidas...").fill("extract");
   await expect(
     page.getByRole("button", { name: "Extract key terms" }),
   ).toBeVisible();
@@ -57,8 +57,8 @@ test("filters quick actions", async ({ addin, page }) => {
     page.getByRole("button", { name: "Proofread agreement" }),
   ).toHaveCount(0);
 
-  await page.getByPlaceholder("Search quick actions...").fill("missing");
-  await expect(page.getByText("No quick actions found.")).toBeVisible();
+  await page.getByPlaceholder("Buscar acciones rápidas...").fill("missing");
+  await expect(page.getByText("No se encontraron acciones rápidas.")).toBeVisible();
 });
 
 test("opens action details without leaving the Quick Actions page", async ({
@@ -68,24 +68,24 @@ test("opens action details without leaving the Quick Actions page", async ({
   await gotoActions(addin);
 
   await page
-    .getByRole("button", { name: /Proofread agreement.*Active/ })
+    .getByRole("button", { name: /Proofread agreement.*Activa/ })
     .click();
 
   const modal = page.getByRole("dialog");
   await expect(modal).toBeVisible();
   await expect(modal).toHaveAttribute("aria-label", "Proofread agreement");
-  await expect(modal.getByLabel("Name")).toHaveValue("Proofread agreement");
-  await expect(modal.getByLabel("Workflow used")).toContainText("Proofread");
-  await expect(modal.getByLabel("Prompt")).toHaveValue(
+  await expect(modal.getByLabel("Nombre")).toHaveValue("Proofread agreement");
+  await expect(modal.getByLabel("Flujo de trabajo")).toContainText("Proofread");
+  await expect(modal.getByLabel("Instrucción")).toHaveValue(
     "Review the current document for drafting quality, internal consistency, grammar, punctuation, formatting, numbering, defined terms, and cross-reference errors. List each issue with its location, severity, and a specific recommended fix.",
   );
-  await expect(modal.getByLabel("Prompt")).toHaveClass(/min-h-28/);
-  await expect(modal.getByRole("button", { name: "Save" })).toBeDisabled();
-  await modal.getByLabel("Name").fill("Review agreement");
-  await expect(modal.getByRole("button", { name: "Save" })).toBeEnabled();
-  await expect(modal.getByText("Quick Actions", { exact: true })).toBeVisible();
-  await expect(modal.getByRole("switch", { name: "Active" })).toBeChecked();
-  await expect(page.getByText("Active", { exact: true }).first()).toHaveClass(
+  await expect(modal.getByLabel("Instrucción")).toHaveClass(/min-h-28/);
+  await expect(modal.getByRole("button", { name: "Guardar" })).toBeDisabled();
+  await modal.getByLabel("Nombre").fill("Review agreement");
+  await expect(modal.getByRole("button", { name: "Guardar" })).toBeEnabled();
+  await expect(modal.getByText("Acciones rápidas", { exact: true })).toBeVisible();
+  await expect(modal.getByRole("switch", { name: "Activa" })).toBeChecked();
+  await expect(page.getByText("Activa", { exact: true }).first()).toHaveClass(
     /text-green-600/,
   );
   await expect(page.getByTestId("quick-actions-full-screen")).toBeVisible();
@@ -129,21 +129,21 @@ test("creates a named quick action from the top bar", async ({
 
   const header = page.getByTestId("floating-header");
   await header.getByRole("button", { name: "Nueva acción rápida" }).click();
-  const modal = page.getByRole("dialog", { name: "New Quick Action" });
+  const modal = page.getByRole("dialog", { name: "Nueva acción rápida" });
   await expect(modal).toBeVisible();
-  await modal.getByLabel("Workflow used").click();
+  await modal.getByLabel("Flujo de trabajo").click();
   await page
     .getByRole("menuitem", { name: "Review clauses", exact: true })
     .click();
-  await expect(modal.getByLabel("Name")).toHaveValue("Review clauses");
-  await modal.getByLabel("Name").fill("Clause check");
-  await modal.getByLabel("Prompt").fill("Focus on liability clauses.");
+  await expect(modal.getByLabel("Nombre")).toHaveValue("Review clauses");
+  await modal.getByLabel("Nombre").fill("Clause check");
+  await modal.getByLabel("Instrucción").fill("Focus on liability clauses.");
   const requestPromise = page.waitForRequest(
     (request) =>
       request.method() === "POST" &&
       new URL(request.url()).pathname.endsWith("/quick-actions"),
   );
-  await modal.getByRole("button", { name: "Create" }).click();
+  await modal.getByRole("button", { name: "Crear" }).click();
   expect((await requestPromise).postDataJSON()).toEqual({
     workflow_id: workflow.id,
     name: "Clause check",
@@ -164,14 +164,14 @@ test("inactive actions disappear from the Assistant initial view", async ({
   await gotoActions(addin);
 
   await page
-    .getByRole("button", { name: /Proofread agreement.*Active/ })
+    .getByRole("button", { name: /Proofread agreement.*Activa/ })
     .click();
   const modal = page.getByRole("dialog", { name: "Proofread agreement" });
-  await modal.getByRole("switch", { name: "Active" }).click();
-  await expect(modal.getByRole("switch", { name: "Active" })).not.toBeChecked();
-  await modal.getByRole("button", { name: "Save" }).click();
+  await modal.getByRole("switch", { name: "Activa" }).click();
+  await expect(modal.getByRole("switch", { name: "Activa" })).not.toBeChecked();
+  await modal.getByRole("button", { name: "Guardar" }).click();
   await expect(
-    page.getByRole("button", { name: /Proofread agreement.*Inactive/ }),
+    page.getByRole("button", { name: /Proofread agreement.*Inactiva/ }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Abrir el menú" }).click();

@@ -13,13 +13,13 @@ import {
   DEFAULT_WORKFLOW_JURISDICTION,
   DEFAULT_WORKFLOW_LANGUAGE,
   DEFAULT_WORKFLOW_PRACTICE,
-  WORKFLOW_JURISDICTION_OPTIONS,
-  WORKFLOW_LANGUAGE_OPTIONS,
-  WORKFLOW_PRACTICE_OPTIONS,
+  JURISDICTION_CHOICES,
+  LANGUAGE_CHOICES,
+  PRACTICE_CHOICES,
 } from "../../lib/workflowMetadata";
 import { reportFault } from "../../lib/notify";
 import { useAddinWorkspace } from "../../lib/addinWorkspace";
-import { workspaceOrgId } from "@mike/client";
+import { workspaceOrgId, t } from "@mike/client";
 
 const US_STATE_OPTIONS = [
   "Alabama",
@@ -182,7 +182,7 @@ export function NewWorkflowModal({
     } catch (reason) {
       setError(
         reportFault(reason, {
-          fallback: "Mike couldn't create that workflow. Try again.",
+          fallback: t("Mike couldn't create that workflow. Try again."),
           operation: "workflows.run",
         }).message
       );
@@ -199,7 +199,7 @@ export function NewWorkflowModal({
     if (!/\.(?:md|markdown)$/i.test(file.name)) {
       setImportedMarkdown("");
       setImportedFileName(null);
-      setError("Choose a .md or .markdown file.");
+      setError(t("Choose a .md or .markdown file."));
       event.target.value = "";
       return;
     }
@@ -210,7 +210,7 @@ export function NewWorkflowModal({
     } catch {
       setImportedMarkdown("");
       setImportedFileName(null);
-      setError("Could not read that Markdown file.");
+      setError(t("Could not read that Markdown file."));
     }
   };
 
@@ -218,15 +218,15 @@ export function NewWorkflowModal({
     <Modal
       open={open}
       onClose={close}
-      parentLabel="Workflows"
-      title="New workflow"
+      parentLabel={t("Workflows")}
+      title={t("New workflow")}
       primaryAction={{
-        label: creating ? "Creating…" : "Create workflow",
+        label: creating ? t("Creating…") : t("Create workflow"),
         onClick: () => void create(),
         disabled: !title.trim() || creating,
       }}
       secondaryAction={{
-        label: importedFileName ?? "Upload markdown",
+        label: importedFileName ?? t("Upload markdown"),
         icon: <Upload className="h-3.5 w-3.5" />,
         onClick: () => markdownInputRef.current?.click(),
         disabled: creating,
@@ -236,13 +236,13 @@ export function NewWorkflowModal({
         <div className="space-y-6">
           <div>
             <ModalFieldLabel htmlFor="new-workflow-title">
-              Title
+              {t("Title")}
             </ModalFieldLabel>
             <ModalTextInput
               id="new-workflow-title"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="Add workflow name"
+              placeholder={t("Add workflow name")}
               variant="minimal"
               autoFocus
             />
@@ -251,12 +251,12 @@ export function NewWorkflowModal({
 
           <div>
             <ModalFieldLabel htmlFor="new-workflow-language">
-              Language
+              {t("Language")}
             </ModalFieldLabel>
             <ModalSelect
               id="new-workflow-language"
               value={language}
-              options={WORKFLOW_LANGUAGE_OPTIONS}
+              options={LANGUAGE_CHOICES}
               onChange={(value) => {
                 setLanguage(value);
                 if (value !== "Other") setCustomLanguage("");
@@ -266,7 +266,7 @@ export function NewWorkflowModal({
               <ModalTextInput
                 value={customLanguage}
                 onChange={(event) => setCustomLanguage(event.target.value)}
-                placeholder="Enter language…"
+                placeholder={t("Enter language…")}
                 className="mt-2"
               />
             )}
@@ -274,12 +274,12 @@ export function NewWorkflowModal({
 
           <div>
             <ModalFieldLabel htmlFor="new-workflow-practice">
-              Practice area
+              {t("Practice area")}
             </ModalFieldLabel>
             <ModalSelect
               id="new-workflow-practice"
               value={practice}
-              options={WORKFLOW_PRACTICE_OPTIONS}
+              options={PRACTICE_CHOICES}
               onChange={(value) => {
                 setPractice(value);
                 if (value !== "Other") setCustomPractice("");
@@ -289,7 +289,7 @@ export function NewWorkflowModal({
               <ModalTextInput
                 value={customPractice}
                 onChange={(event) => setCustomPractice(event.target.value)}
-                placeholder="Enter practice area…"
+                placeholder={t("Enter practice area…")}
                 className="mt-2"
               />
             )}
@@ -297,12 +297,12 @@ export function NewWorkflowModal({
 
           <div>
             <ModalFieldLabel htmlFor="new-workflow-jurisdiction">
-              Jurisdiction
+              {t("Jurisdiction")}
             </ModalFieldLabel>
             <ModalSelect
               id="new-workflow-jurisdiction"
               value={jurisdiction}
-              options={WORKFLOW_JURISDICTION_OPTIONS}
+              options={JURISDICTION_CHOICES}
               onChange={(value) => {
                 setJurisdiction(value);
                 setJurisdictionRegion("");
@@ -322,8 +322,8 @@ export function NewWorkflowModal({
                 onChange={setJurisdictionRegion}
                 placeholder={
                   jurisdiction === "United States"
-                    ? "Select state…"
-                    : "Select province…"
+                    ? t("Select state…")
+                    : t("Select province…")
                 }
                 className="mt-2"
               />
@@ -332,7 +332,7 @@ export function NewWorkflowModal({
               <ModalTextInput
                 value={customJurisdiction}
                 onChange={(event) => setCustomJurisdiction(event.target.value)}
-                placeholder="Enter jurisdiction…"
+                placeholder={t("Enter jurisdiction…")}
                 className="mt-2"
               />
             )}
@@ -340,7 +340,7 @@ export function NewWorkflowModal({
 
           {importedFileName && (
             <p className="text-xs text-gray-500">
-              The imported Markdown will become the workflow instructions.
+              {t("The imported Markdown will become the workflow instructions.")}
             </p>
           )}
           {error && (

@@ -871,3 +871,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #69
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-K5 (documentos, flujos y acciones rápidas en Word).
+
+## Loop 59 · UI-ES-K5 · 2026-12-24 · fusionado (#70)
+- Qué: documentos, flujos de trabajo, manuales y acciones rápidas de Word están en español. Los buscadores encuentran por el nombre mostrado y por el guardado, con o sin tildes.
+- Por qué: eran las últimas pantallas del complemento en inglés.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 6c9f9ae8ee) (886 s); el conteo, backend 7115 → 7115 y frontend 5515 → 5523. La línea base salió VERDE (584 s).
+  - La suite de navegador del complemento pasa entera sobre este paso (222).
+  - 63 pruebas de la web que un paso posterior toca pasan también aquí.
+- Rinde: producto — crear y usar un flujo o una acción rápida en Word se hace en español.
+- Revisión: subagente (opus), 6 mutaciones que pasaban sin verse: ahora caen con `workflowChoices.test.tsx`. Encontró que el título de un manual sin nombre se habría guardado en español; se guarda en inglés y se muestra traducido.
+- Skills: revision-adversaria (subagente revisor); de turno, react-performance: nada que cambiar, las opciones traducidas se ordenan una vez al cargar y las tildes se quitan solo al buscar; saltada prompt-caching-strategy (lo que se manda al modelo no cambia)
+- PR: #70
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-K6 (lo que responde el servidor, en Word). Propuesta: la lista de jurisdicciones de un flujo no trae Chile en Word.
