@@ -858,3 +858,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #68
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-K4 (el asistente en Word). Propuesta: `word-addin/manifest.xml` sigue en inglés; Word muestra su descripción y la ayuda del botón fuera del panel.
+
+## Loop 58 · UI-ES-K4 · 2026-12-24 · fusionado (#69)
+- Qué: el asistente de Word está en español: el chat, sus mensajes, las tarjetas de cambios y los avisos sobre el documento abierto.
+- Por qué: es la pantalla que más se usa en Word y seguía en inglés.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol ef3815936b) (748 s); el conteo, backend 7115 → 7115 y frontend 5510 → 5515. La línea base salió VERDE (561 s).
+  - La suite de navegador del complemento pasa sobre este paso: 218 de 222 a la primera; las 4 restantes buscaban un texto de otro paso, se corrigieron y pasan.
+  - 72 pruebas de la web que un paso posterior toca pasan también aquí.
+- Rinde: producto — conversar, revisar y aceptar cambios en Word se hace en español.
+- Revisión: subagente (opus), 7 mutaciones: 4 pasaban sin verse. Una prueba nueva (`editMessages.test.ts`) impide que lo que lee el modelo sobre un cambio salga en español.
+- Skills: revision-adversaria (subagente revisor); de turno, accessibility: nada que cambiar, los nueve nombres que lee un lector de pantalla se traducen y la página declara su idioma; saltada eval-harness (lo que lee el modelo no cambia)
+- PR: #69
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-K5 (documentos, flujos y acciones rápidas en Word).
