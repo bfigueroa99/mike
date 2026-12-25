@@ -150,6 +150,7 @@ describe("generateDocx numbering", () => {
     "p. ej. el arriendo de un local.",
     "v. Smith is the leading case.",
     "2.1 Toneladas métricas es el tope.",
+    "1.1 Veces la renta es la multa.",
     "a. m. es la hora de entrega.",
     "2.1 (dos coma uno) UF por mes será la renta.",
     "1.1 (Uno coma uno) por ciento mensual.",
@@ -218,6 +219,57 @@ describe("generateDocx numbering", () => {
     for (const text of ["PURPOSE", "PRICE", "24 HOUR SUPPORT", "90 DAY NOTICE", "12 MESES DE GARANTÍA", "TERM"]) {
       expect(documentXml).toContain(`>${text}<`);
     }
+  });
+
+  it("does not number twice the clauses of a contract that names them", async () => {
+    // Without a number of Word's: what is not the clause that comes next.
+    const headings: [string, string, boolean][] = [
+      ["Comparecencia", "Comparecencia", false],
+      ["PRIMERO: Objeto", "OBJETO", true],
+      ["CLÁUSULA SEGUNDA.- Precio", "PRECIO", true],
+      ["Tercera - Plazo", "PLAZO", true],
+      ["4. Cuarto) 2 Estacionamientos", "2 ESTACIONAMIENTOS", true],
+      ["Séptimo: Multas", "Séptimo: Multas", false],
+      ["Primera etapa: Obras", "Primera etapa: Obras", false],
+      ["Quinto: Firmas", "FIRMAS", true],
+      ["Sexta-Séptima Cuota", "Sexta-Séptima Cuota", false],
+      ["Primero: Anexo", "Primero: Anexo", false],
+    ];
+    const { documentXml } = await generatedXml({ numberSections: true, sections: headings.map(([heading]) => ({ heading })) });
+    for (const [, text, numbered] of headings) {
+      expect(documentXml).toContain(`>${text}<`);
+      expect(paragraphContaining(documentXml, `>${text}<`).includes("<w:numPr>")).toBe(numbered);
+    }
+  });
+
+  it("keeps the ordinals of a section's own parts and of a heading on its own", async () => {
+    const sections = [{ heading: "Primero: Objeto" }, { heading: "Segundo: Bienes", level: 2 }, { heading: "Precio" }];
+    const { documentXml } = await generatedXml({ numberSections: true, sections });
+    for (const text of ["PRIMERO: OBJETO", "Segundo: Bienes", "PRECIO"]) {
+      expect(paragraphContaining(documentXml, `>${text}<`)).toContain("<w:numPr>");
+    }
+  });
+
+  it("lists the parts of a clause without pushing the number of the next one", async () => {
+    const { documentXml } = await generatedXml({
+      title: "Contrato de asesoría",
+      numberSections: true,
+      sections: [
+        { heading: "PRIMERO: Contrato", content: "1. Asesoría legal.\n2. Redacción.\n1.1 El asesor debe:\n1) informar;" },
+        { heading: "1. Reajuste", level: 2 },
+        { heading: "SEGUNDO: Precio" },
+      ],
+    });
+    const level = (text: string) => paragraphContaining(documentXml, `>${text}<`).match(/<w:ilvl w:val="(\d)"/)?.[1];
+    expect(["CONTRATO", "Asesoría legal.", "Redacción.", "El asesor debe:", "informar;", "Reajuste", "PRECIO"].map(level)).toEqual(
+      ["0", "1", "1", "1", "2", "1", "0"],
+    );
+  });
+
+  it("counts the ordinals past the tenth", async () => {
+    const ordinals = ["Primera", "Segunda", "Tercera", "Cuarta", "Quinta", "Sexta", "Séptima", "Octava", "Novena", "Décima", "Undécima", "Décima segunda", "Decimotercera", "Décimo-cuarta", "Decimoquinta", "Décimo sexto", "Decimoséptimo", "Decimoctava", "Decimonovena", "Vigésima", "Vigésimo primero"];
+    const { documentXml } = await generatedXml({ numberSections: true, sections: ordinals.map((ordinal, i) => ({ heading: `${ordinal}: Tema ${i}` })) });
+    ordinals.forEach((_ordinal, i) => expect(documentXml).toContain(`>TEMA ${i}<`));
   });
 
   it("preserves manually typed numbering when automatic numbering is off", async () => {
