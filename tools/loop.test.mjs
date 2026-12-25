@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  ALARMA_TOPE_H, aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, frenadasSinAviso, fuentesRotas,
+  ALARMA_TOPE_H, aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, faltaMutacion, frenadasSinAviso, fuentesRotas,
   lineaCanario, cruzarCanario, MUTADOS, limiteStryker, mutadosDesfasados, tocaMutacion, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, comprobacionesNegativas, e2eEnIngles, localizadores, leerCatalogo, negativasCiegas, parseBacklog, parseBitacora, plantilla, primeraOrden,
   promptDeRutina, revisarPrompt, revisarTextos, sesion, sondeo, sondeoSinNovedad, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
 } from './loop.mjs';
@@ -138,6 +138,24 @@ describe('formatos', () => {
       const [e] = parseBitacora(texto).entradas;
       assert.match(comprobarEntrada(e).join('\n'), re, texto);
     }
+  });
+
+  test('desde la entrada 71, el cierre pide la mutación dirigida o por qué no la hubo', () => {
+    const una = (n, id, dice = '') => parseBitacora(entrada(n, id, { canario: 'no corrió: x' }).replace('- Rinde:', `${dice}- Rinde:`)).entradas[0];
+    const pide = (e) => /mutación dirigida/.test(comprobarEntrada(e).join('\n'));
+    assert.equal(pide(una(71, 'A1')), true, 'no dice ninguna');
+    assert.equal(pide(una(70, 'A1')), false, 'es de antes de la regla');
+    assert.equal(pide(una(71, 'SONDEO')), false, 'solo cambia el registro');
+    assert.equal(pide(una(71, 'META')), true, 'el loop también se muta');
+    for (const dice of [
+      'Mutación: sin la guarda; cayeron 2 pruebas.', 'Mutación: no mirar la marca; cayeron 4 pruebas.', 'Un mutante sobrevivió y ahora cae.', 'Final mutation score of 91.2',
+      'Sin mutación: el diff solo cambia un texto.', '**Sin mutación**: solo documentos.', 'Sin mutación (solo documentos).', 'Sin mutación dirigida: solo documentos.',
+    ]) assert.equal(pide(una(71, 'A1', `  - ${dice}\n`)), false, dice);
+    for (const dice of ['Sin mutación.', 'Mutación: ninguna.', 'Mutación: pendiente', 'Mutación: …', 'No se corrió mutación.']) {
+      assert.equal(pide(una(71, 'A1', `  - ${dice}\n`)), true, dice);
+    }
+    assert.equal(faltaMutacion({ ...una(71, 'A1'), campos: { Revisión: 'subagente: una mutación más, cazada' } }), false);
+    assert.equal(faltaMutacion({ ...una(71, 'A1'), resultado: 'sin fusionar' }), false);
   });
 
   test('desde la entrada 2, el cierre pide el canario por fuente y rechaza un resultado que el canario no da', () => {
