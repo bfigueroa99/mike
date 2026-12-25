@@ -966,3 +966,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #76
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-NUMERO-LEY.
+
+## Loop 66 · CL-NUMERO-LEY · 2026-12-25 · fusionado (#77)
+- Qué: la búsqueda de leyes chilenas entiende el número que viene en la frase: «Ley 19.496» busca la ley 19496. Además, el año no se suma al número, «constitución de sociedades» no trae la Constitución y una segunda consulta que falla no borra los resultados.
+- Por qué: «Ley 19.496» se partía en palabras y se buscaba «496» en los títulos: volvían otras normas, sin aviso.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 264bbc7982) (619 s); el conteo, backend 7131 → 7136 y frontend 5527 → 5527. La línea base salió VERDE (611 s).
+  - Veintiséis búsquedas típicas con la consulta que deben armar: antes acertaba 12, ahora las 26. Es la consulta armada, no la respuesta de BCN, que esta red no alcanza.
+  - Cada caso tiene una prueba que cae sin el arreglo.
+  - Mutación de la revisión: quitar la condición que deja pasar el error cuando no hay resultados hace caer una prueba.
+- Rinde: producto — buscar una ley por su número deja de traer otra.
+- Revisión: subagente (opus): la primera versión dejaba de hallar el Código del Trabajo en «código del trabajo despido» y leía «Ley 19 496» como la 19; corregido, con prueba.
+- Skills: revision-adversaria (subagente revisor); de turno, eval-harness: de ahí salió la medida de las 26 búsquedas
+- PR: #77
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-ROL.
