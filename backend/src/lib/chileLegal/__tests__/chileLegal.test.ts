@@ -57,6 +57,28 @@ describe("BCN legislation search", () => {
     expect(buildNormSearchQuery({ query: "de la" })).toBeNull();
   });
 
+  it("does not read a norm's year as part of its number", () => {
+    for (const written of ["430 de 1991", "430, de 1991", "430/1991", "N° 430 del año 1991"]) {
+      expect(normNumber(written)).toBe("430");
+    }
+    expect(normNumber("1991")).toBe("1991");
+  });
+
+  it("searches by its number a law the words open by naming", () => {
+    for (const query of ["Ley 19.496", "ley N° 19496", "Ley No. 19.496", "ley nro. 19.496", "Ley 19 496", "Ley 19,496", "la Ley Nº 19.496, de protección de los consumidores"]) {
+      const sparql = buildNormSearchQuery({ query });
+      expect(sparql).toContain('FILTER(STR(?num) = "19496")');
+      expect(sparql).toContain("/recurso/cl/ley/");
+      expect(sparql).not.toContain("bif:contains");
+    }
+    expect(buildNormSearchQuery({ query: "D.L. 824 de 1974" })).toContain("/recurso/cl/dl/");
+    expect(buildNormSearchQuery({ query: "Ley 19.496", type: "ley" })).toContain('= "19496"');
+    // The words of a norm that is about another one, and what the caller already narrowed.
+    expect(buildNormSearchQuery({ query: "modifica la ley 19.496" })).toContain("bif:contains");
+    expect(buildNormSearchQuery({ query: "ley 19496", type: "decreto" })).toContain("bif:contains");
+    expect(buildNormSearchQuery({ query: "ley 19496", number: 20 })).toContain('= "20"');
+  });
+
   it("narrows by type with a fixed URI prefix", () => {
     expect(buildNormSearchQuery({ number: 19496, type: "ley" })).toContain(
       'STRSTARTS(STR(?s), "http://datos.bcn.cl/recurso/cl/ley/")',
@@ -90,6 +112,30 @@ describe("BCN legislation search", () => {
     expect(wellKnownNormsFor("artículo 160 del Código del Trabajo").map((norm) => norm.idNorma)).toEqual([207436]);
     expect(wellKnownNormsFor("CPC").map((norm) => norm.idNorma)).toEqual([22740]);
     expect(wellKnownNormsFor("contrato de arriendo")).toEqual([]);
+  });
+
+  it("keeps naming a code when the words that follow start with de", () => {
+    expect(wellKnownNormsFor("código del trabajo despido injustificado").map((norm) => norm.idNorma)).toEqual([207436]);
+    expect(wellKnownNormsFor("código civil derecho de propiedad").map((norm) => norm.idNorma)).toEqual([172986]);
+  });
+
+  it("does not take the forming of a company for the Constitution", () => {
+    const ids = (query: string) => wellKnownNormsFor(query).map((norm) => norm.idNorma);
+    expect(ids("constitución de sociedades")).toEqual([]);
+    expect(ids("escritura de constitución")).toEqual([]);
+    for (const query of ["artículo 19 N° 21 constitución", "constitución del año 1980", "Constitución", "constitución de 1980", "Constitución de la República", "constitución artículo 19", "artículo 19 de la Constitución"]) {
+      expect(ids(query)).toEqual([242302]);
+    }
+  });
+
+  it("gives what the search found when the second query, for the code, fails", async () => {
+    const answers = (rows: unknown[]) => {
+      let calls = 0;
+      return async () => (calls++ === 0 ? new Response(JSON.stringify({ results: { bindings: rows } })) : new Response("", { status: 503 }));
+    };
+    const row = { code: { value: "99" }, t: { value: "MODIFICA EL CODIGO CIVIL" } };
+    await expect(searchChileanNorms({ query: "código civil" }, { fetcher: answers([row]) })).resolves.toMatchObject([{ idNorma: 99 }]);
+    await expect(searchChileanNorms({ query: "código civil" }, { fetcher: answers([]) })).rejects.toMatchObject({ failure: "unavailable" });
   });
 });
 
