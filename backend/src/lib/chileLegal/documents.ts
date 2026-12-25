@@ -11,7 +11,7 @@
 // folded article name with spaces written as underscores ("1545", "2_bis", "183_a").
 
 import type { ExternalSource, SourceDocumentMetadata } from "../sourceDocuments";
-import { leychileUrl, getChileanNormSummary, type ChileNormSummary } from "./bcn";
+import { chileThousands, leychileUrl, getChileanNormSummary, type ChileNormSummary } from "./bcn";
 import type { ChileLegalFetch } from "./http";
 import {
   articleKey,
@@ -21,7 +21,7 @@ import {
   type ChileNormPart,
   type ChileNormText,
 } from "./leychile";
-import { TC_SEARCH_PAGE, fetchTcDecision, tcRolNumber, type TcDecision } from "./tc";
+import { TC_SEARCH_PAGE, fetchTcDecision, tcRolNumber, tcRolYear, type TcDecision } from "./tc";
 import { fetchTtaDecision, ttaRit, type TtaDecision } from "./tta";
 import { environmentalDecisionId, fetchEnvironmentalDecision, type EnvironmentalDecision } from "./ambiental";
 import type { DecisionPdfOptions } from "./decisionPdf";
@@ -163,7 +163,9 @@ export function chileNormSource(
 /** A Tribunal Constitucional decision as a citable source. */
 export function chileTcSource(decision: TcDecision): ExternalSource {
   const documentId = chileTcDocumentId(decision.rol);
-  const title = `Tribunal Constitucional, Rol N° ${decision.rol}`;
+  // Cited as "Rol N° 14.217-2023": the year only when the decision's heading gives it.
+  const year = tcRolYear(decision.text, decision.rol);
+  const title = `Tribunal Constitucional, Rol N° ${chileThousands(decision.rol)}${year ? `-${year}` : ""}`;
   const metadata: SourceDocumentMetadata[] = [];
   if (decision.date) metadata.push({ label: "Date", value: decision.date, format: "date" });
   if (decision.proceeding) metadata.push({ label: "Proceeding", value: decision.proceeding });

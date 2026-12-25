@@ -14,7 +14,7 @@ import {
   wellKnownNormsFor,
   type ChileLegalFetch,
 } from "..";
-import { bcnTextQuery, buildNormSearchQuery, normNumber } from "../bcn";
+import { bcnTextQuery, buildNormSearchQuery, chileNormLabel, normNumber } from "../bcn";
 import { fetchSourceText } from "../http";
 import { articleKey } from "../leychile";
 
@@ -189,7 +189,19 @@ describe("BCN legislation search", () => {
       publishDate: "1874-11-12",
       url: "https://www.bcn.cl/leychile/navegar?idNorma=1984",
     });
-    expect(norms[1]).toMatchObject({ label: "Ley 19927", type: "Ley", number: "19927" });
+    expect(norms[1]).toMatchObject({ label: "Ley N° 19.927", type: "Ley", number: "19927" });
+  });
+
+  it("writes a ley and a decreto ley the way they are cited in Chile", () => {
+    expect(chileNormLabel("Ley 19496")).toBe("Ley N° 19.496");
+    expect(chileNormLabel("Ley 20393")).toBe("Ley N° 20.393");
+    expect(chileNormLabel("Ley 18")).toBe("Ley N° 18");
+    expect(chileNormLabel("Decreto Ley 3500")).toBe("Decreto Ley N° 3.500");
+    expect(chileNormLabel("Ley N° 19.496")).toBe("Ley N° 19.496");
+    // Other names stay as BCN writes them: their numbers repeat and are cited in several ways.
+    expect(chileNormLabel("Decreto 430")).toBe("Decreto 430");
+    expect(chileNormLabel("Código Penal")).toBe("Código Penal");
+    expect(chileNormLabel("Ley de Presupuestos 2024")).toBe("Ley de Presupuestos 2024");
   });
 
   it("puts a named code first, labelled with its common name", async () => {
