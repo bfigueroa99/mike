@@ -116,7 +116,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: el traductor pasa a `@mike/client` con un catálogo compartido, el complemento arma su `t` con `REACT_APP_UI_LANGUAGE`, los textos de `packages/ui` están en español con la regla común de `docs/interface-language.md` («The rule every step meets») y las tres imágenes Docker construyen. La prueba de UI-ES-L1 pasa a recorrer también `packages/ui/src`.
 - [x] **UI-ES-K2** Las frases de `@mike/client` — #67
   - Terminada cuando: los avisos, errores y nombres que escribe `packages/client/src` se leen en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
-- [ ] **UI-ES-K3** El marco del complemento de Word
+- [x] **UI-ES-K3** El marco del complemento de Word — #68
   - Terminada cuando: el inicio de sesión, la cabecera, los ajustes y el historial del complemento están en español, con sus e2e.
 - [ ] **UI-ES-K4** El asistente en Word
   - Terminada cuando: el chat, las tarjetas de cambios y los avisos sobre el documento están en español en el complemento, con sus e2e; lo que recibe el modelo no cambia.

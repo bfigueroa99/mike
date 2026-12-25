@@ -845,3 +845,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #67
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-K3 (el marco del complemento). Propuesta: el `detail` de la pasarela de la web sale en español también para quien no usa la interfaz.
+
+## Loop 57 · UI-ES-K3 · 2026-12-24 · fusionado (#68)
+- Qué: el inicio de sesión, la cabecera, los ajustes, el historial y los avisos generales del complemento de Word están en español.
+- Por qué: el marco del panel seguía en inglés alrededor de controles ya traducidos.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 516c83efca) (798 s); el conteo, backend 7115 → 7115 y frontend 5510 → 5510. La línea base salió VERDE (672 s).
+  - La suite de navegador del complemento pasa entera sobre este paso (222), con una comprobación nueva de que el botón «Volver» no choca a 320 px.
+  - 100 pruebas de la web que un paso posterior toca pasan también aquí.
+- Rinde: producto — entrar, configurar y buscar un chat en Word se hace en español.
+- Revisión: subagente (opus), 6 mutaciones: 4 solo caían por el catálogo. Encontró tres textos en inglés, el aviso de complemento desactualizado sin traducir y el botón de volver que se montaba a 320 px; corregidos.
+- Skills: revision-adversaria (subagente revisor); de turno, react-patterns: nada que cambiar, el idioma se fija al construir y `t` puede ser una constante sin contexto; saltadas cost-aware-llm-pipeline (no hay llamada a un modelo) y query-discipline (no hay consultas)
+- PR: #68
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-K4 (el asistente en Word). Propuesta: `word-addin/manifest.xml` sigue en inglés; Word muestra su descripción y la ayuda del botón fuera del panel.
