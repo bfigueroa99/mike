@@ -11,8 +11,7 @@ import {
     interfaceMessage,
     userFacingApiError,
 } from "@/app/lib/userFacingError";
-import { ES } from "./i18n/es";
-import { SERVER_MESSAGES, serverMessage } from "./serverMessages";
+import { SERVER_MESSAGES, SHARED_ES as ES, serverMessage } from "@mike/client";
 
 const BACKEND = resolve(__dirname, "../../../../backend/src");
 
@@ -75,6 +74,7 @@ const ANSWER_FAILURES = new Set([
     "modules/chat/chat.desktopJournal.ts",
     "modules/chat/chat.routes.ts",
     "modules/chat/engine/streaming.ts",
+    "modules/word-chat/wordChat.routes.ts",
 ]);
 
 /** The other 5xx answers and the Word add-in's own contract. */
@@ -589,7 +589,7 @@ describe("serverMessage", () => {
         vi.stubEnv("NEXT_PUBLIC_UI_LANGUAGE", "en");
         vi.resetModules();
         try {
-            const english = await import("./serverMessages");
+            const english = await import("@mike/client");
             expect(english.serverMessage("This account is being deleted.")).toBeNull();
         } finally {
             vi.unstubAllEnvs();

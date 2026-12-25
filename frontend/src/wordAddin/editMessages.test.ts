@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { editMessage } from "../../../word-addin/src/taskpane/lib/editMessages";
+import { UserVisibleError } from "@mike/client";
+import { editFault, editMessage } from "../../../word-addin/src/taskpane/lib/editMessages";
 import {
     ANCHOR_CLEANUP_FAILURE,
     BOOKMARK_CLEANUP_FAILURE,
@@ -38,6 +39,22 @@ function sentences(file: string): string[] {
     visit(tree);
     return found.filter((text) => text !== LOG_ONLY);
 }
+
+describe("editFault", () => {
+    it("tells the person what failed and keeps the English for the model and the record", () => {
+        const refused = new UserVisibleError("Message not found", { kind: "not_found" });
+        expect(editFault(refused, "Word couldn't apply this change.", "word.edit_apply")).toEqual({
+            error: "Word couldn't apply this change.",
+            viewError: "No se encontró el mensaje",
+        });
+    });
+
+    it("is how the edits report every failure", () => {
+        const source = readFileSync(resolve(HOOKS, "useWordTrackedEdits.ts"), "utf8");
+        expect(source).not.toContain("reportFault");
+        expect(source.match(/editFault\(/g)).toHaveLength(5);
+    });
+});
 
 describe("editMessage", () => {
     const written = ["useWordDoc.ts", "useWordTrackedEdits.ts"].flatMap(sentences);

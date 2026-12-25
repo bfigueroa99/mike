@@ -127,7 +127,7 @@ import type {
 import type { WordEditApplyMode } from "../lib/wordChatSettings";
 import { getEditKey, parseEditKey } from "../lib/wordTrackedEditKeys";
 import { groupWordEditAnchorPassIds } from "../lib/wordEditAnchors";
-import { reportFault } from "../lib/notify";
+import { editFault } from "../lib/editMessages";
 import {
   ALREADY_APPLIED_MESSAGE,
   UNVERIFIED_APPLY_MESSAGE,
@@ -523,14 +523,11 @@ export function useWordTrackedEdits({
           return;
         }
         reportEscapedWordFailure(error, "word.edit_apply");
-        const message = reportFault(error, {
-          fallback: "Word couldn't check whether this change can be applied.",
-          operation: "word.edit_apply",
-        }).message;
+        const fault = editFault(error, "Word couldn't check whether this change can be applied.", "word.edit_apply");
         patchEditStates(new Map(proposedDescriptors.map(({ cardKey }) => [cardKey, {
           status: "error" as const,
           busy: false,
-          error: message,
+          ...fault,
         }])));
       });
     }
@@ -821,19 +818,16 @@ export function useWordTrackedEdits({
           return;
         }
         reportEscapedWordFailure(error, "word.edit_apply");
-        const message = reportFault(error, {
-          fallback: "Word couldn't apply this change.",
-          operation: "word.edit_apply",
-        }).message;
+        const fault = editFault(error, "Word couldn't apply this change.", "word.edit_apply");
         setEditRuntimeState(key, {
           status: "error",
           busy: false,
-          error: message,
+          ...fault,
         });
         void updatePersistedEdit(key, {
           apply_status: "failed",
           error_code: "word-error",
-          error_message: message,
+          error_message: fault.error,
         });
       });
       editApplyJobsRef.current.set(key, job);
@@ -922,19 +916,16 @@ export function useWordTrackedEdits({
             return;
           }
           reportEscapedWordFailure(error, "word.edit_apply");
-          const message = reportFault(error, {
-            fallback: "Word couldn't check whether this change can be applied.",
-            operation: "word.edit_apply",
-          }).message;
+          const fault = editFault(error, "Word couldn't check whether this change can be applied.", "word.edit_apply");
           setEditRuntimeState(key, {
             status: "error",
             busy: false,
-            error: message,
+            ...fault,
           });
           void updatePersistedEdit(key, {
             apply_status: "failed",
             error_code: "validation-error",
-            error_message: message,
+            error_message: fault.error,
           });
         });
       editApplyJobsRef.current.set(key, job);
@@ -1408,10 +1399,7 @@ export function useWordTrackedEdits({
         setEditRuntimeState(key, {
           status: "error",
           busy: false,
-          error: reportFault(error, {
-            fallback: "Word couldn't update the tracked change.",
-            operation: "word.edit_resolve",
-          }).message,
+          ...editFault(error, "Word couldn't update the tracked change.", "word.edit_resolve"),
         });
       } finally {
         resolvingEditKeysRef.current.delete(key);
@@ -1519,14 +1507,11 @@ export function useWordTrackedEdits({
         ) {
           return;
         }
-        const message = reportFault(error, {
-          fallback: "Word couldn't update the tracked changes.",
-          operation: "word.edit_resolve",
-        }).message;
+        const fault = editFault(error, "Word couldn't update the tracked changes.", "word.edit_resolve");
         patchEditStates(new Map(entries.map((entry) => [entry.key, {
           status: "error" as const,
           busy: false,
-          error: message,
+          ...fault,
         }])));
       } finally {
         for (const entry of entries) {

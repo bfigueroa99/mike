@@ -1,4 +1,5 @@
 import { t } from "@mike/client";
+import { reportFault } from "./notify";
 
 /**
  * What the document layer reports about an edit, in the interface's language.
@@ -155,4 +156,20 @@ export function editMessage(message: string): string {
   return found[2] === "nothing was accepted"
     ? t("Found {count} exact matches; nothing was accepted.", { count })
     : t("Found {count} exact matches; no edit was applied.", { count });
+}
+
+/**
+ * A failed edit in two readings: `error` goes back to the model and is saved
+ * with the chat, so it stays in English; the card shows `viewError`, which is
+ * in the interface's language and may say more.
+ */
+export function editFault(
+  error: unknown,
+  fallback: string,
+  operation: "word.edit_apply" | "word.edit_resolve",
+): { error: string; viewError: string } {
+  return {
+    error: fallback,
+    viewError: reportFault(error, { fallback, operation }).message,
+  };
 }

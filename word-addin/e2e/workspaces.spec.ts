@@ -176,7 +176,7 @@ test("an organization with chats on the device explains, and the server's refusa
   await expect(
     page
       .getByTestId("messages-container")
-      .getByText(/Chats in an organization's workspace are saved to your account/),
+      .getByText(/Los chats del espacio de una organización se guardan en tu cuenta/),
   ).toBeVisible();
 });
 
