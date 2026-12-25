@@ -980,3 +980,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #77
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-ROL.
+
+## Loop 67 · CL-ROL · 2026-12-25 · fusionado (#78)
+- Qué: el asistente abre un fallo del Tribunal Constitucional con el rol como se cita, «Rol N° 14.217-23 INA». Un texto que no es un rol completo se rechaza en vez de recortarse.
+- Por qué: esa forma, la de los fallos publicados, se rechazaba. En cambio «1234567» se leía como 234567 y «14217 de 2023» como 2023, y podían abrir otro fallo sin aviso.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol fd5acce814) (672 s); el conteo, backend 7136 → 7138 y frontend 5527 → 5527. La línea base salió VERDE (647 s).
+  - Cada caso tiene una prueba que cae sin el arreglo.
+  - Mutación de la revisión: sin el ancla del comienzo cae una prueba; aceptar un año de tres cifras pasaba y ahora también cae.
+  - No probado contra el buscador del Tribunal en vivo: esta red no llega a él.
+- Rinde: producto — un fallo citado como corresponde se puede leer.
+- Revisión: subagente (opus): no halló un rol equivocado; de sus casos rechazados se sumó «14.217-23, INA».
+- Skills: revision-adversaria (subagente revisor); de turno, security-review: nada que cambiar, el rol llega a la dirección como número y 32.000 caracteres hostiles se rechazan en menos de 1 ms; saltada query-discipline (sin base de datos)
+- PR: #78
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: lo que diga el turno. Propuesta: actualizar Next.js y las otras dependencias con avisos de seguridad, que la directiva no cubre.

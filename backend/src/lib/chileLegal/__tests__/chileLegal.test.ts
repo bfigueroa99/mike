@@ -342,6 +342,19 @@ describe("Tribunal Constitucional decisions", () => {
     expect(tcRolNumber("sin rol")).toBeNull();
   });
 
+  it("reads a rol the way the court's decisions are cited", () => {
+    for (const written of ["Rol N° 14.217-23 INA", "14.217-23-INA", "14.217-23, INA", "STC Rol 14217–23 INA", "14217 de 2023", "14217/2023", "14217-23."]) {
+      expect(tcRolNumber(written)).toBe("14217");
+    }
+    expect(tcRolNumber("681-2006")).toBe("681");
+  });
+
+  it("refuses a number it would have to cut", () => {
+    for (const written of ["1234567", "14217-14218", "14217-218", "14217, 14860", "artículo 19 de la Constitución"]) {
+      expect(tcRolNumber(written)).toBeNull();
+    }
+  });
+
   it("keeps the rol, proceeding and matching paragraphs, and skips reserved decisions", async () => {
     const { fetcher, calls } = fakeFetch([[/extended\/sentencias/, () => json(fixture("tc-search.json"))]]);
     const result = await searchTcDecisions({ query: "libertad de expresión" }, { fetcher });

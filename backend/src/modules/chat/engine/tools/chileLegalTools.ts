@@ -183,7 +183,7 @@ export const CHILE_LEGAL_TOOLS = [
         properties: {
           rol: {
             type: "string",
-            description: 'The decision\'s rol, such as "14217" or "14.217-2023".',
+            description: 'The decision\'s rol, such as "14217" or "14.217-23 INA".',
           },
         },
         required: ["rol"],
