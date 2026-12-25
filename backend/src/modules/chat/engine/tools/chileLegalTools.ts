@@ -18,6 +18,7 @@ import {
   CHILE_NORM_TYPES,
   ChileLegalSourceError,
   chileArticleIdKey,
+  chileArticleLabel,
   chileEnvironmentalSource,
   chileNormSource,
   chileTcSource,
@@ -28,12 +29,14 @@ import {
   fetchTtaDecision,
   findArticle,
   isAmbiguousArticle,
+  repealedArticles,
   searchChileanNorms,
   searchEnvironmentalDecisions,
   searchTcDecisions,
   searchTtaDecisions,
   type ChileLegalFetch,
   type ChileNormPart,
+  type ChileNormText,
   type ChileNormType,
   type DecisionPdfReader,
 } from "../../../../lib/chileLegal";
@@ -334,6 +337,41 @@ function articlePlaceNote(parts: ChileNormPart[]): string | null {
     : null;
 }
 
+const MAX_REPEALED_NAMES = 400;
+
+/** What Ley Chile marks as repealed in the text the model is about to read. */
+function repealedNote(norm: ChileNormText, parts: ChileNormPart[] | null): string | null {
+  if (norm.repealed) return "Ley Chile marks this norm as repealed (derogada).";
+  if (parts) {
+    const repealed = parts.flatMap((part, i) => (part.repealed ? [i + 1] : []));
+    if (repealed.length === 0) return null;
+    return repealed.length === parts.length
+      ? "Ley Chile marks this article as repealed (derogado): do not present it as law in force."
+      : `Ley Chile marks as repealed (derogado) some of the ${parts.length} articles below with this number, counted in order: ${repealed.join(", ")}. Do not present those as law in force.`;
+  }
+  const articles = repealedArticles(norm);
+  if (articles.length === 0) return null;
+  // Only a well-formed article key is repeated outside the fence.
+  const label = (value: string | null) => {
+    const key = value && chileArticleIdKey(value);
+    return key ? chileArticleLabel(key) : null;
+  };
+  const names = articles.flatMap(({ key, within, sharedNumber }) => {
+    const name = label(key);
+    if (!name) return [];
+    const place = label(within);
+    const notes = [
+      ...(place ? [`of the law inside artículo ${place}`] : []),
+      ...(sharedNumber ? ["another article with this number is in force"] : []),
+    ];
+    return [notes.length ? `${name} (${notes.join("; ")})` : name];
+  });
+  const listed = names.slice(0, MAX_REPEALED_NAMES);
+  const rest = articles.length - listed.length;
+  const list = [...listed, ...(rest ? [`${rest} more`] : [])].join(", ");
+  return `Ley Chile marks articles of this norm as repealed (derogados): ${list}. Do not present them as law in force.`;
+}
+
 async function readLegislation(args: Record<string, unknown>, options: ToolOptions): Promise<ChileLegalToolResult> {
   const name = CHILE_LEGAL_TOOL_NAMES.readLegislation;
   const idNorma = integerArg(args, "id_norma");
@@ -350,11 +388,12 @@ async function readLegislation(args: Record<string, unknown>, options: ToolOptio
     );
   }
   const { text, truncated } = capped(source.text);
+  const parts = article ? findArticle(norm, article) : null;
   const header = [
     `Ley Chile: ${source.document.title} (id_norma ${idNorma}).`,
     norm.versionDate ? `Consolidated text in force from ${norm.versionDate}.` : null,
-    norm.repealed ? "Ley Chile marks this norm as repealed (derogada)." : null,
-    articlePlaceNote(article ? findArticle(norm, article) : []),
+    repealedNote(norm, parts),
+    articlePlaceNote(parts ?? []),
     `Official page: ${source.document.actions?.[0]?.url ?? ""}`,
     UNTRUSTED_NOTE,
   ].filter(Boolean).join("\n");

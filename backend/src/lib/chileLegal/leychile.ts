@@ -241,6 +241,36 @@ export function findArticle(norm: ChileNormText, article: string): ChileNormPart
   return byName.length > 0 ? byName : norm.parts.filter((part) => headingNames(part.text, wanted));
 }
 
+/** An article's own number, or the ordinal or "único" that stands for one. */
+const NUMBERED_KEY =
+  /^(?:\d|(?:primer|segund|tercer|cuart|quint|sext|septim|octav|noven|decim|undecim|duodecim|vigesim|trigesim|cuadragesim|quincuagesim|unic|transitori)[oa]?\b)/;
+
+export type RepealedArticle = {
+  /** Null when neither the part's name nor its heading gives a number. */
+  key: string | null;
+  /** The article it sits inside, when the norm carries another law there. */
+  within: string | null;
+  /** The same place of the norm also has an article in force with this number, such as a transitory one. */
+  sharedNumber: boolean;
+};
+
+/** The norm's articles that Ley Chile marks as repealed. */
+export function repealedArticles(norm: ChileNormText): RepealedArticle[] {
+  const articles = norm.parts.flatMap((part) => {
+    if (!isArticleKind(part.kind)) return [];
+    const name = part.name === null ? null : articleKey(part.name);
+    const key = name !== null && NUMBERED_KEY.test(name) ? name : numberedHeading(foldText(part.text.slice(0, 200)));
+    // Text without a name or a number inside an article is that article's own.
+    if (key === null && part.name === null && part.within !== undefined) return [];
+    return [{ key, within: part.within === undefined ? null : articleKey(part.within), repealed: part.repealed }];
+  });
+  const place = (article: { key: string | null; within: string | null }) => `${article.within ?? ""}/${article.key}`;
+  const inForce = new Set(articles.filter((article) => !article.repealed).map(place));
+  return articles
+    .filter((article) => article.repealed)
+    .map((article) => ({ key: article.key, within: article.within, sharedNumber: article.key !== null && inForce.has(place(article)) }));
+}
+
 /** The norm as plain text, one part per paragraph. */
 export function normPlainText(norm: ChileNormText): string {
   return norm.parts.map((part) => part.text).join("\n\n");
