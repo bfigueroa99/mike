@@ -1170,6 +1170,7 @@ export async function runLLMStream(params: {
                 model: selectedModel,
                 documentLocks,
                 documentsScoped: subagentRun?.documentsScoped,
+                byScript,
                 signal,
                 results: batch,
               },

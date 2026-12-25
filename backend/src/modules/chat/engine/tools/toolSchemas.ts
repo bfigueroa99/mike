@@ -361,7 +361,7 @@ export const TOOLS = [
           context_chars: {
             type: "integer",
             description:
-              "Characters of surrounding context to include on each side of a match (default 80).",
+              "Characters of surrounding context to include on each side of a match (default 80, at most 5000; less when many matches are asked for).",
           },
         },
         required: ["doc_id", "query"],

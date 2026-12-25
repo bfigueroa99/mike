@@ -13,7 +13,7 @@ vi.mock("../../../../lib/mcp/client", async (original) => ({
 
 import { runToolCalls } from "../tools/toolDispatcher";
 import { createCitation, normalizeCitation, type ParsedCitation } from "../citations";
-import { registerExternalSource, verbatimExcerpt } from "../tools/externalSources";
+import { MAX_WHOLE_SOURCE_CHARS, registerExternalSource, verbatimExcerpt } from "../tools/externalSources";
 import { verifyCitations } from "../verifyCitations";
 import { chileTcSource, fetchTcDecision } from "../../../../lib/chileLegal";
 import { getSourceDocument } from "../../../source-documents/sourceDocuments.service";
@@ -92,6 +92,51 @@ describe("Chilean law tool dispatch", () => {
     // A server that answers 404 to everything has not said the norm is gone.
     mocks.fetch.mockResolvedValue(new Response("", { status: 404 }));
     expect(await getSourceDocument({} as never, { userId: "u1", documentId: "clnorma:172986" })).toMatchObject({ ok: false, kind: "error" });
+  });
+
+  describe("a norm too long to give whole", () => {
+    async function run(chars: number) {
+      const long = `Art. 1°. ${"Texto de la norma. ".repeat(Math.ceil(chars / 19))}`;
+      mocks.fetch.mockImplementation(async (url) =>
+        /leychile\.cl/.test(url)
+          ? new Response(fixture("leychile-norma.xml").replace(/Art\. 1°\. La ley[^<]*/, long))
+          : new Response('{"results":{"bindings":[]}}'));
+      const docIndex: DocIndex = {};
+      const docStore: DocStore = new Map();
+      const call = async (name: string, args: object, options = {}) => {
+        const result = await runToolCalls(
+          [{ id: name, function: { name, arguments: JSON.stringify(args) } }], docStore, "u1", {} as never, vi.fn(),
+          undefined, undefined, docIndex, undefined, undefined, undefined, undefined, undefined, "nonce-1", options,
+        );
+        return (result.toolResults as { content: string }[])[0].content;
+      };
+      return { call, norm: await call("chile_read_legislation", { id_norma: 172986 }) };
+    }
+
+    it("sends the assistant to the passage or the article instead of the whole text", async () => {
+      const { call, norm } = await run(MAX_WHOLE_SOURCE_CHARS + 1);
+      expect(norm).toContain("too long to read whole");
+      expect(norm).toContain("find_in_document");
+      expect(norm).not.toContain("Call read_document");
+      for (const [name, args] of [["read_document", { doc_id: "doc-0" }], ["fetch_documents", { doc_ids: ["doc-0"] }]] as const) {
+        const read = await call(name, args);
+        expect(read.length).toBeLessThan(1_000);
+        expect(read).toContain("too many to read whole");
+        expect(read).toContain("chile_read_legislation");
+      }
+      expect(await call("find_in_document", { doc_id: "doc-0", query: "Todo contrato legalmente celebrado" })).toContain("es una ley para los contratantes");
+      // However much context it asks for, a search does not bring the whole text.
+      expect((await call("find_in_document", { doc_id: "doc-0", query: "Todo contrato legalmente celebrado", context_chars: 5_000_000 })).length).toBeLessThan(20_000);
+      expect((await call("find_in_document", { doc_id: "doc-0", query: "Texto de la norma", context_chars: 5_000, max_results: 100_000 })).length).toBeLessThan(300_000);
+      // A script reads it whole: what it reads does not go to the model.
+      expect((await call("read_document", { doc_id: "doc-0" }, { byScript: true })).length).toBeGreaterThan(MAX_WHOLE_SOURCE_CHARS);
+    });
+
+    it("still gives whole a text the assistant can read", async () => {
+      const { call, norm } = await run(100_000);
+      expect(norm).toContain("Call read_document");
+      expect((await call("read_document", { doc_id: "doc-0" })).length).toBeGreaterThan(100_000);
+    });
   });
 
   describe("a decision whose lines are broken by its PDF", () => {

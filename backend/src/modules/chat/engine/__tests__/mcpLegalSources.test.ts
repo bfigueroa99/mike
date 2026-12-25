@@ -194,6 +194,13 @@ describe("MCP source → dispatcher → exact-quote citation", () => {
     expect(citations.filter(Boolean)).toHaveLength(1);
     expect(citations[0]).toMatchObject({ verified: true, document: { type: "case" } });
   });
+  it("does not offer to read whole a source no model can take", async () => {
+    mocks.callTool.mockResolvedValue({ structuredContent: { ...payload, data_type: "case_law", text: `${payload.text} ${"x".repeat(410_000)}` } });
+    const content = ((await fixture().dispatch()).toolResults[0] as { content: string }).content;
+    expect(content).toContain("too long to read whole");
+    expect(content).toContain("find_in_document");
+    expect(content).not.toContain("Call read_document");
+  });
   it.each([
     payload.text.toLowerCase(), payload.text.replaceAll(" ", "  "),
     payload.text.replace(".", "!"), "Les contrats ... ceux qui les ont faits.",

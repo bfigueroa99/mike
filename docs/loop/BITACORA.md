@@ -1137,4 +1137,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - Skills: revision-adversaria (subagente revisor); de turno, tech-debt: el separador de miles quedó en un solo lugar para la ley y el rol; saltada performance-and-scaling (se arma un título: nada carga ni escala)
 - PR: #89
 - Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
-- Siguiente: CL-LARGO. Propuestas del revisor, para que el dueño decida: la búsqueda del Tribunal Constitucional entrega el rol pelado («14217»), y los roles de los Tribunales Ambientales no llevan separador de miles.
+- Siguiente: CL-NUMERAL. Propuestas del revisor, para que el dueño decida: la búsqueda del Tribunal Constitucional entrega el rol pelado («14217»), y los roles de los Tribunales Ambientales no llevan separador de miles.
+
+## Loop 79 · CL-LARGO · 2026-12-25 · fusionado (#90)
+- Qué: un texto legal de más de 400.000 caracteres ya no se ofrece ni se entrega entero: el resultado dice cuánto mide y manda a buscar el pasaje o a leer el artículo.
+- Por qué: leer un código entregaba más de un millón de caracteres y agotaba el modelo.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 948bb516e7) (1509 s); el conteo, backend 7242 → 7245 y frontend 5535 → 5535. La línea base salió VERDE (601 s).
+  - Mutación: entregar entero el texto que no cabe; cayó 1 prueba.
+- Rinde: producto — preguntar por un código ya no corta la respuesta.
+- Revisión: subagente (opus): en dos vueltas halló que `fetch_documents` y una búsqueda con mucho contexto seguían entregando todo; corregido con su prueba.
+- Skills: revision-adversaria (subagente revisor); de turno, security-review: se repasó el diff con sus controles de entrada: los topes los pone el servidor, pida lo que pida la llamada, y el mensaje solo lleva el tamaño; no cambió nada por ella
+- PR: #90
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-NUMERAL.
