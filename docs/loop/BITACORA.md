@@ -1061,3 +1061,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #83
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-TTA-DOC.
+
+## Loop 73 · CL-TTA-DOC · 2026-12-25 · fusionado (#84)
+- Qué: de un expediente tributario se lee la sentencia, y no su notificación, su certificado ni la apelación en su contra; si ninguna pieza es la sentencia, se dice.
+- Por qué: la herramienta tomaba el primer documento que nombrara la «sentencia definitiva» y lo presentaba como el fallo del tribunal.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol b89b476cb5) (587 s); el conteo, backend 7161 → 7209 y frontend 5528 → 5528. La línea base salió VERDE (617 s).
+  - Mutación: no descartar los documentos que solo nombran la sentencia; cayeron 3 pruebas.
+  - El fixture de un expediente real sigue pasando.
+- Rinde: producto — la persona no recibe como fallo un escrito que sostiene lo contrario.
+- Revisión: subagente (opus): en dos vueltas halló descripciones reales que se colaban (la sentencia de la Corte, «se dicta sentencia») y otras que se perdían; corregidas con su prueba. El aviso propio del expediente sin sentencia, sumado después, lo revisó la sesión.
+- Skills: revision-adversaria (subagente revisor); de turno, error-handling: el expediente publicado sin su sentencia ya no se confunde con uno que no existe: los dos daban la misma respuesta; saltada react-performance (no se dibuja nada)
+- PR: #84
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-PAGINA.
