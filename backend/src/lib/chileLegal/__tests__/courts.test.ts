@@ -161,6 +161,51 @@ describe("Tribunales Tributarios y Aduaneros", () => {
     expect(pickTtaDecisionDocument({ data: [] })).toBeNull();
   });
 
+  const caseFile = (...descriptions: string[]) => ({
+    data: descriptions.map((description, i) => ({ DESCRIPCION_DOCUMENTO: description, REPOSITORIOID: `document${i}` })),
+  });
+
+  const NOT_THE_JUDGMENT = [
+    "Notificación sentencia definitiva", "Se notifica sentencia definitiva.", "Aviso de sentencia definitiva", "Acta de notificación",
+    "Certificado de ejecutoria de sentencia definitiva", "Estado diario sentencia definitiva", "Citación a oír sentencia definitiva",
+    "Apelación contra sentencia definitiva", "Deduce apelación", "SII apela", "Reclamante apela sentencia", "Concédese apelación",
+    "Por interpuesto recurso de apelación contra la sentencia definitiva", "Reposición con apelación en subsidio",
+    "Resolución que tiene por interpuesto recurso de apelación", "Rectifica sentencia definitiva", "Traslado", "Reclamo",
+    "Sentencia definitiva de segunda instancia, Corte de Apelaciones", "Sentencia Corte de Apelaciones de Santiago", "Fallo de la Excma. Corte Suprema",
+    "Sentencia interlocutoria", "Ha lugar a la reposición", "Sentencia definitiva - notificación", "Sentencia definitiva: apelación",
+    "Sentencia definitiva ejecutoriada, certificado", "Sentencia de 2° instancia", "Sentencia dictada en segunda instancia",
+    "Sentencia de la Ilma. Corte de Apelaciones", "Sentencia C.A. de Santiago", "Sentencia definitiva confirmatoria Corte de Apelaciones",
+    "Se resuelve: traslado", "No ha lugar a la medida cautelar", "Vistos: autos para fallo", "Se acoge a tramitación el reclamo",
+  ];
+
+  it.each(NOT_THE_JUDGMENT)("reads the judgment and not «%s», which is never taken for it", (other) => {
+    for (const judgment of ["Sentencia Definitiva", "SENTENCIA", "Fallo", "SE RESUELVE: NO HA LUGAR al reclamo."]) {
+      expect(pickTtaDecisionDocument(caseFile(other, judgment))).toBe("document1");
+    }
+    expect(pickTtaDecisionDocument(caseFile(other))).toBeNull();
+  });
+
+  it.each([
+    "Sentencia definitiva de primera instancia",
+    "Dicta sentencia definitiva",
+    "Copia autorizada de sentencia definitiva",
+    "«Sentencia definitiva»",
+    "1. Sentencia definitiva",
+    "Sentencia_definitiva.pdf",
+    "Resolución: Sentencia definitiva",
+    "Rechaza la reclamación, sin costas",
+    "SENTENCIA DEFINITIVA. SE RESUELVE: no ha lugar. Notifíquese por carta certificada.",
+    "Sentencia definitiva que acoge el reclamo según doctrina de la Corte Suprema",
+    "SE RESUELVE: HA LUGAR al reclamo. Notifíquese por carta certificada.",
+    "",
+  ])("reads «%s» as the judgment", (description) => {
+    expect(pickTtaDecisionDocument(caseFile(description, "Apela."))).toBe("document0");
+  });
+
+  it("prefers the final judgment to another one", () => {
+    expect(pickTtaDecisionDocument(caseFile("Sentencia", "Sentencia definitiva"))).toBe("document1");
+  });
+
   it("answers null for a RIT the TTA does not list, and unavailable when the case file fails", async () => {
     const noList = fakeFetch([
       [/jurisprudenciales/, () => json(fixture("tta-search.json"))],
@@ -174,6 +219,14 @@ describe("Tribunales Tributarios y Aduaneros", () => {
       [/documentos/, () => json('{"error":"Se produjo un error al momento de obtener los documentos de la sentencia."}')],
     ]);
     await expect(fetchTtaDecision("GR-08-00084-2013", { fetcher: failing.fetcher })).rejects.toMatchObject({ failure: "unavailable" });
+    const onlyNotice = fakeFetch([
+      [/\/documentos\?/, () => json(JSON.stringify({ data: [{ REPOSITORIOID: "a1b2c3d4-0000-4000-8000-000000000001", DESCRIPCION_DOCUMENTO: "Notificación sentencia definitiva" }] }))],
+      [/sentencias/, () => json(fixture("tta-search.json"))],
+    ]);
+    await expect(fetchTtaDecision("GR-08-00084-2013", { fetcher: onlyNotice.fetcher })).rejects.toMatchObject({
+      failure: "not_found",
+      message: expect.stringContaining("none of its documents is described as the judgment"),
+    });
     await expect(fetchTtaDecision("rol 84", { fetcher: failing.fetcher })).rejects.toMatchObject({ failure: "not_found" });
   });
 });
