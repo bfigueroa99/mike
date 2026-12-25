@@ -1099,3 +1099,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #86
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-PANEL-ES.
+
+## Loop 76 · CL-PANEL-ES · 2026-12-25 · fusionado (#87)
+- Qué: los nombres de las herramientas chilenas y los datos de sus fuentes se leen en español en el chat y en el panel, también mientras corren.
+- Por qué: venían del servidor en inglés y se mostraban así en cada pregunta de derecho chileno.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 1359ad497b) (657 s); el conteo, backend 7219 → 7219 y frontend 5528 → 5535. La línea base salió VERDE (581 s).
+  - Mutación: quitar un dato del catálogo; la cazó la prueba que lee el servidor.
+  - La primera puerta salió ROJA (`frontend-tests`, 1 de 5535): una prueba buscaba «Date:» en el panel; ahora busca «Fecha:».
+- Rinde: producto — era lo último en inglés que se veía al usar el conector.
+- Revisión: subagente (opus): halló que la llamada en curso decía solo que se usaba el conector; corregido con su prueba.
+- Skills: revision-adversaria (subagente revisor); de turno, click-path-audit: nada que cambiar: se siguió una llamada mientras corre, al terminar y al fallar, y lleva el mismo nombre en las tres; saltada query-discipline (no hay consultas)
+- PR: #87
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-DECRETO.
