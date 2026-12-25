@@ -6,13 +6,12 @@ import { join, relative, resolve } from "node:path";
 import { expect, it } from "vitest";
 
 const ROOT = resolve(__dirname, "../../../../..");
-// The Word add-in joins when it is translated (UI-ES-K in the backlog).
-const FOLDERS = ["frontend/src", "packages/ui/src", "packages/client/src"];
+const FOLDERS = ["frontend/src", "packages/ui/src", "packages/client/src", "word-addin/src"];
 
 // Written on purpose in another language, or not shown to anybody.
 const ALLOWED = [
     /Intl\.DateTimeFormat\(\)\.resolvedOptions\(\)\.timeZone/g, // the browser's time zone
-    /new Intl\.DisplayNames\("en",/g, // lib/i18n/names.ts: the stored English names
+    /new Intl\.DisplayNames\("en",/g, // packages/client/src/i18n/names.ts: the stored English names
 ];
 
 const NOT_IN_THE_INTERFACE_LANGUAGE = [

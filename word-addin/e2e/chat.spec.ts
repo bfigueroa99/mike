@@ -189,7 +189,7 @@ test("section navigation preserves the live conversation and request history", a
   await page.getByRole("button", { name: "Abrir el menú" }).click();
   await page.getByRole("menuitem", { name: "Acciones rápidas" }).click();
   await expect(
-    page.getByText("Quick Actions", { exact: true }).first(),
+    page.getByText("Acciones rápidas", { exact: true }).first(),
   ).toBeVisible();
   await page.getByRole("button", { name: "Abrir el menú" }).click();
   await page.getByRole("menuitem", { name: "Asistente" }).click();
@@ -1186,12 +1186,12 @@ test("opens a left-aligned source menu and selects web files from the document m
   await addin.expectAuthedShell();
 
   const addDocumentsButton = page.getByRole("button", {
-    name: "Add documents",
+    name: "Agregar documentos",
   });
   const buttonBox = await addDocumentsButton.boundingBox();
   await addDocumentsButton.click();
-  const localFiles = page.getByRole("menuitem", { name: "Desktop Files" });
-  const webFiles = page.getByRole("menuitem", { name: "Web files" });
+  const localFiles = page.getByRole("menuitem", { name: "Archivos del computador" });
+  const webFiles = page.getByRole("menuitem", { name: "Archivos de la web" });
   await expect(localFiles).toBeVisible();
   await expect(webFiles).toBeVisible();
   await expect(localFiles.locator('img[src*="desktop."]')).toBeVisible();
@@ -1203,11 +1203,11 @@ test("opens a left-aligned source menu and selects web files from the document m
   expect(Math.abs(menuBox!.x - buttonBox!.x)).toBeLessThanOrEqual(2);
 
   await webFiles.click();
-  const modal = page.getByRole("dialog", { name: "Add Documents" });
+  const modal = page.getByRole("dialog", { name: "Agregar documentos" });
   await expect(modal).toBeVisible();
 
   const chooserPromise = page.waitForEvent("filechooser");
-  await modal.getByRole("button", { name: "Upload" }).click();
+  await modal.getByRole("button", { name: "Subir" }).click();
   const chooser = await chooserPromise;
   await chooser.setFiles({
     name: "agreement.pdf",
@@ -1218,7 +1218,7 @@ test("opens a left-aligned source menu and selects web files from the document m
   await expect(modal.getByText("agreement.pdf")).toBeVisible();
   await expect(modal.getByText("Date", { exact: true })).toHaveCount(0);
   await expect(modal.getByText("Size", { exact: true })).toHaveCount(0);
-  await expect(modal.getByText("Name", { exact: true })).toHaveCount(0);
+  await expect(modal.getByText("Nombre", { exact: true })).toHaveCount(0);
   await expect(modal.getByText("12 B", { exact: true })).toHaveCount(0);
   const tabsScroll = modal.getByTestId("document-tabs-scroll");
   await expect(tabsScroll).toHaveCSS("padding-left", "8px");
@@ -1226,7 +1226,7 @@ test("opens a left-aligned source menu and selects web files from the document m
   await expect(tabsScroll).toHaveCSS("overflow-x", "auto");
   const [tabsScrollBox, filesTabBox] = await Promise.all([
     tabsScroll.boundingBox(),
-    modal.getByRole("button", { name: "Files", exact: true }).boundingBox(),
+    modal.getByRole("button", { name: "Archivos", exact: true }).boundingBox(),
   ]);
   expect(tabsScrollBox).not.toBeNull();
   expect(filesTabBox).not.toBeNull();
@@ -1238,7 +1238,7 @@ test("opens a left-aligned source menu and selects web files from the document m
   await expect(documentsScroll).toHaveCSS("padding-left", "8px");
   await expect(documentsScroll).toHaveCSS("margin-left", "-8px");
   const [documentSearchBox, uploadedRowBox] = await Promise.all([
-    modal.getByPlaceholder("Search...").locator("..").boundingBox(),
+    modal.getByPlaceholder("Buscar...").locator("..").boundingBox(),
     uploadedRow.boundingBox(),
   ]);
   expect(documentSearchBox).not.toBeNull();
@@ -1254,7 +1254,7 @@ test("opens a left-aligned source menu and selects web files from the document m
   await expect(uploadedRow).toHaveAttribute("aria-pressed", "false");
   await uploadedRow.click();
   await expect(uploadedRow).toHaveAttribute("aria-pressed", "true");
-  await modal.getByRole("button", { name: "Confirm" }).click();
+  await modal.getByRole("button", { name: "Confirmar" }).click();
   await expect(modal).toHaveCount(0);
   await expect(
     page.getByTestId("chat-input").getByText("agreement.pdf"),
@@ -1292,15 +1292,15 @@ test("attaches a library template from the Templates tab", async ({
   await addin.mockChatStream(["Template received."]);
   await addin.gotoTaskpane();
 
-  await page.getByRole("button", { name: "Add documents" }).click();
-  await page.getByRole("menuitem", { name: "Web files" }).click();
-  const modal = page.getByRole("dialog", { name: "Add Documents" });
-  await modal.getByRole("button", { name: "Templates" }).click();
+  await page.getByRole("button", { name: "Agregar documentos" }).click();
+  await page.getByRole("menuitem", { name: "Archivos de la web" }).click();
+  const modal = page.getByRole("dialog", { name: "Agregar documentos" });
+  await modal.getByRole("button", { name: "Plantillas" }).click();
   const template = modal.getByRole("button", { name: /NDA template\.docx/ });
   await expect(template).toBeVisible();
   await template.click();
   await expect(template).toHaveAttribute("aria-pressed", "true");
-  await modal.getByRole("button", { name: "Confirm" }).click();
+  await modal.getByRole("button", { name: "Confirmar" }).click();
 
   await page
     .getByPlaceholder("¿En qué te ayudo?")
@@ -1346,17 +1346,17 @@ test("expands a project and attaches one of its documents", async ({
   await addin.mockChatStream(["Project document received."]);
   await addin.gotoTaskpane();
 
-  await page.getByRole("button", { name: "Add documents" }).click();
-  await page.getByRole("menuitem", { name: "Web files" }).click();
-  const modal = page.getByRole("dialog", { name: "Add Documents" });
-  await modal.getByRole("button", { name: "Projects" }).click();
+  await page.getByRole("button", { name: "Agregar documentos" }).click();
+  await page.getByRole("menuitem", { name: "Archivos de la web" }).click();
+  const modal = page.getByRole("dialog", { name: "Agregar documentos" });
+  await modal.getByRole("button", { name: "Proyectos" }).click();
   await modal.getByRole("button", { name: /Matter Atlas/ }).click();
   const projectDocument = modal.getByRole("button", {
     name: /Disclosure letter\.pdf/,
   });
   await expect(projectDocument).toBeVisible();
   await projectDocument.click();
-  await modal.getByRole("button", { name: "Confirm" }).click();
+  await modal.getByRole("button", { name: "Confirmar" }).click();
 
   await page.getByPlaceholder("¿En qué te ayudo?").fill("Review the disclosure");
   const requestPromise = page.waitForRequest("**/word-chat");
@@ -1380,10 +1380,10 @@ test("reports a Templates-tab load failure", async ({ addin, page }) => {
   );
   await addin.gotoTaskpane();
 
-  await page.getByRole("button", { name: "Add documents" }).click();
-  await page.getByRole("menuitem", { name: "Web files" }).click();
-  const modal = page.getByRole("dialog", { name: "Add Documents" });
-  await modal.getByRole("button", { name: "Templates" }).click();
+  await page.getByRole("button", { name: "Agregar documentos" }).click();
+  await page.getByRole("menuitem", { name: "Archivos de la web" }).click();
+  const modal = page.getByRole("dialog", { name: "Agregar documentos" });
+  await modal.getByRole("button", { name: "Plantillas" }).click();
   // A 5xx body is never echoed; 503 reads as a temporary outage.
   await expect(modal.getByRole("alert")).toContainText(
     "Mike no está disponible por ahora",
@@ -1411,9 +1411,9 @@ test("uploads desktop files directly from the document source menu", async ({
   await addin.gotoTaskpane({ documentText: "Current Word document" });
   await addin.expectAuthedShell();
 
-  await page.getByRole("button", { name: "Add documents" }).click();
+  await page.getByRole("button", { name: "Agregar documentos" }).click();
   const chooserPromise = page.waitForEvent("filechooser");
-  await page.getByRole("menuitem", { name: "Desktop Files" }).click();
+  await page.getByRole("menuitem", { name: "Archivos del computador" }).click();
   const chooser = await chooserPromise;
   await chooser.setFiles({
     name: "local-contract.docx",
@@ -1423,7 +1423,7 @@ test("uploads desktop files directly from the document source menu", async ({
   });
 
   await expect(page.getByText("local-contract.docx")).toBeVisible();
-  await expect(page.getByRole("dialog", { name: "Add Documents" })).toHaveCount(
+  await expect(page.getByRole("dialog", { name: "Agregar documentos" })).toHaveCount(
     0,
   );
 
@@ -1485,9 +1485,9 @@ test("selects a workflow from the plus menu and attaches it to chat", async ({
 
   // Workflows are reached through the "+" menu rather than a dedicated
   // composer button.
-  await page.getByRole("button", { name: "Add documents" }).click();
-  await page.getByRole("menuitem", { name: "Workflows" }).click();
-  const modal = page.getByRole("dialog", { name: "Add workflow" });
+  await page.getByRole("button", { name: "Agregar documentos" }).click();
+  await page.getByRole("menuitem", { name: "Flujos de trabajo" }).click();
+  const modal = page.getByRole("dialog", { name: "Agregar flujo de trabajo" });
   await expect(modal).toBeVisible();
   await expect(modal.getByText("Contract review")).toBeVisible();
   await expect(modal.getByText("Summarize document")).toBeVisible();
@@ -1495,7 +1495,7 @@ test("selects a workflow from the plus menu and attaches it to chat", async ({
     name: /Contract review/,
   });
   const [workflowSearchBox, contractWorkflowBox] = await Promise.all([
-    modal.getByPlaceholder("Search workflows...").locator("..").boundingBox(),
+    modal.getByPlaceholder("Buscar flujos de trabajo...").locator("..").boundingBox(),
     contractWorkflow.boundingBox(),
   ]);
   expect(workflowSearchBox).not.toBeNull();
@@ -1513,7 +1513,7 @@ test("selects a workflow from the plus menu and attaches it to chat", async ({
   await expect(contractWorkflow).toHaveAttribute("aria-pressed", "false");
   await contractWorkflow.click();
   await expect(contractWorkflow).toHaveAttribute("aria-pressed", "true");
-  await modal.getByRole("button", { name: "Use" }).click();
+  await modal.getByRole("button", { name: "Usar" }).click();
 
   await expect(
     page.getByTestId("chat-input").getByText("Contract review"),
@@ -1591,7 +1591,7 @@ test("composer controls fit a narrow Word task pane", async ({
   await addin.expectAuthedShell();
 
   await expect(
-    page.getByRole("button", { name: "Add documents" }),
+    page.getByRole("button", { name: "Agregar documentos" }),
   ).toBeVisible();
   await expect(page.getByTestId("edit-apply-toggle")).toBeVisible();
   await expect(
@@ -1605,11 +1605,11 @@ test("composer controls fit a narrow Word task pane", async ({
     .getByPlaceholder("¿En qué te ayudo?")
     .boundingBox();
   const plusBounds = await page
-    .getByRole("button", { name: "Add documents" })
+    .getByRole("button", { name: "Agregar documentos" })
     .locator("svg")
     .boundingBox();
   const addDocumentBounds = await page
-    .getByRole("button", { name: "Add documents" })
+    .getByRole("button", { name: "Agregar documentos" })
     .boundingBox();
   const applyModeBounds = await page
     .getByTestId("edit-apply-toggle")
@@ -1633,9 +1633,9 @@ test("composer controls fit a narrow Word task pane", async ({
   );
   expect(modelBounds!.x + modelBounds!.width).toBeLessThanOrEqual(360);
 
-  await page.getByRole("button", { name: "Add documents" }).click();
-  await page.getByRole("menuitem", { name: "Web files" }).click();
-  const documentsModal = page.getByRole("dialog", { name: "Add Documents" });
+  await page.getByRole("button", { name: "Agregar documentos" }).click();
+  await page.getByRole("menuitem", { name: "Archivos de la web" }).click();
+  const documentsModal = page.getByRole("dialog", { name: "Agregar documentos" });
   await expect(documentsModal).toBeVisible();
   const documentsBounds = await documentsModal.boundingBox();
   expect(documentsBounds).not.toBeNull();

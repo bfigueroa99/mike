@@ -3,7 +3,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import playbookIcon from "@icons/features/playbook.svg";
 import workflowIcon from "@icons/features/workflow.svg";
 import { ExcerptModalUI, ExcerptPillUI, PlaybookPillUI } from "@mike/ui";
-import { parseExcerpts, type MessageExcerpt, t } from "@mike/client";
+import { type MessageExcerpt, nameForDisplay, parseExcerpts, t } from "@mike/client";
 import { FileTypeIcon } from "../documents/DirectoryIcons";
 
 const COLLAPSED_CONTENT_HEIGHT = 144;
@@ -130,7 +130,7 @@ function UserMessageImpl({
             )}
             {playbook && (
               <PlaybookPillUI
-                title={playbook.title}
+                title={nameForDisplay(playbook.title)}
                 icon={<img src={playbookIcon} alt="" className="h-3.5 w-3.5" />}
               />
             )}
@@ -140,7 +140,7 @@ function UserMessageImpl({
                 className="inline-flex items-center gap-1 rounded-[10px] border border-white/70 bg-white py-0.5 pl-2 pr-2.5 text-xs text-gray-800 shadow-sm"
               >
                 <FileTypeIcon fileType={file.filename} className="h-2.5 w-2.5" />
-                <span className="max-w-[140px] truncate">{file.filename}</span>
+                <span className="max-w-[140px] truncate">{nameForDisplay(file.filename)}</span>
               </div>
             ))}
           </div>

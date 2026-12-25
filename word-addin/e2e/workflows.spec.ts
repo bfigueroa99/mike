@@ -98,11 +98,11 @@ test("shows a full-pane workflow list and opens skill details", async ({
   await expect(page.getByTestId("workflows-page-title")).toHaveClass(
     /font-medium/,
   );
-  await expect(page.getByPlaceholder("Search workflows...")).toBeVisible();
+  await expect(page.getByPlaceholder("Buscar flujos de trabajo...")).toBeVisible();
   await expect(page.getByRole("button", { name: "Add-ons" })).toHaveCount(0);
   await expect(page.getByRole("combobox")).toHaveCount(0);
   const summaryRow = page.getByRole("button", {
-    name: /Summarize document.*Litigation/,
+    name: /Summarize document.*Litigios/,
   });
   await expect(summaryRow).toBeVisible();
   await expect(
@@ -169,13 +169,13 @@ test("shows a full-pane workflow list and opens skill details", async ({
   await expect(page.getByText("Skill", { exact: true })).toHaveCount(0);
   await expect(
     page.getByTestId("workflow-detail-title").locator(".."),
-  ).not.toContainText("Litigation");
+  ).not.toContainText("Litigios");
   await expect(
     page.getByRole("button", { name: "Run workflow on document" }),
   ).toHaveCount(0);
 
   await header.getByRole("button", { name: "Volver a los flujos de trabajo" }).click();
-  await expect(page.getByPlaceholder("Search workflows...")).toBeVisible();
+  await expect(page.getByPlaceholder("Buscar flujos de trabajo...")).toBeVisible();
   await expect(
     header.getByRole("button", { name: "Usar", exact: true }),
   ).toHaveCount(0);
@@ -192,7 +192,7 @@ test("opening a workflow and leaving it saves nothing", async ({
   });
 
   await page
-    .getByRole("button", { name: /Summarize document.*Litigation/ })
+    .getByRole("button", { name: /Summarize document.*Litigios/ })
     .click();
   await expect(page.locator(".workflow-editor-content")).toBeVisible();
   // Leaving flushes a pending save at once, so an edit the editor reported on
@@ -201,7 +201,7 @@ test("opening a workflow and leaving it saves nothing", async ({
     .getByTestId("floating-header")
     .getByRole("button", { name: "Volver a los flujos de trabajo" })
     .click();
-  await expect(page.getByPlaceholder("Search workflows...")).toBeVisible();
+  await expect(page.getByPlaceholder("Buscar flujos de trabajo...")).toBeVisible();
   expect(saves).toEqual([]);
 });
 
@@ -243,22 +243,22 @@ test("creates an assistant workflow and edits its Markdown with Tiptap", async (
   await expect(modal).toBeVisible();
   await expect(modal.getByText("Type", { exact: true })).toHaveCount(0);
   await expect(modal.getByText("Asistente", { exact: true })).toHaveCount(0);
-  const titleInput = modal.getByLabel("Title");
+  const titleInput = modal.getByLabel("Título");
   await expect(titleInput).not.toHaveClass(/font-medium/);
   await titleInput.pressSequentially("Review defined terms");
   await expect(titleInput).toBeFocused();
   await expect(modal.getByRole("button", { name: "Cerrar" })).not.toBeFocused();
-  await modal.getByLabel("Practice area").click();
-  await page.getByRole("menuitem", { name: "Corporate", exact: true }).click();
-  await modal.getByLabel("Jurisdiction").click();
-  await page.getByRole("menuitem", { name: "Singapore", exact: true }).click();
+  await modal.getByLabel("Área de práctica").click();
+  await page.getByRole("menuitem", { name: "Corporativo", exact: true }).click();
+  await modal.getByLabel("Jurisdicción").click();
+  await page.getByRole("menuitem", { name: "Singapur", exact: true }).click();
 
   const createRequest = page.waitForRequest(
     (request) =>
       request.method() === "POST" &&
       new URL(request.url()).pathname.endsWith("/workflows"),
   );
-  await modal.getByRole("button", { name: "Create workflow" }).click();
+  await modal.getByRole("button", { name: "Crear flujo de trabajo" }).click();
   const createBody = (await createRequest).postDataJSON();
   expect(createBody).toEqual({
     metadata: {
@@ -288,10 +288,10 @@ test("creates an assistant workflow and edits its Markdown with Tiptap", async (
   expect(updateBody.skill_md).toContain(
     "Review every defined term for consistency.",
   );
-  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Guardado", { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "Show raw Markdown" }).click();
-  await expect(page.getByLabel("Raw Markdown")).toHaveValue(
+  await page.getByRole("button", { name: "Mostrar el Markdown sin formato" }).click();
+  await expect(page.getByLabel("Markdown sin formato")).toHaveValue(
     "Review every defined term for consistency.",
   );
 });
@@ -345,7 +345,7 @@ test("opens and saves editable workflow metadata from the header", async ({
   });
 
   await page
-    .getByRole("button", { name: /Summarize document.*Litigation/ })
+    .getByRole("button", { name: /Summarize document.*Litigios/ })
     .click();
   // An edit to the instructions is what puts a save in flight behind the
   // details dialog; opening a workflow saves nothing.
@@ -355,17 +355,17 @@ test("opens and saves editable workflow metadata from the header", async ({
   await page.getByRole("button", { name: "Acciones del flujo de trabajo" }).click();
   await page.getByRole("menuitem", { name: "Editar detalles" }).click();
 
-  const modal = page.getByRole("dialog", { name: "View and Edit details" });
+  const modal = page.getByRole("dialog", { name: "Ver y editar detalles" });
   await expect(modal).toBeVisible();
   await expect(modal.getByText("Asistente", { exact: true })).toHaveCount(0);
   await expect(modal.getByText("User", { exact: true })).toHaveCount(0);
   await expect(modal.getByText("1.2", { exact: true })).toHaveCount(0);
-  await expect(modal.getByLabel("Title")).toHaveValue("Summarize document");
-  await expect(modal.getByLabel("Language")).toContainText("English");
-  await expect(modal.getByLabel("Practice area")).toContainText("Litigation");
-  await expect(modal.getByLabel("Jurisdiction")).toContainText("Singapore");
+  await expect(modal.getByLabel("Título")).toHaveValue("Summarize document");
+  await expect(modal.getByLabel("Idioma")).toContainText("Inglés");
+  await expect(modal.getByLabel("Área de práctica")).toContainText("Litigios");
+  await expect(modal.getByLabel("Jurisdicción")).toContainText("Singapur");
 
-  await modal.getByLabel("Title").fill("Updated summary workflow");
+  await modal.getByLabel("Título").fill("Updated summary workflow");
   await skillPatchSeen;
   const backgroundSaveResponse = page.waitForResponse((response) => {
     if (
@@ -381,14 +381,14 @@ test("opens and saves editable workflow metadata from the header", async ({
   });
   skillPatchControl.releaseResponse();
   await backgroundSaveResponse;
-  await expect(modal.getByLabel("Title")).toHaveValue(
+  await expect(modal.getByLabel("Título")).toHaveValue(
     "Updated summary workflow",
   );
-  await modal.getByLabel("Language").click();
-  await page.getByRole("menuitem", { name: "French", exact: true }).click();
-  await modal.getByLabel("Practice area").click();
-  await page.getByRole("menuitem", { name: "Corporate", exact: true }).click();
-  await modal.getByLabel("Jurisdiction").click();
+  await modal.getByLabel("Idioma").click();
+  await page.getByRole("menuitem", { name: "Francés", exact: true }).click();
+  await modal.getByLabel("Área de práctica").click();
+  await page.getByRole("menuitem", { name: "Corporativo", exact: true }).click();
+  await modal.getByLabel("Jurisdicción").click();
   await page.getByRole("menuitem", { name: "Hong Kong", exact: true }).click();
 
   const requestPromise = page.waitForRequest((request) => {
@@ -401,7 +401,7 @@ test("opens and saves editable workflow metadata from the header", async ({
     const body = request.postDataJSON() as { metadata?: unknown } | null;
     return !!body?.metadata;
   });
-  await modal.getByRole("button", { name: "Save", exact: true }).click();
+  await modal.getByRole("button", { name: "Guardar", exact: true }).click();
   const body = (await requestPromise).postDataJSON();
   expect(body).toEqual({
     metadata: {
@@ -418,7 +418,7 @@ test("opens and saves editable workflow metadata from the header", async ({
 
   await page.getByRole("button", { name: "Volver a los flujos de trabajo" }).click();
   await expect(
-    page.getByRole("button", { name: /Updated summary workflow.*Corporate/ }),
+    page.getByRole("button", { name: /Updated summary workflow.*Corporativo/ }),
   ).toBeVisible();
 });
 
@@ -436,7 +436,7 @@ test("shows an empty state when no runnable workflows exist", async ({
   // Only non-runnable rows => filtered list is empty.
   await openWorkflows(addin, [WORKFLOWS[2], WORKFLOWS[3]]);
 
-  await expect(page.getByText("No workflows found.")).toBeVisible();
+  await expect(page.getByText("No se encontraron flujos de trabajo.")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Run workflow on document" }),
   ).toHaveCount(0);
@@ -448,7 +448,7 @@ test("shows an empty state when the list response is empty", async ({
 }) => {
   await openWorkflows(addin, []);
 
-  await expect(page.getByText("No workflows found.")).toBeVisible();
+  await expect(page.getByText("No se encontraron flujos de trabajo.")).toBeVisible();
 });
 
 test("surfaces an error when the workflow list fails to load", async ({
@@ -465,7 +465,7 @@ test("surfaces an error when the workflow list fails to load", async ({
   // listWorkflows() throws a MikeApiError. The toast is the one report: it
   // carries the classified sentence and Retry, never the 500 body ("boom").
   const toast = page.getByTestId("toast");
-  await expect(toast).toContainText("No fue posible");
+  await expect(toast).toContainText("No fue posible cargar tus flujos de trabajo");
   await expect(toast).toContainText(
     "Algo falló de nuestro lado. Inténtalo de nuevo.",
   );
@@ -476,7 +476,7 @@ test("surfaces an error when the workflow list fails to load", async ({
   await expect(
     page.getByText("Algo falló de nuestro lado. Inténtalo de nuevo."),
   ).toHaveCount(1);
-  await expect(page.getByText("No workflows found.")).toHaveCount(0);
+  await expect(page.getByText("No se encontraron flujos de trabajo.")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Run workflow on document" }),
   ).toHaveCount(0);
@@ -490,7 +490,7 @@ test("uses a workflow by attaching it to the Assistant chat input", async ({
   await addin.mockChatStream(["The contract has three key risks."]);
 
   await page
-    .getByRole("button", { name: /Summarize document.*Litigation/ })
+    .getByRole("button", { name: /Summarize document.*Litigios/ })
     .click();
   await page
     .getByTestId("floating-header")
@@ -532,7 +532,7 @@ test("can go back from one workflow and open another", async ({
   await openWorkflows(addin, WORKFLOWS);
 
   await page
-    .getByRole("button", { name: /Summarize document.*Litigation/ })
+    .getByRole("button", { name: /Summarize document.*Litigios/ })
     .click();
   await page
     .getByTestId("floating-header")

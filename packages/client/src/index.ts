@@ -15,6 +15,9 @@ export * from "./reportedUpstream";
 
 // Interface language
 export * from "./i18n";
+export * from "./i18n/names";
+export * from "./i18n/practices";
+export * from "./i18n/storedNames";
 
 // Model catalog shared by both pickers
 export * from "./modelCatalog";

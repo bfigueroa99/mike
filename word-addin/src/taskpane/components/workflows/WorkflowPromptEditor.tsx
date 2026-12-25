@@ -14,6 +14,7 @@ import {
   ListOrdered,
   Table2,
 } from "lucide-react";
+import { t } from "@mike/client";
 
 interface WorkflowPromptEditorProps {
   value: string;
@@ -268,7 +269,7 @@ export function WorkflowPromptEditor({
     const after = rawMarkdown.slice(textarea.selectionEnd);
     const header = `| ${Array.from(
       { length: cols },
-      (_, index) => `Column ${index + 1}`
+      (_, index) => t("Column {number}", { number: index + 1 })
     ).join(" | ")} |`;
     const separator = `| ${Array.from({ length: cols }, () => "---").join(
       " | "
@@ -315,7 +316,7 @@ export function WorkflowPromptEditor({
       <div className="flex min-h-10 shrink-0 items-center gap-0.5 border-b border-white/70 bg-white/45 px-2 py-1.5">
         {readOnly ? (
           <span className="mr-auto px-2 text-xs font-medium text-gray-500">
-            Read-only
+            {t("Read-only")}
           </span>
         ) : (
           <>
@@ -324,7 +325,7 @@ export function WorkflowPromptEditor({
               return (
                 <ToolbarButton
                   key={level}
-                  title={`Heading ${level}`}
+                  title={t("Heading {level}", { level })}
                   active={!rawMode && activeFormatting[`heading${level}`]}
                   onClick={() =>
                     rawMode
@@ -338,7 +339,7 @@ export function WorkflowPromptEditor({
             })}
             <span className="mx-1 h-4 w-px shrink-0 bg-gray-200" />
             <ToolbarButton
-              title="Bold"
+              title={t("Bold")}
               active={!rawMode && activeFormatting.bold}
               onClick={() =>
                 rawMode
@@ -349,7 +350,7 @@ export function WorkflowPromptEditor({
               <Bold className="h-4 w-4" />
             </ToolbarButton>
             <ToolbarButton
-              title="Italic"
+              title={t("Italic")}
               active={!rawMode && activeFormatting.italic}
               onClick={() =>
                 rawMode
@@ -361,7 +362,7 @@ export function WorkflowPromptEditor({
             </ToolbarButton>
             <span className="mx-1 h-4 w-px shrink-0 bg-gray-200" />
             <ToolbarButton
-              title="Bullet list"
+              title={t("Bullet list")}
               active={!rawMode && activeFormatting.bulletList}
               onClick={() =>
                 rawMode
@@ -372,7 +373,7 @@ export function WorkflowPromptEditor({
               <List className="h-4 w-4" />
             </ToolbarButton>
             <ToolbarButton
-              title="Numbered list"
+              title={t("Numbered list")}
               active={!rawMode && activeFormatting.orderedList}
               onClick={() =>
                 rawMode
@@ -384,7 +385,7 @@ export function WorkflowPromptEditor({
             </ToolbarButton>
             <div ref={tablePickerRef} className="relative">
               <ToolbarButton
-                title="Insert table"
+                title={t("Insert table")}
                 active={tablePickerOpen}
                 onClick={() => setTablePickerOpen((open) => !open)}
               >
@@ -393,7 +394,7 @@ export function WorkflowPromptEditor({
               {tablePickerOpen && (
                 <div
                   role="dialog"
-                  aria-label="Insert table"
+                  aria-label={t("Insert table")}
                   className="absolute left-0 top-full z-[250] mt-1 rounded-md border border-gray-200 bg-white p-2 shadow-lg"
                 >
                   <div
@@ -411,7 +412,7 @@ export function WorkflowPromptEditor({
                         <button
                           key={`${rows}-${cols}`}
                           type="button"
-                          aria-label={`Insert ${rows} by ${cols} table`}
+                          aria-label={t("Insert {rows} by {cols} table", { rows, cols })}
                           onMouseEnter={() => setTablePickerSize({ rows, cols })}
                           onFocus={() => setTablePickerSize({ rows, cols })}
                           onMouseDown={(event) => {
@@ -430,7 +431,7 @@ export function WorkflowPromptEditor({
                   <p className="mt-2 text-center text-[10px] text-gray-500">
                     {tablePickerSize
                       ? `${tablePickerSize.rows} x ${tablePickerSize.cols}`
-                      : "Select size"}
+                      : t("Select size")}
                   </p>
                 </div>
               )}
@@ -439,7 +440,7 @@ export function WorkflowPromptEditor({
         )}
         <span className="ml-auto" />
         <ToolbarButton
-          title={rawMode ? "Show rich editor" : "Show raw Markdown"}
+          title={rawMode ? t("Show rich editor") : t("Show raw Markdown")}
           active={rawMode}
           onClick={toggleRawMode}
         >
@@ -455,7 +456,7 @@ export function WorkflowPromptEditor({
             onChange={(event) => emitRaw(event.target.value)}
             readOnly={readOnly}
             spellCheck={false}
-            aria-label="Raw Markdown"
+            aria-label={t("Raw Markdown")}
             className="h-full min-h-full w-full resize-none bg-transparent px-4 py-3 font-mono text-xs leading-6 text-gray-800 outline-none read-only:cursor-default"
           />
         ) : (

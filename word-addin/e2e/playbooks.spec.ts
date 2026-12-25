@@ -49,23 +49,23 @@ test("attaches a playbook from the plus menu, sends it, and shows it on the mess
   await addin.gotoTaskpane({ documentText: "Confidential Information means…" });
   await addin.expectAuthedShell();
 
-  await page.getByRole("button", { name: "Add documents" }).click();
-  await page.getByRole("menuitem", { name: "Playbooks" }).click();
-  const modal = page.getByRole("dialog", { name: "Add playbook" });
+  await page.getByRole("button", { name: "Agregar documentos" }).click();
+  await page.getByRole("menuitem", { name: "Manuales" }).click();
+  const modal = page.getByRole("dialog", { name: "Agregar manual" });
   await expect(modal).toBeVisible();
   await expect.poll(() => listRequests.length).toBe(1);
   expect(new URL(listRequests[0] ?? "").searchParams.get("workspace")).toBe(
     "personal",
   );
   await expect(
-    modal.getByRole("button", { name: "Untitled playbook" }),
+    modal.getByRole("button", { name: "Manual sin título" }),
   ).toBeVisible();
   const nda = modal.getByRole("button", { name: /NDA review/ });
   await expect(nda).toContainText("NDA");
-  await expect(modal.getByRole("button", { name: "Use" })).toBeDisabled();
+  await expect(modal.getByRole("button", { name: "Usar" })).toBeDisabled();
   await nda.click();
   await expect(nda).toHaveAttribute("aria-pressed", "true");
-  await modal.getByRole("button", { name: "Use" }).click();
+  await modal.getByRole("button", { name: "Usar" }).click();
   await expect(modal).toHaveCount(0);
 
   const composer = page.getByTestId("chat-input");
@@ -105,11 +105,11 @@ test("removing the pill sends the message without a playbook", async ({
   await addin.gotoTaskpane({ documentText: "Confidential Information means…" });
   await addin.expectAuthedShell();
 
-  await page.getByRole("button", { name: "Add documents" }).click();
-  await page.getByRole("menuitem", { name: "Playbooks" }).click();
-  const modal = page.getByRole("dialog", { name: "Add playbook" });
+  await page.getByRole("button", { name: "Agregar documentos" }).click();
+  await page.getByRole("menuitem", { name: "Manuales" }).click();
+  const modal = page.getByRole("dialog", { name: "Agregar manual" });
   await modal.getByRole("button", { name: /NDA review/ }).click();
-  await modal.getByRole("button", { name: "Use" }).click();
+  await modal.getByRole("button", { name: "Usar" }).click();
   await page
     .getByTestId("chat-input")
     .getByRole("button", { name: "Quitar el manual NDA review" })

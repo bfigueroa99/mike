@@ -78,6 +78,6 @@ test("a failed workflow load names the endpoint it could not reach", async ({
     page.getByText(/Mike no pudo conectarse con el servidor en/).first(),
   ).toBeVisible();
   const toast = page.getByTestId("toast");
-  await expect(toast).toContainText("No fue posible");
+  await expect(toast).toContainText("No fue posible cargar tus flujos de trabajo");
   await expect(toast.getByRole("button", { name: "Reintentar" })).toBeVisible();
 });

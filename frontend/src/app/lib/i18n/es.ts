@@ -70,9 +70,6 @@ export const ES: Catalog = {
 
     // Untitled items
     "Untitled review": "Revisión sin título",
-    "Untitled document": "Documento sin título",
-    "Untitled playbook": "Manual sin título",
-    "Unknown folder": "Carpeta desconocida",
 
     // Page header and title bar
     Actions: "Acciones",
@@ -897,33 +894,7 @@ export const ES: Catalog = {
     },
 
     // Practice areas
-    "General Transactions": "Transacciones en general",
-    Arbitration: "Arbitraje",
-    "Banking and Finance": "Banca y finanzas",
-    "Capital Markets": "Mercado de capitales",
-    "Competition and Antitrust": "Libre competencia",
-    "Corporate and M&A": "Corporativo y M&A",
-    "Data Protection and Privacy": "Protección de datos y privacidad",
-    "Dispute Resolution": "Resolución de conflictos",
-    Employment: "Laboral",
-    "Energy and Natural Resources": "Energía y recursos naturales",
-    "Family Law": "Derecho de familia",
-    "Financial Regulation": "Regulación financiera",
-    "Funds and Asset Management": "Fondos y administración de activos",
-    Immigration: "Migración",
-    "Insolvency and Restructuring": "Insolvencia y reorganización",
-    Insurance: "Seguros",
-    "Intellectual Property": "Propiedad intelectual",
-    "International Trade": "Comercio internacional",
-    Litigation: "Litigios",
-    "Private Client": "Clientes privados",
-    "Private Equity and Venture Capital": "Capital privado y de riesgo",
-    "Projects and Infrastructure": "Proyectos e infraestructura",
-    "Public Law and Regulatory": "Derecho público y regulatorio",
-    "Real Estate": "Inmobiliario",
-    Tax: "Tributario",
     "Other practice": "Otra",
-    "Technology and Telecommunications": "Tecnología y telecomunicaciones",
 
     // A project's workspace
     "Files could not be uploaded. Please try again.":
@@ -1815,7 +1786,6 @@ export const ES: Catalog = {
     "No columns defined": "Sin columnas",
 
     // Workflows
-    Palestine: "Palestina",
 
     // Playbooks
     "New playbook": "Nuevo manual",
@@ -4922,7 +4892,6 @@ export const ES: Catalog = {
     "mike-memory-export.zip": "mike-memoria.zip",
 
     // Stored names nobody chose (lib/storedNames)
-    Untitled: "Sin título",
 
     // Found by the test that looks for untranslated texts (UI-ES-L1)
     folder: "carpeta",

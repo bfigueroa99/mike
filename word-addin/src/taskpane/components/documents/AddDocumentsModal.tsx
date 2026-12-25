@@ -26,6 +26,7 @@ import { reportFault } from "../../lib/notify";
 
 import { buildDirectoryIndex } from "../../lib/directoryIndex";
 import { useAddinWorkspace } from "../../lib/addinWorkspace";
+import { nameForDisplay, t } from "@mike/client";
 
 type DirectoryTab = "files" | "templates" | "projects";
 
@@ -37,9 +38,9 @@ interface AddDocumentsModalProps {
 }
 
 const TABS: { value: DirectoryTab; label: string }[] = [
-  { value: "files", label: "Files" },
-  { value: "templates", label: "Templates" },
-  { value: "projects", label: "Projects" },
+  { value: "files", label: t("Files") },
+  { value: "templates", label: t("Templates") },
+  { value: "projects", label: t("Projects") },
 ];
 
 const DIRECTORY_GRID_CLASS =
@@ -92,7 +93,7 @@ function DirectoryLoadMoreRow({
         className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] text-gray-500 hover:text-gray-900 disabled:opacity-60"
       >
         {loading && <Loader2 className="h-3 w-3 animate-spin" />}
-        {loading ? "Loading…" : "Load more"}
+        {loading ? t("Loading…") : t("Load more")}
       </button>
     </div>
   );
@@ -227,7 +228,7 @@ export function AddDocumentsModal({
         if (cancelled) return;
         setError(
           reportFault(reason, {
-            fallback: "Failed to load documents.",
+            fallback: t("Failed to load documents."),
             operation: "documents.directory",
           }).message,
         );
@@ -248,7 +249,7 @@ export function AddDocumentsModal({
   const query = search.trim().toLowerCase();
   const filteredDocuments = query
     ? documents.filter((document) =>
-        document.filename.toLowerCase().includes(query),
+        nameForDisplay(document.filename).toLowerCase().includes(query),
       )
     : documents;
   const filteredProjects = query
@@ -318,7 +319,7 @@ export function AddDocumentsModal({
     } catch (reason) {
       setError(
         reportFault(reason, {
-          fallback: "Failed to load project documents.",
+          fallback: t("Failed to load project documents."),
           operation: "documents.directory",
         }).message,
       );
@@ -367,7 +368,7 @@ export function AddDocumentsModal({
     } catch (reason) {
       setError(
         reportFault(reason, {
-          fallback: "Failed to load projects.",
+          fallback: t("Failed to load projects."),
           operation: "documents.directory",
         }).message,
       );
@@ -387,7 +388,7 @@ export function AddDocumentsModal({
     setWarning(
       unsupported.length === 0
         ? null
-        : "Only PDF, Word, Excel, and PowerPoint files can be uploaded.",
+        : t("Only PDF, Word, Excel, and PowerPoint files can be uploaded."),
     );
     if (supported.length === 0) return;
 
@@ -433,7 +434,7 @@ export function AddDocumentsModal({
     } catch (reason) {
       setError(
         reportFault(reason, {
-          fallback: "Documents could not be uploaded. Please try again.",
+          fallback: t("Documents could not be uploaded. Please try again."),
           operation: "documents.upload",
         }).message,
       );
@@ -541,7 +542,7 @@ export function AddDocumentsModal({
     } catch (reason) {
       setError(
         reportFault(reason, {
-          fallback: "Failed to load folder documents.",
+          fallback: t("Failed to load folder documents."),
           operation: "documents.directory",
         }).message,
       );
@@ -571,7 +572,7 @@ export function AddDocumentsModal({
     } catch (reason) {
       setError(
         reportFault(reason, {
-          fallback: "Failed to load documents.",
+          fallback: t("Failed to load documents."),
           operation: "documents.directory",
         }).message,
       );
@@ -607,7 +608,7 @@ export function AddDocumentsModal({
           {selected && <Check className="h-2.5 w-2.5 text-white" />}
         </span>
         <FileTypeIcon fileType={document.file_type ?? document.filename} />
-        <span className="min-w-0 truncate">{document.filename}</span>
+        <span className="min-w-0 truncate">{nameForDisplay(document.filename)}</span>
       </button>
     );
   };
@@ -640,7 +641,7 @@ export function AddDocumentsModal({
               role="checkbox"
               aria-checked={someSelected ? "mixed" : allSelected}
               aria-disabled={!treeLoaded || summary.count === 0}
-              aria-label={`Select all files in ${folder.name}`}
+              aria-label={t("Select all files in {name}", { name: folder.name })}
               onClick={(event) => {
                 event.stopPropagation();
                 if (!treeLoaded || summary.count === 0) return;
@@ -691,7 +692,7 @@ export function AddDocumentsModal({
                     className="py-1 text-xs text-gray-400"
                     style={{ paddingLeft: 40 + depth * 16 }}
                   >
-                    Empty
+                    {t("Empty")}
                   </p>
                 )}
             </div>
@@ -733,7 +734,7 @@ export function AddDocumentsModal({
               role="checkbox"
               aria-checked={someSelected ? "mixed" : allSelected}
               aria-disabled={!treeLoaded || summary.count === 0}
-              aria-label={`Select all files in ${folder.name}`}
+              aria-label={t("Select all files in {name}", { name: folder.name })}
               onClick={(event) => {
                 event.stopPropagation();
                 if (!treeLoaded || summary.count === 0) return;
@@ -782,7 +783,7 @@ export function AddDocumentsModal({
                     className="py-1 text-xs text-gray-400"
                     style={{ paddingLeft: 40 + depth * 16 }}
                   >
-                    Empty
+                    {t("Empty")}
                   </p>
                 )}
             </div>
@@ -796,9 +797,9 @@ export function AddDocumentsModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Add Documents"
+      title={t("Add Documents")}
       secondaryAction={{
-        label: uploadingFilenames.length > 0 ? "Uploading…" : "Upload",
+        label: uploadingFilenames.length > 0 ? t("Uploading…") : t("Upload"),
         icon:
           uploadingFilenames.length > 0 ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -809,7 +810,7 @@ export function AddDocumentsModal({
         disabled: uploadingFilenames.length > 0,
       }}
       primaryAction={{
-        label: "Confirm",
+        label: t("Confirm"),
         disabled:
           selectedDocuments.length === 0 || uploadingFilenames.length > 0,
         onClick: () => {
@@ -824,7 +825,7 @@ export function AddDocumentsModal({
         accept={SUPPORTED_DOCUMENT_ACCEPT}
         multiple
         className="hidden"
-        aria-label="Upload documents"
+        aria-label={t("Upload documents")}
         onChange={(event) => void handleUpload(event)}
       />
 
@@ -842,7 +843,7 @@ export function AddDocumentsModal({
               setError(null);
             }}
             className="shrink-0 rounded p-0.5 text-gray-600 hover:bg-gray-100"
-            aria-label="Dismiss warning"
+            aria-label={t("Dismiss warning")}
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -854,7 +855,7 @@ export function AddDocumentsModal({
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search..."
+          placeholder={t("Search...")}
           autoFocus
           className="min-w-0 flex-1 border-0 bg-transparent text-xs text-gray-800 outline-none placeholder:text-gray-400"
         />
@@ -879,7 +880,7 @@ export function AddDocumentsModal({
         </div>
         {selectedDocuments.length > 0 && (
           <span className="shrink-0 text-[11px] text-gray-400">
-            {selectedDocuments.length} selected
+            {t.plural(selectedDocuments.length, { one: "{count} selected", other: "{count} selected" })}
           </span>
         )}
       </div>
@@ -888,12 +889,12 @@ export function AddDocumentsModal({
         <div data-modal-scroll="vertical" className="min-h-0 flex-1 overflow-y-auto pb-3">
           {loading ? (
             <div className="flex h-full items-center justify-center">
-              <Spinner label="Loading documents…" />
+              <Spinner label={t("Loading documents…")} />
             </div>
           ) : activeTab === "projects" ? (
             filteredProjects.length === 0 ? (
               <p className="py-8 text-center text-sm text-gray-400">
-                {query ? "No matches found" : "No projects yet"}
+                {query ? t("No matches found") : t("No projects yet")}
               </p>
             ) : (
               <div className="space-y-px">
@@ -931,7 +932,7 @@ export function AddDocumentsModal({
                           aria-disabled={
                             !projectSelectionReady || items.length === 0
                           }
-                          aria-label={`Select all files in ${project.name}`}
+                          aria-label={t("Select all files in {name}", { name: project.name })}
                           onClick={(event) => {
                             event.stopPropagation();
                             if (!projectSelectionReady || items.length === 0)
@@ -980,7 +981,7 @@ export function AddDocumentsModal({
                               .filter(
                                 (document) =>
                                   !query ||
-                                  document.filename
+                                  nameForDisplay(document.filename)
                                     .toLowerCase()
                                     .includes(query),
                               )
@@ -998,7 +999,7 @@ export function AddDocumentsModal({
                               rootItems.length === 0 &&
                               (index?.children.get(null) ?? []).length === 0 && (
                                 <p className="py-2 pl-9 text-xs text-gray-400">
-                                  No documents
+                                  {t("No documents")}
                                 </p>
                               )}
                           </div>
@@ -1047,7 +1048,7 @@ export function AddDocumentsModal({
                 libraryFolders.length === 0 &&
                 uploadingFilenames.length === 0 && (
                   <p className="py-8 text-center text-sm text-gray-400">
-                    {query ? "No matches found" : `No ${activeTab} yet`}
+                    {query ? t("No matches found") : activeTab === "templates" ? t("No templates yet") : t("No files yet")}
                   </p>
                 )}
             </>
