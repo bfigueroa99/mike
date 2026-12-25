@@ -57,7 +57,7 @@ describe("editFault", () => {
 });
 
 describe("editMessage", () => {
-    const written = ["useWordDoc.ts", "useWordTrackedEdits.ts"].flatMap(sentences);
+    const written = ["useWordDoc.ts", "useWordTrackedEdits.ts", "../lib/editApplyOutcome.ts"].flatMap(sentences);
 
     it("reads the document layer's sentences (a positive control)", () => {
         expect(written.length).toBeGreaterThan(25);
