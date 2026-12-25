@@ -5,6 +5,7 @@
   "_comment_inPlace": "inPlace: Stryker mutates the files where they are and restores them when it ends, instead of copying backend/ to a sandbox. Several tests read files outside backend/ by relative path (byokValidationCases.test.ts reads packages/byok-validation/cases.json, auth.messages.drift.test.ts reads the frontend), and a sandbox under backend/.stryker-tmp breaks those paths. Do not edit backend/ while a run is going, and check `git status` if a run is killed.",
   "_comment_tsconfigFile": "Deliberately points at a file that does not exist. Stryker's sandbox rewrites tsconfig 'extends'/'references' paths using ts.parseConfigFileTextToJson, an API TypeScript 7 removed — with a real tsconfig here, stryker crashes before it mutates anything. backend/tsconfig.json has no 'extends' and no 'references', and its include/exclude globs are all sandbox-relative, so the rewrite it skips is a no-op for this project. Delete this key if stryker ever stops touching tsconfig.",
   "_comment_ignoreStatic": "Module-load-time mutants (e.g. the BlockList subnet tables in privateIp.ts) cannot be toggled by Stryker's mutation switching and would survive spuriously; runtime behavior of those tables is asserted by privateIp.test.ts instead. Floors only go up: when tests kill more mutants, raise thresholds.break in the same PR. Widen mutate only alongside tests that keep the score above the floor.",
+  "_comment_dryRunTimeoutMinutes": "The initial run executes every backend test that reaches a mutated module, with per-test coverage, in one worker: 4 min 46 s on an idle 4-core machine, against a default limit of 5 minutes. Other work on the machine can make it time out and the gate fail with no fault in the code. The limit only guards against a hang, so it leaves a wide margin.",
   "testRunner": "vitest",
   "vitest": {
     "pool": "forks"
@@ -18,6 +19,7 @@
     "src/modules/chat/engine/verifyCitations.ts"
   ],
   "coverageAnalysis": "perTest",
+  "dryRunTimeoutMinutes": 15,
   "reporters": ["html", "clear-text", "progress"],
   "htmlReporter": {
     "fileName": "reports/mutation/mutation.html"

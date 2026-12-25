@@ -884,3 +884,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #70
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: UI-ES-K6 (lo que responde el servidor, en Word). Propuesta: la lista de jurisdicciones de un flujo no trae Chile en Word.
+
+## Loop 60 · META · 2026-12-24 · fusionado (#71)
+- Qué: la corrida inicial de Stryker tiene 15 minutos en vez de los 5 de fábrica, y `check` sale rojo si el límite baja de 10.
+- Por qué: la primera puerta del loop 51 salió roja en `mutacion` sin falla del código: esa corrida toma 4 min 46 s con la máquina libre.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol a9f48124f0) (1572 s); el conteo, backend 7115 → 7115 y frontend 5523 → 5523. La línea base salió VERDE (742 s).
+  - `node --test tools/loop.test.mjs`: 85 pasan; sin la clave en la configuración, `check` dice «dryRunTimeoutMinutes es el de fábrica (5)» y sale ROJO.
+  - Esta puerta corrió el paso `mutacion` con la configuración nueva: 972 s, «Final mutation score of 75.89», sobre el piso de 75.
+- Rinde: loop — una puerta menos que se cae por la carga de la máquina.
+- Revisión: subagente (opus), 5 mutaciones: pasaba sin verse bajar el mínimo de 10 (ahora cae) y sigue viva quitar la llamada desde `check`, porque ninguna prueba corre `check` contra una copia con esa falla. Corrigió además dos comentarios inexactos.
+- Skills: revision-adversaria (subagente revisor); de turno, error-handling: el `catch` que no devuelve nada ante un JSON roto ahora dice quién lo informa
+- PR: #71
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: UI-ES-K6 (lo que responde el servidor, en Word). Pendiente visto: una puerta ROJA no borra el sello VERDE anterior.
