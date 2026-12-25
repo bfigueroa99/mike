@@ -1240,3 +1240,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #97
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: lo que diga el turno.
+
+## Loop 87 · CL-ORDINAL · 2026-12-25 · fusionado (#98)
+- Qué: un contrato que nombra sus cláusulas «PRIMERO: Objeto», «CLÁUSULA SEGUNDA.- Precio» ya no lleva dos números en Word.
+- Por qué: salía «1. PRIMERO: OBJETO», y así se redactan los contratos en Chile.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol d24625840d) (1576 s); el conteo, backend 7358 → 7363 y frontend 5560 → 5560. La línea base salió VERDE (676 s).
+  - Mutación: quitar el ordinal aunque no siga el orden; cayó 1 prueba.
+  - Mutación del revisor: contar mal desde la vigésima; no la cazaba ninguna prueba, y ahora cae una.
+- Rinde: producto — el contrato se abre con una sola numeración.
+- Revisión: subagente (opus): halló que se perdía una cantidad («PRIMERO: 2 Bodegas»), que el preámbulo corría la cuenta y que se borraba el ordinal de un encabezado sin número; corregido con su prueba. Lo corregido: otra vuelta, que halló que una lista «1.», «2.» dentro de una cláusula corría el número de la siguiente; ese último arreglo lo miró la sesión, con su prueba.
+- Skills: revision-adversaria (subagente revisor); de turno, error-handling: se probaron secciones sin título, con uno vacío o con el ordinal solo: el documento sale entero y la cuenta sigue; no cambió nada por ella; saltada migration-safety (el cambio no trae migración)
+- PR: #98
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: lo que diga el turno.
