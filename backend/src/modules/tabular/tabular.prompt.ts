@@ -16,18 +16,25 @@ import { statusFailure, type TabularResult } from "./tabular.shared";
 // Prompt formatting
 // ---------------------------------------------------------------------------
 
+/**
+ * A figure is copied, not rewritten: "$1.500.000" is a million and a half
+ * pesos, and turned into "$1,500,000" or "1.5" it no longer matches its quote.
+ */
+const AS_WRITTEN =
+    "Copy the figure with the thousands and decimal separators the document uses; never convert or reformat it.";
+
 export function formatPromptSuffix(format?: string, tags?: string[]): string {
     switch (format) {
         case "bulleted_list":
             return ' The "summary" field in your JSON response must be a markdown bulleted list only — no prose. Format: each item on its own line, prefixed with "* " (asterisk + single space), e.g.\n* First item\n* Second item\n* Third item';
         case "number":
-            return ' The "summary" field in your JSON response must be a single number only. No units or explanation.';
+            return ' The "summary" field in your JSON response must be a single number only. ' + AS_WRITTEN + ' No units or explanation.';
         case "percentage":
-            return ' The "summary" field in your JSON response must be a single percentage value only (e.g. 42%). No explanation.';
+            return ' The "summary" field in your JSON response must be a single percentage value only (e.g. 42% or 1,5%). ' + AS_WRITTEN + ' No explanation.';
         case "monetary_amount":
-            return ' The "summary" field in your JSON response must be the monetary value only, including currency symbol (e.g. $1,234.56). No explanation.';
+            return ' The "summary" field in your JSON response must be the monetary value only, including the currency symbol or the unit of account (e.g. $1,234.56, $1.500.000 or UF 2.500,50). ' + AS_WRITTEN + ' No explanation.';
         case "currency":
-            return ' The "summary" field in your JSON response must contain only the currency code(s). Wrap each code in double square brackets, e.g. [[USD]] or [[EUR]]. No other text.';
+            return ' The "summary" field in your JSON response must contain only the currency code(s). Wrap each code in double square brackets, e.g. [[USD]] or [[EUR]]. An amount set in a unit of account keeps the unit, e.g. [[UF]] or [[UTM]] in Chile. No other text.';
         case "yes_no":
             return ' The "summary" field in your JSON response must be [[Yes]] or [[No]] only. The "reasoning" field MUST include an inline citation [[document:SOURCE_DOCUMENT_ID||page:N||quote:verbatim excerpt ≤25 words]] pointing to the exact language in the document that supports the Yes/No answer.';
         case "date":
