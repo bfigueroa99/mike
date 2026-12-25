@@ -1074,3 +1074,15 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #84
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-PAGINA.
+
+## Loop 74 · CL-PAGINA · 2026-12-25 · fusionado (#85)
+- Qué: una página de resultados vacía dice cuántos hay y qué página pedir, y la última página informada del Tribunal Constitucional se puede pedir.
+- Por qué: pedir una página de más respondía que ningún fallo calzaba, aunque la búsqueda tenía 12 o 40.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 598bc16820) (602 s); el conteo, backend 7209 → 7213 y frontend 5528 → 5528. La línea base salió VERDE (576 s).
+  - Mutación: no distinguir la página que pasa de la última; cayeron 2 pruebas.
+- Rinde: producto — el asistente no dice que no hay jurisprudencia cuando la hay.
+- Revisión: subagente (opus): sin defectos pendientes.
+- Skills: revision-adversaria (subagente revisor); de turno, agent-security-hardening: nada que cambiar: el aviso que va fuera de la cerca solo repite totales y números de página, nunca palabras de la fuente; saltada react-patterns (no se dibuja nada); saltada auth-and-authorization (los registros son públicos)
+- PR: #85
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-DEROGADO.
