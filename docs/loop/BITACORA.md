@@ -1035,3 +1035,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #81
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-404. Entran seis tareas halladas al leer las mismas fuentes: CL-PANEL-ES, CL-DECRETO, CL-ROL-TITULO, CL-LARGO, CL-NUMERAL y CL-FOLIO.
+
+## Loop 71 · META · 2026-12-25 · fusionado (#82)
+- Qué: `cierre` pide que la entrada diga su mutación dirigida y qué prueba la cazó, o por qué no la hubo.
+- Por qué: §5 del protocolo la exige, pero de las 69 entradas anteriores, seis que cambiaron el producto se cerraron sin contar una (33 a 36, 38 y 55) y nada lo notó.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 5d7eb40254) (664 s); el conteo, backend 7153 → 7153 y frontend 5528 → 5528. La línea base salió VERDE (733 s).
+  - `node --test tools/loop.test.mjs` → 86 de 86; la prueba nueva cae sin el cambio.
+  - Mutación del revisor: quitar «mutante» de lo que acepta pasaba sin que nada cayera; ahora cae la prueba nueva.
+- Rinde: loop — una iteración ya no se cierra sin decir cómo se comprobó que su prueba sirve.
+- Revisión: subagente (opus): encontró que la guarda aceptaba «Mutación: pendiente» y «no se corrió», rechazaba «Sin mutación (motivo)», no miraba «Revisión» y que la cuenta de entradas estaba mal; corregidos. Al probarla sobre toda la bitácora, la sesión vio que rechazaba la 70, que sí la cuenta; corregido.
+- Skills: revision-adversaria (subagente revisor); de turno, validate-data: se contaron las entradas una por una y se dejaron fuera la 52 y la 63, que cuentan las suyas sin usar la palabra. Saltada: postgres-patterns (el diff no tiene SQL)
+- PR: #82
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-404. Para el dueño decidir, sin hacerlo: que las revisiones tabulares reciban el contexto jurídico chileno, como ya lo reciben el chat y los manuales.
