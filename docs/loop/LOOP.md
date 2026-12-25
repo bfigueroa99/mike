@@ -186,7 +186,9 @@ que `AGENTS.md` pide. **GitHub Actions no corre en este fork**: no hay «CI verd
   proxy la deja. Lo que no se pudo correr se dice en la entrada, con el sustituto que corrió.
 - **Revisión con ojos frescos** antes del merge: un subagente con contexto propio recibe la tarea y el rango de SHA
   empujado, no la explicación del autor (`skills/revision-adversaria`). Sin la herramienta Agent, `Revisión: propia`:
-  la salud cuenta cuántas van seguidas así, y a la tercera la siguiente sesión con Agent revisa lo acumulado.
+  la salud cuenta cuántas van seguidas así, y a la tercera la siguiente sesión con Agent revisa lo acumulado. Lo que la
+  revisión hizo corregir es código que nadie más miró: si cambia una regla o una condición, vuelve al subagente; si no,
+  lo mira la sesión. La entrada dice cuál fue («Lo corregido: …»); `cierre` lo pide desde la 82.
 - **Una búsqueda vacía no es «no hay»**: lleva un control positivo que tiene que dar resultados.
 - **Cada cifra de la entrada sale de una salida que la corrida vio** (`skills/verification-before-completion`).
 

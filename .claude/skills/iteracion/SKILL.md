@@ -170,7 +170,8 @@ sin ella y se dice.
 5. **Revisión con ojos frescos**: un subagente con contexto propio recibe la tarea, el «Terminada cuando» y el rango
    de SHA empujado (`origin/dev..origin/loop/N`), no tu explicación, y busca qué falla (`skills/revision-adversaria`).
    Elige él una mutación más y la aplica en su worktree. Lo que encuentre y sea real se arregla antes de seguir, con
-   la puerta otra vez. Sin la herramienta de subagentes, `Revisión: propia`.
+   la puerta otra vez; si lo arreglado cambia una regla o una condición, otra vuelta sobre eso solo, y «Revisión» dice
+   quién lo miró («Lo corregido: …»). Sin la herramienta de subagentes, `Revisión: propia`.
 
 ## 6. META y SONDEO
 

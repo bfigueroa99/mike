@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  ALARMA_TOPE_H, aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, faltaMutacion, frenadasSinAviso, fuentesRotas,
+  ALARMA_TOPE_H, aplica, cadencia, clasificarPush, coincide, comprobarEntrada, contarPruebas, decidirTurno, estadoReclamo, faltaLoCorregido, faltaMutacion, frenadasSinAviso, fuentesRotas,
   lineaCanario, cruzarCanario, MUTADOS, limiteStryker, mutadosDesfasados, tocaMutacion, PASOS, argsDeImagenes, ARGS_IMAGENES, faltanBuildArgs, migracionesQueFaltan, comprobacionesNegativas, e2eEnIngles, localizadores, leerCatalogo, negativasCiegas, parseBacklog, parseBitacora, plantilla, primeraOrden,
   promptDeRutina, revisarPrompt, revisarTextos, sesion, sondeo, sondeoSinNovedad, RECLAMO_H, SALIDA, SONDEO_DIAS, SONDEO_MAX_DIAS,
 } from './loop.mjs';
@@ -156,6 +156,24 @@ describe('formatos', () => {
     }
     assert.equal(faltaMutacion({ ...una(71, 'A1'), campos: { Revisión: 'subagente: una mutación más, cazada' } }), false);
     assert.equal(faltaMutacion({ ...una(71, 'A1'), resultado: 'sin fusionar' }), false);
+  });
+
+  test('desde la entrada 82, el cierre pide quién miró lo que la revisión hizo corregir', () => {
+    const una = (n, revision) => parseBitacora(entrada(n, 'A1', { revision })).entradas[0];
+    const pide = (n, revision) => /quién miró lo corregido/.test(comprobarEntrada(una(n, revision)).join('\n'));
+    for (const r of [
+      'subagente (opus): halló un caso; corregido con su prueba.', 'subagente: dos huecos. Arreglado.',
+      'subagente: un caso; se corrigió.', 'propia: un caso; lo corregí.', 'subagente: un caso; corregido. Lo corregido.',
+      'subagente: un caso; corregido. Lo corregido: pendiente.', 'subagente: un caso; corregido. Lo corregido no lo miró nadie.',
+    ]) assert.equal(pide(82, r), true, r);
+    for (const r of [
+      'subagente (opus): sin defectos.', 'subagente: sin defectos; no se corrigió nada.', 'subagente: sin defectos, nada que corregir; el arreglo aguanta 7 mutaciones.',
+      'subagente: un caso; corregido. Lo corregido — otra vuelta.', 'subagente: un caso; corregido. Lo corregido (dos líneas) lo revisó la sesión.', 'no aplica — el diff solo agrega tareas.',
+      'subagente: un caso; corregido. Lo corregido: otra vuelta, sin hallazgos.',
+      'subagente: un caso; corregido con su prueba. **Lo corregido** lo revisó la sesión: una línea.',
+    ]) assert.equal(pide(82, r), false, r);
+    assert.equal(pide(81, 'subagente: un caso; corregido.'), false, 'es de antes de la regla');
+    assert.equal(faltaLoCorregido({ ...una(82, 'subagente: un caso; corregido.'), resultado: 'sin fusionar' }), false);
   });
 
   test('desde la entrada 2, el cierre pide el canario por fuente y rechaza un resultado que el canario no da', () => {
