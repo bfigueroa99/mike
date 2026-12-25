@@ -239,7 +239,7 @@ test("creates an assistant workflow and edits its Markdown with Tiptap", async (
   await expect(newWorkflowButton).toBeVisible();
   await newWorkflowButton.click();
 
-  const modal = page.getByRole("dialog", { name: "New workflow" });
+  const modal = page.getByRole("dialog", { name: "Nuevo flujo de trabajo" });
   await expect(modal).toBeVisible();
   await expect(modal.getByText("Type", { exact: true })).toHaveCount(0);
   await expect(modal.getByText("Asistente", { exact: true })).toHaveCount(0);
@@ -497,19 +497,19 @@ test("uses a workflow by attaching it to the Assistant chat input", async ({
     .getByRole("button", { name: "Usar", exact: true })
     .click();
 
-  await expect(page.getByPlaceholder("How can I help?")).toBeVisible();
+  await expect(page.getByPlaceholder("¿En qué te ayudo?")).toBeVisible();
   const chatInput = page.getByTestId("chat-input");
   await expect(chatInput.getByText("Summarize document")).toBeVisible();
   await expect(
     chatInput.getByRole("button", {
-      name: "Remove workflow Summarize document",
+      name: "Quitar el flujo de trabajo Summarize document",
     }),
   ).toBeVisible();
   await expect(page.getByTestId("workflow-skill-content")).toHaveCount(0);
 
-  await page.getByPlaceholder("How can I help?").fill("Review this document");
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Review this document");
   const requestPromise = page.waitForRequest("**/word-chat");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   const request = await requestPromise;
   const body = request.postDataJSON();
   const message = body.messages[body.messages.length - 1];

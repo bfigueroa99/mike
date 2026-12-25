@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import type { Workflow } from "../../types";
 import { workflowSlashCommandFromTitle } from "@mike/ui";
+import { t } from "@mike/client";
 
 export const WORD_WORKFLOW_SLASH_MENU_ID = "word-workflow-slash-menu";
 
@@ -25,7 +26,7 @@ export function WorkflowSlashMenu({
     <div
       id={WORD_WORKFLOW_SLASH_MENU_ID}
       role="listbox"
-      aria-label="Workflow commands"
+      aria-label={t("Workflow commands")}
       className="liquid-glass-translucent absolute bottom-full left-0 z-10 mb-1.5 grid max-h-56 w-full gap-1 overflow-y-auto rounded-[18px] p-1 overscroll-contain"
     >
       {workflows.map((workflow, index) => {

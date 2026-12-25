@@ -3,6 +3,7 @@ import { listQuickActions } from "../api/mikeApi";
 import type { QuickAction } from "../types";
 import { useAddinWorkspace } from "./addinWorkspace";
 import { notifyError } from "./notify";
+import { t } from "@mike/client";
 
 let snapshot: QuickAction[] = [];
 let loadPromise: Promise<void> | null = null;
@@ -51,7 +52,7 @@ function loadQuickActions(workspace: string): Promise<void> {
       snapshot = [];
       emitChange();
       notifyError(error, {
-        action: "load your quick actions",
+        action: t("load your quick actions"),
         dedupeKey: "quick-action-store",
         operation: "quick_actions.run",
         onRetry: () => {

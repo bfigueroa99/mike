@@ -25,8 +25,8 @@ test("cloud edit resolution is persisted on the normalized edit row", async ({
     documentText: "The Suplier shall deliver the goods.",
   });
   await addin.expectAuthedShell();
-  await page.getByPlaceholder("How can I help?").fill("Correct the typo");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Correct the typo");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await page.getByRole("button", { name: "Aplicar", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Aceptar", exact: true }),
@@ -44,7 +44,7 @@ test("cloud edit resolution is persisted on the normalized edit row", async ({
 
   expect(request.postDataJSON()).toEqual({ resolution_status: "accepted" });
   expect(new URL(request.url()).searchParams.get("document_id")).toBeTruthy();
-  await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aceptado.", { exact: true })).toBeVisible();
 });
 
 test("cloud is default and local mode persists document chats in IndexedDB", async ({
@@ -81,10 +81,10 @@ test("cloud is default and local mode persists document chats in IndexedDB", asy
 
   await page.getByRole("button", { name: "Abrir el menú" }).click();
   await page.getByRole("menuitem", { name: "Asistente" }).click();
-  await page.getByPlaceholder("How can I help?").fill("Keep this chat local");
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Keep this chat local");
 
   const requestPromise = page.waitForRequest("**/word-chat");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   const request = await requestPromise;
   const body = request.postDataJSON();
   expect(body.storage).toBe("local");
@@ -147,10 +147,10 @@ test("device-only history restores accepted and rejected edit outcomes", async (
   await page.getByRole("menuitem", { name: "Asistente" }).click();
 
   await page
-    .getByPlaceholder("How can I help?")
+    .getByPlaceholder("¿En qué te ayudo?")
     .fill("Correct both drafting issues");
-  await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByRole("button", { name: "Send" })).toBeVisible();
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.getByRole("button", { name: "Enviar" })).toBeVisible();
 
   await page
     .getByRole("button", { name: "Aplicar", exact: true })
@@ -183,9 +183,9 @@ test("device-only history restores accepted and rejected edit outcomes", async (
 
   await expect(page.locator('[data-edit-status="accepted"]')).toHaveCount(1);
   await expect(page.locator('[data-edit-status="rejected"]')).toHaveCount(1);
-  await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
-  await expect(page.getByText("Rejected.", { exact: true })).toBeVisible();
-  await expect(page.getByText("Historical change.")).toHaveCount(0);
+  await expect(page.getByText("Aceptado.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Rechazado.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Cambio de un chat anterior.")).toHaveCount(0);
 });
 
 test("stopping a local edit stream preserves the assistant turn for reload", async ({
@@ -268,15 +268,15 @@ test("stopping a local edit stream preserves the assistant turn for reload", asy
   await page.getByRole("menuitem", { name: "Asistente" }).click();
 
   await page
-    .getByPlaceholder("How can I help?")
+    .getByPlaceholder("¿En qué te ayudo?")
     .fill("Correct the supplier typo");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   await page.getByRole("button", { name: "Aplicar", exact: true }).click();
   await expect
     .poll(async () => (await addin.wordDocument()).bookmarks.length)
     .toBe(1);
-  await page.getByRole("button", { name: "Stop" }).click();
-  await expect(page.getByRole("button", { name: "Send" })).toBeVisible();
+  await page.getByRole("button", { name: "Detener" }).click();
+  await expect(page.getByRole("button", { name: "Enviar" })).toBeVisible();
 
   await addin.reloadTaskpane();
   await addin.expectAuthedShell();
@@ -369,15 +369,15 @@ test("a clean SSE cancellation finalizes and persists a partial local turn", asy
   await page.getByRole("menuitem", { name: "Asistente" }).click();
 
   await page
-    .getByPlaceholder("How can I help?")
+    .getByPlaceholder("¿En qué te ayudo?")
     .fill("Finish this change locally");
-  await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByText("Receiving change…")).toHaveCount(0);
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.getByText("Recibiendo el cambio…")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Stop" }).click();
-  await expect(page.getByRole("button", { name: "Send" })).toBeVisible();
+  await page.getByRole("button", { name: "Detener" }).click();
+  await expect(page.getByRole("button", { name: "Enviar" })).toBeVisible();
   await expect(
-    page.getByText("Incomplete change — not applied."),
+    page.getByText("Cambio incompleto: no se aplicó."),
   ).toBeVisible();
 
   await addin.reloadTaskpane();
@@ -388,7 +388,7 @@ test("a clean SSE cancellation finalizes and persists a partial local turn", asy
     .getByRole("menuitem", { name: /Finish this change locally/ })
     .click();
 
-  await expect(page.getByText("Historical change.")).toHaveCount(0);
+  await expect(page.getByText("Cambio de un chat anterior.")).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText("<EDITS>");
 });
 
@@ -428,19 +428,19 @@ test("a device-only save failure after a finished answer is reported as a save f
   await page.getByRole("button", { name: "Abrir el menú" }).click();
   await page.getByRole("menuitem", { name: "Asistente" }).click();
 
-  await page.getByPlaceholder("How can I help?").fill("Answer and save");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Answer and save");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   await expect(page.getByText("The finished answer.")).toBeVisible();
   await expect(
-    page.getByText(/wasn't saved on this device/).first(),
+    page.getByText(/no se guardó en este dispositivo/).first(),
   ).toBeVisible();
   // Without the fix the save's rejection escaped into the turn's catch: the
   // finished answer was reported as a failed one, with a Retry that would
   // re-send the whole turn.
-  await expect(page.getByText(/get a response/i)).toHaveCount(0);
+  await expect(page.getByText(/obtener una respuesta/i)).toHaveCount(0);
   await expect(
-    page.getByText("Mike couldn't finish that answer. Try again."),
+    page.getByText("Mike no pudo terminar esa respuesta. Inténtalo de nuevo."),
   ).toHaveCount(0);
 });
 
@@ -524,9 +524,9 @@ async function sendLocally(addin: { gotoTaskpane(opts: object): Promise<void>; e
   await page.getByRole("switch", { name: "Guardar los chats en la nube" }).click();
   await page.getByRole("button", { name: "Abrir el menú" }).click();
   await page.getByRole("menuitem", { name: "Asistente" }).click();
-  await page.getByPlaceholder("How can I help?").fill(prompt);
-  await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByRole("button", { name: "Send" })).toBeVisible();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill(prompt);
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.getByRole("button", { name: "Enviar" })).toBeVisible();
 }
 
 test("opening a device-only chat reads only that chat's edits", async ({ addin, page }) => {
@@ -609,8 +609,8 @@ test("saving into a long device-only chat does not re-read its messages", async 
   await page.getByRole("menu").getByRole("menuitem", { name: /Start the thread/ }).click();
   await expect(page.getByText(`Earlier turn ${SEEDED_TURNS - 2}`, { exact: true })).toBeVisible();
   const before = await idbReads(page, "word-chat-messages");
-  await page.getByPlaceholder("How can I help?").fill("Latest question");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Latest question");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect(page.getByText("Noted.")).toHaveCount(2);
   await expect.poll(countMessages).toBe(SEEDED_TURNS + 4);
   // Two saves (question, answer); each probes its own id, which is new.
@@ -707,8 +707,8 @@ for (const version of [4, 5]) test(`device-only history preserves a version ${ve
   }), { current: chat, version });
   await list.getByRole("menuitem", { name: /Newest question/ }).click();
   await expect(page.getByText("Answer saved by the older pane.", { exact: true })).toBeVisible();
-  await page.getByPlaceholder("How can I help?").fill("Continue after the older pane");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Continue after the older pane");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect(page.getByText("Noted.", { exact: true })).toBeVisible();
   // Streamed text is visible before the terminal IndexedDB transaction. This
   // tests reopening a saved answer, so assert its durable write before reload.

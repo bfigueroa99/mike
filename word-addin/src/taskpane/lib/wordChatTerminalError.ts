@@ -1,4 +1,4 @@
-import { BACKEND_REPORTING_OWNER } from "@mike/client";
+import { BACKEND_REPORTING_OWNER, t } from "@mike/client";
 /**
  * The server ended a Word turn with an `error` frame and a terminal `[DONE]`.
  *
@@ -53,7 +53,7 @@ export function terminalErrorFromFrame(
       ? frame.message
       : // Never a placeholder like "Stream error" on screen: an empty frame
         // still gets the backend's own generic sentence.
-        "The response could not be completed. Please try again.",
+        t("The response could not be completed. Please try again."),
     {
       safeToDisplay: frame.safe_to_display === true,
       code: typeof frame.code === "string" ? frame.code : null,

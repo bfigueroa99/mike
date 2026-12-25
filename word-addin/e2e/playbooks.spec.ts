@@ -78,9 +78,9 @@ test("attaches a playbook from the plus menu, sends it, and shows it on the mess
     composer.getByRole("button", { name: "Abrir el manual NDA review" }),
   ).toBeVisible();
 
-  await page.getByPlaceholder("How can I help?").fill("Review this NDA");
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Review this NDA");
   const requestPromise = page.waitForRequest("**/word-chat");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   const body = (await requestPromise).postDataJSON();
   const message = body.messages[body.messages.length - 1];
   expect(message.role).toBe("user");
@@ -115,9 +115,9 @@ test("removing the pill sends the message without a playbook", async ({
     .getByRole("button", { name: "Quitar el manual NDA review" })
     .click();
 
-  await page.getByPlaceholder("How can I help?").fill("Just summarise it");
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Just summarise it");
   const requestPromise = page.waitForRequest("**/word-chat");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   const body = (await requestPromise).postDataJSON();
   expect(body.messages[body.messages.length - 1].playbook).toBeUndefined();
 });

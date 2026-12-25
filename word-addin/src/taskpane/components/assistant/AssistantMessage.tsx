@@ -42,6 +42,7 @@ import type {
   EditRuntimeState,
   WordAssistantMessage as WordAssistantTurn,
 } from "../../lib/wordChatTypes";
+import { t } from "@mike/client";
 
 interface AssistantMessageProps {
   message: WordAssistantTurn;
@@ -305,12 +306,15 @@ function AssistantMessageImpl({
     const groupBusyLabel = (action: "accept" | "reject") => (
       <>
         <LoaderCircle aria-hidden="true" className="h-3 w-3 animate-spin" />
-        <span>{action === "accept" ? "Accepting..." : "Rejecting..."}</span>
+        <span>{action === "accept" ? t("Accepting...") : t("Rejecting...")}</span>
       </>
     );
     return (
       <EditCardsSection
-        summary={`${rows.length} tracked ${rows.length === 1 ? "change" : "changes"}`}
+        summary={t.plural(rows.length, {
+          one: "{count} tracked change",
+          other: "{count} tracked changes",
+        })}
         actions={
           pendingCount > 0 ? (
             <>
@@ -326,7 +330,7 @@ function AssistantMessageImpl({
               >
                 {groupBusyAction === "accept"
                   ? groupBusyLabel("accept")
-                  : "Accept all"}
+                  : t("Accept all")}
               </PillButton>
               <PillButton
                 tone="white"
@@ -340,7 +344,7 @@ function AssistantMessageImpl({
               >
                 {groupBusyAction === "reject"
                   ? groupBusyLabel("reject")
-                  : "Reject all"}
+                  : t("Reject all")}
               </PillButton>
             </>
           ) : undefined
@@ -464,7 +468,7 @@ function AssistantMessageImpl({
                         isStreaming
                         dotColor="gray"
                       >
-                        Thinking...
+                        {t("Thinking...")}
                       </EventBlock>
                     );
                   }

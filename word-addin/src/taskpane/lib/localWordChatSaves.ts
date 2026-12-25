@@ -9,13 +9,13 @@
  *
  * The notifier is injected so the decision can be asserted without a DOM.
  */
-import { UserVisibleError } from "@mike/client";
+import { UserVisibleError, t } from "@mike/client";
 import { notifyError } from "./notify";
 import type { WordChatStorageMode } from "./wordChatTypes";
 
 /** What the user sees. The storage layer's own text is never shown. */
 export const LOCAL_SAVE_FAILED_MESSAGE =
-  "This message wasn't saved on this device, and device-only chats have no copy on the server. Try again.";
+  t("This message wasn't saved on this device, and device-only chats have no copy on the server. Try again.");
 
 export type LocalSaveNotifier = typeof notifyError;
 
@@ -44,7 +44,7 @@ export async function saveWordMessageOrNotify(args: {
         cause: error,
       }),
       {
-        action: "save this conversation on this device",
+        action: t("save this conversation on this device"),
         dedupeKey: `local-word-chat-save:${args.chatId}`,
         page: "Assistant",
         onRetry: () => saveWordMessageOrNotify(args),

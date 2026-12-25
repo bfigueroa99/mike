@@ -126,7 +126,7 @@ for (const scope of ["assistant", "project", "tabular"] as const) {
                         await page.waitForFunction(() => Boolean((window as Window & { finishReasoning?: () => void }).finishReasoning), undefined, { timeout: 180_000 });
                         const reasoning = page.getByRole("region", { name: "Razonamiento", exact: true }).last();
                         await expect(reasoning).toContainText("Sentence 149 in answer 2.");
-                        await expect(page.getByRole("button", { name: /^(Expand|Minimise) thought process$/ })).toHaveCount(0);
+                        await expect(page.getByRole("button", { name: /^(Mostrar|Ocultar) el razonamiento$/ })).toHaveCount(0);
                         await expect.poll(() => reasoning.evaluate((element) =>
                             element.scrollHeight > element.clientHeight && element.clientHeight <= 144,
                         )).toBe(true);

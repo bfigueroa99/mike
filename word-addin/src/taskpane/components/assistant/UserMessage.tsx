@@ -3,7 +3,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import playbookIcon from "@icons/features/playbook.svg";
 import workflowIcon from "@icons/features/workflow.svg";
 import { ExcerptModalUI, ExcerptPillUI, PlaybookPillUI } from "@mike/ui";
-import { parseExcerpts, type MessageExcerpt } from "@mike/client";
+import { parseExcerpts, type MessageExcerpt, t } from "@mike/client";
 import { FileTypeIcon } from "../documents/DirectoryIcons";
 
 const COLLAPSED_CONTENT_HEIGHT = 144;
@@ -93,7 +93,7 @@ function UserMessageImpl({
               <button
                 type="button"
                 aria-label={
-                  expanded ? "Collapse user message" : "Expand user message"
+                  expanded ? t("Collapse user message") : t("Expand user message")
                 }
                 aria-expanded={expanded}
                 onClick={() => setExpanded((current) => !current)}

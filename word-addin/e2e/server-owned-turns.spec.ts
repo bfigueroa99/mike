@@ -95,8 +95,8 @@ test("rejoins a dropped stream from the frame after the last one applied", async
 
   await addin.gotoTaskpane();
   await addin.expectAuthedShell();
-  await page.getByPlaceholder("How can I help?").fill("Summarise this");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Summarise this");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   await expect(page.getByText("Half an answer and the rest.")).toBeVisible({
     timeout: 15_000,
@@ -132,13 +132,13 @@ test("Stop posts to the stop endpoint instead of dropping the connection", async
 
   await addin.gotoTaskpane();
   await addin.expectAuthedShell();
-  await page.getByPlaceholder("How can I help?").fill("Take your time");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Take your time");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect(page.getByText("Half an answer")).toBeVisible({
     timeout: 15_000,
   });
 
-  const stop = page.getByRole("button", { name: "Stop" });
+  const stop = page.getByRole("button", { name: "Detener" });
   await expect(stop).toBeVisible();
   await stop.click();
 
@@ -340,8 +340,8 @@ test("a finished local turn is not advertised as running when the chat is reopen
   await page.getByRole("menuitem", { name: "Asistente" }).click();
 
   for (let round = 0; round < 3; round += 1) {
-    await page.getByPlaceholder("How can I help?").fill(`Quick local question ${round}`);
-    await page.getByRole("button", { name: "Send" }).click();
+    await page.getByPlaceholder("¿En qué te ayudo?").fill(`Quick local question ${round}`);
+    await page.getByRole("button", { name: "Enviar" }).click();
     await expect(page.getByText("Done in one frame.").nth(round)).toBeVisible();
   }
 
@@ -415,13 +415,13 @@ test("a local turn remains resumable after transport retries are exhausted", asy
   await page.getByRole("button", { name: "Abrir el menú" }).click();
   await page.getByRole("menuitem", { name: "Asistente" }).click();
 
-  await page.getByPlaceholder("How can I help?").fill("Resume this answer");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Resume this answer");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect.poll(() => resumeCount).toBe(2);
   // The bubble shows the classified sentence, never the thrown transport
   // text ("Chat stream ended before the completion marker.").
   await expect(
-    page.getByText("Mike couldn't finish that answer. Try again.").first(),
+    page.getByText("Mike no pudo terminar esa respuesta. Inténtalo de nuevo.").first(),
   ).toBeVisible();
   await expect(
     page.getByText(/Chat stream ended before the completion marker/),

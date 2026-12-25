@@ -40,15 +40,15 @@ test("shows the Review mode pill in the composer, selected by default", async ({
   const composer = page.getByTestId("chat-input");
   const pill = composer.getByTestId("edit-apply-toggle");
   await expect(pill).toBeVisible();
-  await expect(pill).toHaveText(/Review/);
+  await expect(pill).toHaveText(/Revisión/);
 
   await pill.click();
-  const review = page.getByRole("menuitem", { name: /Review/ });
-  const direct = page.getByRole("menuitem", { name: /Edit/ });
+  const review = page.getByRole("menuitem", { name: /Revisión/ });
+  const direct = page.getByRole("menuitem", { name: /Editar/ });
   await expect(review).toHaveAttribute("data-selected", "true");
   await expect(direct).not.toHaveAttribute("data-selected", "true");
   await expect(direct).toContainText(
-    "Apply streamed edits immediately as tracked changes",
+    "Aplicar los cambios de inmediato, con control de cambios",
   );
   await page.keyboard.press("Escape");
 
@@ -60,7 +60,7 @@ test("shows the Review mode pill in the composer, selected by default", async ({
 
 async function chooseApplyMode(
   page: import("@playwright/test").Page,
-  mode: "Review" | "Edit",
+  mode: "Revisión" | "Editar",
 ): Promise<void> {
   await page.getByTestId("edit-apply-toggle").click();
   await page.getByRole("menuitem", { name: new RegExp(mode) }).click();
@@ -80,9 +80,9 @@ test("Edit mode applies streamed edits immediately as pending tracked changes", 
   await addin.gotoTaskpane({ documentText: DOCUMENT_TEXT });
   await addin.expectAuthedShell();
 
-  await chooseApplyMode(page, "Edit");
-  await page.getByPlaceholder("How can I help?").fill("Fix the contract");
-  await page.getByRole("button", { name: "Send" }).click();
+  await chooseApplyMode(page, "Editar");
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Fix the contract");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   // Both edits are written immediately, but remain pending for the user.
   await expect
@@ -113,8 +113,8 @@ test("Review mode waits for Apply before writing a tracked change", async ({
   await addin.gotoTaskpane({ documentText: DOCUMENT_TEXT });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Fix the contract");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Fix the contract");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   await expect(
     page.getByRole("button", { name: "Aplicar", exact: true }),
@@ -150,7 +150,7 @@ test("Review mode waits for Apply before writing a tracked change", async ({
   ).toHaveCount(1);
 
   await page.getByRole("button", { name: "Aceptar", exact: true }).click();
-  await expect(page.getByText("Accepted.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aceptado.", { exact: true })).toBeVisible();
   expect((await addin.wordCalls()).acceptedChanges).toEqual([
     { text: "The Supplier", location: "After", original: "The Suplier" },
   ]);
@@ -163,11 +163,11 @@ test("the chosen apply mode survives a task-pane reload", async ({
   await addin.gotoTaskpane();
   await addin.expectAuthedShell();
 
-  await chooseApplyMode(page, "Edit");
+  await chooseApplyMode(page, "Editar");
 
   await addin.reloadTaskpane();
   await addin.expectAuthedShell();
-  await expect(page.getByTestId("edit-apply-toggle")).toHaveText(/Edit/);
+  await expect(page.getByTestId("edit-apply-toggle")).toHaveText(/Editar/);
 });
 
 test("changing mode does not auto-apply proposals already prepared for review", async ({
@@ -178,12 +178,12 @@ test("changing mode does not auto-apply proposals already prepared for review", 
   await addin.gotoTaskpane({ documentText: DOCUMENT_TEXT });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Fix the contract");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Fix the contract");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect(
     page.getByRole("button", { name: "Aplicar", exact: true }),
   ).toHaveCount(2);
-  await chooseApplyMode(page, "Edit");
+  await chooseApplyMode(page, "Editar");
 
   // Already-prepared cards keep their approval-before-application lifecycle.
   await expect(

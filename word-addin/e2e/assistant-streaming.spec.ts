@@ -60,24 +60,24 @@ test("sixteen exchanges keep reasoning, resizing and disclosure updates bounded"
 
   for (let turn = 1; turn <= 16; turn++) {
     await test.step(`Exchange ${turn}`, async () => {
-      await page.getByPlaceholder("How can I help?").fill(`Synthetic follow-up ${turn}`);
-      await page.getByRole("button", { name: "Send message", exact: true }).click();
+      await page.getByPlaceholder("¿En qué te ayudo?").fill(`Synthetic follow-up ${turn}`);
+      await page.getByRole("button", { name: "Enviar mensaje", exact: true }).click();
       if (turn === 10) {
         await page.waitForFunction(() => Boolean((window as Window & { finishReasoning?: () => void }).finishReasoning), undefined, { timeout: 180_000 });
         const assistant = page.locator("[data-assistant-message-id]").last();
-        await assistant.getByRole("button", { name: "Expand thought process", exact: true }).click();
+        await assistant.getByRole("button", { name: "Mostrar el razonamiento", exact: true }).click();
         await page.setViewportSize({ width: 320, height: 640 });
         // The fetch reader can finish before Word's batched publication paints
         // the final chunk. Wait for that content, then use the pane's explicit
         // bottom control; a single wheel tick does not wait for scrolling, and
         // automatic scrollIntoView fights the pane's owned scroll position.
         await expect(assistant.getByText("Reason 10/149.", { exact: false })).toBeVisible();
-        await page.getByRole("button", { name: "Scroll to bottom", exact: true }).click();
+        await page.getByRole("button", { name: "Ir al final", exact: true }).click();
         await expect.poll(() => page.getByTestId("messages-container").evaluate((element) =>
           Math.abs(element.scrollHeight - element.scrollTop - element.clientHeight),
         )).toBeLessThan(2);
-        await assistant.getByRole("button", { name: "Minimise thought process", exact: true }).click();
-        const disclosure = assistant.getByRole("button", { name: /^(Thinking|Pondering|Analyzing|Reviewing|Reasoning)\.\.\.$/ });
+        await assistant.getByRole("button", { name: "Ocultar el razonamiento", exact: true }).click();
+        const disclosure = assistant.getByRole("button", { name: /^(Pensando|Meditando|Analizando|Revisando|Razonando)\.\.\.$/ });
         await disclosure.click();
         await expect(disclosure).toHaveAttribute("aria-expanded", "false");
         await disclosure.click();
@@ -86,7 +86,7 @@ test("sixteen exchanges keep reasoning, resizing and disclosure updates bounded"
         await page.evaluate(() => (window as Window & { finishReasoning?: () => void }).finishReasoning?.());
       }
       await expect(page.getByText(`Final answer ${turn}.`, { exact: false })).toBeVisible({ timeout: 180_000 });
-      await expect(page.getByRole("button", { name: "Stop response", exact: true })).toBeHidden();
+      await expect(page.getByRole("button", { name: "Detener la respuesta", exact: true })).toBeHidden();
       expect(errors, `Browser errors after exchange ${turn}`).toEqual([]);
     });
   }

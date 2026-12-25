@@ -37,8 +37,8 @@ test("uses the frontend assistant spacer while a new answer grows", async ({
   });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("First long question");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("First long question");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect(
     page.getByText(firstParagraphs.at(-1)!, { exact: true }),
   ).toBeVisible();
@@ -174,8 +174,8 @@ test("uses the frontend assistant spacer while a new answer grows", async ({
     streamedParagraphs.map((paragraph) => `${paragraph}\n\n`),
   );
 
-  await page.getByPlaceholder("How can I help?").fill(SECOND_PROMPT);
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill(SECOND_PROMPT);
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -310,7 +310,7 @@ test("uses the frontend assistant spacer while a new answer grows", async ({
   await expect(
     assistantTurn.getByText("Streamed paragraph 18.", { exact: false }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Send" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Enviar" })).toBeVisible();
 
   const complete = await readLayout();
   console.log("WEBKIT_LAYOUT_DIAGNOSTIC", { early, complete });
@@ -361,9 +361,9 @@ test("keeps the submitted turn at 80px while Working becomes Completed", async (
   await addin.expectAuthedShell();
 
   await page
-    .getByPlaceholder("How can I help?")
+    .getByPlaceholder("¿En qué te ayudo?")
     .fill("Initial layout question");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect(
     page.getByText("Existing response paragraph 30", { exact: false }),
   ).toBeVisible();
@@ -413,8 +413,8 @@ test("keeps the submitted turn at 80px while Working becomes Completed", async (
   });
 
   const prompt = "Inspect the completion race";
-  await page.getByPlaceholder("How can I help?").fill(prompt);
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill(prompt);
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -527,16 +527,16 @@ test("keeps the pinned turn steady when a tall activity strip completes", async 
   await addin.expectAuthedShell();
 
   await page
-    .getByPlaceholder("How can I help?")
+    .getByPlaceholder("¿En qué te ayudo?")
     .fill("Initial layout question");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect(
     page.getByText("Existing response paragraph 30", { exact: false }),
   ).toBeVisible();
 
   // Controlled stream that opens with a document read plus a multi-step
   // reasoning block, then finishes into prose on demand. The moment the strip
-  // flips from "Working" to "Completed in N steps" its open activity collapses
+  // flips from "Trabajando" to "Completed in N steps" its open activity collapses
   // — WebKit's scroll anchoring (which ignores `overflow-anchor: none`)
   // responds to that descendant resize by adjusting scrollTop, which is
   // exactly the jump this test pins down. Chromium honours overflow-anchor,
@@ -597,8 +597,8 @@ test("keeps the pinned turn steady when a tall activity strip completes", async 
   });
 
   const prompt = "Inspect the tall-activity completion";
-  await page.getByPlaceholder("How can I help?").fill(prompt);
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill(prompt);
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -715,8 +715,8 @@ test("jumps straight to the current bottom and does not follow later stream grow
   });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Initial arrow question");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Initial arrow question");
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect(
     page.getByText("Prior response paragraph 28", { exact: false }),
   ).toBeVisible();
@@ -765,8 +765,8 @@ test("jumps straight to the current bottom and does not follow later stream grow
   });
 
   const prompt = "Stream enough content for the arrow";
-  await page.getByPlaceholder("How can I help?").fill(prompt);
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill(prompt);
+  await page.getByRole("button", { name: "Enviar" }).click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -792,7 +792,7 @@ test("jumps straight to the current bottom and does not follow later stream grow
     })
     .toBe(80);
   await expect(
-    page.getByRole("button", { name: "Scroll to bottom" }),
+    page.getByRole("button", { name: "Ir al final" }),
   ).toHaveCount(0);
 
   const firstGrowth = Array.from(
@@ -810,7 +810,7 @@ test("jumps straight to the current bottom and does not follow later stream grow
     });
   }, firstGrowth);
 
-  const scrollButton = page.getByRole("button", { name: "Scroll to bottom" });
+  const scrollButton = page.getByRole("button", { name: "Ir al final" });
   await expect(scrollButton).toBeVisible();
   await scrollButton.dispatchEvent("click");
   const container = page.getByTestId("messages-container");
@@ -858,5 +858,5 @@ test("jumps straight to the current bottom and does not follow later stream grow
     };
     controlledWindow.__WORD_ARROW_STREAM_DONE__?.();
   });
-  await expect(page.getByRole("button", { name: "Send" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Enviar" })).toBeVisible();
 });

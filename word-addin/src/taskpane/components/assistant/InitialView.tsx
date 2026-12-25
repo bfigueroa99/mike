@@ -5,6 +5,7 @@ import { MikeIcon } from "../../../shared/chat/mike-icon";
 import type { QuickAction } from "../../types";
 import { useQuickActions } from "../../lib/quickActionStore";
 import { quickActionDisplayName } from "../../lib/quickActions";
+import { t } from "@mike/client";
 
 const ICON_SIZE = 26;
 const GREETING_GAP = 6;
@@ -101,7 +102,7 @@ export function InitialView({
                   "transform 900ms cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 800ms ease-in-out 300ms",
               }}
             >
-              Hi, {name}
+              {t("Hi, {name}", { name })}
             </h1>
           </>
         )}
@@ -124,7 +125,7 @@ export function InitialView({
             draggable={false}
             className="h-3.5 w-3.5 shrink-0 object-contain"
           />
-          Quick actions
+          {t("Quick actions")}
         </span>
       </div>
       <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs">

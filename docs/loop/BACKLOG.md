@@ -118,7 +118,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
   - Terminada cuando: los avisos, errores y nombres que escribe `packages/client/src` se leen en español con la regla común de `docs/interface-language.md` («The rule every step meets»).
 - [x] **UI-ES-K3** El marco del complemento de Word — #68
   - Terminada cuando: el inicio de sesión, la cabecera, los ajustes y el historial del complemento están en español, con sus e2e.
-- [ ] **UI-ES-K4** El asistente en Word
+- [x] **UI-ES-K4** El asistente en Word — #69
   - Terminada cuando: el chat, las tarjetas de cambios y los avisos sobre el documento están en español en el complemento, con sus e2e; lo que recibe el modelo no cambia.
 - [ ] **UI-ES-K5** Flujos, documentos y acciones rápidas en Word
   - Terminada cuando: los flujos de trabajo, los documentos, las pautas y las acciones rápidas del complemento están en español, con sus e2e; los valores guardados no cambian.

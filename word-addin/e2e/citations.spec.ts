@@ -25,14 +25,14 @@ test("renders a citation chip and clicking it selects the quoted text in Word", 
   await addin.gotoTaskpane({ documentText: DOCUMENT_TEXT });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Can we exit early?");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Can we exit early?");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   const chip = page.getByRole("link", {
     name: "sixty (60) days written notice",
   });
   await expect(chip).toBeVisible();
-  await expect(chip).toHaveAttribute("title", "Show in the document");
+  await expect(chip).toHaveAttribute("title", "Mostrar en el documento");
   await expect(page.locator("body")).not.toContainText("<cite>");
   await expect(page.locator("body")).not.toContainText("</cite>");
 
@@ -60,8 +60,8 @@ test("a citation whose text is no longer in the document searches but never sele
   await addin.gotoTaskpane({ documentText: DOCUMENT_TEXT });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("What is the cap?");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("What is the cap?");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   const chip = page.getByRole("link", {
     name: "the indemnification cap of two million dollars",
@@ -97,16 +97,16 @@ test("the backend's native [n] markers become chips resolved through the citatio
   await addin.gotoTaskpane({ documentText: DOCUMENT_TEXT });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Notice period?");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Notice period?");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   const chipOne = page.getByRole("button", {
-    name: "Citation 1",
+    name: "Cita 1",
     exact: true,
   });
   await expect(chipOne).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Citation 2", exact: true }),
+    page.getByRole("button", { name: "Cita 2", exact: true }),
   ).toBeVisible();
 
   await chipOne.click();
@@ -132,8 +132,8 @@ test("citation matching falls back to a case-insensitive search", async ({
   await addin.gotoTaskpane({ documentText: DOCUMENT_TEXT });
   await addin.expectAuthedShell();
 
-  await page.getByPlaceholder("How can I help?").fill("Notice period?");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Notice period?");
+  await page.getByRole("button", { name: "Enviar" }).click();
 
   await page
     .getByRole("link", { name: "SIXTY (60) DAYS WRITTEN NOTICE" })

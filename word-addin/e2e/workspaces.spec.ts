@@ -111,11 +111,11 @@ test("a chat started in an organization lists and starts there", async ({
   ).toBeVisible();
   await page.keyboard.press("Escape");
 
-  await page.getByPlaceholder("How can I help?").fill("Review the indemnity");
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Review the indemnity");
   const sent: Promise<Request> = page.waitForRequest(
     (request) => request.method() === "POST" && new URL(request.url()).pathname.endsWith("/word-chat"),
   );
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   const body = (await sent).postDataJSON() as Record<string, unknown>;
   expect(body.org_id).toBe(ORG);
   expect(body.storage).toBe("cloud");
@@ -164,11 +164,11 @@ test("an organization with chats on the device explains, and the server's refusa
   // Device-only chats are Personal: nothing is asked of the server for them.
   expect(history.filter((workspace) => workspace === ORG)).toEqual([]);
 
-  await page.getByPlaceholder("How can I help?").fill("Keep this here");
+  await page.getByPlaceholder("¿En qué te ayudo?").fill("Keep this here");
   const sent: Promise<Request> = page.waitForRequest(
     (request) => request.method() === "POST" && new URL(request.url()).pathname.endsWith("/word-chat"),
   );
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Enviar" }).click();
   const body = (await sent).postDataJSON() as Record<string, unknown>;
   expect(body).toMatchObject({ org_id: ORG, storage: "local" });
   // The refusal is also raised as a toast, which carries the actions; the

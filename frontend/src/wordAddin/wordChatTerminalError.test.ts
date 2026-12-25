@@ -16,14 +16,14 @@ describe("terminalErrorFromFrame", () => {
         const described = describeError(
             terminalErrorFromFrame({
                 type: "error",
-                message: "The response could not be completed. Please try again.",
+                message: "No se pudo completar la respuesta. Inténtalo de nuevo.",
             }),
         );
         expect(described.kind).toBe("server");
         expect(described.retryable).toBe(true);
         expect(described.supportable).toBe(true);
         expect(described.message).toBe(
-            "The response could not be completed. Please try again.",
+            "No se pudo completar la respuesta. Inténtalo de nuevo.",
         );
     });
 
@@ -57,7 +57,7 @@ describe("terminalErrorFromFrame", () => {
     it("never shows a placeholder when the frame has no message", () => {
         const error = terminalErrorFromFrame({ type: "error" });
         expect(error.message).toBe(
-            "The response could not be completed. Please try again.",
+            "No se pudo completar la respuesta. Inténtalo de nuevo.",
         );
         expect(error.retryable).toBe(true);
     });

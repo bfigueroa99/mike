@@ -1,4 +1,4 @@
-import { BACKEND_REPORTING_OWNER } from "@mike/client";
+import { BACKEND_REPORTING_OWNER, t } from "@mike/client";
 import { createRedlineStreamProjector } from "../lib/redline";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -331,7 +331,7 @@ export function useWordAssistantChat({
             console.error("Failed to read the current Word document", error);
             if (requestIsCurrent()) {
               setRequestError(
-                "Mike couldn't read this Word document. Try again.",
+                t("Mike couldn't read this Word document. Try again."),
               );
             }
             return;
@@ -1021,8 +1021,8 @@ export function useWordAssistantChat({
           // a stream failure carries provider and stack wording. The toast
           // carries what the bubble cannot: the actions on the failure.
           const failureCopy = {
-            action: "get a response",
-            fallback: "Mike couldn't finish that answer. Try again.",
+            action: t("get a response"),
+            fallback: t("Mike couldn't finish that answer. Try again."),
           };
           const recovery = failedTurnRecovery({
             wasSend: input.kind === "send",
@@ -1065,13 +1065,13 @@ export function useWordAssistantChat({
                       generation === sessionGenerationRef.current;
                     if (sameChat)
                       notifyInfo(
-                        "Message replaced",
-                        "A newer message was sent after this one, so Retry no longer applies to it.",
+                        t("Message replaced"),
+                        t("A newer message was sent after this one, so Retry no longer applies to it."),
                       );
                     else
                       notifyInfo(
-                        "This chat has changed",
-                        "Open the original chat to check its answer.",
+                        t("This chat has changed"),
+                        t("Open the original chat to check its answer."),
                       );
                     return;
                   }
