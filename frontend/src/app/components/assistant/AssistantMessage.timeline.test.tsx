@@ -155,6 +155,24 @@ describe("AssistantMessage timeline", () => {
         expect(screen.getByText("Connector unavailable")).toBeInTheDocument();
     });
 
+    it("says what a Chilean law call is reading while it runs", () => {
+        const running = (openai_tool_name: string): AssistantEvent => ({
+            type: "mcp_tool_call",
+            connector_id: "",
+            connector_name: "",
+            tool_name: openai_tool_name,
+            openai_tool_name,
+            status: "ok",
+            isStreaming: true,
+        });
+        const { rerender } = render(
+            <AssistantMessage isStreaming events={[running("chile_read_legislation")]} />,
+        );
+        expect(screen.getByText("Leer legislación...")).toBeInTheDocument();
+        rerender(<AssistantMessage isStreaming events={[running("mcp_c1_search")]} />);
+        expect(screen.getByText("Usando el conector...")).toBeInTheDocument();
+    });
+
     it("marks a successful connector call green and a failed one red", () => {
         const call = (status: "ok" | "error"): AssistantEvent => ({
             type: "mcp_tool_call",

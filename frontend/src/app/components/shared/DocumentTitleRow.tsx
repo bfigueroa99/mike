@@ -16,6 +16,7 @@ import { documentCapabilities } from "./documentCapabilities";
 import { LegalSourceIcon } from "./LegalSourceIcon";
 import type { DocxSaveState } from "./views/DocxRenderer.types";
 import { DocxSaveErrorPopup } from "./views/DocxSaveErrorPopup";
+import { sourceMetadataLabel } from "@/app/lib/chileLegalSources";
 import { t } from "@/app/lib/i18n";
 
 function isSafeSourceUrl(value: string): boolean {
@@ -151,7 +152,7 @@ export function DocumentTitleRow({
                 <div className="mt-1 flex w-full flex-wrap items-center gap-x-3 gap-y-1 font-serif text-sm text-gray-600">
                     {document.metadata.map((item, index) => (
                         <span key={`${item.label}:${item.value}:${index}`}>
-                            {item.label}: {formatMetadataValue(item)}
+                            {sourceMetadataLabel(item.label)}: {formatMetadataValue(item)}
                         </span>
                     ))}
                 </div>

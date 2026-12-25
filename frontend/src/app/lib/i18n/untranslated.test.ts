@@ -83,6 +83,7 @@ const NOT_SHOWN: { file: string; texts?: string[]; why: string }[] = [
     { file: "app/lib/userFacingError.ts", why: "what the server and packages/ answer, as keys" },
     { file: "app/onboarding/options.ts", why: "stored values, shown through lib/i18n/names" },
     { file: "app/lib/untitledChat.ts", why: "stored names, as keys" },
+    { file: "app/lib/chileLegalSources.ts", why: "details the server names, as keys" },
     {
         file: "app/components/playbooks/playbookRules.ts",
         texts: ["New rule", "Describe the contract term this rule looks for."],

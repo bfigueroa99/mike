@@ -36,6 +36,23 @@ it("shows a nameless document in Spanish", () => {
     expect(screen.getByRole("heading")).toHaveTextContent("Documento sin título");
 });
 
+it("names a source's details in Spanish and keeps the ones it does not know", () => {
+    render(
+        <DocumentTitleRow
+            document={{ ...document, metadata: [
+                { label: "Published", value: "2000-05-30", format: "date" },
+                { label: "Status", value: "Derogado" },
+                { label: "Docket", value: "12" },
+            ] } as unknown as PanelDocument}
+            isReloading={false}
+            saveState={state({})}
+        />,
+    );
+    expect(screen.getByText("Publicación: 30 de mayo de 2000")).toBeInTheDocument();
+    expect(screen.getByText("Estado: Derogado")).toBeInTheDocument();
+    expect(screen.getByText("Docket: 12")).toBeInTheDocument();
+});
+
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 

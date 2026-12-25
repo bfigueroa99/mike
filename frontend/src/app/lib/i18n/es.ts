@@ -3962,6 +3962,23 @@ export const ES: Catalog = {
     "Read file": "Leer archivo",
     "Read the text of a Google Drive file. Google Sheets includes only the first worksheet, and long texts are cut.":
         "Lee el texto de un archivo de Google Drive. De Google Sheets lee solo la primera hoja, y los textos largos se cortan.",
+    // Chilean sources: the connector's tools and a source's details
+    "Search legislation": "Buscar legislación",
+    "Read legislation": "Leer legislación",
+    "Search Tribunal Constitucional decisions": "Buscar sentencias del Tribunal Constitucional",
+    "Read Tribunal Constitucional decision": "Leer sentencia del Tribunal Constitucional",
+    "Search tax, customs or environmental court decisions":
+        "Buscar sentencias tributarias, aduaneras o ambientales",
+    "Read tax, customs or environmental court decision":
+        "Leer sentencia tributaria, aduanera o ambiental",
+    Agency: "Servicio",
+    Chamber: "Sala",
+    Court: "Tribunal",
+    Proceeding: "Procedimiento",
+    Published: "Publicación",
+    Source: "Fuente",
+    "Text in force from": "Texto vigente desde",
+
     "List recent files": "Ver archivos recientes",
     "List your most recently modified Google Drive files.":
         "Muestra los archivos de Google Drive que cambiaron hace poco.",
