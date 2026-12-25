@@ -45,7 +45,7 @@ describe("TabularCell", () => {
             />,
         );
         expect(screen.getByText("Sí")).toHaveClass("text-green-700");
-        expect(screen.queryByText("Yes")).toBeNull();
+        expect(screen.getAllByText(/Yes|Sí/)).toHaveLength(1);
     });
 
     it.each([
