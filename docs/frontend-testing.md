@@ -39,6 +39,12 @@ mock `global fetch` and the Supabase client module — no network, no real
 backend — one `describe` block per function or concern, and tests that assert
 current behavior.
 
+The add-in's sources run in this suite too (`src/wordAddin/`), with this
+package's dependencies: a package they import must be in `resolve.dedupe` of
+`vitest.config.mts`. The run fails when one is taken from
+`word-addin/node_modules`, because that works only where the add-in is
+installed.
+
 ## Assistant streaming regressions
 
 Changes to chat rendering, effect dependencies, scrolling or reveal animations
