@@ -1201,3 +1201,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #94
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-MONTO.
+
+## Loop 84 · CL-MONTO · 2026-12-25 · fusionado (#95)
+- Qué: las columnas de número, porcentaje y monto piden la cifra como la escribe el documento, y la de moneda conserva la unidad de cuenta.
+- Por qué: el único ejemplo era «$1,234.56», y un contrato chileno escribe «$1.500.000» o «UF 2.500,50».
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 17da0e5c70) (622 s); el conteo, backend 7297 → 7301 y frontend 5560 → 5560. La línea base salió VERDE (716 s).
+  - Mutación: quitar los ejemplos chilenos; cayó 1 prueba.
+  - Es una instrucción al modelo: no se llamó a ninguno para medir su efecto.
+- Rinde: producto — el monto de la planilla calza con el del contrato.
+- Revisión: subagente (opus): sin defectos en el texto de la instrucción.
+- Skills: revision-adversaria (subagente revisor); de turno, agent-security-hardening: se revisó con ella qué llega al modelo: el texto nuevo es fijo, sin nada de la persona ni de un documento; no cambió nada por ella
+- PR: #95
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-CIFRA.
