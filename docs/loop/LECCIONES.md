@@ -80,7 +80,7 @@ Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace M
   con la máquina libre y su límite de fábrica son 5; con cualquier otra cosa corriendo se pasa, y obliga a otra puerta
   entera. No relaja nada: el límite solo corta una corrida colgada, y el piso del puntaje y el tope del paso son los de
   antes.
-- 2026-12-25 · META (iteración 71): **`cierre` pide la mutación dirigida en «Verificación»** (`faltaMutacion`). Falla: §5
-  del protocolo la exige, pero de las 70 entradas, siete que cambiaron el producto se cerraron sin nombrar una (33 a 36,
-  38, 55 y 63), y nada lo notó. No es un trámite: desde la 41, casi toda revisión que las corrió halló alguna que ninguna
-  prueba cazaba. Vale «Sin mutación: motivo»; un sondeo no la lleva. Rige desde la 71: las entradas viejas no se reescriben.
+- 2026-12-25 · META (iteración 71): **`cierre` pide la mutación dirigida** (`faltaMutacion`), en «Verificación» o en
+  «Revisión». Falla: §5 del protocolo la exige, pero de las 69 entradas anteriores, seis que cambiaron el producto se
+  cerraron sin contar una (33 a 36, 38 y 55), y nada lo notó. No es un trámite: varias revisiones hallaron mutaciones que
+  ninguna prueba cazaba. Vale «Sin mutación: motivo»; un sondeo no la lleva. Rige desde la 71.

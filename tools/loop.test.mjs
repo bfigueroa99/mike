@@ -147,10 +147,14 @@ describe('formatos', () => {
     assert.equal(pide(una(70, 'A1')), false, 'es de antes de la regla');
     assert.equal(pide(una(71, 'SONDEO')), false, 'solo cambia el registro');
     assert.equal(pide(una(71, 'META')), true, 'el loop también se muta');
-    for (const dice of ['  - Mutación: sin la guarda; cayeron 2 pruebas.\n', '  - Sin mutación: el diff solo cambia un texto.\n', '  - Final mutation score of 91.2\n']) {
-      assert.equal(pide(una(71, 'A1', dice)), false, dice);
+    for (const dice of [
+      'Mutación: sin la guarda; cayeron 2 pruebas.', 'Mutación: no mirar la marca; cayeron 4 pruebas.', 'Un mutante sobrevivió y ahora cae.', 'Final mutation score of 91.2',
+      'Sin mutación: el diff solo cambia un texto.', '**Sin mutación**: solo documentos.', 'Sin mutación (solo documentos).', 'Sin mutación dirigida: solo documentos.',
+    ]) assert.equal(pide(una(71, 'A1', `  - ${dice}\n`)), false, dice);
+    for (const dice of ['Sin mutación.', 'Mutación: ninguna.', 'Mutación: pendiente', 'Mutación: …', 'No se corrió mutación.']) {
+      assert.equal(pide(una(71, 'A1', `  - ${dice}\n`)), true, dice);
     }
-    assert.equal(pide(una(71, 'A1', '  - Sin mutación.\n')), true, 'sin su motivo');
+    assert.equal(faltaMutacion({ ...una(71, 'A1'), campos: { Revisión: 'subagente: una mutación más, cazada' } }), false);
     assert.equal(faltaMutacion({ ...una(71, 'A1'), resultado: 'sin fusionar' }), false);
   });
 

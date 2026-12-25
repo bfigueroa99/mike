@@ -80,8 +80,8 @@ export const CANARIO_RESULTADOS = ['ok', 'bloqueada', 'error del servidor', 'cam
 export const CANARIO_ROTO = ['cambió de forma', 'sin resultados'];
 /** El campo «Canario» es obligatorio desde esta entrada: la 1 es de antes de que el loop corriera el canario. */
 export const CANARIO_DESDE = 2;
-/** Desde esta entrada, `cierre` pide la mutación dirigida en «Verificación» (docs/loop/LOOP.md §5): de la 1 a la 70, siete
-    que cambiaron el producto se cerraron sin decir una (33 a 36, 38, 55 y 63), y nada lo notó. */
+/** Desde esta entrada, `cierre` pide la mutación dirigida en «Verificación» o «Revisión» (docs/loop/LOOP.md §5): hasta la
+    70, seis que cambiaron el producto se cerraron sin contar una (33 a 36, 38 y 55), y nada lo notó. */
 export const MUTACION_DESDE = 71;
 /** El canario hace una búsqueda por fuente: si pasa de esto, una fuente colgó la corrida. */
 export const CANARIO_TOPE_S = 300;
@@ -308,9 +308,11 @@ export function fuentesRotas(entradas) {
 /** Una entrada fusionada que no dice su mutación dirigida ni por qué no la tuvo. Un sondeo solo cambia el registro. */
 export function faltaMutacion(e) {
   if (e.n < MUTACION_DESDE || e.resultado !== 'fusionado' || e.id === 'SONDEO') return false;
-  const v = e.campos['Verificación'] || '';
-  // «Sin mutación» solo no dice nada: va con su motivo.
-  return !/mutaci(?:ón|ones)|mutante|mutation score/i.test(v.replace(/\bsin mutaci(?:ón|ones)\b(?!: \S)/gi, ''));
+  const dicho = `${e.campos['Verificación'] || ''}\n${e.campos['Revisión'] || ''}`.replace(/\*/g, '');
+  if (/\bsin mutación(?: dirigida)?\s*[:(,]\s*[\p{L}\d`«]/iu.test(dicho)) return false;
+  // «Sin mutación» a secas, «no se corrió» y «Mutación: pendiente» no cuentan ninguna.
+  const vacias = /\b(?:sin|no se corrió(?: la| ninguna)?|ninguna) mutación(?: dirigida)?|\bmutación(?: dirigida)?:\s*(?:ninguna|pendiente|no (?:hubo|aplica|se corrió)|…|\.{3}|$)/gimu;
+  return !/mutaci(?:ón|ones)|mutante|mutation score/i.test(dicho.replace(vacias, ''));
 }
 
 /** Lo que le falta a una entrada para que `cierre` la acepte. */
@@ -337,7 +339,7 @@ export function comprobarEntrada(e) {
   if (e.campos['Verificación'] && !e.campos['Verificación'].includes('`')) {
     problemas.push('«Verificación» nombra cada orden entre comillas invertidas, con su salida');
   }
-  if (faltaMutacion(e)) problemas.push('«Verificación» dice la mutación dirigida y qué prueba la cazó («Mutación: …»), o «Sin mutación: motivo»');
+  if (faltaMutacion(e)) problemas.push('«Verificación» o «Revisión» dice la mutación dirigida y qué prueba la cazó («Mutación: …»), o «Sin mutación: motivo»');
   const pr = (e.campos.PR || '').trim();
   if (e.resultado === 'fusionado') {
     if (pr !== `#${e.pr}`) problemas.push(`«PR» tiene que ser #${e.pr}, el de la cabecera`);
