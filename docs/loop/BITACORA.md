@@ -1048,3 +1048,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #82
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-404. Para el dueño decidir, sin hacerlo: que las revisiones tabulares reciban el contexto jurídico chileno, como ya lo reciben el chat y los manuales.
+
+## Loop 72 · CL-404 · 2026-12-25 · fusionado (#83)
+- Qué: un 404 de una fuente chilena se informa como que la fuente no pudo responder, y no como que la ley o el fallo no existe.
+- Por qué: el 2026-12-22 `datos.bcn.cl` respondió 404 en todas sus rutas: el asistente habría dicho que la ley no existe.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 8bc56cdf19) (1545 s); el conteo, backend 7153 → 7161 y frontend 5528 → 5528. La línea base salió VERDE (725 s).
+  - Mutación: leer todo 404 como registro que falta; cayeron 9 pruebas.
+  - En vivo no se pudo: las fuentes no responden desde esta red.
+- Rinde: producto — cuando la fuente se cae, la persona lo sabe y no recibe un «no existe» falso.
+- Revisión: subagente (opus): sin defectos pendientes en este paso; queda dicho que, si el servidor ambiental se cae con 404, la lectura por id aún se toma por un id desconocido.
+- Skills: revision-adversaria (subagente revisor); de turno, cost-aware-llm-pipeline: su regla de reintentar solo lo pasajero; el mensaje ahora pide no repetir la llamada
+- PR: #83
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: CL-TTA-DOC.
