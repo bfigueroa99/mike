@@ -1227,3 +1227,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #96
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: CL-DOCX-ES.
+
+## Loop 86 · CL-DOCX-ES · 2026-12-25 · fusionado (#97)
+- Qué: un Word o una presentación escritos en español quedan marcados como español de Chile; «Firmas» no se numera ni se repite el título del contrato.
+- Por qué: la presentación decía siempre inglés y el Word nada, y el corrector subrayaba todo.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 852c544cca) (1796 s); el conteo, backend 7346 → 7358 y frontend 5560 → 5560. La línea base salió VERDE (752 s).
+  - Mutación del revisor: no reconocer el inglés de un texto con un nombre en español; no la cazaba ninguna prueba, y ahora cae una.
+  - Mutación: llamar «Slide» a la lámina sin título; cayó 1 prueba.
+- Rinde: producto — el documento se abre sin subrayados rojos.
+- Revisión: subagente (opus): en dos vueltas halló que se borraba la primera cláusula si su nombre estaba en el título, y textos cortos en inglés marcados como español; corregido con sus pruebas. Lo corregido: la segunda vuelta.
+- Skills: revision-adversaria (subagente revisor); de turno, code-simplification: las láminas se leen para saber su idioma en un paso y no en dos, con el mismo resultado
+- PR: #97
+- Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
+- Siguiente: lo que diga el turno.
