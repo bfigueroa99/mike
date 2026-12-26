@@ -92,11 +92,12 @@ const HEADING_ROL = new RegExp(
 // Two figures may also be the day of a date or an hour, and a space does not
 // close them: "14.217-24 de julio de 2024", "14.217-20 horas", or the rest of
 // another rol, "14.217-20 720". On the next line, only the rest of a rol
-// ("14.217-20\n720") does: a date or a page number below the heading starts
-// a line of its own ("14.217-23\n24 de julio de 2024"). Four figures are a
-// year already.
+// ("14.217-20\n720"), or a date or an hour that the line break cut ("14.217-24\n
+// de julio", "14.217-20\nhoras"), does: a date or a page number below the
+// heading starts a line of its own ("14.217-23\n24 de julio de 2024"). Four
+// figures are a year already.
 const NOT_TWO_DIGIT_YEAR = new RegExp(
-  String.raw`^(?:[^\S\n]+(?:\d|(?:de\s+)?${MONTH}|(?:horas?|hrs?|hs|h)(?!\p{L}))|\s*\n\s*\d{3}(?!\d))`,
+  String.raw`^(?:[^\S\n]+(?:\d|(?:de\s+)?${MONTH}|(?:horas?|hrs?|hs|h)(?!\p{L}))|\s*\n\s*(?:\d{3}(?!\d)|de\s+${MONTH}|(?:horas?|hrs?|hs)(?!\p{L})))`,
   "iu",
 );
 // The Tribunal Constitucional was created in 1971.
