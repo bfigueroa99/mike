@@ -1280,3 +1280,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #100
 - Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: CL-ROL-CIFRA. Propuesta: leer el año de «Rol N.° 14.217-2023», «Rol N° 14.217-2023.-» y ««Rol N° 14.217-2023»», que hoy salen sin año.
+
+## Loop 90 · CL-ROL-CIFRA · 2026-12-26 · fusionado (#101)
+- Qué: «Rol 14.217-20 720», «-20\n720», «-24 de julio de 2024», «-20 horas», «-24-jul-2024» y un año cortado por el fin del encabezado («-20|23») ya no dan año al fallo del Tribunal Constitucional; «-23 INA», «-2023-INA», «-2023, sentencia» y «-23» con la fecha o un número de página en la línea siguiente siguen dando 2023.
+- Por qué: la tarea CL-ROL-CIFRA, que halló la revisión de la 89: con dos cifras tras el guion, un día, una hora o el resto de otro rol se leían como año.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol ab0d036c82) (810 s); el conteo, backend 7402 → 7426 y frontend 5560 → 5560. La línea base salió VERDE (844 s).
+  - Mutación: no mirar lo que sigue a dos cifras; cayeron 6 pruebas. Leer a través del corte del encabezado; cayó 1. Aceptar un mes como procedimiento; cayeron 2. Aplicar la regla a cuatro cifras; cayó 1. Quitar el corte en la línea siguiente; cayó 1.
+  - Mutación del revisor: quitar la «h» sola; no la cazaba ninguna prueba, y ahora cae una. En la segunda vuelta, aceptar más de tres cifras en la línea siguiente; no la cazaba, y ahora cae una. En la tercera, hacer opcional el «de» del mes tras el salto; cayó 1.
+  - Sin la prueba viva sobre un fallo: el canario sí vio responder al Tribunal Constitucional (ok, 5).
+- Rinde: producto — el fallo se cita sin un año inventado, y conserva el suyo cuando la fecha va en la línea siguiente.
+- Revisión: subagente (opus): la primera vuelta halló que el arreglo perdía el año de «-23\n24 de julio de 2024», «-23\nMayo de 2024» y un número de página debajo, y que no ataba «sept», «hs» ni «h»; corregido con sus pruebas. Lo corregido: la segunda vuelta halló que «-24\nde julio de 2024» y «-20\nhoras» volvían a dar año; corregido con sus pruebas, y la tercera vuelta no halló años legítimos perdidos.
+- Skills: revision-adversaria (subagente revisor, tres vueltas); de turno, typescript-patterns: se miró el diff (tipos de `match.index`, sin `any`), nada que cambiar; saltada security-review (el cambio no toca auth, permisos ni secretos)
+- PR: #101
+- Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: lo que diga el turno. Propuesta: «-24\njulio de 2024» (el mes sin «de» tras el salto, que choca con «-23\nMayo de 2024»), «-24, julio 2024», «-24 del mes de julio», «-24 - 2024» y «-20 y 720» todavía dan año; y «-2023, 24 de julio de 2024» pierde el suyo (viene de antes).

@@ -189,8 +189,52 @@ describe("Chilean sources as documents", () => {
       ["a two-digit year still to come", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-99 INA"],
       ["a year before the court", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-1931"],
       ["the same number with two years", "Corte Suprema Rol 14.217-2021\nTRIBUNAL CONSTITUCIONAL Rol 14.217-2023"],
+      ["another rol after a space", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-20 720\nVISTOS:"],
+      ["another rol on the next line", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-20\n720\nVISTOS:"],
+      ["the day of a written date", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-24 de julio de 2024\nVISTOS:"],
+      ["the day of a date without «de»", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-24 julio 2024\nVISTOS:"],
+      ["an hour", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-20 horas\nVISTOS:"],
+      ["an hour in short", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-20 hrs.\nVISTOS:"],
+      ["an hour in a letter", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-20 h\nVISTOS:"],
+      ["an hour as «hs»", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-20 hs.\nVISTOS:"],
+      ["the day of a date with «sept»", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-24-sept-2024\nVISTOS:"],
+      ["a written date cut by a line break", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-24\nde julio de 2024\nVISTOS:"],
+      ["an hour cut by a line break", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-20 \nhoras\nVISTOS:"],
+      ["the day of a date with dashes", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-24-jul-2024\nVISTOS:"],
+      ["the day of a date with a month in capitals", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-24-JULIO-2024\nVISTOS:"],
     ])("does not invent a year with %s", (_case, text) => {
       expect(chileTcSource(decision(text)).document.title).toBe("Tribunal Constitucional, Rol N° 14.217");
+    });
+
+    it("does not read a year cut short where the heading ends", () => {
+      // No VISTOS: the heading is the first 1,500 characters, and they end inside "2023".
+      const before = "TRIBUNAL CONSTITUCIONAL\n";
+      const rol = "Rol 14.217-20";
+      const text = `${before}${"x".repeat(1_500 - before.length - rol.length - 1)}\n${rol}23\nSentencia`;
+      expect(text.slice(0, 1_500).endsWith(rol)).toBe(true);
+      expect(chileTcSource(decision(text)).document.title).toBe("Tribunal Constitucional, Rol N° 14.217");
+    });
+
+    it("still reads a year that ends right where the heading ends", () => {
+      const before = "TRIBUNAL CONSTITUCIONAL\n";
+      const rol = "Rol 14.217-2023";
+      const text = `${before}${"x".repeat(1_500 - before.length - rol.length - 1)}\n${rol}\nSentencia`;
+      expect(text.slice(0, 1_500).endsWith(rol)).toBe(true);
+      expect(chileTcSource(decision(text)).document.title).toBe("Tribunal Constitucional, Rol N° 14.217-2023");
+    });
+
+    it.each([
+      ["a two-digit year, a space and the proceeding", "Rol N° 14.217-23 INA\nVISTOS:"],
+      ["the proceeding after a dash", "Rol N° 14.217-2023-INA\nVISTOS:"],
+      ["a comma and a word", "Rol N° 14.217-2023, sentencia\nVISTOS:"],
+      ["a four-digit year and a date below", "Rol N° 14.217-2023\n24 de julio de 2024\nVISTOS:"],
+      ["a two-digit year and the city below", "Rol N° 14.217-23 INA\nSantiago, 24 de julio de 2024\nVISTOS:"],
+      ["a two-digit year and a date below", "Rol N° 14.217-23\n24 de julio de 2024\nVISTOS:"],
+      ["a two-digit year and a month below", "Rol N° 14.217-23\nMayo de 2024\nVISTOS:"],
+      ["a two-digit year and a page number below", "Rol N° 14.217-23\n1\nSentencia\nVISTOS:"],
+      ["a two-digit year and a four-figure line below", "Rol N° 14.217-23\n2024\nVISTOS:"],
+    ])("keeps the year with %s", (_case, text) => {
+      expect(chileTcSource(decision(`TRIBUNAL CONSTITUCIONAL\n${text}`)).document.title).toBe("Tribunal Constitucional, Rol N° 14.217-2023");
     });
 
     it("keeps the id without the year", () => {

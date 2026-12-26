@@ -74,15 +74,32 @@ export function tcRolNumber(value: string | number): string | null {
 // The heading of a decision is its first lines, before "VISTOS": past it, a
 // rol is most often the case the decision is about, in another court.
 const HEADING_CHARS = 1_500;
+// A month, written out or in short ("julio", "jul"), as a date writes it.
+const MONTH =
+  "(?:ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t|tiembre)?|set(?:iembre)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)(?!\\p{L})";
 // The year is joined to the number by a dash, as the TC writes it ("14.217-2023",
 // "14.217-23 INA"): a dash with spaces or a line break around it is followed
 // by something else, such as the judgment's date or a page number. What may
 // close the year is named, not guessed: a space, a bracket, the proceeding
 // ("-INA", "/INA"), or a full stop or a comma that ends the line or comes before
 // words ("14.217-2023, sentencia"). A figure after it ("14.217-20.720",
-// "23/07/2024", "20:30") means the dash joins something else.
-const HEADING_ROL =
-  /\bRol\s*(?:N[°ºo]\.?\s*)?(\d{1,3}(?:\.\d{3})+|\d{1,6})[-–—](\d{4}|\d{2})(?=$|\s|[)\]]|[.,;:](?:\s*$|\s+[^\d\s])|[-–—/]\p{L})/giu;
+// "23/07/2024", "20:30") means the dash joins something else, and so does a
+// month after another dash ("14.217-24-jul-2024").
+const HEADING_ROL = new RegExp(
+  String.raw`\bRol\s*(?:N[°ºo]\.?\s*)?(\d{1,3}(?:\.\d{3})+|\d{1,6})[-–—](\d{4}|\d{2})(?=$|\s|[)\]]|[.,;:](?:\s*$|\s+[^\d\s])|[-–—/](?!${MONTH})\p{L})`,
+  "giu",
+);
+// Two figures may also be the day of a date or an hour, and a space does not
+// close them: "14.217-24 de julio de 2024", "14.217-20 horas", or the rest of
+// another rol, "14.217-20 720". On the next line, only the rest of a rol
+// ("14.217-20\n720"), or a date or an hour that the line break cut ("14.217-24\n
+// de julio", "14.217-20\nhoras"), does: a date or a page number below the
+// heading starts a line of its own ("14.217-23\n24 de julio de 2024"). Four
+// figures are a year already.
+const NOT_TWO_DIGIT_YEAR = new RegExp(
+  String.raw`^(?:[^\S\n]+(?:\d|(?:de\s+)?${MONTH}|(?:horas?|hrs?|hs|h)(?!\p{L}))|\s*\n\s*(?:\d{3}(?!\d)|de\s+${MONTH}|(?:horas?|hrs?|hs)(?!\p{L})))`,
+  "iu",
+);
 // The Tribunal Constitucional was created in 1971.
 const FIRST_TC_YEAR = 1971;
 
@@ -95,10 +112,16 @@ const FIRST_TC_YEAR = 1971;
 export function tcRolYear(text: string, rol: string): string | null {
   const start = text.slice(0, HEADING_CHARS);
   const vistos = start.search(/\bVISTOS\b/iu);
-  const heading = vistos >= 0 ? start.slice(0, vistos) : start;
+  const headingEnd = vistos >= 0 ? vistos : start.length;
   const current = new Date().getUTCFullYear();
   const years = new Set<string>();
-  for (const match of heading.matchAll(HEADING_ROL)) {
+  // Read in the whole text, so that what closes a year is what follows it and
+  // not the end of the heading: cut there, "14.217-20|23" would read as 2020.
+  for (const match of text.matchAll(HEADING_ROL)) {
+    if (match.index >= headingEnd) break;
+    const end = match.index + match[0].length;
+    if (end > headingEnd) continue;
+    if (match[2].length === 2 && NOT_TWO_DIGIT_YEAR.test(text.slice(end, end + 40))) continue;
     if (String(Number(match[1].replace(/\./g, ""))) !== rol) continue;
     // A two-digit year is this century's, unless that is still to come.
     const year = match[2].length === 4 ? Number(match[2]) : 2000 + Number(match[2]);
