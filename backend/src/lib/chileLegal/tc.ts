@@ -76,7 +76,7 @@ export function tcRolNumber(value: string | number): string | null {
 const HEADING_CHARS = 1_500;
 // A month, written out or in short ("julio", "jul"), as a date writes it.
 const MONTH =
-  "(?:ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:tiembre)?|set(?:iembre)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)(?!\\p{L})";
+  "(?:ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t|tiembre)?|set(?:iembre)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)(?!\\p{L})";
 // The year is joined to the number by a dash, as the TC writes it ("14.217-2023",
 // "14.217-23 INA"): a dash with spaces or a line break around it is followed
 // by something else, such as the judgment's date or a page number. What may
@@ -91,8 +91,14 @@ const HEADING_ROL = new RegExp(
 );
 // Two figures may also be the day of a date or an hour, and a space does not
 // close them: "14.217-24 de julio de 2024", "14.217-20 horas", or the rest of
-// another rol, "14.217-20 720". Four figures are a year already.
-const NOT_TWO_DIGIT_YEAR = new RegExp(String.raw`^\s+(?:\d|(?:de\s+)?${MONTH}|(?:horas?|hrs?|h)(?!\p{L}))`, "iu");
+// another rol, "14.217-20 720". On the next line, only the rest of a rol
+// ("14.217-20\n720") does: a date or a page number below the heading starts
+// a line of its own ("14.217-23\n24 de julio de 2024"). Four figures are a
+// year already.
+const NOT_TWO_DIGIT_YEAR = new RegExp(
+  String.raw`^(?:[^\S\n]+(?:\d|(?:de\s+)?${MONTH}|(?:horas?|hrs?|hs|h)(?!\p{L}))|\s*\n\s*\d{3}(?!\d))`,
+  "iu",
+);
 // The Tribunal Constitucional was created in 1971.
 const FIRST_TC_YEAR = 1971;
 

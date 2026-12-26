@@ -195,6 +195,9 @@ describe("Chilean sources as documents", () => {
       ["the day of a date without «de»", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-24 julio 2024\nVISTOS:"],
       ["an hour", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-20 horas\nVISTOS:"],
       ["an hour in short", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-20 hrs.\nVISTOS:"],
+      ["an hour in a letter", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-20 h\nVISTOS:"],
+      ["an hour as «hs»", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-20 hs.\nVISTOS:"],
+      ["the day of a date with «sept»", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-24-sept-2024\nVISTOS:"],
       ["the day of a date with dashes", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-24-jul-2024\nVISTOS:"],
       ["the day of a date with a month in capitals", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-24-JULIO-2024\nVISTOS:"],
     ])("does not invent a year with %s", (_case, text) => {
@@ -224,6 +227,9 @@ describe("Chilean sources as documents", () => {
       ["a comma and a word", "Rol N° 14.217-2023, sentencia\nVISTOS:"],
       ["a four-digit year and a date below", "Rol N° 14.217-2023\n24 de julio de 2024\nVISTOS:"],
       ["a two-digit year and the city below", "Rol N° 14.217-23 INA\nSantiago, 24 de julio de 2024\nVISTOS:"],
+      ["a two-digit year and a date below", "Rol N° 14.217-23\n24 de julio de 2024\nVISTOS:"],
+      ["a two-digit year and a month below", "Rol N° 14.217-23\nMayo de 2024\nVISTOS:"],
+      ["a two-digit year and a page number below", "Rol N° 14.217-23\n1\nSentencia\nVISTOS:"],
     ])("keeps the year with %s", (_case, text) => {
       expect(chileTcSource(decision(`TRIBUNAL CONSTITUCIONAL\n${text}`)).document.title).toBe("Tribunal Constitucional, Rol N° 14.217-2023");
     });
