@@ -76,8 +76,10 @@ export function tcRolNumber(value: string | number): string | null {
 const HEADING_CHARS = 1_500;
 // The year is joined to the number by a dash, as the TC writes it ("14.217-2023",
 // "14.217-23 INA"): a dash with spaces or a line break around it is followed
-// by something else, such as the judgment's date or a page number.
-const HEADING_ROL = /\bRol\s*(?:N[°ºo]\.?\s*)?(\d{1,3}(?:\.\d{3})+|\d{1,6})[-–—](\d{4}|\d{2})(?![\d.,])(?=$|\s|[-–—)\]])/giu;
+// by something else, such as the judgment's date or a page number. Punctuation
+// may close the year ("14.217-2023."), but not a figure after a full stop or a
+// comma: "14.217-20.720" joins two rols.
+const HEADING_ROL = /\bRol\s*(?:N[°ºo]\.?\s*)?(\d{1,3}(?:\.\d{3})+|\d{1,6})[-–—](\d{4}|\d{2})(?!\d|[.,]\d)/giu;
 // The Tribunal Constitucional was created in 1971.
 const FIRST_TC_YEAR = 1971;
 

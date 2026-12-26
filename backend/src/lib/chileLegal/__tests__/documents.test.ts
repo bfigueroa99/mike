@@ -155,6 +155,12 @@ describe("Chilean sources as documents", () => {
       ["a two-digit year and the proceeding", "Rol N° 14.217-23 INA\nVISTOS:", "Rol N° 14.217-2023"],
       ["an en dash", "Rol 14.217–2023", "Rol N° 14.217-2023"],
       ["a plain dash before VISTOS", "Rol 14.217-2023\nVISTOS:", "Rol N° 14.217-2023"],
+      ["a full stop after the year", "Rol N° 14.217-2023.\nVISTOS:", "Rol N° 14.217-2023"],
+      ["a comma after the year", "Rol N° 14.217-2023, sentencia\nVISTOS:", "Rol N° 14.217-2023"],
+      ["a semicolon after the year", "Rol N° 14.217-2023;\nVISTOS:", "Rol N° 14.217-2023"],
+      ["the proceeding after a dash", "ROL N° 14.217-2023-INA\nVISTOS:", "Rol N° 14.217-2023"],
+      ["the proceeding after a slash", "Rol N° 14.217-2023/INA\nVISTOS:", "Rol N° 14.217-2023"],
+      ["parentheses", "(Rol N° 14.217-2023)\nVISTOS:", "Rol N° 14.217-2023"],
     ])("reads a heading with %s", (_case, text, title) => {
       expect(chileTcSource(decision(`TRIBUNAL CONSTITUCIONAL\n${text}`)).document.title).toBe(`Tribunal Constitucional, ${title}`);
     });
@@ -170,6 +176,7 @@ describe("Chilean sources as documents", () => {
       ["the date after N° and a dash", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217 - 31 de julio de 2024\nVISTOS:"],
       ["another rol after the dash", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-20.720\nVISTOS:"],
       ["another rol without its full stop", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-20720\nVISTOS:"],
+      ["another rol after the dash and a comma", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-20,720\nVISTOS:"],
       ["a dated line below", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217\n– 31.07.2024"],
       ["a page number below", "TRIBUNAL CONSTITUCIONAL\nRol 14.217\n-\n12 -"],
       ["a two-digit year still to come", "TRIBUNAL CONSTITUCIONAL\nRol 14.217-99 INA"],
