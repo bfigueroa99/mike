@@ -1266,3 +1266,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #99
 - Canario: BCN: no responde; Ley Chile: no responde; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: no responde; Tribunales Ambientales: no responde
 - Siguiente: lo que diga el turno.
+
+## Loop 89 · CL-ROL-FECHA · 2026-12-26 · fusionado (#100)
+- Qué: «Rol N° 14.217 - 31 de julio de 2024», «Rol 14.217-20.720», «23/07/2024» y «20:30» tras el guion ya no dan año al fallo del Tribunal Constitucional, y «Rol N° 14.217-2023.», «2023, sentencia» y «2023/INA» vuelven a dar 2023.
+- Por qué: la tarea CL-ROL-FECHA; su regla ya había llegado con la 78 (2a3e39bf) sin probar sus dos encabezados, y la revisión halló que esa regla perdía el año cuando un punto o una coma lo cierran.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 4ed20b7142) (699 s); el conteo, backend 7384 → 7402 y frontend 5560 → 5560. La línea base salió VERDE (753 s).
+  - Mutación: volver a `tcRolYear` de antes de 2a3e39bf; cayeron 8 pruebas, entre ellas los dos encabezados de la tarea. Dejar que una cifra siga al punto o a la coma tras un espacio; cayeron 2. Quitar el procedimiento tras guion o barra; cayeron 2.
+  - Mutación del revisor: aceptar solo un espacio o el final tras el año; no la cazaba ninguna prueba, y ahora caen las de «-INA» y «/INA». En la tercera vuelta, dejar pasar una cifra tras la puntuación; cayeron 2.
+  - Sin la prueba viva: el Tribunal Constitucional no respondió al canario.
+- Rinde: producto — el fallo se cita sin un año inventado y conserva el suyo cuando el encabezado lo cierra con un punto.
+- Revisión: subagente (opus): la primera vuelta halló que «Rol N° 14.217-2023.» y «2023, sentencia» perdían el año y que «-INA» no estaba probado; la segunda, que el primer arreglo leía «23/07/2024», «20:30» y «20. 720» como año; corregido con sus pruebas. Lo corregido: la tercera vuelta, que no halló años nuevos mal leídos; los que vienen de antes van a CL-ROL-CIFRA.
+- Skills: revision-adversaria (subagente revisor, tres vueltas); de turno, saltadas make-interfaces-feel-better (el cambio no tiene pantalla), prompt-caching-strategy (no llama a un modelo) y performance-and-scaling (una expresión regular sobre 1.500 caracteres)
+- PR: #100
+- Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: CL-ROL-CIFRA. Propuesta: leer el año de «Rol N.° 14.217-2023», «Rol N° 14.217-2023.-» y ««Rol N° 14.217-2023»», que hoy salen sin año.
