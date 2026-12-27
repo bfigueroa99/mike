@@ -1294,3 +1294,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #101
 - Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: lo que diga el turno. Propuesta: «-24\njulio de 2024» (el mes sin «de» tras el salto, que choca con «-23\nMayo de 2024»), «-24, julio 2024», «-24 del mes de julio», «-24 - 2024» y «-20 y 720» todavía dan año; y «-2023, 24 de julio de 2024» pierde el suyo (viene de antes).
+
+## Loop 91 · SONDEO · 2026-12-27 · fusionado (#102)
+- Qué: cuarto sondeo. Entra una tarea, CL-ROL-MES: seis encabezados de rol a los que `tcRolYear` todavía les inventa o les pierde el año.
+- Por qué: no quedaba tarea abierta. No hay nada frenado que probar otra vez; las cinco fuentes responden, Ley Chile también, que en la 90 venía bloqueada.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol a78ee65f53) (11 s); el conteo, no corrió ninguna suite (backend, frontend: no-aplica). La línea base salió VERDE (793 s).
+  - Los casos que dejó propuestos la 90, en una prueba desechable sobre `tcRolYear` en `dev`: `npm test --prefix backend -- src/lib/chileLegal/zz-sondeo.test.ts` → Tests 6 failed | 1 passed (7); «-24\njulio de 2024», «-24, julio 2024», «-24 del mes de julio», «-24 - 2024» y «-20 y 720» dan año, y «-2023, 24 de julio de 2024» sale sin el suyo; «-23\nMayo de 2024» sigue dando 2023. La prueba se borró antes del commit.
+  - El diff solo toca `docs/loop/`.
+- Rinde: evidencia — una tarea nueva que la directiva cubre (lo que el asistente cita de una fuente chilena), y Ley Chile volvió a responder.
+- Revisión: no aplica — el diff solo agrega una tarea; la sostiene la prueba de arriba.
+- Skills: de turno, eval-harness: los seis casos se escribieron como evaluación de capacidad antes de sembrar la tarea, y su criterio es su «Terminada cuando»
+- PR: #102
+- Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: CL-ROL-MES.
