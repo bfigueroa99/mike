@@ -211,6 +211,12 @@ describe("Chilean sources as documents", () => {
       ["another rol after «y»", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-20 y 720\nVISTOS:"],
       ["another rol after «a»", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-20 a 720\nVISTOS:"],
       ["the day of a date after a comma and a written day", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24, 24 de julio de 2024\nVISTOS:"],
+      ["another rol after «al»", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-20 al 720\nVISTOS:"],
+      ["another rol after «e»", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-20 e 720\nVISTOS:"],
+      ["another rol after «y» and a line break", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-20 y\n720\nVISTOS:"],
+      ["a year after a spaced dash and a line break", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 -\n2024\nVISTOS:"],
+      ["the day of a date after a spaced comma", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 , julio 2024\nVISTOS:"],
+      ["the day of a date after a comma and a line break", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24,\njulio de 2024\nVISTOS:"],
     ])("does not invent a year with %s", (_case, text) => {
       expect(chileTcSource(decision(text)).document.title).toBe("Tribunal Constitucional, Rol N° 14.217");
     });
@@ -246,6 +252,9 @@ describe("Chilean sources as documents", () => {
       ["a comma and a short judgment's date", "Rol N° 14.217-2023, 4 jul. 2024\nVISTOS:"],
       ["a two-digit year and a capitalised month below", "Rol N° 14.217-23\nJulio de 2024\nVISTOS:"],
       ["a two-digit year, a space and a lower-case word", "Rol N° 14.217-23 inaplicabilidad\nVISTOS:"],
+      ["another whole rol after «y»", "Rol N° 14.217-23 y 14.218-23\nVISTOS:"],
+      ["a comma and the first day of the month", "Rol N° 14.217-2023, 1° de julio de 2024\nVISTOS:"],
+      ["a semicolon and the judgment's date", "Rol N° 14.217-2023; 24 de julio de 2024\nVISTOS:"],
     ])("keeps the year with %s", (_case, text) => {
       expect(chileTcSource(decision(`TRIBUNAL CONSTITUCIONAL\n${text}`)).document.title).toBe("Tribunal Constitucional, Rol N° 14.217-2023");
     });
