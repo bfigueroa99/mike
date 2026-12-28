@@ -217,6 +217,8 @@ describe("Chilean sources as documents", () => {
       ["a year after a spaced dash and a line break", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 -\n2024\nVISTOS:"],
       ["the day of a date after a spaced comma", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 , julio 2024\nVISTOS:"],
       ["the day of a date after a comma and a line break", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24,\njulio de 2024\nVISTOS:"],
+      ["a written date after a comma and a line break", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24,\nde julio de 2024\nVISTOS:"],
+      ["a written date after a full stop and a line break", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24.\nDe Julio de 2024\nVISTOS:"],
     ])("does not invent a year with %s", (_case, text) => {
       expect(chileTcSource(decision(text)).document.title).toBe("Tribunal Constitucional, Rol N° 14.217");
     });

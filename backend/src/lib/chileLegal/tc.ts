@@ -101,7 +101,7 @@ const HEADING_ROL = new RegExp(
 // date or a page number below the heading starts a line of its own
 // ("14.217-23\n24 de julio de 2024"). Four figures are a year already.
 const NOT_TWO_DIGIT_YEAR = new RegExp(
-  String.raw`^(?:[^\S\n]+(?:\d|(?:del?\s+)?(?:mes\s+de\s+)?${MONTH}|(?:horas?|hrs?|hs|h)(?!\p{L})|[-–—/]\s*\d|(?:y|e|a|al)\s+\d+(?![\d.]*[-–—]))|[^\S\n]*[.,;:][^\S\n]*(?:\d|(?:del?\s+)?${MONTH})|\s*\n\s*(?:\d{3}(?!\d)|de\s+${MONTH}|(?:horas?|hrs?|hs)(?!\p{L})))`,
+  String.raw`^(?:[^\S\n]+(?:\d|(?:del?\s+)?(?:mes\s+de\s+)?${MONTH}|(?:horas?|hrs?|hs|h)(?!\p{L})|[-–—/]\s*\d|(?:y|e|a|al)\s+\d+(?![\d.]*[-–—]))|[^\S\n]*[.,;:][^\S\n]*(?:\d|(?:del?\s+)?${MONTH})|[^\S\n]*(?:[.,;:][^\S\n]*)?\n\s*(?:\d{3}(?!\d)|de\s+${MONTH}|(?:horas?|hrs?|hs)(?!\p{L})))`,
   "iu",
 );
 // A month in lower case on the next line goes on from the day the line break
