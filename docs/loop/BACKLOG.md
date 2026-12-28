@@ -21,7 +21,7 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
 
 ## Tareas
 
-- [ ] **CL-ROL-MES** No inventar ni perder el año del rol de un fallo por lo que sigue al guion
+- [x] **CL-ROL-MES** No inventar ni perder el año del rol de un fallo por lo que sigue al guion — #103
   - Terminada cuando: `tcRolYear` ya no da año a «Rol N° 14.217-24\njulio de 2024», «-24, julio 2024», «-24 del mes de julio», «-24 - 2024» ni «-20 y 720» (hoy dan 2024 o 2020), y «Rol N° 14.217-2023, 24 de julio de 2024» da 2023 (hoy, ninguno); «-23\nMayo de 2024» y los casos de las 89 y 90 siguen dando lo mismo. Cada caso, con una prueba que falla sin el arreglo (el sondeo 91 los vio fallar los seis en `dev`).
 
 - [x] **CL-CITA** Conservar la cita de un fallo o de una ley aunque pase de una línea a otra — #80
