@@ -81,25 +81,33 @@ const MONTH =
 // "14.217-23 INA"): a dash with spaces or a line break around it is followed
 // by something else, such as the judgment's date or a page number. What may
 // close the year is named, not guessed: a space, a bracket, the proceeding
-// ("-INA", "/INA"), or a full stop or a comma that ends the line or comes before
-// words ("14.217-2023, sentencia"). A figure after it ("14.217-20.720",
+// ("-INA", "/INA"), a full stop or a comma that ends the line or comes before
+// words ("14.217-2023, sentencia"), or a comma before the judgment's date
+// ("14.217-2023, 24 de julio de 2024"). A figure after it ("14.217-20.720",
 // "23/07/2024", "20:30") means the dash joins something else, and so does a
 // month after another dash ("14.217-24-jul-2024").
 const HEADING_ROL = new RegExp(
-  String.raw`\bRol\s*(?:N[°ºo]\.?\s*)?(\d{1,3}(?:\.\d{3})+|\d{1,6})[-–—](\d{4}|\d{2})(?=$|\s|[)\]]|[.,;:](?:\s*$|\s+[^\d\s])|[-–—/](?!${MONTH})\p{L})`,
+  String.raw`\bRol\s*(?:N[°ºo]\.?\s*)?(\d{1,3}(?:\.\d{3})+|\d{1,6})[-–—](\d{4}|\d{2})(?=$|\s|[)\]]|[.,;:](?:\s*$|\s+[^\d\s])|,[^\S\n]+\d{1,2}[^\S\n]+(?:de[^\S\n]+)?${MONTH}|[-–—/](?!${MONTH})\p{L})`,
   "giu",
 );
 // Two figures may also be the day of a date or an hour, and a space does not
-// close them: "14.217-24 de julio de 2024", "14.217-20 horas", or the rest of
-// another rol, "14.217-20 720". On the next line, only the rest of a rol
-// ("14.217-20\n720"), or a date or an hour that the line break cut ("14.217-24\n
-// de julio", "14.217-20\nhoras"), does: a date or a page number below the
-// heading starts a line of its own ("14.217-23\n24 de julio de 2024"). Four
-// figures are a year already.
+// close them: "14.217-24 de julio de 2024", "14.217-24 del mes de julio",
+// "14.217-20 horas", a year after a spaced dash ("14.217-24 - 2024"), or the
+// rest of another rol, "14.217-20 720" or "14.217-20 y 720". Nor does a comma
+// before a date ("14.217-24, julio 2024", "14.217-24, 24 de julio"). On the
+// next line, only the rest of a rol ("14.217-20\n720"), or a date or an hour
+// that the line break cut ("14.217-24\nde julio", "14.217-20\nhoras"), does: a
+// date or a page number below the heading starts a line of its own
+// ("14.217-23\n24 de julio de 2024"). Four figures are a year already.
 const NOT_TWO_DIGIT_YEAR = new RegExp(
-  String.raw`^(?:[^\S\n]+(?:\d|(?:de\s+)?${MONTH}|(?:horas?|hrs?|hs|h)(?!\p{L}))|\s*\n\s*(?:\d{3}(?!\d)|de\s+${MONTH}|(?:horas?|hrs?|hs)(?!\p{L})))`,
+  String.raw`^(?:[^\S\n]+(?:\d|(?:del?\s+)?(?:mes\s+de\s+)?${MONTH}|(?:horas?|hrs?|hs|h)(?!\p{L})|[-–—/][^\S\n]*\d|(?:y|e|a|al)[^\S\n]+\d)|[.,;:][^\S\n]+(?:\d|(?:del?\s+)?${MONTH})|\s*\n\s*(?:\d{3}(?!\d)|de\s+${MONTH}|(?:horas?|hrs?|hs)(?!\p{L})))`,
   "iu",
 );
+// A month in lower case on the next line goes on from the day the line break
+// cut ("14.217-24\njulio de 2024"); one with a capital starts a line of its
+// own, as a date below the heading does ("14.217-23\nMayo de 2024"). Matched
+// without ignoring case, since the case is what tells them apart.
+const CUT_MONTH = new RegExp(String.raw`^[^\S\n]*\n\s*${MONTH}`, "u");
 // The Tribunal Constitucional was created in 1971.
 const FIRST_TC_YEAR = 1971;
 
@@ -121,7 +129,10 @@ export function tcRolYear(text: string, rol: string): string | null {
     if (match.index >= headingEnd) break;
     const end = match.index + match[0].length;
     if (end > headingEnd) continue;
-    if (match[2].length === 2 && NOT_TWO_DIGIT_YEAR.test(text.slice(end, end + 40))) continue;
+    if (match[2].length === 2) {
+      const after = text.slice(end, end + 40);
+      if (NOT_TWO_DIGIT_YEAR.test(after) || CUT_MONTH.test(after)) continue;
+    }
     if (String(Number(match[1].replace(/\./g, ""))) !== rol) continue;
     // A two-digit year is this century's, unless that is still to come.
     const year = match[2].length === 4 ? Number(match[2]) : 2000 + Number(match[2]);
