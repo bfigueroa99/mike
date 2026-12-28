@@ -87,7 +87,7 @@ const MONTH =
 // "23/07/2024", "20:30") means the dash joins something else, and so does a
 // month after another dash ("14.217-24-jul-2024").
 const HEADING_ROL = new RegExp(
-  String.raw`\bRol\s*(?:N[°ºo]\.?\s*)?(\d{1,3}(?:\.\d{3})+|\d{1,6})[-–—](\d{4}|\d{2})(?=$|\s|[)\]]|[.,;:](?:\s*$|\s+[^\d\s])|[,;][^\S\n]+\d{1,2}[°º]?[^\S\n]+(?:de[^\S\n]+)?${MONTH}|[-–—/](?!${MONTH})\p{L})`,
+  String.raw`\bRol\s*(?:N[°ºo]\.?\s*)?(\d{1,3}(?:\.\d{3})+|\d{1,6})[-–—](\d{4}|\d{2})(?=$|\s|[)\]]|[.,;:](?:\s*$|\s+[^\d\s])|[,;][^\S\n]+\d{1,2}[°ºo]?[^\S\n]+(?:de[^\S\n]+)?${MONTH}|[-–—/](?!${MONTH})\p{L})`,
   "giu",
 );
 // Two figures may also be the day of a date or an hour, and a space does not
@@ -101,14 +101,15 @@ const HEADING_ROL = new RegExp(
 // date or a page number below the heading starts a line of its own
 // ("14.217-23\n24 de julio de 2024"). Four figures are a year already.
 const NOT_TWO_DIGIT_YEAR = new RegExp(
-  String.raw`^(?:[^\S\n]+(?:\d|(?:del?\s+)?(?:mes\s+de\s+)?${MONTH}|(?:horas?|hrs?|hs|h)(?!\p{L})|[-–—/]\s*\d|(?:y|e|a|al)\s+\d+(?![\d.]*[-–—]))|[^\S\n]*[.,;:]\s*(?:\d|(?:del?\s+)?${MONTH})|\s*\n\s*(?:\d{3}(?!\d)|de\s+${MONTH}|(?:horas?|hrs?|hs)(?!\p{L})))`,
+  String.raw`^(?:[^\S\n]+(?:\d|(?:del?\s+)?(?:mes\s+de\s+)?${MONTH}|(?:horas?|hrs?|hs|h)(?!\p{L})|[-–—/]\s*\d|(?:y|e|a|al)\s+\d+(?![\d.]*[-–—]))|[^\S\n]*[.,;:][^\S\n]*(?:\d|(?:del?\s+)?${MONTH})|\s*\n\s*(?:\d{3}(?!\d)|de\s+${MONTH}|(?:horas?|hrs?|hs)(?!\p{L})))`,
   "iu",
 );
 // A month in lower case on the next line goes on from the day the line break
-// cut ("14.217-24\njulio de 2024"); one with a capital starts a line of its
-// own, as a date below the heading does ("14.217-23\nMayo de 2024"). Matched
+// cut ("14.217-24\njulio de 2024", "14.217-24,\njulio"); one with a capital
+// starts a line of its own, as a date below the heading does ("14.217-23\nMayo
+// de 2024", "14.217-23.\nJulio de 2024"). Matched
 // without ignoring case, since the case is what tells them apart.
-const CUT_MONTH = new RegExp(String.raw`^[^\S\n]*\n\s*${MONTH}`, "u");
+const CUT_MONTH = new RegExp(String.raw`^[^\S\n]*(?:[.,;:][^\S\n]*)?\n\s*${MONTH}`, "u");
 // The Tribunal Constitucional was created in 1971.
 const FIRST_TC_YEAR = 1971;
 

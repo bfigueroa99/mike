@@ -255,6 +255,11 @@ describe("Chilean sources as documents", () => {
       ["another whole rol after «y»", "Rol N° 14.217-23 y 14.218-23\nVISTOS:"],
       ["a comma and the first day of the month", "Rol N° 14.217-2023, 1° de julio de 2024\nVISTOS:"],
       ["a semicolon and the judgment's date", "Rol N° 14.217-2023; 24 de julio de 2024\nVISTOS:"],
+      ["a semicolon and the first day of the month with «º»", "Rol N° 14.217-2023; 1º de julio de 2024\nVISTOS:"],
+      ["a comma and the first day of the month with «o»", "Rol N° 14.217-2023, 1o de julio de 2024\nVISTOS:"],
+      ["another whole rol with an en dash after «y»", "Rol N° 14.217-23 y 14.218–23\nVISTOS:"],
+      ["a full stop and a capitalised month below", "Rol N° 14.217-23.\nJulio de 2024\nVISTOS:"],
+      ["a comma and a capitalised month below", "Rol N° 14.217-23,\nJulio de 2024\nVISTOS:"],
     ])("keeps the year with %s", (_case, text) => {
       expect(chileTcSource(decision(`TRIBUNAL CONSTITUCIONAL\n${text}`)).document.title).toBe("Tribunal Constitucional, Rol N° 14.217-2023");
     });
