@@ -1307,3 +1307,18 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #102
 - Canario: BCN: ok (10); Ley Chile: ok (3147); Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: CL-ROL-MES.
+
+## Loop 92 · CL-ROL-MES · 2026-12-28 · fusionado (#103)
+- Qué: «-24\njulio de 2024», «-24, julio 2024», «-24 del mes de julio», «-24 - 2024» y «-20 y 720» ya no dan año al fallo del Tribunal Constitucional, y «Rol N° 14.217-2023, 24 de julio de 2024» (también con «;» o «1° de julio») vuelve a dar 2023; «-23\nMayo de 2024» y «-23 y 14.218-23» siguen dando 2023.
+- Por qué: la tarea CL-ROL-MES, que sembró el sondeo 91 con seis encabezados que `tcRolYear` leía mal.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 5e44827468) (722 s); el conteo, backend 7426 → 7455 y frontend 5560 → 5560. La línea base salió VERDE (802 s).
+  - Las pruebas nuevas, vistas caer sin el arreglo: 10 en el primer commit, 7 en el segundo, 3 en el tercero y 2 en el cuarto (`npx vitest run src/lib/chileLegal/__tests__/documents.test.ts`).
+  - Mutación: quitar el mes en minúscula de la línea siguiente; cayó 1 prueba. Quitar la coma antes de la fecha tras cuatro cifras; cayeron 2. Quitar el guion espaciado; cayeron 2. Quitar «y/a» y cifra; cayeron 2. Quitar la puntuación y el mes; cayeron 2. Quitar «mes de»; cayó 1. Quitar la puntuación antes del salto con «de mes»; cayeron 2.
+  - Mutación del revisor: quitar «al» de la lista; no la cazaba ninguna prueba, y ahora cae una. En la segunda vuelta, «°?» en vez de «[°º]?» y solo «-» en el otro rol completo; no las cazaba ninguna, y ahora caen. En la tercera, quitar la puntuación de CUT_MONTH; cayó 1.
+  - Sin la prueba viva sobre un fallo: el cambio es una regla sobre el texto ya bajado.
+- Rinde: producto — el fallo se cita sin un año inventado en seis formas más de lo que sigue al guion, y conserva el suyo cuando la fecha del fallo va tras una coma.
+- Revisión: subagente (opus): la primera vuelta halló que «-23 y 14.218-23» perdía el año, que un salto o un espacio de más dejaban pasar la fecha y que «al» y «e» no tenían prueba; la segunda, que «-23.\nJulio de 2024» perdía el año; corregido con sus pruebas. Lo corregido: la tercera vuelta halló que «-24,\nde julio de 2024» volvía a dar año; ese último arreglo lo miró la sesión, con su prueba y su mutación.
+- Skills: revision-adversaria (subagente revisor, tres vueltas); de turno, idempotency-and-side-effects: `tcRolYear` es pura (dos veces da lo mismo, salvo el año en curso que ya leía del reloj), nada que cambiar; saltadas cost-aware-llm-pipeline (no llama a un modelo) y query-discipline (no toca tablas)
+- PR: #103
+- Canario: BCN: no responde; Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: lo que diga el turno. Propuesta: siguen dando año «-24 - julio 2024», «-24 /julio/2024», «-24 (julio de 2024)», «-24\nJulio de 2024» (mes con mayúscula, que el diseño deja pasar para salvar «Mayo») y «-24 y 25-jul-2024»; y se pierde el de «-2023,\n1° de julio», «-2023. 24 de julio» y «-2023, 24.07.2024». Un mes en minúscula bajo dos cifras («-23\nmayo de 2024») ahora no da año.
