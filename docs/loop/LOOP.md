@@ -151,7 +151,9 @@ que `AGENTS.md` pide. **GitHub Actions no corre en este fork**: no hay «CI verd
   que el turno siguiente tome `CANARIO` (§2) antes que el backlog, porque la directiva pone la estabilidad antes
   que el alcance. Si el canario no terminó (sin su resumen y una línea por fuente; se cae a medias también con 1), el
   paso sale `no-evaluado`; si pasó su tope, se guarda lo que alcanzó a decir, o `no corrió: …`. Una entrada que dice
-  `no corrió` no tapa una fuente rota de antes. Una reparación que no rinde cae en la escalera como cualquiera: dos
+  `no corrió` no tapa una fuente rota de antes, ni una fuente que en la última vino `bloqueada`, con
+  `error del servidor` o `no responde`: cada fuente se juzga por su último resultado que dice algo de su forma (`ok`,
+  `cambió de forma` o `sin resultados`; `fuentesRotas`). Una reparación que no rinde cae en la escalera como cualquiera: dos
   `Rinde: nada` llevan a META y luego al reposo, y lo que solo el dueño destraba (la fuente cerró su API) va como
   tarea `Frenada:` del backlog.
 - **El sello**: la puerta verde sobre un árbol commiteado guarda ese árbol (`.git/loop/sello.json`). Después solo

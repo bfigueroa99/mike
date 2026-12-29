@@ -89,3 +89,9 @@ Cada cambio de `docs/loop/LOOP.md`, de la skill o de `tools/loop.mjs` que hace M
   cincuenta entradas corrigieron algo y casi ninguna lo dice. En la numeración de los contratos (CL-CIFRA), la segunda vuelta halló
   numeraciones que el arreglo de la primera rompía, y la tercera, texto que perdía el arreglo de la segunda. Vale que lo
   mire la sesión, si lo dice. Rige desde la 82.
+- 2026-12-29 · META (iteración 93): **una fuente rota no se borra porque la última corrida no la alcanzó**
+  (`fuentesRotas`). Falla: el turno leía solo la última entrada con canario, y una fuente que venía `cambió de forma`
+  dejaba de pedir `CANARIO` si en la siguiente salía `no responde`, `bloqueada` o `error del servidor`, que no dicen
+  nada de su forma. En los loops 83 a 88 las cinco fuentes salieron `no responde` seis entradas seguidas (la red de la
+  sesión): una rota se habría borrado sin reparar. Ahora cada fuente que nombra el último canario se juzga por su último
+  `ok`, `cambió de forma` o `sin resultados`; `sondeoSinNovedad` compara con esa misma regla.
