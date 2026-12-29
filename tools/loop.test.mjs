@@ -535,6 +535,8 @@ describe('la escalera del turno', () => {
     const ciega = con(3, 'BCN: no responde; Tribunal Constitucional: no responde; Tribunales Ambientales: bloqueada');
     assert.deepEqual(fuentesRotas([roto, ciega]), ['Tribunal Constitucional', 'Tribunales Ambientales']);
     assert.equal(decidirTurno({ items, entradas: [roto, ciega], reclamos: [], numero: 4 }).id, 'CANARIO');
+    const seis = Array.from({ length: 6 }, (_, i) => con(i + 3, 'BCN: no responde; Tribunal Constitucional: no responde; Tribunales Ambientales: no responde'));
+    assert.deepEqual(fuentesRotas([roto, ...seis]), ['Tribunal Constitucional', 'Tribunales Ambientales'], 'seis corridas ciegas, como en los loops 83 a 88');
     const media = con(4, 'BCN: ok (10); Tribunal Constitucional: ok (5); Tribunales Ambientales: error del servidor (HTTP 503)');
     assert.deepEqual(fuentesRotas([roto, ciega, media]), ['Tribunales Ambientales'], 'cada fuente, por su último resultado que dice algo');
     // Va antes que la META periódica, y no se toma dos veces.
