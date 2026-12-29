@@ -295,16 +295,23 @@ export function lineaCanario(salida, { completa = false } = {}) {
   return lineas.length ? lineas.join('; ') : null;
 }
 
-/** Las fuentes rotas según la última entrada que corrió el canario. */
+/** Lo que dice algo de la forma de una fuente: `ok` o una rota. `bloqueada`, `error del servidor` y `no responde` no. */
+const CANARIO_DICE_FORMA = ['ok', ...CANARIO_ROTO];
+
+/** Las fuentes rotas: de las que nombra la última entrada que corrió el canario, cada una según su último resultado
+    que dice algo de su forma. Una entrada donde el canario no corrió no tapa una rota de antes, y una fuente que no
+    respondió, que vino bloqueada o con un error del servidor, tampoco: en los loops 83 a 88 las cinco fuentes salieron
+    «no responde» seis entradas seguidas, y con eso una rota se habría borrado del turno sin que nadie la reparara. */
 export function fuentesRotas(entradas) {
-  // Una entrada donde el canario no corrió no dice nada de las fuentes: no tapa una rota de antes.
-  const ultima = [...entradas].reverse().find((e) => {
-    const c = leerCanario(e.campos.Canario);
-    return c && !c.noCorrio;
+  const corridas = entradas.map((e) => leerCanario(e.campos.Canario)).filter((c) => c && !c.noCorrio);
+  if (!corridas.length) return [];
+  return corridas[corridas.length - 1].fuentes.map((f) => f.fuente).filter((fuente) => {
+    for (let k = corridas.length - 1; k >= 0; k -= 1) {
+      const r = corridas[k].fuentes.find((f) => f.fuente === fuente);
+      if (r && CANARIO_DICE_FORMA.includes(r.resultado)) return CANARIO_ROTO.includes(r.resultado);
+    }
+    return false;
   });
-  const c = ultima && leerCanario(ultima.campos.Canario);
-  if (!c) return [];
-  return c.fuentes.filter((f) => CANARIO_ROTO.includes(f.resultado)).map((f) => f.fuente);
 }
 
 /** Una entrada fusionada que no dice su mutación dirigida ni por qué no la tuvo. Un sondeo solo cambia el registro. */
@@ -407,7 +414,7 @@ export function sondeoSinNovedad(entrada, previas, items) {
   const c = leerCanario(entrada.campos.Canario);
   if (!c || c.noCorrio) return true;
   const rotas = (es) => fuentesRotas(es).sort().join('|');
-  return rotas([entrada]) === rotas(previas);
+  return rotas([...previas, entrada]) === rotas(previas);
 }
 
 /** Si toca sondear (docs/loop/LOOP.md §2). Sin sondeo previo, o con otra entrada después del último (hubo trabajo

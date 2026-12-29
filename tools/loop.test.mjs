@@ -499,6 +499,7 @@ describe('la escalera del turno', () => {
     assert.equal(sondeoSinNovedad(son(2, sana), [son(1, tc)], vacio), false, 'volvió');
     assert.equal(sondeoSinNovedad(son(2, tc), [son(1, tc)], items), false, 'quedó algo tomable en el backlog');
     assert.equal(sondeoSinNovedad(son(2, 'no corrió: sin red'), [son(1, tc)], vacio), true, 'sin canario no hay novedad');
+    assert.equal(sondeoSinNovedad(son(2, 'BCN: ok (10); Tribunal Constitucional: no responde'), [son(1, tc)], vacio), true, 'sin respuesta, la rota sigue rota');
     assert.equal(sondeoSinNovedad(son(2, tc, 'nada'), [son(1, tc)], vacio), false, 'ya dice que no rindió');
     assert.equal(sondeoSinNovedad(ent(2, 'META', 'loop', HOY), [], vacio), false, 'solo juzga sondeos');
   });
@@ -529,6 +530,15 @@ describe('la escalera del turno', () => {
     assert.equal(decidirTurno({ items, entradas: [roto, con(3, 'no corrió: pasó su tope de 300 s')], reclamos: [], numero: 4 }).id, 'CANARIO');
     // Lo dice la última entrada que corrió el canario: si la reparación lo dejó en ok, vuelve el backlog.
     assert.equal(decidirTurno({ items, entradas: [roto, con(3, 'BCN: ok (10)', 'CANARIO')], reclamos: [], numero: 4 }).id, 'A1');
+    // Una corrida sin red tampoco la tapa: «no responde», «bloqueada» o «error del servidor» no dicen nada de su forma
+    // (loops 83 a 88: seis entradas seguidas con las cinco fuentes «no responde»).
+    const ciega = con(3, 'BCN: no responde; Tribunal Constitucional: no responde; Tribunales Ambientales: bloqueada');
+    assert.deepEqual(fuentesRotas([roto, ciega]), ['Tribunal Constitucional', 'Tribunales Ambientales']);
+    assert.equal(decidirTurno({ items, entradas: [roto, ciega], reclamos: [], numero: 4 }).id, 'CANARIO');
+    const seis = Array.from({ length: 6 }, (_, i) => con(i + 3, 'BCN: no responde; Tribunal Constitucional: no responde; Tribunales Ambientales: no responde'));
+    assert.deepEqual(fuentesRotas([roto, ...seis]), ['Tribunal Constitucional', 'Tribunales Ambientales'], 'seis corridas ciegas, como en los loops 83 a 88');
+    const media = con(4, 'BCN: ok (10); Tribunal Constitucional: ok (5); Tribunales Ambientales: error del servidor (HTTP 503)');
+    assert.deepEqual(fuentesRotas([roto, ciega, media]), ['Tribunales Ambientales'], 'cada fuente, por su último resultado que dice algo');
     // Va antes que la META periódica, y no se toma dos veces.
     const diez = Array.from({ length: 9 }, (_, i) => con(i + 2, CANARIO_OK));
     assert.equal(decidirTurno({ items, entradas: [...diez, con(11, 'BCN: sin resultados')], reclamos: [], numero: 12 }).id, 'CANARIO');
