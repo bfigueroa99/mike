@@ -1322,3 +1322,16 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #103
 - Canario: BCN: no responde; Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: lo que diga el turno. Propuesta: siguen dando año «-24 - julio 2024», «-24 /julio/2024», «-24 (julio de 2024)», «-24\nJulio de 2024» (mes con mayúscula, que el diseño deja pasar para salvar «Mayo») y «-24 y 25-jul-2024»; y se pierde el de «-2023,\n1° de julio», «-2023. 24 de julio» y «-2023, 24.07.2024». Un mes en minúscula bajo dos cifras («-23\nmayo de 2024») ahora no da año.
+
+## Loop 93 · META · 2026-12-29 · fusionado (#105)
+- Qué: una fuente chilena que el canario vio rota sigue pidiendo `CANARIO` hasta que una corrida vuelva a ver su forma; un `no responde`, `bloqueada` o `error del servidor` posterior ya no la borra del turno (`fuentesRotas`), y `sondeoSinNovedad` compara con la misma regla.
+- Por qué: META periódica (10 entradas desde la 82). En los loops 83 a 88 las cinco fuentes salieron «no responde» seis entradas seguidas, y el turno solo leía la última entrada con canario: una fuente rota se habría olvidado sin reparar.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 6aef045dae) (547 s); el conteo, backend 7455 → 7455 y frontend 5560 → 5560. La línea base salió VERDE (691 s). `node --test tools/loop.test.mjs` → pass 87, fail 0; sin el cambio de `tools/loop.mjs`, fail 2 (las pruebas 16 y 19).
+  - Mutación: contar `no responde`, `bloqueada` y `error del servidor` como resultados que dicen la forma; cayeron 2 pruebas. Volver a comparar solo la entrada del sondeo en `sondeoSinNovedad`; cayó 1.
+  - Mutación del revisor: mirar solo tres corridas hacia atrás; no la cazaba ninguna prueba, y ahora cae una (seis corridas ciegas seguidas).
+- Rinde: loop — la directiva pide que cada fuente avise cuando cambie de forma, y una corrida sin red ya no tapa ese aviso.
+- Revisión: subagente (opus): halló que ninguna prueba cubría más de una corrida ciega; corregido con su prueba. Lo corregido: lo miró la sesión, con la mutación del revisor, que ahora cae. Lo demás que halló viene de antes o es improbable: va al «Siguiente».
+- Skills: revision-adversaria (subagente revisor); de turno, saltadas auth-and-authorization (el cambio es la regla del turno, sin permisos), click-path-audit (no tiene pantalla) y react-performance (no toca React)
+- PR: #105
+- Canario: BCN: no responde; Ley Chile: bloqueada; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: lo que diga el turno. Propuesta: una fuente que falta en la última línea del canario (un canario que pasó su tope y solo alcanzó a decir unas) se sigue borrando sin reparar, como antes de este cambio; y con la misma fuente dos veces en una línea gana la primera.
