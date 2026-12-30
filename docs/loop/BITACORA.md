@@ -1335,3 +1335,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #105
 - Canario: BCN: no responde; Ley Chile: bloqueada; Tribunal Constitucional: no responde; Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: lo que diga el turno. Propuesta: una fuente que falta en la última línea del canario (un canario que pasó su tope y solo alcanzó a decir unas) se sigue borrando sin reparar, como antes de este cambio; y con la misma fuente dos veces en una línea gana la primera.
+
+## Loop 94 · SONDEO · 2026-12-30 · fusionado (#106)
+- Qué: quinto sondeo. Entra una tarea, CL-ROL-SIGUE: ocho encabezados de rol a los que `tcRolYear` todavía les inventa o les pierde el año.
+- Por qué: no quedaba tarea abierta. No hay nada frenado que probar otra vez. El canario vio responder a BCN y al Tribunal Constitucional, que en la 93 no respondían; Ley Chile sigue bloqueada.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 7d665b13a4) (8 s); el conteo, no corrió ninguna suite (backend, frontend: no-aplica). La línea base salió VERDE (577 s).
+  - Los casos que dejó propuestos la 92, en una prueba desechable sobre `chileTcSource` en `dev`, con el marco de `documents.test.ts`: `npx vitest run src/lib/chileLegal/__tests__/zz-sondeo.test.ts` → Tests 9 failed | 1 passed (10); «-24 - julio 2024», «-24 /julio/2024», «-24 (julio de 2024)», «-24\nJulio de 2024» y «-24 y 25-jul-2024» dan año, y «-2023,\n1° de julio de 2024», «-2023. 24 de julio de 2024», «-2023, 24.07.2024» y «-23\nmayo de 2024» salen sin el suyo; «-23\nMayo de 2024» sigue dando 2023. La prueba se borró antes del commit.
+  - «-24\nJulio de 2024» no entra en la tarea: la 92 lo deja pasar a propósito para salvar «Mayo».
+  - El diff solo toca `docs/loop/`.
+- Rinde: evidencia — una tarea nueva que la directiva cubre (lo que el asistente cita de una fuente chilena).
+- Revisión: no aplica — el diff solo agrega una tarea; la sostiene la prueba de arriba.
+- Skills: de turno, validate-data: el primer arnés armaba el encabezado distinto que la suite; se repitió con `chileTcSource`, el marco de `documents.test.ts` y un caso control que pasa; saltadas prompt-caching-strategy (no llama a un modelo) y tech-debt (el diff solo toca `docs/loop/`)
+- PR: #106
+- Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: CL-ROL-SIGUE. Propuesta (de la 93, maquinaria): una fuente que falta en la última línea del canario se sigue borrando sin reparar; y con la misma fuente dos veces en una línea gana la primera.
