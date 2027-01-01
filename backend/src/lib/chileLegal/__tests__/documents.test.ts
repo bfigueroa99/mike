@@ -219,6 +219,14 @@ describe("Chilean sources as documents", () => {
       ["the day of a date after a comma and a line break", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24,\njulio de 2024\nVISTOS:"],
       ["a written date after a comma and a line break", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24,\nde julio de 2024\nVISTOS:"],
       ["a written date after a full stop and a line break", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24.\nDe Julio de 2024\nVISTOS:"],
+      ["a month after a spaced dash", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 - julio 2024\nVISTOS:"],
+      ["a month between slashes after a space", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 /julio/2024\nVISTOS:"],
+      ["a date in parentheses", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 (julio de 2024)\nVISTOS:"],
+      ["a date with dashes after «y»", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 y 25-jul-2024\nVISTOS:"],
+      ["a lower-case month below and a year long after", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-05\njulio de 2024\nVISTOS:"],
+      ["a lower-case month below and an earlier year", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-25\njulio de 2024\nVISTOS:"],
+      ["the first day of a date after a comma and a line break", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24,\n1° de julio de 2024\nVISTOS:"],
+      ["a date in figures after a comma", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24, 24.07.2024\nVISTOS:"],
     ])("does not invent a year with %s", (_case, text) => {
       expect(chileTcSource(decision(text)).document.title).toBe("Tribunal Constitucional, Rol N° 14.217");
     });
@@ -262,6 +270,10 @@ describe("Chilean sources as documents", () => {
       ["another whole rol with an en dash after «y»", "Rol N° 14.217-23 y 14.218–23\nVISTOS:"],
       ["a full stop and a capitalised month below", "Rol N° 14.217-23.\nJulio de 2024\nVISTOS:"],
       ["a comma and a capitalised month below", "Rol N° 14.217-23,\nJulio de 2024\nVISTOS:"],
+      ["a comma, a line break and the first day of the month", "Rol N° 14.217-2023,\n1° de julio de 2024\nVISTOS:"],
+      ["a full stop and the judgment's date", "Rol N° 14.217-2023. 24 de julio de 2024\nVISTOS:"],
+      ["a comma and the judgment's date in figures", "Rol N° 14.217-2023, 24.07.2024\nVISTOS:"],
+      ["a two-digit year and a lower-case month below", "Rol N° 14.217-23\nmayo de 2024\nVISTOS:"],
     ])("keeps the year with %s", (_case, text) => {
       expect(chileTcSource(decision(`TRIBUNAL CONSTITUCIONAL\n${text}`)).document.title).toBe("Tribunal Constitucional, Rol N° 14.217-2023");
     });
