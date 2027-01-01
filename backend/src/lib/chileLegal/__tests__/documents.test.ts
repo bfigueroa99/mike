@@ -222,6 +222,8 @@ describe("Chilean sources as documents", () => {
       ["a month after a spaced dash", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 - julio 2024\nVISTOS:"],
       ["a month between slashes after a space", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 /julio/2024\nVISTOS:"],
       ["a date in parentheses", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 (julio de 2024)\nVISTOS:"],
+      ["a written date in parentheses", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 (de julio de 2024)\nVISTOS:"],
+      ["a date in square brackets", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 [julio 2024]\nVISTOS:"],
       ["a date with dashes after «y»", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 y 25-jul-2024\nVISTOS:"],
       ["a lower-case month below and a year long after", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-05\njulio de 2024\nVISTOS:"],
       ["a lower-case month below and an earlier year", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-25\njulio de 2024\nVISTOS:"],
