@@ -1349,3 +1349,18 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #106
 - Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: CL-ROL-SIGUE. Propuesta (de la 93, maquinaria): una fuente que falta en la última línea del canario se sigue borrando sin reparar; y con la misma fuente dos veces en una línea gana la primera.
+
+## Loop 95 · CL-ROL-SIGUE · 2027-01-01 · fusionado (#107)
+- Qué: «-24 - julio 2024», «-24 /julio/2024», «-24 (julio de 2024)» y «-24 y 25-jul-2024» ya no dan año al fallo del Tribunal Constitucional; «-2023,\n1° de julio de 2024», «-2023. 24 de julio de 2024», «-2023, 24.07.2024» y «-23\nmayo de 2024» vuelven a dar 2023. Un mes en minúscula bajo dos cifras deja el año solo si la fecha es del año siguiente.
+- Por qué: la tarea CL-ROL-SIGUE, que sembró el sondeo 94 con ocho encabezados que `tcRolYear` leía mal.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol fa938ea475) (557 s); el conteo, backend 7455 → 7472 y frontend 5560 → 5560. La línea base salió VERDE (602 s).
+  - Las ocho pruebas de la tarea, vistas caer sin el arreglo: `npx vitest run src/lib/chileLegal/__tests__/documents.test.ts` → Tests 8 failed | 103 passed (111).
+  - Mutación: quitar el mes tras el guion o la barra espaciados; cayeron 2 pruebas. Quitar el paréntesis con mes; cayó 1. Volver a `[-–—]` sin cifra tras «y»; cayó 1. Volver a la coma sin salto ni punto antes de la fecha; cayeron 2. Quitar la fecha en cifras; cayó 1. Quitar la cifra tras coma y salto en las dos cifras; cayó 1. Aceptar un hueco de dos años en el mes cortado; cayó 1. Aceptar cualquier cifra entre paréntesis; cayeron 2.
+  - Mutación del revisor: subir el hueco del mes cortado a 10 años; no la cazaba ninguna prueba, y ahora cae una. En la segunda vuelta, quitar «de/del» del paréntesis con mes; no la cazaba ninguna, y ahora cae una, como quitar el corchete.
+  - Sin la prueba viva sobre un fallo: el cambio es una regla sobre el texto ya bajado.
+- Rinde: producto — el fallo se cita sin un año inventado en cuatro formas más de la fecha que sigue al rol, y conserva el suyo en cuatro más.
+- Revisión: subagente (opus): la primera vuelta halló que el hueco de dos años del mes cortado inventaba años («-22\njulio de 2024» daba 2022) y que cualquier cifra entre paréntesis perdía el año de «-23 (1)» y «-23 (14.218-23 acumulado)»; corregido con sus pruebas. Lo corregido: la segunda vuelta lo confirmó y halló que «-24 (de julio de 2024)» y el corchete no tenían prueba; agregadas, y sus mutaciones caen.
+- Skills: revision-adversaria (subagente revisor, dos vueltas), test-driven-development; de turno, agent-security-hardening: nada que cambiar (regla pura sobre el texto ya bajado, sin documentos de clientes, permisos ni instrucciones al modelo)
+- PR: #107
+- Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: lo que diga el turno. Propuesta: una fecha entre paréntesis que abre con el día o en cifras todavía da año («-24 (24 de julio de 2024)», «-24 (1° de julio de 2024)», «-24 (24.07.2024)», «-24 (2024)»; viene de antes). Y de la 93: una fuente que falta en la última línea del canario se sigue borrando sin reparar.
