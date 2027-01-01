@@ -225,6 +225,7 @@ describe("Chilean sources as documents", () => {
       ["a date with dashes after «y»", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24 y 25-jul-2024\nVISTOS:"],
       ["a lower-case month below and a year long after", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-05\njulio de 2024\nVISTOS:"],
       ["a lower-case month below and an earlier year", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-25\njulio de 2024\nVISTOS:"],
+      ["a lower-case month below two years later", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-22\njulio de 2024\nVISTOS:"],
       ["the first day of a date after a comma and a line break", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24,\n1° de julio de 2024\nVISTOS:"],
       ["a date in figures after a comma", "TRIBUNAL CONSTITUCIONAL\nRol N° 14.217-24, 24.07.2024\nVISTOS:"],
     ])("does not invent a year with %s", (_case, text) => {
@@ -274,6 +275,8 @@ describe("Chilean sources as documents", () => {
       ["a full stop and the judgment's date", "Rol N° 14.217-2023. 24 de julio de 2024\nVISTOS:"],
       ["a comma and the judgment's date in figures", "Rol N° 14.217-2023, 24.07.2024\nVISTOS:"],
       ["a two-digit year and a lower-case month below", "Rol N° 14.217-23\nmayo de 2024\nVISTOS:"],
+      ["a figure in brackets", "Rol N° 14.217-23 (1)\nVISTOS:"],
+      ["another whole rol in brackets", "Rol N° 14.217-23 (14.218-23 acumulado)\nVISTOS:"],
     ])("keeps the year with %s", (_case, text) => {
       expect(chileTcSource(decision(`TRIBUNAL CONSTITUCIONAL\n${text}`)).document.title).toBe("Tribunal Constitucional, Rol N° 14.217-2023");
     });

@@ -99,16 +99,16 @@ const HEADING_ROL = new RegExp(
 // rest of another rol, "14.217-20 720" or "14.217-20 y 720" (but not another
 // whole rol: "14.217-23 y 14.218-23", while "14.217-24 y 25-jul-2024" is a
 // date), a month after a spaced dash or slash ("14.217-24 - julio 2024",
-// "14.217-24 /julio/2024") or a date in brackets ("14.217-24 (julio de
-// 2024)"). Nor does a comma before a date ("14.217-24, julio 2024",
-// "14.217-24, 24 de julio"), on this line or the next ("14.217-24,\n1° de
-// julio"). On the
-// next line, only the rest of a rol ("14.217-20\n720"), or a date or an hour
+// "14.217-24 /julio/2024") or a date in brackets that starts with its
+// month ("14.217-24 (julio de 2024)"; a figure in brackets is a note or
+// another rol, "14.217-23 (1)"). Nor does a comma before a date
+// ("14.217-24, julio 2024", "14.217-24, 24 de julio"), on this line or the
+// next ("14.217-24,\n1° de julio"). On the next line, only the rest of a rol ("14.217-20\n720"), or a date or an hour
 // that the line break cut ("14.217-24\nde julio", "14.217-20\nhoras"), does: a
 // date or a page number below the heading starts a line of its own
 // ("14.217-23\n24 de julio de 2024"). Four figures are a year already.
 const NOT_TWO_DIGIT_YEAR = new RegExp(
-  String.raw`^(?:[^\S\n]+(?:\d|(?:del?\s+)?(?:mes\s+de\s+)?${MONTH}|(?:horas?|hrs?|hs|h)(?!\p{L})|[-–—/]\s*(?:\d|${MONTH})|[(\[]\s*(?:\d|(?:del?\s+)?${MONTH})|(?:y|e|a|al)\s+\d+(?![\d.]*[-–—]\d))|[^\S\n]*[.,;:][^\S\n]*(?:\d|(?:del?\s+)?${MONTH}|\n\s*\d)|[^\S\n]*(?:[.,;:][^\S\n]*)?\n\s*(?:\d{3}(?!\d)|de\s+${MONTH}|(?:horas?|hrs?|hs)(?!\p{L})))`,
+  String.raw`^(?:[^\S\n]+(?:\d|(?:del?\s+)?(?:mes\s+de\s+)?${MONTH}|(?:horas?|hrs?|hs|h)(?!\p{L})|[-–—/]\s*(?:\d|${MONTH})|[(\[]\s*(?:del?\s+)?${MONTH}|(?:y|e|a|al)\s+\d+(?![\d.]*[-–—]\d))|[^\S\n]*[.,;:][^\S\n]*(?:\d|(?:del?\s+)?${MONTH}|\n\s*\d)|[^\S\n]*(?:[.,;:][^\S\n]*)?\n\s*(?:\d{3}(?!\d)|de\s+${MONTH}|(?:horas?|hrs?|hs)(?!\p{L})))`,
   "iu",
 );
 // A month in lower case on the next line goes on from the day the line break
@@ -116,15 +116,14 @@ const NOT_TWO_DIGIT_YEAR = new RegExp(
 // starts a line of its own, as a date below the heading does ("14.217-23\nMayo
 // de 2024", "14.217-23.\nJulio de 2024"). Matched
 // without ignoring case, since the case is what tells them apart. A lower-case
-// month still leaves the year when the date's own year comes one or two years
-// after it ("14.217-23\nmayo de 2024"): a rol is filed before its judgment,
-// and "-24\njulio de 2024" stays a cut date.
+// month still leaves the year when the date's own year is the next one
+// ("14.217-23\nmayo de 2024"): a rol is filed before its judgment, and
+// "-24\njulio de 2024" stays a cut date. Only the next year: further apart,
+// the figures are as likely to be the day, and a year is never guessed.
 const CUT_MONTH = new RegExp(
   String.raw`^[^\S\n]*(?:[.,;:][^\S\n]*)?\n\s*${MONTH}(?:\.?[^\S\n]+(?:de[^\S\n]+)?(\d{4})(?!\d))?`,
   "u",
 );
-// How many years a rol may come before the date below it, in CUT_MONTH.
-const CUT_MONTH_MAX_GAP = 2;
 // The Tribunal Constitucional was created in 1971.
 const FIRST_TC_YEAR = 1971;
 
@@ -152,7 +151,7 @@ export function tcRolYear(text: string, rol: string): string | null {
       const cut = CUT_MONTH.exec(after);
       if (cut) {
         const gap = cut[1] ? Number(cut[1]) - (2000 + Number(match[2])) : 0;
-        if (gap < 1 || gap > CUT_MONTH_MAX_GAP) continue;
+        if (gap !== 1) continue;
       }
     }
     if (String(Number(match[1].replace(/\./g, ""))) !== rol) continue;
