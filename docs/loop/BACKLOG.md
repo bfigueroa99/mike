@@ -21,6 +21,9 @@ cualquier tarea nueva. Lo que no está aquí no se hace por iniciativa propia: s
 
 ## Tareas
 
+- [ ] **CL-ROL-PAREN** No inventar el año del rol de un fallo por una fecha con día entre paréntesis
+  - Terminada cuando: `tcRolYear` ya no da año a «Rol N° 14.217-24 (24 de julio de 2024)», «-24 (1° de julio de 2024)» ni «-24 (24.07.2024)» (hoy los tres dan 2024), como ya no se lo da a «-24 (de julio de 2024)»; «(Rol N° 14.217-2023)» y los casos de las 89, 90, 92 y 95 siguen dando lo mismo. Cada caso, con una prueba que falla sin el arreglo (el sondeo 96 los vio fallar los tres en `dev`).
+
 - [x] **CL-ROL-SIGUE** No inventar ni perder el año del rol de un fallo por la fecha que lo sigue — #107
   - Terminada cuando: `tcRolYear` ya no da año a «Rol N° 14.217-24 - julio 2024», «-24 /julio/2024», «-24 (julio de 2024)» ni «-24 y 25-jul-2024» (hoy los cuatro dan 2024); «Rol N° 14.217-2023,\n1° de julio de 2024», «-2023. 24 de julio de 2024» y «-2023, 24.07.2024» dan 2023, y «-23\nmayo de 2024» también, como «-23\nMayo de 2024» (hoy los cuatro salen sin año); los casos de las 89, 90 y 92 siguen dando lo mismo. Cada caso, con una prueba que falla sin el arreglo (el sondeo 94 los vio fallar los ocho en `dev`). «-24\nJulio de 2024», que el diseño de la 92 deja pasar para salvar «Mayo», queda fuera.
 
