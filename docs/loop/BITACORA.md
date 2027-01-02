@@ -1364,3 +1364,17 @@ y por qué: `docs/loop/LOOP.md` §7.
 - PR: #107
 - Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
 - Siguiente: lo que diga el turno. Propuesta: una fecha entre paréntesis que abre con el día o en cifras todavía da año («-24 (24 de julio de 2024)», «-24 (1° de julio de 2024)», «-24 (24.07.2024)», «-24 (2024)»; viene de antes). Y de la 93: una fuente que falta en la última línea del canario se sigue borrando sin reparar.
+
+## Loop 96 · SONDEO · 2027-01-02 · fusionado (#108)
+- Qué: sexto sondeo. Entra una tarea, CL-ROL-PAREN: tres encabezados de rol con una fecha con día entre paréntesis a los que `tcRolYear` todavía les inventa el año.
+- Por qué: no quedaba tarea abierta. No hay nada frenado que probar otra vez. El canario ve lo mismo que en la 95: Ley Chile sigue bloqueada y las otras cuatro responden.
+- Verificación: `node tools/loop.mjs puerta` → puerta: VERDE (sellado el árbol 7a9f8bc61a) (12 s); el conteo, no corrió ninguna suite (backend, frontend: no-aplica). La línea base salió VERDE (695 s).
+  - Los casos que dejó propuestos la 95, en una prueba desechable sobre `chileTcSource` en `dev`, con el marco de `documents.test.ts`: `npx vitest run src/lib/chileLegal/__tests__/zz-sondeo.test.ts` → Tests 4 failed | 2 passed (6); «-24 (24 de julio de 2024)», «-24 (1° de julio de 2024)», «-24 (24.07.2024)» y «-24 (2024)» dan 2024; los controles «-24 (de julio de 2024)» (sin año) y «(Rol N° 14.217-2023)» (2023) pasan. La prueba se borró antes del commit.
+  - «-24 (2024)» no entra en la tarea: el año que da es el mismo del paréntesis, y no está claro que sea inventado.
+  - El diff solo toca `docs/loop/`.
+- Rinde: evidencia — una tarea nueva que la directiva cubre (lo que el asistente cita de una fuente chilena).
+- Revisión: no aplica — el diff solo agrega una tarea; la sostiene la prueba de arriba.
+- Skills: de turno, cazar-bugs: su batería de bordes sobre `tcRolYear` confirmó tres casos con dos controles y apartó «-24 (2024)»; saltadas ux-copy (no toca un texto de pantalla) y migration-safety (no toca tablas)
+- PR: #108
+- Canario: BCN: ok (10); Ley Chile: bloqueada; Tribunal Constitucional: ok (5); Tribunales Tributarios y Aduaneros: ok (10); Tribunales Ambientales: ok (10)
+- Siguiente: CL-ROL-PAREN. Propuesta: que el dueño diga si «-24 (2024)» debe dar año. Y de la 93 (maquinaria): una fuente que falta en la última línea del canario se sigue borrando sin reparar.
